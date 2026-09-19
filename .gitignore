@@ -1,0 +1,25 @@
+# Java / Maven
+atlas-api/target/
+*.class
+*.jar
+!atlas-api/.mvn/wrapper/maven-wrapper.jar
+
+# Node / Angular
+node_modules/
+atlas-web/dist/
+atlas-web/.angular/
+npm-debug.log*
+
+# Env & secrets
+.env
+*.local
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

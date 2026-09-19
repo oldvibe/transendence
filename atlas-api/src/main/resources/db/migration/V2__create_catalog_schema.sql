@@ -1,0 +1,1 @@
+-- V2: hotels, restaurants, transport, places

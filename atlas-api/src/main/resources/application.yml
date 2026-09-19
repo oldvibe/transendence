@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/atlas
+    username: atlas
+    password: atlas
+  jpa:
+    hibernate.ddl-auto: validate   # Flyway owns the schema
+  flyway:
+    enabled: true
+app:
+  jwt.secret: change-me-256-bits
+  cors.origin: http://localhost:4200
