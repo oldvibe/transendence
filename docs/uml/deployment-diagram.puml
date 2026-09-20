@@ -1,0 +1,34 @@
+@startuml deployment-diagram
+!pragma layout smetana
+' AtlasMatch — deployment. Top: current local dev. Bottom: target single-server demo.
+skinparam nodeBackgroundColor #FDFDFD
+
+node "Developer machine — now (local dev)" {
+  artifact "atlas-web\nng serve :4200" as Web {
+    artifact "Angular dev server\nproxy /api,/ws → :8080"
+  }
+  artifact "atlas-api\n:8080 (profile dev)" as API {
+    artifact "Spring Boot 3.4\nFlyway · Swagger /swagger-ui.html"
+  }
+  node "Docker Desktop" {
+    node "atlas-db\nPostgreSQL 17 :5432" as DB
+    database "volume: atlas_pgdata" as Vol
+  }
+}
+
+Web --> API : REST /api + STOMP /ws\n(via proxy.conf.json)
+API --> DB : JDBC jdbc:postgresql://localhost:5432/atlas\nFlyway migrates on startup
+DB -- Vol
+
+node "Single server — first demo (docker compose)" {
+  node "nginx :80\nserves atlas-web dist" as Nginx
+  artifact "atlas-api container\n:8080 (profile prod, env vars)" as API2
+  node "atlas-db container\nPostgreSQL 17 :5432" as DB2
+  artifact "GitHub Actions CI\nbuild · test · images" as CI
+}
+
+Nginx --> API2 : reverse proxy /api,/ws\n(WebSocket upgrade)
+API2 --> DB2 : JDBC + Flyway
+CI ..> Nginx : deploys web dist
+CI ..> API2 : deploys image
+@enduml

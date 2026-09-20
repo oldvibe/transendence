@@ -1,0 +1,56 @@
+@startuml sequence-diagram
+' AtlasMatch — vertical slice: register → login → browse cities → city detail → matches
+' Also shows the standard error and pagination contract in action.
+skinparam sequenceMessageAlign center
+
+actor Fan
+participant "Angular\n(M5 pages)" as UI
+participant "authInterceptor\n& guards (M4)" as AI
+participant "AuthController (M2)" as Auth
+participant "Catalog controllers (M3)" as Cat
+participant "GlobalExceptionHandler\n(shared, M1)" as GEH
+database "PostgreSQL" as DB
+
+== First visit ==
+UI -> AI : open /cities (protected route)
+AI -> AI : guard checks auth state
+AI --> UI : redirect → /login (no token yet)
+
+== Register ==
+UI -> Auth : POST /api/v1/auth/register\n{email, password, displayName}
+Auth -> DB : insert user (+ role USER)
+Auth --> UI : 201 {userId, email, displayName}
+
+== Login ==
+UI -> Auth : POST /api/v1/auth/login {email, password}
+Auth -> DB : find user by email, verify BCrypt hash
+Auth --> UI : 200 {accessToken, refreshToken, expiresIn}
+UI -> UI : store tokens, navigate to /cities
+
+== Browse cities (public GET, token attached) ==
+UI -> AI : GET /api/v1/cities?page=0&size=20
+AI -> Cat : adds Authorization: Bearer <accessToken>
+Cat -> DB : SELECT ... ORDER BY name LIMIT 20
+Cat --> UI : 200 {content:[CityDto], page:0, size:20,\n totalElements:6, totalPages:1}
+UI -> UI : render city cards (loading→loaded state)
+
+== City detail + matches ==
+UI -> Cat : GET /api/v1/cities/{cityId}
+Cat --> UI : 200 CityDetailDto
+UI -> Cat : GET /api/v1/cities/{cityId}/matches
+Cat --> UI : 200 Page<MatchDto>
+UI -> UI : render fixtures for the city
+
+== Error path (validation) ==
+UI -> Cat : GET /api/v1/hotels?minPrice=abc
+Cat -> GEH : MethodArgumentTypeMismatchException
+GEH --> UI : 400 {code:"VALIDATION_ERROR", path,\n fieldErrors:{minPrice:"must be a number"}}
+UI -> UI : show error state (switch on `code`)
+
+== Error path (expired token) ==
+UI -> AI : GET /api/v1/users/me (accessToken expired)
+AI -> AI : interceptor catches 401
+AI -> Auth : POST /api/v1/auth/refresh {refreshToken}
+Auth --> AI : 200 {accessToken, refreshToken}
+AI -> AI : retry original GET with new token
+@enduml
