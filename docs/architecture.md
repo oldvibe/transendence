@@ -80,9 +80,9 @@ FilterChain (SecurityConfig)
 
 ```
 src/app/
-├── core/        auth state, authInterceptor, guards, global services, layout (M4)
-├── shared/      dumb/reusable components: place-card, match-card, filters, paginator (M5)
-└── features/    lazy-loaded pages: cities, matches, hotels, restaurants, trips, community (M5+)
+├── core/        auth state, authInterceptor, guards, global services, layout (M4 — frontend foundation)
+├── shared/      dumb/reusable components: place-card, match-card, filters, paginator (M5 — frontend features)
+└── features/    lazy-loaded pages: cities & matches (M5); trips, community… assigned when their phase starts
 ```
 
 - Standalone components + signals, no NgModules.
@@ -101,8 +101,8 @@ src/app/
 - `docker compose` gains `api` (multi-stage Dockerfile on Java 21) and `web`
   (Angular build served by nginx; nginx proxies `/api` and `/ws` to `api`).
 - One Postgres instance + named volume; Flyway migrates on api startup.
-- Profile `prod`: all config from env vars (`SPRING_DATASOURCE_*`, `JWT_SECRET`,
-  `APP_CORS_ALLOWED_ORIGINS`).
+- Profile `prod`: all config from env vars (`SPRING_DATASOURCE_*`, `APP_JWT_SECRET`,
+  `APP_CORS_ORIGIN` — names match `application.yml` keys).
 
 ### Phase: hosted (Render / similar)
 - Managed Postgres; api as a web service (Docker); web as static site + reverse proxy

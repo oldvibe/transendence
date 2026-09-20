@@ -54,11 +54,16 @@ See seed strategy below.
 
 ### Later migrations (planned, coordinate numbering with M1)
 
+Ownership for later phases is **assigned when the phase starts** (see the roadmap in
+[`project.md`](project.md#13-roadmap)) — the old "M3+ / M2+" split is outdated. Whoever
+builds the feature owns the migration, and **every migration is co-reviewed by M1**
+(Flyway coordinator), regardless of owner.
+
 | Version (tentative) | Content | Owner |
 |---|---|---|
-| V4 | `trips`, `trip_items` (ref: user, city, hotel/restaurant/match/place ids) | M3+ |
-| V5 | `reviews` (target_type + target_id or FKs, criteria ratings, comment) | M3+ |
-| V6+ | community: `channels`, `messages`, `discussions`, `reactions`, `reports` | M2/M3 |
+| V4 | `trips`, `trip_items` (ref: user, city, hotel/restaurant/match/place ids) | assigned at phase start |
+| V5 | `reviews` (target_type + target_id or FKs, criteria ratings, comment) | assigned at phase start |
+| V6+ | community: `channels`, `messages`, `discussions`, `reactions`, `reports` | assigned at phase start |
 
 ## Indexes
 

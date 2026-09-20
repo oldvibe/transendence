@@ -8,7 +8,7 @@
 | Area | Paths |
 |---|---|
 | Modules | `atlas-api/…/modules/auth/`, `atlas-api/…/modules/user/` (full `controller/ service/ repository/ entity/ dto/ mapper/` layout) |
-| JWT | JWT service + filter (plugged into M1's security chain) |
+| JWT | JWT service + filter (you own the filter; M1 owns the security chain and its hook point) |
 | Roles | role model, `ADMIN` checks for `/api/v1/admin/**` |
 | Profile | `GET/PATCH /api/v1/users/me` |
 
@@ -22,7 +22,7 @@
 
 ## Dependencies
 
-- **From M1:** security chain wiring, exception handling, `AuditableEntity`. You use `UserRepository` — `User`/`Role` entities live in `modules/user` and nowhere else.
+- **From M1:** security chain wiring and the documented hook point where your JWT filter is registered, exception handling, `AuditableEntity`. You use `UserRepository` — `User`/`Role` entities live in `modules/user` and nowhere else.
 - **To M4:** the Angular login/register pages consume exactly your endpoints and token JSON. If a response field name changes, announce **before** merging.
 - **To M5+:** `authInterceptor` (M4) relies on your token/TTL contract; refresh flow must handle a race where two calls refresh at once.
 

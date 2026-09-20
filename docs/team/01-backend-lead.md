@@ -8,7 +8,7 @@
 | Area | Paths |
 |---|---|
 | App wiring | `atlas-api/src/main/java/ma/wcupatlas/config/` (Security, CORS, WebSocket, OpenAPI, Jackson) |
-| Shared kernel | `atlas-api/…/shared/` — `AuditableEntity`, `PageResponse`, exceptions, `GlobalExceptionHandler`, JWT wiring |
+| Shared kernel | `atlas-api/…/shared/` — `AuditableEntity`, `PageResponse`, exceptions, `GlobalExceptionHandler`, JWT filter **hook point** in the security chain (the filter itself belongs to M2) |
 | Build & config | `atlas-api/pom.xml`, `application.yml`, `application-dev.yml` |
 | DevOps | `docker-compose.yml`, `.env.example`, `.github/workflows/ci.yml` |
 | Database | Flyway coordination, `V1__create_core_schema.sql` (users, roles, user_roles, cities, matches) |
@@ -24,7 +24,7 @@
 
 ## What others depend on you for
 
-- **M2** plugs the JWT filter into the security chain you configure — keep the hook point obvious and documented.
+- **M2** owns and plugs the JWT filter into the security chain you configure — keep the hook point obvious and documented. You own the chain, not the filter.
 - **M3** coordinates every migration with you — you approve V2/V3 numbering and review migration PRs.
 - **M4/M5** rely on the error and pagination shapes; changing them is a contract change — announce first.
 
@@ -37,4 +37,4 @@
 ## Watch out for
 
 - Checksum mismatches: a merged migration was edited — restore it, or `flyway repair` in dev only.
-- CORS: local dev should go through the Angular proxy (`proxy.conf.json`), so CORS config mainly matters for direct calls / prod origins (`APP_CORS_ALLOWED_ORIGINS`).
+- CORS: local dev should go through the Angular proxy (`proxy.conf.json`), so CORS config mainly matters for direct calls / prod origins (`APP_CORS_ORIGIN` — matches `app.cors.origin` in `application.yml`).

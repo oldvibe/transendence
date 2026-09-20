@@ -18,6 +18,10 @@ if grep -q $'\r' "$0" 2>/dev/null; then
   exit 1
 fi
 
+echo "⚠ WARNING: this scaffold OVERWRITES README.md and docs/*.md with its embedded versions."
+echo "  The embedded docs may lag behind the maintained ones (team/00-05, docs/README.md, project.md)."
+echo "  Docs in docs/team/ are never touched, but review any diff to root README.md and docs/ after running."
+
 echo "▶ 1/6  Ensuring directory structure exists..."
 PKG="$API/src/main/java/ma/wcupatlas"
 mkdir -p "$PKG/config" "$PKG/shared" "$PKG/architecture"
@@ -65,12 +69,12 @@ Choose a match or city -> discover the city -> plan your trip -> connect with ot
 | Layer    | Tech                                                         |
 |----------|--------------------------------------------------------------|
 | Backend  | Java 21, Spring Boot, Spring Security (JWT), JPA, WebSocket   |
-| Frontend | Angular (standalone), TypeScript, SCSS, Angular Material      |
+| Frontend | Angular (standalone), TypeScript, SCSS, @stomp/stompjs                        |
 | Database | PostgreSQL 17 with Flyway migrations                          |
 
 ## Quick start
 
-    docker compose up -d
+    docker compose up -d db
     cd atlas-api && ./mvnw spring-boot:run
     cd atlas-web && npm install && npm start
 
@@ -150,7 +154,7 @@ name: CI
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main ]
   pull_request:
 
 jobs:
