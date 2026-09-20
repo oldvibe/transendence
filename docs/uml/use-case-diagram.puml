@@ -1,0 +1,61 @@
+@startuml use-case-diagram
+!pragma layout smetana
+' AtlasMatch — use cases by actor. Visitor = not logged in, Fan = authenticated user.
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecaseBorderColor #444444
+
+actor "Visitor\n(not authenticated)" as Visitor
+actor "Fan\n(authenticated)" as Fan
+actor "Admin" as Admin
+
+Fan --|> Visitor
+Admin --|> Fan
+
+rectangle "AtlasMatch" {
+  usecase "Browse host cities" as UC1
+  usecase "Browse matches" as UC2
+  usecase "Search hotels\n(price/stars/rating/distance)" as UC3
+  usecase "Search restaurants\n(cuisine/price/rating)" as UC4
+  usecase "View transport options\n(Hotel → Stadium)" as UC5
+  usecase "View places & fan zones" as UC6
+  usecase "Register / Login" as UC7
+  usecase "Manage profile (/users/me)" as UC8
+  usecase "Create & edit trip\n(day-by-day planner)" as UC9
+  usecase "Save places to trip" as UC10
+  usecase "Write multi-criteria review" as UC11
+  usecase "Join community channel" as UC12
+  usecase "Create discussion / reply / react" as UC13
+  usecase "Real-time chat (STOMP)" as UC14
+  usecase "Report content" as UC15
+  usecase "Moderate content\n(admin)" as UC16
+  usecase "Manage reference data\n(admin, later)" as UC17
+}
+
+Visitor --> UC1
+Visitor --> UC2
+Visitor --> UC3
+Visitor --> UC4
+Visitor --> UC5
+Visitor --> UC6
+Visitor --> UC7
+
+Fan --> UC8
+Fan --> UC9
+Fan --> UC10
+Fan --> UC11
+Fan --> UC12
+Fan --> UC13
+Fan --> UC14
+Fan --> UC15
+
+Admin --> UC16
+Admin --> UC17
+
+UC9 ..> UC3 : <<include>> pick hotel
+UC9 ..> UC2 : <<include>> pick match
+UC10 ..> UC6 : <<include>>
+UC11 ..> UC3 : reviews hotel
+UC11 ..> UC4 : reviews restaurant
+UC14 ..> UC12 : <<include>> joined channel
+@enduml

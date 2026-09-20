@@ -1,0 +1,148 @@
+@startuml class-diagram
+!pragma layout smetana
+' AtlasMatch — MVP domain model (matches V1 + V2 migrations; trips/reviews are "later")
+' Render: plantuml uml/class-diagram.png  or view in IDE PlantUML plugin
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+
+package "modules/user" {
+  class User {
+    id: UUID
+    email: String
+    passwordHash: String
+    displayName: String
+  }
+  class Role {
+    id: UUID
+    name: RoleName {USER, ADMIN}
+  }
+  User "1" -- "0..*" Role : user_roles
+}
+
+package "modules/cities" {
+  class City {
+    id: UUID
+    name: String
+    slug: String
+    stadiumName: String
+    stadiumCapacity: Integer
+    lat: BigDecimal
+    lon: BigDecimal
+  }
+}
+
+package "modules/matches" {
+  class Match {
+    id: UUID
+    matchCode: String
+    homeTeam: String
+    awayTeam: String
+    kickoffAt: Instant
+    stage: Stage
+  }
+}
+
+package "modules/hotels" {
+  class Hotel {
+    id: UUID
+    name: String
+    type: HotelType {HOTEL, RIAD, APARTMENT, HOSTEL}
+    stars: Integer
+    pricePerNight: BigDecimal
+    ratingAvg: BigDecimal
+    distanceKm: BigDecimal
+  }
+}
+
+package "modules/restaurants" {
+  class Restaurant {
+    id: UUID
+    name: String
+    cuisine: String
+    priceLevel: PriceLevel {BUDGET, MID, PREMIUM}
+    ratingAvg: BigDecimal
+    distanceKm: BigDecimal
+  }
+}
+
+package "modules/transport" {
+  class Transport {
+    id: UUID
+    mode: TransportMode {TRAM, BUS, TRAIN, TAXI, WALK}
+    lineName: String
+    fromArea: String
+    toArea: String
+    price: BigDecimal
+    durationMin: Integer
+  }
+}
+
+package "modules/places" {
+  class Place {
+    id: UUID
+    type: PlaceType {ATTRACTION, FAN_ZONE, EVENT, STATION}
+    name: String
+    lat: BigDecimal
+    lon: BigDecimal
+  }
+}
+
+package "modules/trips — later" {
+  class Trip {
+    id: UUID
+    title: String
+    startDate: LocalDate
+    endDate: LocalDate
+  }
+  class TripItem {
+    id: UUID
+    day: LocalDate
+    time: LocalTime
+    itemType: TripItemType
+  }
+}
+
+package "modules/reviews — later" {
+  class Review {
+    id: UUID
+    overallRating: Integer
+    transportRating: Integer
+    locationRating: Integer
+    valueRating: Integer
+    comment: String
+  }
+}
+
+package "shared" {
+  class AuditableEntity {
+    createdAt: Instant
+    updatedAt: Instant
+  }
+}
+
+City "1" o-- "0..*" Match
+City "1" o-- "0..*" Hotel
+City "1" o-- "0..*" Restaurant
+City "1" o-- "0..*" Transport
+City "1" o-- "0..*" Place
+
+User "1" o-- "0..*" Trip
+Trip "1" *-- "1..*" TripItem
+TripItem ..> Hotel : references (by id)
+TripItem ..> Restaurant : references (by id)
+TripItem ..> Match : references (by id)
+TripItem ..> Place : references (by id)
+
+User "1" o-- "0..*" Review
+Review ..> Hotel : target (by id)
+Review ..> Restaurant : target (by id)
+
+AuditableEntity <|-- User
+AuditableEntity <|-- City
+AuditableEntity <|-- Match
+AuditableEntity <|-- Hotel
+AuditableEntity <|-- Restaurant
+AuditableEntity <|-- Transport
+AuditableEntity <|-- Place
+@enduml
