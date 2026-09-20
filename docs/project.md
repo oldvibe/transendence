@@ -163,7 +163,7 @@ Rules:
 │   └── src/main/java/ma/wcupatlas/
 │       ├── AtlasApiApplication.java
 │       ├── config/                 # Security, CORS, WebSocket, OpenAPI, Jackson
-│       ├── shared/                 # AuditableEntity, PageResponse, exceptions, JWT wiring
+│       ├── shared/                 # AuditableEntity, PageResponse, exceptions, JWT filter hook point
 │       └── modules/
 │           ├── auth/  user/
 │           ├── cities/  matches/
@@ -221,14 +221,16 @@ The Angular dev server proxies `/api` and `/ws` to `localhost:8080` — no CORS 
 
 Copy `.env.example` → `.env` and fill values. **Never commit `.env`.**
 
+Names must match `application.yml` keys (`app.jwt.*`, `app.cors.*`) — don't invent new ones.
+
 | Variable | Used by | Example |
 |---|---|---|
 | `SPRING_DATASOURCE_URL` | backend | `jdbc:postgresql://localhost:5432/atlas` |
 | `SPRING_DATASOURCE_USERNAME` | backend | `atlas` |
 | `SPRING_DATASOURCE_PASSWORD` | backend | `atlas` |
-| `JWT_SECRET` | backend | ≥256-bit random string |
-| `JWT_ACCESS_TTL` / `JWT_REFRESH_TTL` | backend | `15m` / `7d` |
-| `APP_CORS_ALLOWED_ORIGINS` | backend | `http://localhost:4200` |
+| `APP_JWT_SECRET` | backend | ≥256-bit random string |
+| `APP_JWT_ACCESS_TTL` / `APP_JWT_REFRESH_TTL` | backend | `15m` / `7d` |
+| `APP_CORS_ORIGIN` | backend | `http://localhost:4200` |
 | `MAPS_API_KEY` | later (map feature) | — |
 
 Spring profiles: `dev` (local defaults) / `prod` (env-var driven).
@@ -330,11 +332,17 @@ docs(api): document pagination shape
 
 | # | Role | Owns | Details |
 |---|---|---|---|
-| 1 | Backend lead | `config/`, `shared/`, `pom.xml`, `application*.yml`, Docker, CI, Flyway coordination, V1 migration | `docs/team/01-backend-lead.md` |
+| 1 | Backend lead | `config/`, security filter chain (JWT filter hook point), `shared/`, `pom.xml`, `application*.yml`, Docker, CI, Flyway coordination, V1 migration | `docs/team/01-backend-lead.md` |
 | 2 | Backend auth | `modules/auth/`, `modules/user/`, JWT service + filter, roles, `/users/me` | `docs/team/02-backend-auth.md` |
 | 3 | Backend catalog | `modules/{cities,matches,hotels,restaurants,transport,places}/`, V2+V3 migrations, filters & seed | `docs/team/03-backend-catalog.md` |
 | 4 | Frontend foundation | `core/` (auth, interceptors, guards, layout), routing, environments, proxy, styles | `docs/team/04-frontend-foundation.md` |
 | 5 | Frontend features | `shared/` components, `features/cities/`, `features/matches/` (+ hotels/restaurants later) | `docs/team/05-frontend-features.md` |
+
+**Ownership rule:** this table is the single source of truth — the same table lives in
+the root [README](../README.md#team--ownership-canonical). If an old doc or diagram
+shows a different split (e.g. member 3 = Trips, member 4 = Community), it is **outdated**.
+Trips, reviews, community, chat, map and AI are **phase-4 team deliverables**: ownership
+is assigned before the phase starts, not owned by a single member today.
 
 **Dependency graph:**
 
@@ -356,7 +364,7 @@ Daily ritual (10 min): yesterday / today / blockers / contract changes.
 | 1 | Days 1–2 | M1, M4 | Backend boots with Postgres, Docker, CI, error/pagination contracts · Angular shell, routing, environments, layout |
 | 2 | Days 3–5 | M2, M3, M4 | Register/login/refresh/me · cities + matches schema, seed, read APIs · interceptor, guards, login pages |
 | 3 | Week 2 | M5 (+M4) | Cities & matches UI on real data → **vertical slice complete:** register → cities → city detail → matches → save to trip |
-| 4 | Week 3+ | All | Trips planner, reviews, community channels, WebSocket chat, map, AI itinerary — in that order |
+| 4 | Week 3+ | All (ownership assigned at phase start) | Trips planner, reviews, community channels, WebSocket chat, map, AI itinerary — in that order |
 
 ---
 
@@ -393,6 +401,7 @@ Every feature, every member:
 
 ```
 docs/
+├── README.md              # docs index — what to read, in which order
 ├── project.md             # this file — project overview & contracts
 ├── architecture.md        # modular monolith, module boundaries, deployment plan
 ├── api-conventions.md     # endpoints, auth, error/pagination shapes (expanded)
@@ -410,7 +419,7 @@ docs/
 | `Flyway validate failed: checksum mismatch` | You edited a merged migration. Restore it or `flyway repair` (dev only) |
 | Backend can't reach DB | `docker compose up -d db`, check `.env` datasource vars |
 | Angular 401 loop on login | Check `proxy.conf.json` target and that `authInterceptor` skips `/auth/**` |
-| CORS error in browser | Dev: use `ng serve --proxy-config proxy.conf.json`. Direct calls: add origin to `APP_CORS_ALLOWED_ORIGINS` |
+| CORS error in browser | Dev: use `ng serve --proxy-config proxy.conf.json`. Direct calls: add origin to `APP_CORS_ORIGIN` |
 | `ng serve` errors | Node must be 22+: `node -v`, then `rm -rf node_modules && npm ci` |
 | Port already in use | Stop the other process or change port in `docker-compose.yml` / `angular.json` |
 

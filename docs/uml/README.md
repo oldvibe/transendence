@@ -5,7 +5,7 @@ Sources are the truth; regenerate PNGs, don't hand-edit them.
 
 ## Rendering (VS Code)
 
-1. Install Java (`java -version` must work) and Node 22.
+1. Install Java (`java -version` must work).
 2. Install the **PlantUML** extension (jebbs.plantuml).
 3. Download the jar once into the repo root:
 
@@ -18,7 +18,12 @@ curl -sL -o plantuml-1.2025.10.jar \
    `Alt+D` previews any `.puml` file.
 5. No Graphviz? Set `"plantuml.render": "local"` and add
    `!pragma layout smetana` at the top of a diagram (or render on the CLI with
-   `-Playout=smetana`) — the bundled smetana engine replaces `dot`.
+   `-Playout=smetana`) — the bundled smetana engine replaces `dot`. Sequence
+   diagrams do not use Graphviz, so `sequence-diagram.puml` works without that
+   pragma.
+
+The exported PNGs in this directory are ready to view or share, so teammates
+do not need to install PlantUML just to read the diagrams.
 
 ## Render all PNGs from the CLI
 
