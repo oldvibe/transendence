@@ -10,7 +10,7 @@ atlas-web/dist/
 atlas-web/.angular/
 npm-debug.log*
 
-# # Env & secrets
+# Env & secrets
 # .env
 # *.local
 

@@ -19,5 +19,23 @@ services:
       timeout: 5s
       retries: 5
 
+  # Backend + Flyway. Migrations run automatically on API startup, so a plain
+  # `docker compose up --build` produces a fully migrated database on every machine.
+  api:
+    build: ./atlas-api
+    container_name: atlas-api
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      # Inside the Compose network the DB is reachable as host "db", not localhost.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/atlas
+      SPRING_DATASOURCE_USERNAME: atlas
+      SPRING_DATASOURCE_PASSWORD: atlas
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   atlas_pgdata:
