@@ -7,7 +7,7 @@ Choose a match or city → discover the city → plan your trip → connect with
 | Layer    | Tech                                                         |
 |----------|--------------------------------------------------------------|
 | Backend  | Java 21, Spring Boot, Spring Security (JWT), JPA, WebSocket   |
-| Frontend | Angular (standalone), TypeScript, SCSS, @stomp/stompjs                        |
+| Frontend | Angular (standalone), TypeScript, Tailwdind CSS, spartan/ui   |
 | Database | PostgreSQL 17 with Flyway migrations                          |
 
 ## Quick start
