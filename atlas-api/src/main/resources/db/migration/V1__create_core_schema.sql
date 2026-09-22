@@ -1,64 +1,77 @@
--- V1: core schema — users, roles, user_roles, cities, matches
--- Owner: M1 (backend lead). See docs/database.md.
---
--- Conventions (docs/database.md):
---   * snake_case, plural tables, singular columns
---   * UUID primary keys (gen_random_uuid(), built into PostgreSQL 13+)
---   * every table has created_at / updated_at TIMESTAMPTZ
---   * every FK column is indexed: idx_<table>_<column>
---   * enums are TEXT + CHECK, not PostgreSQL enum types
-
-CREATE TABLE roles (
-    id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-    name       VARCHAR(20) NOT NULL UNIQUE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CONSTRAINT chk_roles_name CHECK (name IN ('USER', 'ADMIN'))
-);
+-- ============================================================
+-- V1 — Core schema
+-- users, roles, user_roles, cities, matches
+-- ============================================================
 
 CREATE TABLE users (
-    id            UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
-    email         VARCHAR(255) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    display_name  VARCHAR(80)  NOT NULL,
-    created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    updated_at    TIMESTAMPTZ  NOT NULL DEFAULT now()
+    id                      VARCHAR(36) PRIMARY KEY,
+    name                    VARCHAR(80),
+    email                   VARCHAR(255),
+    password_hash           VARCHAR(255),
+    image                   VARCHAR(1024),
+    email_verification_time BIGINT,
+    is_anonymous            BOOLEAN NOT NULL DEFAULT FALSE,
+    origin_city_slug        VARCHAR(120),
+    favorite_teams          TEXT NOT NULL DEFAULT '[]',
+    interested_match_ids    TEXT NOT NULL DEFAULT '[]',
+    onboarded_at            BIGINT,
+    quiz_score              INTEGER,
+    quiz_total              INTEGER,
+    quiz_played_at          BIGINT,
+    creation_time           BIGINT NOT NULL
 );
 
+CREATE UNIQUE INDEX ux_users_email
+    ON users (email)
+    WHERE email IS NOT NULL;
+
+
+CREATE TABLE roles (
+    id          VARCHAR(36) PRIMARY KEY,
+    name        VARCHAR(50) NOT NULL UNIQUE
+);
+
+
 CREATE TABLE user_roles (
-    user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    role_id UUID NOT NULL REFERENCES roles (id) ON DELETE CASCADE,
+    user_id     VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role_id     VARCHAR(36) NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
+
     PRIMARY KEY (user_id, role_id)
 );
 
--- The composite PK covers user_id lookups; role_id needs its own index.
-CREATE INDEX idx_user_roles_role_id ON user_roles (role_id);
 
 CREATE TABLE cities (
-    id               UUID             PRIMARY KEY DEFAULT gen_random_uuid(),
-    name             VARCHAR(160)     NOT NULL,
-    slug             VARCHAR(120)     NOT NULL UNIQUE,
-    stadium_name     VARCHAR(200)     NOT NULL,
-    stadium_capacity INTEGER          NOT NULL,
-    latitude         DOUBLE PRECISION NOT NULL,
-    longitude        DOUBLE PRECISION NOT NULL,
-    description      TEXT             NOT NULL,
-    created_at       TIMESTAMPTZ      NOT NULL DEFAULT now(),
-    updated_at       TIMESTAMPTZ      NOT NULL DEFAULT now()
+    id            VARCHAR(36) PRIMARY KEY,
+    slug          VARCHAR(120) NOT NULL,
+    name          VARCHAR(160) NOT NULL,
+    country       VARCHAR(120) NOT NULL,
+    description   TEXT NOT NULL,
+    latitude      DOUBLE PRECISION NOT NULL,
+    longitude     DOUBLE PRECISION NOT NULL,
+    image         TEXT NOT NULL,
+    creation_time BIGINT NOT NULL
 );
+
+CREATE UNIQUE INDEX ux_cities_slug
+    ON cities (slug);
+
+CREATE INDEX ix_cities_name
+    ON cities (name);
+
 
 CREATE TABLE matches (
-    id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-    city_id    UUID        NOT NULL REFERENCES cities (id) ON DELETE CASCADE,
-    match_code VARCHAR(20) NOT NULL UNIQUE,
-    home_team  VARCHAR(120) NOT NULL,
-    away_team  VARCHAR(120) NOT NULL,
-    kickoff_at TIMESTAMPTZ NOT NULL,
-    stage      VARCHAR(40) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CONSTRAINT chk_matches_teams CHECK (home_team <> away_team)
+    id            VARCHAR(36) PRIMARY KEY,
+    team_a        VARCHAR(120) NOT NULL,
+    team_b        VARCHAR(120) NOT NULL,
+    date_time     BIGINT NOT NULL,
+    stadium_id    VARCHAR(36),
+    city_id       VARCHAR(36) NOT NULL REFERENCES cities(id) ON DELETE CASCADE,
+    status        VARCHAR(20) NOT NULL DEFAULT 'SCHEDULED',
+    creation_time BIGINT NOT NULL
 );
 
-CREATE INDEX idx_matches_city_id ON matches (city_id);
-CREATE INDEX idx_matches_city_id_kickoff_at ON matches (city_id, kickoff_at);
+CREATE INDEX ix_matches_city
+    ON matches (city_id);
+
+CREATE INDEX ix_matches_kickoff
+    ON matches (date_time);
