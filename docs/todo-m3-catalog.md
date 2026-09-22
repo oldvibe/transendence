@@ -70,35 +70,57 @@
   - `Place` → PlaceType STRING
 - **Acceptance met:** compiles; enums STRING; scales per frozen rule 2. CHECKs + indexes → V2 (Phase 2).
 
+### [x] T2.1 — V2 migration `V2__create_catalog_schema.sql` — **DONE**
+- **When:** 2026-09-22 · **Commit:** `a3e0ffa` · `feat(db): create catalog schema (T2.1)`
+- **What was done:** 4 tables (`hotels`, `restaurants`, `transport`, `places`) per
+  `docs/database.md`: UUID PKs (`gen_random_uuid()`), `city_id UUID NOT NULL REFERENCES
+  cities(id)`, enums as TEXT + CHECK whitelists (hotel type, price_level, mode, place
+  type — matching the T1.1 enums), CHECKs stars 1–5 and rating_avg 0–5,
+  `created_at/updated_at TIMESTAMPTZ`. Scales: coords (9,6), rating (3,2), price (12,2),
+  distance (7,2). Column-for-column aligned with T1.4 entities for `ddl-auto: validate`.
+- **Verified on real Postgres 17** in a rolled-back transaction (T2 probe pattern):
+  valid insert per table; all 6 CHECK probes correctly rejected (stars 6, rating 5.5,
+  bad types VILLA/LUXE/SCOOTER/MUSEUM); scale rounding exact (99.999→100.00,
+  4.005→4.01, 1.005→1.01, 0.1234567→0.123457); local DB left untouched.
+- ⛔ Fresh-DB Flyway boot verification pending M1's real V1 (FK target `cities(id)`).
+
+### [x] T2.2 — Catalog indexes — **DONE**
+- **When:** 2026-09-22 · **Commit:** `7de9ff6` · `feat(db): add catalog filter indexes (T2.2)`
+- **What was done:** 7 indexes in V2: `idx_<table>_city_id` ×4 (every FK per
+  docs/database.md) + composites `idx_hotels_city_rating (city_id, rating_avg)`,
+  `idx_restaurants_city_rating (city_id, rating_avg)`, `idx_places_city_type (city_id, type)`.
+- **Verified:** `pg_indexes` shows all 7 (rolled-back probe).
+
 ---
 
 ## ⏭️ Next up
 
-### [ ] T2.1 — V2 migration `V2__create_catalog_schema.sql` — **CANNOT VERIFY YET**
-- 4 tables, FK → `cities(id)`, CHECKs, TIMESTAMPTZ.
-- ⛔ **Hard dependency surfaced:** V2's FKs target `cities(id)`, which only exists once
-  M1 fills V1. Writing V2 now is possible (schema is fully documented), but a fresh-DB
-  boot cannot pass until V1 is real. Decision: write V2 + V3 per docs and verify when
-  M1 lands V1, or wait. Same M1 confirmation applies as T1.3.
-- ⚠️ **Boot note:** now that entities exist, `./mvnw spring-boot:run` FAILS at
-  `ddl-auto: validate` (placeholder V1/V2 create no tables). Expected — entities are
-  intentionally ahead of migrations; do not "fix" by editing V1.
+### [ ] T3.1–T3.2 — V3 seed `V3__seed_demo_data.sql` — **IN PROGRESS**
+- 6 cities with **fixed UUIDs** + `ON CONFLICT DO NOTHING`; contract coordinates
+  (Casablanca 33.5731/-7.5898, Rabat 34.0209/-6.8416, Marrakech 31.6295/-7.9811,
+  Fes 34.0331/-5.0003, Tangier 35.7595/-5.8340, Agadir 30.4278/-9.5981).
+- Per city: ~2 matches, 5 hotels, 5 restaurants, 3 transport, 4 places (fixed UUIDs,
+  idempotent re-runs).
+- ⛔ Same V1 dependency as T2.1: `cities`/`matches` are placeholders — verify via the
+  rolled-back probe pattern now; full seed-count verification after M1's V1.
+- Gate: run seed twice → zero changes.
+- ⚠️ **Boot note (still true):** `./mvnw spring-boot:run` fails at `ddl-auto: validate`
+  while V1/V2 are placeholders. Expected — do not "fix" by editing V1.
 
 ---
 
-## 📊 Status report — end of session 2026-09-22
+## 📊 Status report — session 2026-09-22 (2)
 
-- **Phases:** Phase 1 (enums + entities) **4/4 tasks done — 100%** · Phases 2–8: 0%
-- **Commits this session:** `16223c6` (T1.1) → `1ef84eb` (T1.3) → `a181ef2` (T1.2) →
-  `bc36b78` (T1.4) — one task = one commit, all `./mvnw compile` green
-- **Current task:** none open — Phase 1 closed
-- **Next up:** T2.1 (V2) — decision needed: write-per-docs now vs wait for M1's V1
-- **Blockers:** see table below — V1 remains the only hard blocker
+- **Phases:** Phase 1 ✅ 100% · Phase 2 ✅ 100% (T2.1 + T2.2) · Phases 3–8: 0%
+- **Commits:** `16223c6` → `1ef84eb` → `a181ef2` → `bc36b78` (Phase 1) → `a3e0ffa`
+  (T2.1) → `7de9ff6` (T2.2) — one task = one commit, each verified
+- **Current task:** T3.1 (V3 seed)
+- **Pending verification (needs M1's V1):** fresh-DB Flyway boot + `ddl-auto: validate`
 - **Send to M1 (coordination):** (1) confirm V1 column names match docs/database.md
-  (my City/Match entities already map them); (2) `matches.stage` CHECK whitelist =
-  MatchStage values: GROUP_STAGE, ROUND_OF_32, ROUND_OF_16, QUARTER_FINAL,
-  SEMI_FINAL, THIRD_PLACE, FINAL (TEXT, add-only); (3) my `shared/` stubs stay until
-  the canonical kernel lands — confirm who replaces them
+  (City/Match entities map them); (2) `matches.stage` CHECK whitelist = MatchStage
+  values (GROUP_STAGE, ROUND_OF_32, ROUND_OF_16, QUARTER_FINAL, SEMI_FINAL,
+  THIRD_PLACE, FINAL — TEXT, add-only); (3) confirm who replaces my `shared/` stubs;
+  (4) fresh-DB boot test together once V1 lands
 
 ---
 
