@@ -2,16 +2,20 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 
-# Copy the Maven wrapper + POM first so dependency downloads are cached
-# independently of source changes.
-COPY pom.xml .
+# Copy the POM + wrapper first so a POM-only change doesn't invalidate the source
+# layer, then build with a BuildKit cache mount: the local Maven repository
+# (~/.m2) survives across image rebuilds, so a changed pom.xml re-downloads only
+# what actually changed (seconds, not minutes). This replaces the old
+# `dependency:go-offline` step, which re-downloaded the whole graph on every POM
+# change and added minutes to every build.
+COPY pom.xml ./
 COPY .mvn .mvn
 COPY mvnw .
-RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
+RUN chmod +x mvnw
 
-# Build the runnable jar (tests run in CI, not in the image build).
 COPY src src
-RUN ./mvnw -B -q package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 \
+    ./mvnw -B -q package -DskipTests
 
 # ---- Runtime stage ----
 FROM eclipse-temurin:17-jre

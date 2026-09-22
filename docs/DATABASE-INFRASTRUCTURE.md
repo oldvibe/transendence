@@ -205,10 +205,10 @@ cd atlas-api && ./mvnw spring-boot:run 2>&1 | grep -Ei "flyway|database:|Started
 If Flyway reports `Database: jdbc:postgresql://…` and then `Successfully applied …` (or
 `Schema "public" is up to date`), the backend is connected and authenticated.
 
-> `/actuator/health` is not currently exposed: the actuator dependency is not on the
-> classpath and `config/SecurityConfig.java` is still an empty stub, so Spring Security's
-> default chain applies. Until M1 finishes the security chain, use the Flyway startup log
-> and `pg_isready` above to confirm the connection.
+`/actuator/health` is now exposed and public: `spring-boot-starter-actuator` is on the
+classpath and the minimal `config/SecurityConfig.java` permits `/actuator/health` only.
+Every other request keeps Spring Security's default behaviour until the auth module
+lands its filter chain. `make verify` checks the endpoint automatically.
 
 ---
 

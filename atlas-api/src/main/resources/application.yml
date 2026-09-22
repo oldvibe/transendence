@@ -1,16 +1,30 @@
 spring:
-  # Local development defaults. The `dev` profile makes SPRING_DATASOURCE_* env vars
-  # (and a .env file) take effect; set SPRING_PROFILES_ACTIVE=prod in production.
+  # Local development default. `dev` keeps the datasource/flyway overrides in
+  # application-dev.yml active; set SPRING_PROFILES_ACTIVE=prod in production.
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
+  # Every value is overridable from the environment so the same artifact runs
+  # unchanged in Docker Compose (where docker-compose.yml points it at the `db`
+  # service) and on a developer machine (where it defaults to localhost).
   datasource:
-    url: jdbc:postgresql://localhost:5432/atlas
-    username: atlas
-    password: atlas
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/atlas}
+    username: ${SPRING_DATASOURCE_USERNAME:atlas}
+    password: ${SPRING_DATASOURCE_PASSWORD:atlas}
   jpa:
-    hibernate.ddl-auto: validate   # Flyway owns the schema
+    hibernate.ddl-auto: validate   # Flyway owns the schema; Hibernate only validates it
   flyway:
-    enabled: true
+    enabled: true                  # migrations run automatically on startup
+    locations: classpath:db/migration
+# Docker's healthcheck and `make verify` hit /actuator/health. `show-details`
+# is off (no internals leaked); the DB health indicator still drives the status.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
 app:
-  jwt.secret: change-me-256-bits
-  cors.origin: http://localhost:4200
+  jwt.secret: ${APP_JWT_SECRET:change-me-256-bits}
+  cors.origin: ${APP_CORS_ORIGIN:http://localhost:4200}

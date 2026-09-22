@@ -18,6 +18,23 @@ if grep -q $'\r' "$0" 2>/dev/null; then
   exit 1
 fi
 
+# ---------------------------------------------------------------- safety -----
+# This is a ONE-SHOT scaffold script written for the empty project skeleton.
+# It truncates the Flyway migrations and overwrites README.md / docs/*.md with
+# its embedded versions, so running it on a populated repository destroys real
+# work. Refuse unless the repo still looks uninitialised — or force explicitly.
+if [ "$1" != "--force" ]; then
+  for f in "$RES"/db/migration/V*.sql; do
+    [ -f "$f" ] || continue
+    if grep -q "CREATE TABLE" "$f"; then
+      echo "✖ Refusing to run: $f already contains real migrations."
+      echo "  This script would truncate it. Re-run with --force only if you really want that."
+      echo "  For the normal workflow (start the stack, run migrations) use:  make"
+      exit 1
+    fi
+  done
+fi
+
 echo "⚠ WARNING: this scaffold OVERWRITES README.md and docs/*.md with its embedded versions."
 echo "  The embedded docs may lag behind the maintained ones (team/00-05, docs/README.md, project.md)."
 echo "  Docs in docs/team/ are never touched, but review any diff to root README.md and docs/ after running."
