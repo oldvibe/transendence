@@ -91,30 +91,45 @@
   `idx_restaurants_city_rating (city_id, rating_avg)`, `idx_places_city_type (city_id, type)`.
 - **Verified:** `pg_indexes` shows all 7 (rolled-back probe).
 
+### [x] T3.1 — V3 seed: cities + matches — **DONE**
+- **When:** 2026-09-22 · **Commit:** `509c377` · `feat(db): seed host cities and matches (T3.1)`
+- **What was done:** 6 host cities with contract-frozen coordinates and fixed UUIDs
+  (scheme documented in the V3 header: `00000000-0000-4000-8000-<T><CC><NNNN>00000`,
+  T=entity type, CC=city number); 12 matches (2/city) covering all 7 MatchStage
+  values; stable `WC30-M01..M12` codes.
+- **Verified on Postgres 17:** seeded twice in-transaction → 6/12 rows then zero;
+  rolled back.
+
+### [x] T3.2 — V3 seed: catalog demo rows — **DONE**
+- **When:** 2026-09-22 · **Commit:** `b5610ad` · `feat(db): seed catalog demo data (T3.2)`
+- **What was done:** per city 5 hotels (all 4 types incl. unrated apartment), 5
+  restaurants (all 3 price levels), 3 transport options (5 modes used, WALK = 0 MAD),
+  4 places (all 4 types, FAN_ZONE in every city) → totals 30/30/18/24.
+- **Verified on Postgres 17:** exact counts 6/12/30/30/18/24; second run inserts zero
+  rows; uniform per-city distribution (join fan-out 300/city = 5×5×3×4); rolled back.
+
 ---
 
 ## ⏭️ Next up
 
-### [ ] T3.1–T3.2 — V3 seed `V3__seed_demo_data.sql` — **IN PROGRESS**
-- 6 cities with **fixed UUIDs** + `ON CONFLICT DO NOTHING`; contract coordinates
-  (Casablanca 33.5731/-7.5898, Rabat 34.0209/-6.8416, Marrakech 31.6295/-7.9811,
-  Fes 34.0331/-5.0003, Tangier 35.7595/-5.8340, Agadir 30.4278/-9.5981).
-- Per city: ~2 matches, 5 hotels, 5 restaurants, 3 transport, 4 places (fixed UUIDs,
-  idempotent re-runs).
-- ⛔ Same V1 dependency as T2.1: `cities`/`matches` are placeholders — verify via the
-  rolled-back probe pattern now; full seed-count verification after M1's V1.
-- Gate: run seed twice → zero changes.
+### [ ] T4.1–T4.3 — Cities & matches endpoints — **NEXT**
+- T4.1 `CityService`/`CityController`: list (paginated), detail, `/cities/{id}/matches`.
+- T4.2 `MatchService`/`MatchController`: list, detail.
+- T4.3 DTOs + mappers — JSON must be the frozen `PageResponse` shape; unknown id → 404
+  in the standard error shape.
+- ⚠️ Endpoints can't be E2E-verified until M1's V1 lands (no real tables) — build per
+  contract; `@WebMvcTest` slices come in Phase 7.
 - ⚠️ **Boot note (still true):** `./mvnw spring-boot:run` fails at `ddl-auto: validate`
   while V1/V2 are placeholders. Expected — do not "fix" by editing V1.
 
 ---
 
-## 📊 Status report — session 2026-09-22 (2)
+## 📊 Status report — session 2026-09-22 (3)
 
-- **Phases:** Phase 1 ✅ 100% · Phase 2 ✅ 100% (T2.1 + T2.2) · Phases 3–8: 0%
-- **Commits:** `16223c6` → `1ef84eb` → `a181ef2` → `bc36b78` (Phase 1) → `a3e0ffa`
-  (T2.1) → `7de9ff6` (T2.2) — one task = one commit, each verified
-- **Current task:** T3.1 (V3 seed)
+- **Phases:** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ (T3.1 + T3.2) · Phases 4–8: 0%
+- **Commits:** `16223c6` → `1ef84eb` → `a181ef2` → `bc36b78` → `a3e0ffa` → `7de9ff6` →
+  `509c377` (T3.1) → `b5610ad` (T3.2) — one task = one commit, each verified
+- **Current task:** none open — Phase 3 closed; T4 next
 - **Pending verification (needs M1's V1):** fresh-DB Flyway boot + `ddl-auto: validate`
 - **Send to M1 (coordination):** (1) confirm V1 column names match docs/database.md
   (City/Match entities map them); (2) `matches.stage` CHECK whitelist = MatchStage
@@ -125,13 +140,6 @@
 ---
 
 ## ⬜ Todo (in order)
-
-### [ ] T3.1–T3.2 — V3 seed `feat(db): seed host cities and demo data`
-- 6 cities, fixed UUIDs, `ON CONFLICT DO NOTHING`; per contract coordinates
-  (Casablanca 33.5731/-7.5898, Rabat 34.0209/-6.8416, Marrakech 31.6295/-7.9811,
-  Fes 34.0331/-5.0003, Tangier 35.7595/-5.8340, Agadir 30.4278/-9.5981).
-- Per city ~2 matches, 5 hotels, 5 restaurants, 3 transport, 4 places.
-- Gate: run seed twice → zero changes.
 
 ### [ ] T4.1–T4.3 — Cities & matches endpoints `feat(cities): add City and Match endpoints`
 ### [ ] T5.1–T5.3 — Hotels + filters `feat(hotels): add hotel search with filters`
