@@ -73,3 +73,15 @@ CREATE TABLE places (
     created_at  TIMESTAMPTZ NOT NULL,
     updated_at  TIMESTAMPTZ
 );
+
+-- --------------------------------------------------------------- indexes --
+-- Every city_id FK (docs/database.md): city filters scan by city first.
+CREATE INDEX idx_hotels_city_id      ON hotels (city_id);
+CREATE INDEX idx_restaurants_city_id ON restaurants (city_id);
+CREATE INDEX idx_transport_city_id   ON transport (city_id);
+CREATE INDEX idx_places_city_id      ON places (city_id);
+
+-- Composite indexes for the sorted/filtered list endpoints.
+CREATE INDEX idx_hotels_city_rating      ON hotels (city_id, rating_avg);
+CREATE INDEX idx_restaurants_city_rating ON restaurants (city_id, rating_avg);
+CREATE INDEX idx_places_city_type        ON places (city_id, type);
