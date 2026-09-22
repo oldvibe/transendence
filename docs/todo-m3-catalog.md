@@ -126,11 +126,6 @@
 
 ## ⬜ Todo (in order)
 
-### [ ] T2.1–T2.2 — V2 migration `feat(db): create catalog schema`
-- 4 tables, FK → cities(id), CHECKs (stars 1–5, rating 0–5, enum whitelists), TIMESTAMPTZ;
-  indexes `(city_id)` ×4, `(city_id, rating_avg)` hotels+restaurants, `(city_id, type)` places.
-- Gate: fresh DB boots + `ddl-auto: validate` green.
-
 ### [ ] T3.1–T3.2 — V3 seed `feat(db): seed host cities and demo data`
 - 6 cities, fixed UUIDs, `ON CONFLICT DO NOTHING`; per contract coordinates
   (Casablanca 33.5731/-7.5898, Rabat 34.0209/-6.8416, Marrakech 31.6295/-7.9811,
