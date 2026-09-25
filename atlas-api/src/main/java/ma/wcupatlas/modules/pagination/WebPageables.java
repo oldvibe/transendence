@@ -1,5 +1,6 @@
 package ma.wcupatlas.modules.pagination;
 
+import java.util.Map;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -51,5 +52,35 @@ public final class WebPageables {
 			}
 		}
 		throw new UnknownSortFieldException(sort);
+	}
+
+	/**
+	 * Variant for endpoints whose frozen contract sort keys differ from entity
+	 * property names (api-conventions.md whitelists {@code price},
+	 * {@code rating_avg}, {@code distance_km} — snake_case; entities use
+	 * camelCase). Keys = contract names, values = entity properties the DTO
+	 * mapping actually reflects; unknown key → 400.
+	 */
+	public static Pageable ofAliased(int page, int size, String sort, Map<String, String> allowedSorts) {
+		if (page < 0) {
+			throw new IllegalArgumentException("page must be >= 0");
+		}
+		int clampedSize = Math.min(Math.max(size, 1), MAX_SIZE);
+		return PageRequest.of(page, clampedSize, toAliasedSort(sort, allowedSorts));
+	}
+
+	private static Sort toAliasedSort(String sort, Map<String, String> allowed) {
+		if (sort == null || sort.isBlank()) {
+			return Sort.unsorted();
+		}
+		String[] parts = sort.split(",", 2);
+		String property = allowed.get(parts[0].trim().toLowerCase());
+		if (property == null) {
+			throw new UnknownSortFieldException(sort);
+		}
+		Sort.Direction direction = (parts.length > 1 && "desc".equalsIgnoreCase(parts[1].trim()))
+				? Sort.Direction.DESC
+				: Sort.Direction.ASC;
+		return Sort.by(direction, property);
 	}
 }

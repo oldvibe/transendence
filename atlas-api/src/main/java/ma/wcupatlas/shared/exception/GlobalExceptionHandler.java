@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * STUB — owned by the shared-kernel member (M1/M2). Replace when canonical
@@ -29,6 +30,17 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(BusinessException.class)
 	public ResponseEntity<ApiError> handleBusiness(BusinessException ex, HttpServletRequest request) {
 		return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+	}
+
+	/**
+	 * STUB addition (M3): query params with unparseable values (UUID/number/date)
+	 * must be 400 in the standard shape, never Spring's default 400-without-shape
+	 * or a 500. Replace by the canonical kernel handler.
+	 */
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
+			HttpServletRequest request) {
+		return build(HttpStatus.BAD_REQUEST, ex.getName() + ": invalid value", request);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
