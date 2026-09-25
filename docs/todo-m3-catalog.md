@@ -108,41 +108,51 @@
 - **Verified on Postgres 17:** exact counts 6/12/30/30/18/24; second run inserts zero
   rows; uniform per-city distribution (join fan-out 300/city = 5×5×3×4); rolled back.
 
+### [x] T4.1–T4.3 — Cities & matches endpoints — **DONE**
+- **When:** 2026-09-25 · **Commit:** `1f43651` · `feat(cities): add City and Match endpoints (T4.1-T4.3)`
+- **What was done:**
+  - `cities/`: `CityRepository`, `CityService` (paginated list, detail 404 via shared
+    handler), `CityController` (`GET /api/v1/cities`, `GET /api/v1/cities/{id}`,
+    `GET /api/v1/cities/{id}/matches` → 404 for unknown city), DTOs + `CityMapper`.
+  - `matches/`: `MatchRepository` (+`findByCityId`, `JpaSpecificationExecutor`),
+    `MatchSpecifications` (optional cityId/dateFrom/dateTo — null = no predicate),
+    `MatchService` (list filters, city fixtures, detail 404), `MatchController`
+    (`GET /api/v1/matches?cityId=&dateFrom=&dateTo=`, `GET /api/v1/matches/{id}`),
+    DTOs (city flattened to id+name) + `MatchMapper`.
+  - `modules/pagination/WebPageables`: contract list params — page default 0,
+    size default 20 **max 100 silently clamped**, sort whitelist per endpoint →
+    unknown field = 400 (`UnknownSortFieldException` → shared handler, standard shape).
+  - Bad `dateFrom`/`dateTo` → 400 via `BusinessException` (shared handler only —
+    no hand-rolled errors in controllers).
+- **Acceptance met:** `./mvnw compile` green; JSON = frozen `PageResponse` shape;
+  DTOs over the wire, entities never; unknown id → 404.
+- ⚠️ Same caveat as planned: E2E 200s need M1's real V1 + SecurityConfig whitelist;
+  `@WebMvcTest` slices in Phase 7.
+
 ---
 
-## ⏭️ Next up
+## 📊 Status report — session 2026-09-25
 
-### [ ] T4.1–T4.3 — Cities & matches endpoints — **NEXT**
-- T4.1 `CityService`/`CityController`: list (paginated), detail, `/cities/{id}/matches`.
-- T4.2 `MatchService`/`MatchController`: list, detail.
-- T4.3 DTOs + mappers — JSON must be the frozen `PageResponse` shape; unknown id → 404
-  in the standard error shape.
-- ⚠️ Endpoints can't be E2E-verified until M1's V1 lands (no real tables) — build per
-  contract; `@WebMvcTest` slices come in Phase 7.
-- ⚠️ **Boot note (still true):** `./mvnw spring-boot:run` fails at `ddl-auto: validate`
-  while V1/V2 are placeholders. Expected — do not "fix" by editing V1.
-
----
-
-## 📊 Status report — session 2026-09-22 (3)
-
-- **Phases:** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ (T3.1 + T3.2) · Phases 4–8: 0%
-- **Commits:** `16223c6` → `1ef84eb` → `a181ef2` → `bc36b78` → `a3e0ffa` → `7de9ff6` →
-  `509c377` (T3.1) → `b5610ad` (T3.2) — one task = one commit, each verified
-- **Current task:** none open — Phase 3 closed; T4 next
-- **Pending verification (needs M1's V1):** fresh-DB Flyway boot + `ddl-auto: validate`
+- **Phases:** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · **Phase 4 ✅ (T4.1–T4.3)** · Phases 5–8: 0%
+- **Commits:** … → `509c377` (T3.1) → `b5610ad` (T3.2) → `a661364` (docs) →
+  `1f43651` (T4.1–T4.3) — one task = one commit, each verified
+- **Current task:** none open — Phase 4 closed; T5 (hotels) next — hardest phase,
+  go slow per roadmap
+- **Pending verification (needs M1's V1):** fresh-DB Flyway boot + `ddl-auto: validate`;
+  E2E 200s on new endpoints (401 until SecurityConfig whitelist lands)
+- **New since last session:** `modules/pagination/WebPageables` is M3-local — swap to
+  the canonical shared helper when the kernel lands (same package, mechanical swap)
 - **Send to M1 (coordination):** (1) confirm V1 column names match docs/database.md
   (City/Match entities map them); (2) `matches.stage` CHECK whitelist = MatchStage
   values (GROUP_STAGE, ROUND_OF_32, ROUND_OF_16, QUARTER_FINAL, SEMI_FINAL,
-  THIRD_PLACE, FINAL — TEXT, add-only); (3) confirm who replaces my `shared/` stubs;
-  (4) fresh-DB boot test together once V1 lands
+  THIRD_PLACE, FINAL — TEXT, add-only); (3) confirm who replaces my `shared/` stubs
+  + ships a canonical pagination helper; (4) fresh-DB boot test together once V1 lands
 
 ---
 
 ## ⬜ Todo (in order)
 
-### [ ] T4.1–T4.3 — Cities & matches endpoints `feat(cities): add City and Match endpoints`
-### [ ] T5.1–T5.3 — Hotels + filters `feat(hotels): add hotel search with filters`
+### [ ] T5.1–T5.3 — Hotels + filters `feat(hotels): add hotel search with filters` — **NEXT**
 ### [ ] T6.1–T6.3 — Restaurants, transport, places (one commit per module)
 ### [ ] T7.1–T7.3 — Tests `test(catalog): …` — gate: `./mvnw test` green
 ### [ ] T8.1–T8.3 — Swagger annotations (needs springdoc from M1), handoff note, PR
