@@ -1,0 +1,55 @@
+package ma.wcupatlas.modules.pagination;
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
+/**
+ * Catalog helper for the frozen list contract (docs/api-conventions.md):
+ * page defaults 0, size defaults 20 with max 100 (silently clamped),
+ * sort limited to a per-endpoint whitelist → unknown field = 400
+ * VALIDATION_ERROR via {@link UnknownSortFieldException}.
+ *
+ * M3-local until the shared kernel ships one — same package name so the
+ * swap to a canonical helper stays mechanical.
+ */
+public final class WebPageables {
+
+	/** Contract: max size = 100, silently clamped (api-conventions.md). */
+	public static final int MAX_SIZE = 100;
+
+	private WebPageables() {
+	}
+
+	/**
+	 * @param sort         raw {@code field,asc|desc} param (optional)
+	 * @param allowedSorts property whitelist — names must match DTO properties
+	 *                     that the endpoint's DTO mapping actually sorts on
+	 */
+	public static Pageable of(int page, int size, String sort, String... allowedSorts) {
+		if (page < 0) {
+			throw new IllegalArgumentException("page must be >= 0");
+		}
+		int clampedSize = Math.min(Math.max(size, 1), MAX_SIZE);
+		Sort springSort = toSort(sort, allowedSorts);
+		return PageRequest.of(page, clampedSize, springSort);
+	}
+
+	/** Contract sort whitelist — unknown field → 400, never silently ignored. */
+	private static Sort toSort(String sort, String... allowedSorts) {
+		if (sort == null || sort.isBlank()) {
+			return Sort.unsorted();
+		}
+		String[] parts = sort.split(",", 2);
+		String field = parts[0].trim();
+		for (String allowed : allowedSorts) {
+			if (allowed.equalsIgnoreCase(field)) {
+				Sort.Direction direction = (parts.length > 1 && "desc".equalsIgnoreCase(parts[1].trim()))
+						? Sort.Direction.DESC
+						: Sort.Direction.ASC;
+				return Sort.by(direction, allowed);
+			}
+		}
+		throw new UnknownSortFieldException(sort);
+	}
+}
