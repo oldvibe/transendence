@@ -129,15 +129,39 @@
 - ⚠️ Same caveat as planned: E2E 200s need M1's real V1 + SecurityConfig whitelist;
   `@WebMvcTest` slices in Phase 7.
 
+### [x] T5.1–T5.3 — Hotels + filters — **DONE**
+- **When:** 2026-09-25 · **Commit:** `6386533` · `feat(hotels): add hotel search with filters (T5.1-T5.3)`
+- **What was done:**
+  - T5.1 `hotels/dto/HotelQuery` — record + `of()` factory enforcing roadmap rules:
+    minStars 1–5, minRating 0–5, maxPrice ≥ minPrice, no negatives → violations =
+    `BusinessException` → 400 VALIDATION_ERROR in standard shape.
+  - T5.2 `HotelSpecifications` — cityId, minPrice, maxPrice, minStars, minRating,
+    maxDistanceKm all optional (null = no predicate), inclusive bounds; over
+    `HotelRepository extends JpaSpecificationExecutor` (rule 4).
+  - T5.3 `HotelService` (unknown cityId → 404; detail 404) + `HotelController`
+    (`GET /api/v1/hotels?…`, `GET /api/v1/hotels/{id}`), DTOs + mapper.
+  - Sort: frozen **contract keys** `price`, `rating_avg`, `distance_km` (snake_case
+    per api-conventions.md) translated to entity properties via new
+    `WebPageables.ofAliased`; unknown key → 400. Size cap 100 clamped (Phase 4 helper).
+  - Shared stub `GlobalExceptionHandler` + new case: unparseable UUID/number params →
+    400 in standard shape (was Spring's default body — wrong shape).
+- **Acceptance met:** `./mvnw compile` green; every filter optional; validation +
+  sort-whitelist 400s; 404s via shared handler. Per-filter behavior tests land in
+  Phase 7 (`@DataJpaTest` T7.1).
+- ⚠️ M5 note for handoff: `distance_km` = straight-line to the city's PRIMARY stadium.
+
 ---
 
 ## 📊 Status report — session 2026-09-25
 
-- **Phases:** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · **Phase 4 ✅ (T4.1–T4.3)** · Phases 5–8: 0%
-- **Commits:** … → `509c377` (T3.1) → `b5610ad` (T3.2) → `a661364` (docs) →
-  `1f43651` (T4.1–T4.3) — one task = one commit, each verified
-- **Current task:** none open — Phase 4 closed; T5 (hotels) next — hardest phase,
-  go slow per roadmap
+- **Phases:** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅ · **Phase 5 ✅ (T5.1–T5.3)** · Phases 6–8: 0%
+- **Commits:** … → `a661364` (docs) → `1f43651` (T4.1–T4.3) → `00787d6` (docs) →
+  `6386533` (T5.1–T5.3) — one task = one commit, each verified
+- **Current task:** none open — Phase 5 closed; T6 next (restaurants, transport,
+  places — one commit per module)
+- **New since last session:** `WebPageables.ofAliased` (contract-key sort aliases);
+  shared stub handler now maps unparseable query params to 400 standard shape —
+  **both must survive the M1 kernel swap** (flagged in blockers)
 - **Pending verification (needs M1's V1):** fresh-DB Flyway boot + `ddl-auto: validate`;
   E2E 200s on new endpoints (401 until SecurityConfig whitelist lands)
 - **New since last session:** `modules/pagination/WebPageables` is M3-local — swap to
@@ -152,8 +176,8 @@
 
 ## ⬜ Todo (in order)
 
-### [ ] T5.1–T5.3 — Hotels + filters `feat(hotels): add hotel search with filters` — **NEXT**
-### [ ] T6.1–T6.3 — Restaurants, transport, places (one commit per module)
+### [ ] T5.1–T5.3 — Hotels + filters `feat(hotels): add hotel search with filters`
+### [ ] T6.1–T6.3 — Restaurants, transport, places (one commit per module) — **NEXT**
 ### [ ] T7.1–T7.3 — Tests `test(catalog): …` — gate: `./mvnw test` green
 ### [ ] T8.1–T8.3 — Swagger annotations (needs springdoc from M1), handoff note, PR
 
