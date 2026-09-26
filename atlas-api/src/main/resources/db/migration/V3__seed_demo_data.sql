@@ -1,496 +1,199 @@
--- =============================================================================
--- V3 — Demo data.
+-- V3: seed demo data — roles + host cities + matches + catalog rows (owner: M3)
+-- IDEMPOTENT by design: fixed UUIDs + ON CONFLICT (id) DO NOTHING — re-running
+-- must change zero rows (gate: run twice → identical counts).
+-- City coordinates are contract-frozen (docs/roadmap-m3-catalog.md T3.1).
+-- Stadium names/capacities and all demo rows are illustrative, not contract-frozen.
 --
--- Development/demo reference data only: six host cities, their venues, the
--- illustrative fixture list, the discovery catalog, community channels and the
--- onboarding quiz. This reproduces exactly the data the application previously
--- seeded at startup, including the derived distances-to-venue / distance-to-
--- transit values, which are computed here rather than at runtime.
---
--- Fixtures are illustrative sample data for a demo, not a real schedule.
---
--- To run without demo data, remove this migration before first start (or
--- delete its row from flyway_schema_history and the seeded rows).
--- =============================================================================
+-- Fixed UUID scheme (hex-legal, greppable, collision-free):
+--   00000000-0000-4000-8000-<T><CC><NNNN>00000
+--     T    = 1 city · 2 match · 3 hotel · 4 restaurant · 5 transport · 6 place
+--     CC   = city number 01-06
+--     NNNN = per-city item index
+-- Role ids use the same scheme with T=0 (00000000-0000-4000-8000-1000000000NN).
+-- City order: 01 Casablanca · 02 Rabat · 03 Marrakech · 04 Fes · 05 Tangier · 06 Agadir
+-- City lat/lon per contract: Casablanca 33.5731/-7.5898 · Rabat 34.0209/-6.8416 ·
+--    Marrakech 31.6295/-7.9811 · Fes 34.0331/-5.0003 · Tangier 35.7595/-5.8340 ·
+--    Agadir 30.4278/-9.5981.
 
--- Deterministic: every row here is inserted in one transaction by Flyway.
+-- ------------------------------------------------------------------ roles --
+-- Reference rows consumed by the auth module (users.user_roles → roles.id).
+INSERT INTO roles (id, name) VALUES
+('00000000-0000-4000-8000-100000000001', 'USER'),
+('00000000-0000-4000-8000-100000000002', 'ADMIN')
+ON CONFLICT (id) DO NOTHING;
 
--- -----------------------------------------------------------------------------
--- Host cities
--- -----------------------------------------------------------------------------
-INSERT INTO cities (id, slug, name, country, description, latitude, longitude, image, creation_time)
-VALUES (gen_random_uuid()::text, 'casablanca', 'Casablanca', 'Morocco', 'Morocco''s largest city and economic capital on the Atlantic coast — Art Deco boulevards, the iconic Hassan II Mosque, and a legendary football culture.', 33.5731, -7.5898, 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1600&q=80', 0);
-INSERT INTO cities (id, slug, name, country, description, latitude, longitude, image, creation_time)
-VALUES (gen_random_uuid()::text, 'rabat', 'Rabat', 'Morocco', 'The capital — a calm coastal blend of royal history, the Kasbah of the Udayas, and modern boulevards along the Bou Regreg river.', 34.0209, -6.8416, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Kasbah_of_the_Oudayas%2C_Rabat%2C_Morocco.jpg/1920px-Kasbah_of_the_Oudayas%2C_Rabat%2C_Morocco.jpg', 0);
-INSERT INTO cities (id, slug, name, country, description, latitude, longitude, image, creation_time)
-VALUES (gen_random_uuid()::text, 'marrakech', 'Marrakech', 'Morocco', 'The Red City — a labyrinth of souks, the Koutoubia minaret, and the electric Jemaa el-Fnaa square under the Atlas skyline.', 31.6295, -7.9811, 'https://images.unsplash.com/photo-1597211833712-5e41faa202ea?auto=format&fit=crop&w=1600&q=80', 0);
-INSERT INTO cities (id, slug, name, country, description, latitude, longitude, image, creation_time)
-VALUES (gen_random_uuid()::text, 'tangier', 'Tangier', 'Morocco', 'The White City where the Mediterranean meets the Atlantic — a historic port of writers and travelers, minutes from Europe by ferry.', 35.7595, -5.834, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Panorama_Tanger_Bay_Tangier_Marokko.jpg/1920px-Panorama_Tanger_Bay_Tangier_Marokko.jpg', 0);
-INSERT INTO cities (id, slug, name, country, description, latitude, longitude, image, creation_time)
-VALUES (gen_random_uuid()::text, 'agadir', 'Agadir', 'Morocco', 'Morocco''s resort capital — ten kilometers of golden beach, a palm-lined marina, and 300 days of sun a year.', 30.4278, -9.5981, 'https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?auto=format&fit=crop&w=1600&q=80', 0);
-INSERT INTO cities (id, slug, name, country, description, latitude, longitude, image, creation_time)
-VALUES (gen_random_uuid()::text, 'fez', 'Fez', 'Morocco', 'The spiritual and cultural heart of Morocco — the world''s largest car-free urban area, in the maze of Fes el-Bali.', 34.0331, -5.0003, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Bab_Bou_Jeloud-Fez.jpg/1920px-Bab_Bou_Jeloud-Fez.jpg', 0);
+-- ----------------------------------------------------------------- cities --
+INSERT INTO cities (id, name, slug, stadium_name, stadium_capacity, lat, lon, description, created_at, updated_at) VALUES
+('00000000-0000-4000-8000-101000100000', 'Casablanca', 'casablanca', 'Grand Stade de Casablanca', 115000, 33.573100, -7.589800, 'Morocco''s largest city and economic capital — Atlantic corniche, Art Deco centre and the tournament''s biggest stadium.', now(), now()),
+('00000000-0000-4000-8000-102000100000', 'Rabat',      'rabat',      'Prince Moulay Abdellah Stadium', 68700,  34.020900, -6.841600, 'The capital — administrative heart, Hassan Tower and easy tram links to match-day venues.', now(), now()),
+('00000000-0000-4000-8000-103000100000', 'Marrakech',  'marrakech',  'Grand Stade de Marrakech', 45000,  31.629500, -7.981100, 'The red city — Jemaa el-Fnaa, medina souks and palm groves a short ride from the stadium.', now(), now()),
+('00000000-0000-4000-8000-104000100000', 'Fes',        'fes',        'Stade de Fes', 45000,  34.033100, -5.000300, 'Home of the world''s oldest university — medieval medina, tanneries and intense match-day atmosphere.', now(), now()),
+('00000000-0000-4000-8000-105000100000', 'Tangier',    'tangier',    'Ibn Battuta Stadium', 75000,  35.759500, -5.834000, 'Where the Mediterranean meets the Atlantic — port city, kasbah and the strait view from the terrace.', now(), now()),
+('00000000-0000-4000-8000-106000100000', 'Agadir',     'agadir',     'Grand Stade d''Agadir', 45000,  30.427800, -9.598100, 'Resort capital of the south — wide bay, beach promenade and relaxed evening fan zones.', now(), now())
+ON CONFLICT (id) DO NOTHING;
 
--- -----------------------------------------------------------------------------
--- Venues (one per host city in this dataset)
--- -----------------------------------------------------------------------------
-INSERT INTO stadiums (id, city_id, name, address, latitude, longitude, capacity, image, note, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'Grand Stade de Casablanca', 'Bouskoura, Grand Casablanca', 33.3889, -7.6114, 93000, 'https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?auto=format&fit=crop&w=1600&q=80', 'Planned centerpiece venue of the Moroccan bid.', 0);
-INSERT INTO stadiums (id, city_id, name, address, latitude, longitude, capacity, image, note, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'rabat'), 'Prince Moulay Abdellah Stadium', 'Hay Riad, Rabat', 33.9563, -6.8798, 68000, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Moulay_Abdellah_Stadium.jpg/1920px-Moulay_Abdellah_Stadium.jpg', 'Rebuilt modern arena in the capital.', 0);
-INSERT INTO stadiums (id, city_id, name, address, latitude, longitude, capacity, image, note, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'marrakech'), 'Grand Stade de Marrakech', 'Route de Ouarzazate, Marrakech', 31.4219, -8.0269, 45000, 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1600&q=80', 'Atlas foothills arena east of the city.', 0);
-INSERT INTO stadiums (id, city_id, name, address, latitude, longitude, capacity, image, note, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'tangier'), 'Ibn Batouta Stadium', 'Zone de Tanger Ville, Tangier', 35.7275, -5.9197, 65000, 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1600&q=80', 'Named after the city''s famous traveler.', 0);
-INSERT INTO stadiums (id, city_id, name, address, latitude, longitude, capacity, image, note, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'agadir'), 'Grand Stade d''Agadir', 'Route d''Essaouira, Agadir', 30.3767, -9.5417, 45000, 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=1600&q=80', 'Home of Hassania Agadir, minutes from the beach.', 0);
-INSERT INTO stadiums (id, city_id, name, address, latitude, longitude, capacity, image, note, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'fez'), 'Complexe Sportif de Fès', 'Route d''Immouzer, Fez', 33.9705, -4.9528, 45000, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Complexe_sportif_de_F%C3%A8s.jpg/1920px-Complexe_sportif_de_F%C3%A8s.jpg', 'Historic venue of MAS Fez.', 0);
+-- ---------------------------------------------------------------- matches --
+-- 12 fixtures (2 per city); all 7 MatchStage values exercised for UI/testing.
+-- match_code is UNIQUE (V1) — codes WC30-M01..M12 are stable natural keys,
+-- but conflict target stays (id) per the seed contract.
+INSERT INTO matches (id, city_id, match_code, home_team, away_team, kickoff_at, stage, created_at, updated_at) VALUES
+-- Casablanca (01)
+('00000000-0000-4000-8000-201000100000', '00000000-0000-4000-8000-101000100000', 'WC30-M01', 'Morocco',   'Netherlands', '2030-06-15 18:00:00+00', 'GROUP_STAGE', now(), now()),
+('00000000-0000-4000-8000-201000200000', '00000000-0000-4000-8000-101000100000', 'WC30-M02', 'Argentina', 'France',      '2030-07-14 19:00:00+00', 'FINAL',       now(), now()),
+-- Rabat (02)
+('00000000-0000-4000-8000-202000100000', '00000000-0000-4000-8000-102000100000', 'WC30-M03', 'England',   'USA',         '2030-06-16 18:00:00+00', 'GROUP_STAGE', now(), now()),
+('00000000-0000-4000-8000-202000200000', '00000000-0000-4000-8000-102000100000', 'WC30-M04', 'Spain',     'Morocco',     '2030-07-06 20:00:00+00', 'QUARTER_FINAL', now(), now()),
+-- Marrakech (03)
+('00000000-0000-4000-8000-203000100000', '00000000-0000-4000-8000-103000100000', 'WC30-M05', 'Brazil',    'Croatia',     '2030-06-17 19:00:00+00', 'GROUP_STAGE', now(), now()),
+('00000000-0000-4000-8000-203000200000', '00000000-0000-4000-8000-103000100000', 'WC30-M06', 'Germany',   'Portugal',    '2030-07-02 20:00:00+00', 'ROUND_OF_16', now(), now()),
+-- Fes (04)
+('00000000-0000-4000-8000-204000100000', '00000000-0000-4000-8000-104000100000', 'WC30-M07', 'France',    'Senegal',     '2030-06-18 19:00:00+00', 'GROUP_STAGE', now(), now()),
+('00000000-0000-4000-8000-204000200000', '00000000-0000-4000-8000-104000100000', 'WC30-M08', 'Uruguay',   'Japan',       '2030-06-28 18:00:00+00', 'ROUND_OF_32', now(), now()),
+-- Tangier (05)
+('00000000-0000-4000-8000-205000100000', '00000000-0000-4000-8000-105000100000', 'WC30-M09', 'Argentina', 'Nigeria',     '2030-06-19 18:00:00+00', 'GROUP_STAGE', now(), now()),
+('00000000-0000-4000-8000-205000200000', '00000000-0000-4000-8000-105000100000', 'WC30-M10', 'Netherlands', 'England',   '2030-07-11 20:00:00+00', 'THIRD_PLACE', now(), now()),
+-- Agadir (06)
+('00000000-0000-4000-8000-206000100000', '00000000-0000-4000-8000-106000100000', 'WC30-M11', 'Belgium',   'Egypt',       '2030-06-20 18:00:00+00', 'GROUP_STAGE', now(), now()),
+('00000000-0000-4000-8000-206000200000', '00000000-0000-4000-8000-106000100000', 'WC30-M12', 'Spain',     'Brazil',      '2030-07-10 20:00:00+00', 'SEMI_FINAL',  now(), now())
+ON CONFLICT (id) DO NOTHING;
 
--- -----------------------------------------------------------------------------
--- Fixtures: kickoff is JUNE_8_2030 + day offset + hour (UTC) -> epoch millis
--- -----------------------------------------------------------------------------
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Morocco', 'Argentina', 1907917200000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'casablanca'),
-        (SELECT id FROM cities WHERE slug = 'casablanca'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Brazil', 'Japan', 1908100800000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'casablanca'),
-        (SELECT id FROM cities WHERE slug = 'casablanca'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'France', 'Netherlands', 1908435600000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'casablanca'),
-        (SELECT id FROM cities WHERE slug = 'casablanca'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Spain', 'Portugal', 1908007200000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'rabat'),
-        (SELECT id FROM cities WHERE slug = 'rabat'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Germany', 'Croatia', 1908273600000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'rabat'),
-        (SELECT id FROM cities WHERE slug = 'rabat'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Morocco', 'Nigeria', 1908608400000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'rabat'),
-        (SELECT id FROM cities WHERE slug = 'rabat'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'England', 'Senegal', 1907996400000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'marrakech'),
-        (SELECT id FROM cities WHERE slug = 'marrakech'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Belgium', 'Egypt', 1908180000000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'marrakech'),
-        (SELECT id FROM cities WHERE slug = 'marrakech'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Italy', 'Mexico', 1908086400000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'tangier'),
-        (SELECT id FROM cities WHERE slug = 'tangier'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'USA', 'Colombia', 1908356400000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'tangier'),
-        (SELECT id FROM cities WHERE slug = 'tangier'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Uruguay', 'South Korea', 1908172800000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'agadir'),
-        (SELECT id FROM cities WHERE slug = 'agadir'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Denmark', 'Ghana', 1908442800000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'agadir'),
-        (SELECT id FROM cities WHERE slug = 'agadir'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Switzerland', 'Australia', 1908255600000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'fez'),
-        (SELECT id FROM cities WHERE slug = 'fez'), 'SCHEDULED', 0);
-INSERT INTO matches (id, team_a, team_b, date_time, stadium_id, city_id, status, creation_time)
-VALUES (gen_random_uuid()::text, 'Saudi Arabia', 'Canada', 1908525600000,
-        (SELECT s.id FROM stadiums s JOIN cities c ON c.id = s.city_id WHERE c.slug = 'fez'),
-        (SELECT id FROM cities WHERE slug = 'fez'), 'SCHEDULED', 0);
+-- ----------------------------------------------------------------- hotels --
+-- 5 per city (30). stars NULL for apartments (unrated); distance_km = to the
+-- city's PRIMARY stadium. Prices in MAD.
+INSERT INTO hotels (id, city_id, name, description, image_url, latitude, longitude, type, stars, price_per_night, rating_avg, distance_km, created_at, updated_at) VALUES
+-- Casablanca (01)
+('00000000-0000-4000-8000-310001000000', '00000000-0000-4000-8000-101000100000', 'Hotel Atlas Al Manzah', 'Modern 4-star near the corniche.', NULL, 33.585200, -7.601200, 'HOTEL', 4, 950.00, 4.40, 2.10, now(), now()),
+('00000000-0000-4000-8000-310002000000', '00000000-0000-4000-8000-101000100000', 'Riad Dar Oum', 'Family-run riad in the Habous quarter.', NULL, 33.561400, -7.578900, 'RIAD', 5, 1850.00, 4.70, 3.40, now(), now()),
+('00000000-0000-4000-8000-310003000000', '00000000-0000-4000-8000-101000100000', 'Casa Marina Suites', 'Serviced apartments by the marina.', NULL, 33.594100, -7.612300, 'APARTMENT', NULL, 780.00, 4.20, 1.80, now(), now()),
+('00000000-0000-4000-8000-310004000000', '00000000-0000-4000-8000-101000100000', 'Anfa Backpackers', 'Social hostel for traveling fans.', NULL, 33.568700, -7.634100, 'HOSTEL', 2, 260.00, 3.90, 4.60, now(), now()),
+('00000000-0000-4000-8000-310005000000', '00000000-0000-4000-8000-101000100000', 'Grand Hotel Casablanca', 'Five-star landmark facing the stadium esplanade.', NULL, 33.579800, -7.590200, 'HOTEL', 5, 2400.00, 4.80, 0.90, now(), now()),
+-- Rabat (02)
+('00000000-0000-4000-8000-320001000000', '00000000-0000-4000-8000-102000100000', 'Hotel Rabat Serail', 'Quiet hotel close to the Agdal tram stop.', NULL, 34.028900, -6.836100, 'HOTEL', 4, 820.00, 4.30, 2.40, now(), now()),
+('00000000-0000-4000-8000-320002000000', '00000000-0000-4000-8000-102000100000', 'Riad Kalaa', 'Restored riad in the Kasbah of the Udayas.', NULL, 34.026000, -6.839800, 'RIAD', 5, 1650.00, 4.70, 1.10, now(), now()),
+('00000000-0000-4000-8000-320003000000', '00000000-0000-4000-8000-102000100000', 'Agdal Comfort Apartments', 'Self-catering flats in the Agdal district.', NULL, 34.009300, -6.845900, 'APARTMENT', NULL, 690.00, 4.10, 3.20, now(), now()),
+('00000000-0000-4000-8000-320004000000', '00000000-0000-4000-8000-102000100000', 'Rabat Youth House', 'Budget beds a tram ride from the stadium.', NULL, 34.034600, -6.857000, 'HOSTEL', 2, 240.00, 3.80, 5.10, now(), now()),
+('00000000-0000-4000-8000-320005000000', '00000000-0000-4000-8000-102000100000', 'Hotel La Tour Hassan Palace', 'Palace hotel with gardens and pool.', NULL, 34.018600, -6.833700, 'HOTEL', 5, 2100.00, 4.60, 4.80, now(), now()),
+-- Marrakech (03)
+('00000000-0000-4000-8000-330001000000', '00000000-0000-4000-8000-103000100000', 'Hotel La Kasbah', 'Courtyard hotel on the Hivernage side.', NULL, 31.633400, -7.989200, 'HOTEL', 4, 880.00, 4.20, 3.60, now(), now()),
+('00000000-0000-4000-8000-330002000000', '00000000-0000-4000-8000-103000100000', 'Riad Yasmine', 'Boutique riad steps from Jemaa el-Fnaa.', NULL, 31.631500, -7.986700, 'RIAD', 5, 1900.00, 4.80, 1.40, now(), now()),
+('00000000-0000-4000-8000-330003000000', '00000000-0000-4000-8000-103000100000', 'Medina Loft Apartments', 'Rooftop lofts inside the medina walls.', NULL, 31.624100, -7.975800, 'APARTMENT', NULL, 720.00, 4.00, 2.20, now(), now()),
+('00000000-0000-4000-8000-330004000000', '00000000-0000-4000-8000-103000100000', 'Atlas Backpackers House', 'Cheap dorms near the bus hub.', NULL, 31.621300, -7.993600, 'HOSTEL', 2, 230.00, 3.70, 4.90, now(), now()),
+('00000000-0000-4000-8000-330005000000', '00000000-0000-4000-8000-103000100000', 'Palm Garden Resort', 'Resort among the Palmeraie groves.', NULL, 31.640600, -8.002100, 'HOTEL', 5, 2350.00, 4.70, 6.80, now(), now()),
+-- Fes (04)
+('00000000-0000-4000-8000-340001000000', '00000000-0000-4000-8000-104000100000', 'Palais Faraj', 'Panoramic palace above the medina.', NULL, 34.040900, -4.992100, 'HOTEL', 5, 2200.00, 4.70, 2.10, now(), now()),
+('00000000-0000-4000-8000-340002000000', '00000000-0000-4000-8000-104000100000', 'Riad Le Calife', 'Elegant riad near Bab Boujloud.', NULL, 34.035600, -5.003100, 'RIAD', 4, 1450.00, 4.50, 0.90, now(), now()),
+('00000000-0000-4000-8000-340003000000', '00000000-0000-4000-8000-104000100000', 'Fes Medina Apartments', 'Restored houses inside the medina.', NULL, 34.029800, -4.988400, 'APARTMENT', NULL, 640.00, 4.00, 1.70, now(), now()),
+('00000000-0000-4000-8000-340004000000', '00000000-0000-4000-8000-104000100000', 'Bab Boujloud Hostel', 'Simple beds by the blue gate.', NULL, 34.035900, -5.009700, 'HOSTEL', 2, 210.00, 3.80, 1.20, now(), now()),
+('00000000-0000-4000-8000-340005000000', '00000000-0000-4000-8000-104000100000', 'Hotel Zalagh Parc', 'Business hotel by the exhibition park.', NULL, 34.023100, -4.986300, 'HOTEL', 4, 830.00, 4.20, 4.30, now(), now()),
+-- Tangier (05)
+('00000000-0000-4000-8000-350001000000', '00000000-0000-4000-8000-105000100000', 'Hotel Continental', 'Historic inn overlooking the port.', NULL, 35.766000, -5.824100, 'HOTEL', 4, 900.00, 4.30, 3.80, now(), now()),
+('00000000-0000-4000-8000-350002000000', '00000000-0000-4000-8000-105000100000', 'Riad Dar Tanjong', 'Whitewashed riad in the Kasbah.', NULL, 35.789200, -5.813400, 'RIAD', 4, 1300.00, 4.40, 2.30, now(), now()),
+('00000000-0000-4000-8000-350003000000', '00000000-0000-4000-8000-105000100000', 'Malabata Marina Apartments', 'Seafront flats at Malabata.', NULL, 35.748700, -5.812300, 'APARTMENT', NULL, 810.00, 4.20, 5.20, now(), now()),
+('00000000-0000-4000-8000-350004000000', '00000000-0000-4000-8000-105000100000', 'Kasbah Hostel', 'Low-cost stays inside the old town.', NULL, 35.724800, -5.820300, 'HOSTEL', 2, 220.00, 3.90, 2.90, now(), now()),
+('00000000-0000-4000-8000-350005000000', '00000000-0000-4000-8000-105000100000', 'Grand Hotel de Tanger', 'Classic grand hotel near the boulevard.', NULL, 35.772900, -5.794700, 'HOTEL', 5, 1950.00, 4.60, 4.10, now(), now()),
+-- Agadir (06)
+('00000000-0000-4000-8000-360001000000', '00000000-0000-4000-8000-106000100000', 'Bay Palace Hotel', 'Beachfront resort on the bay.', NULL, 30.416500, -9.597400, 'HOTEL', 5, 1800.00, 4.60, 6.40, now(), now()),
+('00000000-0000-4000-8000-360002000000', '00000000-0000-4000-8000-106000100000', 'Riad Villa Blanche', 'Peaceful riad off the promenade.', NULL, 30.433200, -9.589200, 'RIAD', 4, 1250.00, 4.50, 3.10, now(), now()),
+('00000000-0000-4000-8000-360003000000', '00000000-0000-4000-8000-106000100000', 'Founty Beach Apartments', 'Holiday flats in the Founty quarter.', NULL, 30.410300, -9.596100, 'APARTMENT', NULL, 760.00, 4.20, 5.60, now(), now()),
+('00000000-0000-4000-8000-360004000000', '00000000-0000-4000-8000-106000100000', 'Surf House Hostel', 'Backpacker favourite near the surf breaks.', NULL, 30.423600, -9.585300, 'HOSTEL', 2, 190.00, 3.80, 7.20, now(), now()),
+('00000000-0000-4000-8000-360005000000', '00000000-0000-4000-8000-106000100000', 'Atlantic View Hotel', 'Simple 3-star by the beach road.', NULL, 30.429100, -9.608900, 'HOTEL', 3, 520.00, 3.90, 4.80, now(), now())
+ON CONFLICT (id) DO NOTHING;
 
--- -----------------------------------------------------------------------------
--- Discovery catalog (hotels, restaurants, attractions, fan zones, stations).
--- distance_to_stadium_km is measured to the city's venue;
--- distance_to_transit_km is measured to the nearest other station in the city.
--- -----------------------------------------------------------------------------
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'hotel', 'Hotel Central Casablanca', 'Art Deco landmark a short tram ride from the stadium, with a rooftop breakfast overlooking the port.', 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80', 'Boulevard Mohammed V', 33.5899, -7.6039,
-        4, 950, NULL, NULL, NULL, 4.5, 128,
-        22.4, 1.9, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'hotel', 'Atlantic Palace Suites', 'Spacious suites near the corniche, popular with families during tournament weeks.', 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1600&q=80', 'Avenue de la Corniche', 33.5955, -7.6325,
-        5, 1650, NULL, NULL, NULL, 4.7, 96,
-        23.1, 1.5, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'hotel', 'Bouskoura Stadium Lodge', 'Simple, quiet rooms closest to the Grand Stade — the practical match-day pick.', 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=80', 'Bouskoura', 33.3935, -7.6188,
-        3, 480, NULL, NULL, NULL, 4.1, 54,
-        0.9, 23.2, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'restaurant', 'Dar Dada', 'Home-style Moroccan tagines and couscous in a restored medina house.', 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=1600&q=80', 'Old Medina', 33.5985, -7.612,
-        NULL, NULL, 'Moroccan', 140, NULL, 4.6, 210,
-        23.3, 0.7, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'restaurant', 'Le Corniche Grill', 'Seafood grills on the Atlantic promenade — book ahead on match days.', 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=80', 'Corniche Ain Diab', 33.5928, -7.637,
-        NULL, NULL, 'Seafood', 220, NULL, 4.4, 167,
-        22.8, 2.0, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'restaurant', 'Stadium Street Burgers', 'Fast, filling and open late — the classic pre-match quick stop.', 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1600&q=80', 'Route de Bouskoura', 33.4002, -7.6073,
-        NULL, NULL, 'Fast Food', 60, NULL, 4, 88,
-        1.3, 22.4, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'attraction', 'Hassan II Mosque', 'The iconic oceanfront mosque with the tallest minaret in the world — guided visits daily.', 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1600&q=80', 'Boulevard Sidi Mohammed Ben Abdellah', 33.6083, -7.6325,
-        NULL, NULL, NULL, NULL, NULL, 4.8, 512,
-        24.5, 1.5, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'attraction', 'Old Medina Walk', 'A compact historic quarter of markets and Portuguese-era walls, best in the morning.', 'https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?auto=format&fit=crop&w=1600&q=80', 'Old Medina', 33.596, -7.6173,
-        NULL, NULL, NULL, NULL, NULL, 4.2, 187,
-        23.0, 0.7, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'fan_zone', 'Casablanca Official Fan Zone', 'Giant screens, food stalls and live music on match days — the city''s biggest fan gathering.', 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1600&q=80', 'Place Mohammed V', 33.5896, -7.603,
-        NULL, NULL, NULL, NULL, 1907164800000, 4.5, 64,
-        22.3, 2.0, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'casablanca'), 'station', 'Casa-Port Station', 'Main rail hub connecting Casablanca with Rabat, Tangier and the airport.', 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1600&q=80', 'Boulevard Houphouët-Boigny', 33.6018, -7.6187,
-        NULL, NULL, NULL, NULL, NULL, 4.3, 74,
-        23.7, NULL, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'rabat'), 'hotel', 'Riad Kasbah Rabat', 'Boutique riad inside the Udayas kasbah — quiet courtyards and mint tea on arrival.', 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1600&q=80', 'Kasbah des Oudaias', 34.0209, -6.8416,
-        4, 820, NULL, NULL, NULL, 4.6, 142,
-        8.0, 5.5, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'rabat'), 'hotel', 'Hay Riad Business Hotel', 'Modern rooms halfway between the stadium and the government quarter.', 'https://images.unsplash.com/photo-1590073242678-70ee3fc28e8e?auto=format&fit=crop&w=1600&q=80', 'Hay Riad', 33.9563, -6.8798,
-        4, 740, NULL, NULL, NULL, 4.3, 89,
-        0.0, 3.2, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'rabat'), 'restaurant', 'Table du Bou Regreg', 'Riverside dining with views over the kasbah — Moroccan classics done carefully.', 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80', 'Bab El Had', 34.0132, -6.8362,
-        NULL, NULL, 'Moroccan', 160, NULL, 4.5, 198,
-        7.5, 4.8, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'rabat'), 'restaurant', 'Agdal Vegetarian Kitchen', 'Seasonal vegetarian plates, fresh juices and great breakfasts.', 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1600&q=80', 'Agdal', 33.9716, -6.8498,
-        NULL, NULL, 'Vegetarian', 90, NULL, 4.4, 76,
-        3.2, 0.0, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'rabat'), 'attraction', 'Kasbah of the Udayas', 'Blue-and-white lanes above the ocean at the mouth of the Bou Regreg.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Rabat_Kasbah_Oudayas_%282%29.jpg/1280px-Rabat_Kasbah_Oudayas_%282%29.jpg', 'Rabat Medina', 34.0209, -6.8416,
-        NULL, NULL, NULL, NULL, NULL, 4.7, 341,
-        8.0, 5.5, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'rabat'), 'fan_zone', 'Rabat Fan Festival', 'Family-friendly fan zone between the stadium and the river, with concerts on weekends.', 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1600&q=80', 'Bouregreg riverfront', 34.0205, -6.838,
-        NULL, NULL, NULL, NULL, 1907251200000, 4.4, 58,
-        8.1, 5.5, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'rabat'), 'station', 'Rabat Agdal Station', 'Fast Al Boraq connections to Casablanca, Tangier and Marrakech.', 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1600&q=80', 'Av. Mohammed VI', 33.9716, -6.8498,
-        NULL, NULL, NULL, NULL, NULL, 4.4, 61,
-        3.2, NULL, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'marrakech'), 'hotel', 'Riad Atlas Marrakech', 'Traditional riad with a plunge pool, ten minutes'' walk from Jemaa el-Fnaa.', 'https://images.unsplash.com/photo-1597211833712-5e41faa202ea?auto=format&fit=crop&w=1600&q=80', 'Medina', 31.6295, -7.9811,
-        4, 760, NULL, NULL, NULL, 4.7, 221,
-        23.5, 3.8, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'marrakech'), 'hotel', 'Palmeraie Resort & Spa', 'Palm-grove resort with shuttle service toward the Grand Stade.', 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1600&q=80', 'Palmeraie', 31.6679, -7.9443,
-        5, 1480, NULL, NULL, NULL, 4.6, 154,
-        28.5, 8.5, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'marrakech'), 'restaurant', 'Nomad Souks', 'Modern Moroccan rooftop above the spice market — reserve for sunset.', 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80', 'Rahba Lakdima', 31.6295, -7.9845,
-        NULL, NULL, 'Moroccan', 180, NULL, 4.6, 302,
-        23.4, 3.5, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'marrakech'), 'restaurant', 'Café Clock Marrakech', 'Storytelling nights, camel burgers and strong coffee near the Kasbah.', 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1600&q=80', 'Kasbah', 31.6167, -7.988,
-        NULL, NULL, 'Coffee', 85, NULL, 4.5, 189,
-        22.0, 3.5, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'marrakech'), 'attraction', 'Jemaa el-Fnaa', 'The legendary main square — food carts, gnawa musicians and storytellers every evening.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Jamaa_El_Fna%2C_Marrakesh%2C_Morocco%2C_20250124_1804_7017.jpg/1280px-Jamaa_El_Fna%2C_Marrakesh%2C_Morocco%2C_20250124_1804_7017.jpg', 'Medina', 31.6258, -7.9891,
-        NULL, NULL, NULL, NULL, NULL, 4.8, 720,
-        23.0, 3.1, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'marrakech'), 'fan_zone', 'Marrakech Fan Park', 'Screens and street food under the Koutoubia minaret on every match night.', 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80', 'Place Jemaa el-Fnaa', 31.6258, -7.9891,
-        NULL, NULL, NULL, NULL, 1907251200000, 4.6, 92,
-        23.0, 3.1, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'marrakech'), 'station', 'Marrakech Train Station', 'Grand terminus with direct Al Boraq and Atlas lines.', 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1600&q=80', 'Av. Mohammed VI', 31.6295, -8.0216,
-        NULL, NULL, NULL, NULL, NULL, 4.5, 88,
-        23.1, NULL, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'tangier'), 'hotel', 'Continental Tangier', 'Historic harborfront hotel with terraces over the Strait of Gibraltar.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Hotel_Continental%2C_T%C3%A1nger%2C_Marruecos%2C_2015-12-11%2C_DD_25.JPG/1280px-Hotel_Continental%2C_T%C3%A1nger%2C_Marruecos%2C_2015-12-11%2C_DD_25.JPG', 'Port district', 35.7929, -5.8146,
-        4, 690, NULL, NULL, NULL, 4.4, 117,
-        12.0, 4.5, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'tangier'), 'hotel', 'Malabata Bay Rooms', 'Bright seaside rooms on the bay, a short ride from Ibn Batouta Stadium.', 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1600&q=80', 'Malabata', 35.7621, -5.7766,
-        3, 450, NULL, NULL, NULL, 4.2, 63,
-        13.5, 6.1, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'tangier'), 'restaurant', 'Fishmarket Grill Tangier', 'Pick your fish, they grill it — harbor tables and quick service.', 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=80', 'Port', 35.7894, -5.8132,
-        NULL, NULL, 'Seafood', 130, NULL, 4.5, 205,
-        11.8, 4.3, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'tangier'), 'restaurant', 'Café Hafa', 'Iconic 1921 terrace café stacked above the sea — mint tea and sunsets.', 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1600&q=80', 'Marshan', 35.7892, -5.8168,
-        NULL, NULL, 'Coffee', 25, NULL, 4.7, 415,
-        11.5, 4.1, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'tangier'), 'attraction', 'Kasbah Museum & Lanes', 'The old kasbah''s palace, viewpoint terraces and whitewashed alleys.', 'https://images.unsplash.com/photo-1489749798305-4fea3ae63d43?auto=format&fit=crop&w=1600&q=80', 'Kasbah', 35.7864, -5.8129,
-        NULL, NULL, NULL, NULL, NULL, 4.6, 266,
-        11.7, 4.1, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'tangier'), 'fan_zone', 'Tangier Waterfront Fan Zone', 'Screens along the marina promenade with ferry views between matches.', 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1600&q=80', 'Marina Bay', 35.7821, -5.8005,
-        NULL, NULL, NULL, NULL, 1907337600000, 4.3, 47,
-        12.4, 4.6, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'tangier'), 'station', 'Tanger Ville Station', 'Al Boraq terminus — under 2h30 from Casablanca at tournament speeds.', 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1600&q=80', 'Bd Mohammed VI', 35.7595, -5.8437,
-        NULL, NULL, NULL, NULL, NULL, 4.6, 79,
-        7.7, NULL, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'agadir'), 'hotel', 'Beachfront Agadir Resort', 'Sea-view pools and direct beach access on the ten-kilometer bay.', 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=1600&q=80', 'Secteur Balnéaire', 30.4123, -9.5982,
-        5, 1250, NULL, NULL, NULL, 4.5, 173,
-        6.7, 1.3, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'agadir'), 'hotel', 'Founty Garden Hotel', 'Mid-range gardens a tram stop from the stadium side of town.', 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1600&q=80', 'Founty', 30.3987, -9.5764,
-        4, 620, NULL, NULL, NULL, 4.2, 71,
-        4.1, 2.4, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'agadir'), 'restaurant', 'Anza Fish House', 'No-frills seafood institution north of the marina.', 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1600&q=80', 'Anza', 30.4424, -9.6142,
-        NULL, NULL, 'Seafood', 110, NULL, 4.4, 134,
-        10.1, 3.8, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'agadir'), 'restaurant', 'Sunset Shakshuka', 'All-day breakfast spot famous for its shakshuka and fresh orange juice.', 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=1600&q=80', 'Promenade', 30.4197, -9.6016,
-        NULL, NULL, 'Breakfast', 55, NULL, 4.6, 148,
-        7.5, 1.5, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'agadir'), 'attraction', 'Agadir Oufella Ruins', 'Hilltop fortress ruins with the best panorama over the bay — go before sunset.', 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1600&q=80', 'Agadir Oufella', 30.4245, -9.6103,
-        NULL, NULL, NULL, NULL, NULL, 4.5, 158,
-        8.5, 2.4, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'agadir'), 'fan_zone', 'Agadir Beach Fan Zone', 'Sand-between-your-toes match viewing right on the promenade.', 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1600&q=80', 'Plage d''Agadir', 30.4167, -9.5969,
-        NULL, NULL, NULL, NULL, 1907424000000, 4.5, 55,
-        6.9, 1.0, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'agadir'), 'station', 'Agadir Bus Hub', 'Regional CTM and intercity coaches to Essaouira, Marrakech and the south.', 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1600&q=80', 'Bd du 20 Août', 30.4182, -9.5865,
-        NULL, NULL, NULL, NULL, NULL, 4, 42,
-        6.3, NULL, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'fez'), 'hotel', 'Riad Fes el-Bali', 'Restored 18th-century riad deep in the medina, with a rooftop over the tanneries.', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Roof_of_a_Riad_in_the_madina_of_Fes_in_Morocco.jpg/1280px-Roof_of_a_Riad_in_the_madina_of_Fes_in_Morocco.jpg', 'Fes el-Bali', 34.0631, -4.9785,
-        4, 880, NULL, NULL, NULL, 4.8, 164,
-        10.6, 3.8, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'fez'), 'hotel', 'Ville Nouvelle Comfort Inn', 'Reliable modern rooms on the new-town side, easy taxi to the stadium.', 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=1600&q=80', 'Ville Nouvelle', 34.0331, -5.0003,
-        3, 410, NULL, NULL, NULL, 4, 49,
-        8.2, 0.6, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'fez'), 'restaurant', 'Dar Medina Fez', 'Family-run courtyard table serving the city''s best pastilla.', 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80', 'Fes el-Bali', 34.0612, -4.9849,
-        NULL, NULL, 'Traditional', 120, NULL, 4.7, 176,
-        10.5, 3.2, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'fez'), 'restaurant', 'Bab Boujloud Grill', 'Skewers and harira by the Blue Gate — perfect before an evening kickoff.', 'https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=1600&q=80', 'Bab Boujloud', 34.0645, -4.9762,
-        NULL, NULL, 'Fast Food', 65, NULL, 4.3, 97,
-        10.7, 4.0, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'fez'), 'attraction', 'Al-Attarine Madrasa', 'Zellige-tiled 14th-century Quranic school, the medina''s jewel box.', 'https://images.unsplash.com/photo-1597211833712-5e41faa202ea?auto=format&fit=crop&w=1600&q=80', 'Fes el-Bali', 34.0639, -4.9737,
-        NULL, NULL, NULL, NULL, NULL, 4.7, 243,
-        10.6, 4.1, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'fez'), 'fan_zone', 'Fez Medina Fan Zone', 'Screens at Bab Boujloud square with food carts from the medina.', 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80', 'Bab Boujloud', 34.0645, -4.9762,
-        NULL, NULL, NULL, NULL, 1907510400000, 4.4, 38,
-        10.7, 4.0, 0);
-INSERT INTO places (id, city_id, type, name, description, image, address, latitude, longitude,
-                    stars, price_per_night, cuisine, avg_meal_price, starts_at, rating, review_count,
-                    distance_to_stadium_km, distance_to_transit_km, creation_time)
-VALUES (gen_random_uuid()::text, (SELECT id FROM cities WHERE slug = 'fez'), 'station', 'Fez Train Station', 'Direct connections to Rabat and Tangier on the northern line.', 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1600&q=80', 'Av. Hassan II', 34.0372, -5.0046,
-        NULL, NULL, NULL, NULL, NULL, 4.2, 53,
-        8.8, NULL, 0);
+-- ------------------------------------------------------------ restaurants --
+-- 5 per city (30); cuisine and price_level varied for filter testing.
+INSERT INTO restaurants (id, city_id, name, description, image_url, latitude, longitude, cuisine, price_level, rating_avg, distance_km, created_at, updated_at) VALUES
+-- Casablanca (01)
+('00000000-0000-4000-8000-410001000000', '00000000-0000-4000-8000-101000100000', 'Dar Dada', 'Home-style Moroccan tagines.', NULL, 33.589100, -7.603100, 'Moroccan', 'MID', 4.50, 2.30, now(), now()),
+('00000000-0000-4000-8000-410002000000', '00000000-0000-4000-8000-101000100000', 'Le Cabestan', 'Seafood terrace over the Atlantic.', NULL, 33.573300, -7.618500, 'Seafood', 'PREMIUM', 4.60, 1.20, now(), now()),
+('00000000-0000-4000-8000-410003000000', '00000000-0000-4000-8000-101000100000', 'Snack Rachidi', 'Legendary cheap sandwich spot.', NULL, 33.576100, -7.584200, 'Moroccan', 'BUDGET', 4.10, 0.80, now(), now()),
+('00000000-0000-4000-8000-410004000000', '00000000-0000-4000-8000-101000100000', 'Al Mounia', 'Classic art-deco Moroccan dining.', NULL, 33.559400, -7.581100, 'Moroccan', 'PREMIUM', 4.40, 1.70, now(), now()),
+('00000000-0000-4000-8000-410005000000', '00000000-0000-4000-8000-101000100000', 'La Bavaroise', 'French bistro in the centre.', NULL, 33.595700, -7.632900, 'French', 'MID', 4.00, 2.90, now(), now()),
+-- Rabat (02)
+('00000000-0000-4000-8000-420001000000', '00000000-0000-4000-8000-102000100000', 'Dar Zaki', 'Trusted tagine house near the medina.', NULL, 34.028100, -6.838300, 'Moroccan', 'MID', 4.40, 1.90, now(), now()),
+('00000000-0000-4000-8000-420002000000', '00000000-0000-4000-8000-102000100000', 'Le Petit Comptoir', 'Small French plates and wine-free pairings.', NULL, 34.015500, -6.849100, 'French', 'PREMIUM', 4.50, 2.60, now(), now()),
+('00000000-0000-4000-8000-420003000000', '00000000-0000-4000-8000-102000100000', 'Snack Al Baraka', 'Quick brochettes for match-day budgets.', NULL, 34.025000, -6.835600, 'Moroccan', 'BUDGET', 3.90, 0.90, now(), now()),
+('00000000-0000-4000-8000-420004000000', '00000000-0000-4000-8000-102000100000', 'Yamal Al Sham', 'Syrian mezze and grills.', NULL, 34.006700, -6.842500, 'Syrian', 'MID', 4.30, 2.10, now(), now()),
+('00000000-0000-4000-8000-420005000000', '00000000-0000-4000-8000-102000100000', 'Dinar Burger', 'Late-night burgers after the match.', NULL, 34.033000, -6.861400, 'Burgers', 'BUDGET', 3.80, 3.40, now(), now()),
+-- Marrakech (03)
+('00000000-0000-4000-8000-430001000000', '00000000-0000-4000-8000-103000100000', 'Dar Yacout', 'Palace-scale Moroccan feasts.', NULL, 31.627300, -7.988400, 'Moroccan', 'PREMIUM', 4.70, 1.80, now(), now()),
+('00000000-0000-4000-8000-430002000000', '00000000-0000-4000-8000-103000100000', 'Cafe Clock', 'Camel burgers and Gnawa music.', NULL, 31.629100, -7.984400, 'Moroccan', 'MID', 4.30, 1.10, now(), now()),
+('00000000-0000-4000-8000-430003000000', '00000000-0000-4000-8000-103000100000', 'Snack Zitoun', 'Street stall quality, market prices.', NULL, 31.631700, -7.978900, 'Moroccan', 'BUDGET', 3.90, 0.60, now(), now()),
+('00000000-0000-4000-8000-430004000000', '00000000-0000-4000-8000-103000100000', 'Le Tanjia', 'Rooftop dining above the square.', NULL, 31.625200, -7.992100, 'Moroccan', 'PREMIUM', 4.20, 1.50, now(), now()),
+('00000000-0000-4000-8000-430005000000', '00000000-0000-4000-8000-103000100000', 'Mamma Roma', 'Wood-fired pizza away from the crowds.', NULL, 31.618600, -7.980300, 'Italian', 'MID', 4.00, 2.40, now(), now()),
+-- Fes (04)
+('00000000-0000-4000-8000-440001000000', '00000000-0000-4000-8000-104000100000', 'Dar Roumana', 'Rooftop dinners over the tanneries.', NULL, 34.036400, -5.001800, 'Moroccan', 'PREMIUM', 4.60, 0.80, now(), now()),
+('00000000-0000-4000-8000-440002000000', '00000000-0000-4000-8000-104000100000', 'Cafe Nur', 'Modern cafe with medina views.', NULL, 34.032700, -4.997500, 'Moroccan', 'MID', 4.20, 1.00, now(), now()),
+('00000000-0000-4000-8000-440003000000', '00000000-0000-4000-8000-104000100000', 'Snack Batha', 'Fill up near Place Batha for pocket change.', NULL, 34.039100, -4.995300, 'Moroccan', 'BUDGET', 3.80, 0.70, now(), now()),
+('00000000-0000-4000-8000-440004000000', '00000000-0000-4000-8000-104000100000', 'Ruined Garden', 'Garden tables, slow-cooked classics.', NULL, 34.030200, -5.007200, 'Moroccan', 'MID', 4.50, 1.30, now(), now()),
+('00000000-0000-4000-8000-440005000000', '00000000-0000-4000-8000-104000100000', 'Villa Merveille', 'Italian comfort food in the new town.', NULL, 34.024600, -4.999100, 'Italian', 'MID', 4.10, 2.60, now(), now()),
+-- Tangier (05)
+('00000000-0000-4000-8000-450001000000', '00000000-0000-4000-8000-105000100000', 'Le Saveur du Poisson', 'Tiny fish counter, big reputation.', NULL, 35.776100, -5.815000, 'Seafood', 'PREMIUM', 4.60, 1.90, now(), now()),
+('00000000-0000-4000-8000-450002000000', '00000000-0000-4000-8000-105000100000', 'Casa Garcia', 'Spanish tapas by the beach.', NULL, 35.756700, -5.847300, 'Spanish', 'MID', 4.20, 2.40, now(), now()),
+('00000000-0000-4000-8000-450003000000', '00000000-0000-4000-8000-105000100000', 'Snack Port', 'Harbour-side fried sardines.', NULL, 35.765200, -5.825900, 'Seafood', 'BUDGET', 3.80, 1.10, now(), now()),
+('00000000-0000-4000-8000-450004000000', '00000000-0000-4000-8000-105000100000', 'Dar Naji', 'Neighbourhood Moroccan favourite.', NULL, 35.752900, -5.829400, 'Moroccan', 'MID', 4.40, 2.80, now(), now()),
+('00000000-0000-4000-8000-450005000000', '00000000-0000-4000-8000-105000100000', 'El Tangerino', 'Paella nights with strait views.', NULL, 35.742400, -5.837100, 'Spanish', 'PREMIUM', 4.30, 3.50, now(), now()),
+-- Agadir (06)
+('00000000-0000-4000-8000-460001000000', '00000000-0000-4000-8000-106000100000', 'Le Dome', 'Grilled catch of the day.', NULL, 30.420300, -9.595100, 'Seafood', 'PREMIUM', 4.50, 2.60, now(), now()),
+('00000000-0000-4000-8000-460002000000', '00000000-0000-4000-8000-106000100000', 'La Cuillere a Pot', 'Slow-cooked Moroccan stews.', NULL, 30.426700, -9.601300, 'Moroccan', 'MID', 4.20, 1.90, now(), now()),
+('00000000-0000-4000-8000-460003000000', '00000000-0000-4000-8000-106000100000', 'Snack Talborjt', 'Old-town lunches for a few dirhams.', NULL, 30.419400, -9.588700, 'Moroccan', 'BUDGET', 3.90, 1.30, now(), now()),
+('00000000-0000-4000-8000-460004000000', '00000000-0000-4000-8000-106000100000', 'Le Yacht Club', 'Marina dinners after the match.', NULL, 30.431900, -9.592500, 'Seafood', 'PREMIUM', 4.30, 3.80, now(), now()),
+('00000000-0000-4000-8000-460005000000', '00000000-0000-4000-8000-106000100000', 'Burger Bay', 'Post-match burgers on the promenade.', NULL, 30.414700, -9.603700, 'Burgers', 'BUDGET', 3.70, 4.20, now(), now())
+ON CONFLICT (id) DO NOTHING;
 
--- -----------------------------------------------------------------------------
--- Community channels (city channels plus the global channels)
--- -----------------------------------------------------------------------------
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'casablanca-general', '#general', 'Say hello, find travel buddies, and ask anything about visiting.', 'city', 'general', (SELECT id FROM cities WHERE slug = 'casablanca'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'casablanca-hotels', '#hotels', 'Where is everyone staying? Share tips and warnings.', 'city', 'hotels', (SELECT id FROM cities WHERE slug = 'casablanca'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'casablanca-restaurants', '#restaurants', 'Best tables, quick bites and what''s open late.', 'city', 'restaurants', (SELECT id FROM cities WHERE slug = 'casablanca'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'casablanca-transport', '#transport', 'Getting to the stadium, trams, trains, taxis and match-day routes.', 'city', 'transport', (SELECT id FROM cities WHERE slug = 'casablanca'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'casablanca-matchday', '#matchday', 'Kick-off threads, predictions and live match chatter.', 'city', 'matchday', (SELECT id FROM cities WHERE slug = 'casablanca'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'casablanca-fan-zone', '#fan-zone', 'Fan zone meetups, events and after-match plans.', 'city', 'fan-zone', (SELECT id FROM cities WHERE slug = 'casablanca'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'rabat-general', '#general', 'Say hello, find travel buddies, and ask anything about visiting.', 'city', 'general', (SELECT id FROM cities WHERE slug = 'rabat'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'rabat-hotels', '#hotels', 'Where is everyone staying? Share tips and warnings.', 'city', 'hotels', (SELECT id FROM cities WHERE slug = 'rabat'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'rabat-restaurants', '#restaurants', 'Best tables, quick bites and what''s open late.', 'city', 'restaurants', (SELECT id FROM cities WHERE slug = 'rabat'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'rabat-transport', '#transport', 'Getting to the stadium, trams, trains, taxis and match-day routes.', 'city', 'transport', (SELECT id FROM cities WHERE slug = 'rabat'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'rabat-matchday', '#matchday', 'Kick-off threads, predictions and live match chatter.', 'city', 'matchday', (SELECT id FROM cities WHERE slug = 'rabat'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'rabat-fan-zone', '#fan-zone', 'Fan zone meetups, events and after-match plans.', 'city', 'fan-zone', (SELECT id FROM cities WHERE slug = 'rabat'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'marrakech-general', '#general', 'Say hello, find travel buddies, and ask anything about visiting.', 'city', 'general', (SELECT id FROM cities WHERE slug = 'marrakech'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'marrakech-hotels', '#hotels', 'Where is everyone staying? Share tips and warnings.', 'city', 'hotels', (SELECT id FROM cities WHERE slug = 'marrakech'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'marrakech-restaurants', '#restaurants', 'Best tables, quick bites and what''s open late.', 'city', 'restaurants', (SELECT id FROM cities WHERE slug = 'marrakech'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'marrakech-transport', '#transport', 'Getting to the stadium, trams, trains, taxis and match-day routes.', 'city', 'transport', (SELECT id FROM cities WHERE slug = 'marrakech'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'marrakech-matchday', '#matchday', 'Kick-off threads, predictions and live match chatter.', 'city', 'matchday', (SELECT id FROM cities WHERE slug = 'marrakech'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'marrakech-fan-zone', '#fan-zone', 'Fan zone meetups, events and after-match plans.', 'city', 'fan-zone', (SELECT id FROM cities WHERE slug = 'marrakech'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'tangier-general', '#general', 'Say hello, find travel buddies, and ask anything about visiting.', 'city', 'general', (SELECT id FROM cities WHERE slug = 'tangier'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'tangier-hotels', '#hotels', 'Where is everyone staying? Share tips and warnings.', 'city', 'hotels', (SELECT id FROM cities WHERE slug = 'tangier'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'tangier-restaurants', '#restaurants', 'Best tables, quick bites and what''s open late.', 'city', 'restaurants', (SELECT id FROM cities WHERE slug = 'tangier'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'tangier-transport', '#transport', 'Getting to the stadium, trams, trains, taxis and match-day routes.', 'city', 'transport', (SELECT id FROM cities WHERE slug = 'tangier'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'tangier-matchday', '#matchday', 'Kick-off threads, predictions and live match chatter.', 'city', 'matchday', (SELECT id FROM cities WHERE slug = 'tangier'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'tangier-fan-zone', '#fan-zone', 'Fan zone meetups, events and after-match plans.', 'city', 'fan-zone', (SELECT id FROM cities WHERE slug = 'tangier'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'agadir-general', '#general', 'Say hello, find travel buddies, and ask anything about visiting.', 'city', 'general', (SELECT id FROM cities WHERE slug = 'agadir'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'agadir-hotels', '#hotels', 'Where is everyone staying? Share tips and warnings.', 'city', 'hotels', (SELECT id FROM cities WHERE slug = 'agadir'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'agadir-restaurants', '#restaurants', 'Best tables, quick bites and what''s open late.', 'city', 'restaurants', (SELECT id FROM cities WHERE slug = 'agadir'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'agadir-transport', '#transport', 'Getting to the stadium, trams, trains, taxis and match-day routes.', 'city', 'transport', (SELECT id FROM cities WHERE slug = 'agadir'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'agadir-matchday', '#matchday', 'Kick-off threads, predictions and live match chatter.', 'city', 'matchday', (SELECT id FROM cities WHERE slug = 'agadir'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'agadir-fan-zone', '#fan-zone', 'Fan zone meetups, events and after-match plans.', 'city', 'fan-zone', (SELECT id FROM cities WHERE slug = 'agadir'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'fez-general', '#general', 'Say hello, find travel buddies, and ask anything about visiting.', 'city', 'general', (SELECT id FROM cities WHERE slug = 'fez'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'fez-hotels', '#hotels', 'Where is everyone staying? Share tips and warnings.', 'city', 'hotels', (SELECT id FROM cities WHERE slug = 'fez'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'fez-restaurants', '#restaurants', 'Best tables, quick bites and what''s open late.', 'city', 'restaurants', (SELECT id FROM cities WHERE slug = 'fez'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'fez-transport', '#transport', 'Getting to the stadium, trams, trains, taxis and match-day routes.', 'city', 'transport', (SELECT id FROM cities WHERE slug = 'fez'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'fez-matchday', '#matchday', 'Kick-off threads, predictions and live match chatter.', 'city', 'matchday', (SELECT id FROM cities WHERE slug = 'fez'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'fez-fan-zone', '#fan-zone', 'Fan zone meetups, events and after-match plans.', 'city', 'fan-zone', (SELECT id FROM cities WHERE slug = 'fez'), NULL, 0, 0);
-INSERT INTO channels (id, slug, name, description, kind, topic, city_id, match_id, member_count, creation_time)
-VALUES (gen_random_uuid()::text, 'global-lounge', '#world-cup-lounge', 'The all-Morocco lounge — travel between cities, ticket talk and everything tournament-wide.', 'global', 'general', NULL, NULL, 0, 0);
+-- -------------------------------------------------------------- transport --
+-- 3 per city (18); all 5 modes used, WALK price = 0.
+INSERT INTO transport (id, city_id, name, description, image_url, latitude, longitude, mode, line_name, from_area, to_area, price, duration_min, created_at, updated_at) VALUES
+('00000000-0000-4000-8000-510001000000', '00000000-0000-4000-8000-101000100000', 'Casablanca Tramway T1', 'Direct tram spine to the stadium.', NULL, 33.573900, -7.590500, 'TRAM', 'T1', 'City Centre', 'Grand Stade', 25.00, 18, now(), now()),
+('00000000-0000-4000-8000-510002000000', '00000000-0000-4000-8000-101000100000', 'Bus 900 Stadium Express', 'Limited-stop airport-side express.', NULL, 33.570200, -7.596400, 'BUS', '900', 'Anfa', 'Grand Stade', 20.00, 25, now(), now()),
+('00000000-0000-4000-8000-510003000000', '00000000-0000-4000-8000-101000100000', 'Petit taxi Casablanca', 'Metered red taxis, ask for the meter.', NULL, 33.575700, -7.587100, 'TAXI', NULL, 'Anywhere in city', 'Stadium area', 90.00, 20, now(), now()),
+('00000000-0000-4000-8000-520001000000', '00000000-0000-4000-8000-102000100000', 'Rabat-Sale Tramway T2', 'Trams across the river to the venue side.', NULL, 34.020400, -6.839700, 'TRAM', 'T2', 'Medina', 'Stadium loop', 25.00, 15, now(), now()),
+('00000000-0000-4000-8000-520002000000', '00000000-0000-4000-8000-102000100000', 'Bus 58 Agdal', 'Local bus through Agdal and Hay Riad.', NULL, 34.014600, -6.848200, 'BUS', '58', 'Agdal', 'Prince Moulay Abdellah', 20.00, 22, now(), now()),
+('00000000-0000-4000-8000-520003000000', '00000000-0000-4000-8000-102000100000', 'Petit taxi Rabat', 'Small blue taxis, short hops.', NULL, 34.023900, -6.836800, 'TAXI', NULL, 'Anywhere in city', 'Stadium area', 70.00, 15, now(), now()),
+('00000000-0000-4000-8000-530001000000', '00000000-0000-4000-8000-103000100000', 'Bus L8 Stadium', 'Night-frequency bus on match days.', NULL, 31.632200, -7.983500, 'BUS', 'L8', 'Jemaa el-Fnaa', 'Grand Stade', 20.00, 28, now(), now()),
+('00000000-0000-4000-8000-530002000000', '00000000-0000-4000-8000-103000100000', 'Petit taxi Marrakech', 'Beige taxis, agree the fare first.', NULL, 31.626800, -7.992000, 'TAXI', NULL, 'Medina gates', 'Grand Stade', 60.00, 18, now(), now()),
+('00000000-0000-4000-8000-530003000000', '00000000-0000-4000-8000-103000100000', 'Medina walking route', 'Walk to the shuttle hub, then ride.', NULL, 31.630100, -7.986200, 'WALK', NULL, 'Jemaa el-Fnaa', 'Stadium shuttle hub', 0.00, 45, now(), now()),
+('00000000-0000-4000-8000-540001000000', '00000000-0000-4000-8000-104000100000', 'Bus 15 Ville Nouvelle', 'Connects the new town to the stadium road.', NULL, 34.030900, -4.994000, 'BUS', '15', 'Ville Nouvelle', 'Stade de Fes', 20.00, 30, now(), now()),
+('00000000-0000-4000-8000-540002000000', '00000000-0000-4000-8000-104000100000', 'Petit taxi Fes', 'Red taxis, cheap short rides.', NULL, 34.036800, -5.000900, 'TAXI', NULL, 'Bab Boujloud', 'Stade de Fes', 55.00, 20, now(), now()),
+('00000000-0000-4000-8000-540003000000', '00000000-0000-4000-8000-104000100000', 'Medina walking route', 'Through the blue gate to the shuttle hub.', NULL, 34.035200, -5.004200, 'WALK', NULL, 'Bab Boujloud', 'Stadium shuttle hub', 0.00, 40, now(), now()),
+('00000000-0000-4000-8000-550001000000', '00000000-0000-4000-8000-105000100000', 'Al Boraq shuttle link', 'High-speed station to stadium shuttle.', NULL, 35.760800, -5.834200, 'TRAIN', 'Al Boraq', 'Tanger Ville', 'Grand Stade area', 80.00, 35, now(), now()),
+('00000000-0000-4000-8000-550002000000', '00000000-0000-4000-8000-105000100000', 'Bus 24 Corniche', 'Coastal route past the fan zone.', NULL, 35.764900, -5.827500, 'BUS', '24', 'Malabata', 'Ibn Battuta Stadium', 20.00, 26, now(), now()),
+('00000000-0000-4000-8000-550003000000', '00000000-0000-4000-8000-105000100000', 'Petit taxi Tanger', 'Blue taxis around the bay.', NULL, 35.758300, -5.831100, 'TAXI', NULL, 'Kasbah', 'Stadium area', 65.00, 18, now(), now()),
+('00000000-0000-4000-8000-560001000000', '00000000-0000-4000-8000-106000100000', 'Bus 12 Bay Line', 'Runs the full bay to the stadium turnstiles.', NULL, 30.422700, -9.596900, 'BUS', '12', 'Marina', 'Grand Stade d''Agadir', 20.00, 24, now(), now()),
+('00000000-0000-4000-8000-560002000000', '00000000-0000-4000-8000-106000100000', 'Grand taxi Agadir', 'Shared big taxis, fixed routes.', NULL, 30.418500, -9.593800, 'TAXI', NULL, 'Talborjt', 'Grand Stade area', 80.00, 25, now(), now()),
+('00000000-0000-4000-8000-560003000000', '00000000-0000-4000-8000-106000100000', 'Beachfront promenade walk', 'Flat stroll from the marina to the fan zone.', NULL, 30.424800, -9.599100, 'WALK', NULL, 'Marina', 'Bay Fan Zone', 0.00, 50, now(), now())
+ON CONFLICT (id) DO NOTHING;
 
--- -----------------------------------------------------------------------------
--- Onboarding quiz
--- -----------------------------------------------------------------------------
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 0, 'Morocco', 'Morocco''s unforgettable 2022 run ended in which round?', '["Round of 16", "Quarter-finals", "Semi-finals", "The final"]', 2, 'Morocco became the first African — and the first Arab — nation to reach a World Cup semi-final.', NULL, 0);
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 1, 'Match results', 'Morocco beat Spain in the 2022 Round of 16. What was the final score?', '["Morocco 1–0", "Morocco 2–1", "0–0 — Morocco won on penalties", "1–1 — Morocco won on penalties"]', 2, 'Bono saved from Soler and Sarabia to seal a 3–0 shoot-out after a goalless 120 minutes.', NULL, 0);
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 2, 'Match results', 'Portugal vs Spain at the 2018 World Cup finished 3–3. Who scored a hat-trick?', '["Cristiano Ronaldo", "Diego Costa", "Isco", "Andrés Iniesta"]', 0, 'Ronaldo''s late free-kick rescued a point in one of the great group-stage games.', NULL, 0);
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 3, 'Match results', 'A scoreline reads 2–1. What does that tell you?', '["It finished level", "One team scored two, the other one", "Both teams scored two", "It went to penalties"]', 1, 'First number is the home team''s goals, second is the away team''s — so 2–1 is a win by one goal.', NULL, 0);
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 4, 'Host cities', 'Casablanca''s planned Grand Stade is designed to hold roughly how many fans?', '["45,000", "68,000", "93,000", "120,000"]', 2, 'At around 93,000 seats it is set to be the biggest stadium in Morocco and the centrepiece venue.', NULL, 0);
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 5, 'Host cities', 'Which host city is home to Fes el-Bali, the world''s largest car-free urban area?', '["Rabat", "Fez", "Tangier", "Agadir"]', 1, 'Fes el-Bali is a maze of thousands of lanes that no car can enter — donkeys still do the deliveries.', NULL, 0);
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 6, 'Host cities', 'Jemaa el-Fnaa fills with food stalls and storytellers every evening. Which city?', '["Casablanca", "Marrakech", "Fez", "Tangier"]', 1, 'UNESCO protects the square as intangible cultural heritage — the performance is the place itself.', NULL, 0);
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 7, 'Host cities', 'Tangier sits where which two bodies of water meet?', '["Mediterranean and Atlantic", "Atlantic and Indian Ocean", "Mediterranean and Red Sea", "Red Sea and Atlantic"]', 0, 'On a clear day you can see Spain across the Strait of Gibraltar from the Café Hafa terrace.', NULL, 0);
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 8, 'Morocco', 'In 1986 Morocco became the first African team to do what?', '["Win a World Cup match", "Reach the knockout rounds", "Beat Brazil", "Host the tournament"]', 1, 'They topped a group ahead of England, Poland and Portugal, then lost narrowly to West Germany.', NULL, 0);
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 9, 'Morocco', 'What is Morocco''s national team nicknamed?', '["The Atlas Lions", "The Desert Eagles", "The Berber Stars", "The Red Falcons"]', 0, 'The Atlas Lions — after the mountains that run across the country.', NULL, 0);
-INSERT INTO quiz_questions (id, order_index, category, prompt, options, correct_index, fact, context, creation_time)
-VALUES (gen_random_uuid()::text, 10, 'Morocco', 'How many Moroccan cities are lined up to host World Cup 2030 matches?', '["Four", "Five", "Six", "Eight"]', 2, 'Agadir, Casablanca, Fez, Marrakech, Rabat and Tangier — all six are in this guide.', NULL, 0);
-
--- Sanity: the demo dataset is only meaningful if all six host cities seeded.
-DO $$
-BEGIN
-    IF (SELECT count(*) FROM cities) = 0 THEN
-        RAISE EXCEPTION 'V3 seed did not insert any cities';
-    END IF;
-END $$;
+-- ----------------------------------------------------------------- places --
+-- 4 per city (24); all 4 types used, FAN_ZONE in every city.
+INSERT INTO places (id, city_id, name, description, image_url, latitude, longitude, type, created_at, updated_at) VALUES
+-- Casablanca (01)
+('00000000-0000-4000-8000-610001000000', '00000000-0000-4000-8000-101000100000', 'Hassan II Mosque', 'Ocean-top mosque with the tallest minaret in the world.', NULL, 33.608300, -7.632500, 'ATTRACTION', now(), now()),
+('00000000-0000-4000-8000-610002000000', '00000000-0000-4000-8000-101000100000', 'Anfa Fan Zone', 'Official screens, food trucks, live music.', NULL, 33.577800, -7.592100, 'FAN_ZONE', now(), now()),
+('00000000-0000-4000-8000-610003000000', '00000000-0000-4000-8000-101000100000', 'Corniche Opening Ceremony', 'Beachfront show kicking off the tournament.', NULL, 33.595000, -7.619700, 'EVENT', now(), now()),
+('00000000-0000-4000-8000-610004000000', '00000000-0000-4000-8000-101000100000', 'Casa Voyageurs Station', 'Main rail hub with airport link.', NULL, 33.579200, -7.598900, 'STATION', now(), now()),
+-- Rabat (02)
+('00000000-0000-4000-8000-620001000000', '00000000-0000-4000-8000-102000100000', 'Hassan Tower', 'Unfinished 12th-century minaret landmark.', NULL, 34.020700, -6.840800, 'ATTRACTION', now(), now()),
+('00000000-0000-4000-8000-620002000000', '00000000-0000-4000-8000-102000100000', 'Mechouar Fan Zone', 'Capital fan zone beside the stadium esplanade.', NULL, 34.024100, -6.836900, 'FAN_ZONE', now(), now()),
+('00000000-0000-4000-8000-620003000000', '00000000-0000-4000-8000-102000100000', 'Kasbah Sound & Light Show', 'Nightly illuminated history on the Udayas walls.', NULL, 34.031100, -6.842000, 'EVENT', now(), now()),
+('00000000-0000-4000-8000-620004000000', '00000000-0000-4000-8000-102000100000', 'Rabat Agdal Station', 'Commuter and intercity rail stop.', NULL, 34.009800, -6.844700, 'STATION', now(), now()),
+-- Marrakech (03)
+('00000000-0000-4000-8000-630001000000', '00000000-0000-4000-8000-103000100000', 'Jemaa el-Fnaa', 'The famous square — storytellers, drums, food.', NULL, 31.625800, -7.989100, 'ATTRACTION', now(), now()),
+('00000000-0000-4000-8000-630002000000', '00000000-0000-4000-8000-103000100000', 'Jardin Majorelle', 'Cobalt-blue gardens and Berber museum.', NULL, 31.641700, -8.003100, 'ATTRACTION', now(), now()),
+('00000000-0000-4000-8000-630003000000', '00000000-0000-4000-8000-103000100000', 'Marrakech Fan Park', 'Palm-shaded fan park with big screens.', NULL, 31.634100, -7.982500, 'FAN_ZONE', now(), now()),
+('00000000-0000-4000-8000-630004000000', '00000000-0000-4000-8000-103000100000', 'Marrakech Railway Station', 'Rail link to Casablanca and the coast.', NULL, 31.630300, -8.010100, 'STATION', now(), now()),
+-- Fes (04)
+('00000000-0000-4000-8000-640001000000', '00000000-0000-4000-8000-104000100000', 'Chouara Tannery', 'Centuries-old leather dyeing pits.', NULL, 34.038500, -4.985400, 'ATTRACTION', now(), now()),
+('00000000-0000-4000-8000-640002000000', '00000000-0000-4000-8000-104000100000', 'Bou Inania Madrasa', 'Marinid masterpiece on the medina main street.', NULL, 34.037900, -5.000600, 'ATTRACTION', now(), now()),
+('00000000-0000-4000-8000-640003000000', '00000000-0000-4000-8000-104000100000', 'Bab Boujloud Fan Zone', 'Blue-gate fan zone with medina views.', NULL, 34.036200, -5.002700, 'FAN_ZONE', now(), now()),
+('00000000-0000-4000-8000-640004000000', '00000000-0000-4000-8000-104000100000', 'Fes Railway Station', 'Rail gateway on the new-town side.', NULL, 34.023300, -4.985900, 'STATION', now(), now()),
+-- Tangier (05)
+('00000000-0000-4000-8000-650001000000', '00000000-0000-4000-8000-105000100000', 'Kasbah Museum', 'Old palace telling Tangier''s stories.', NULL, 35.724600, -5.817100, 'ATTRACTION', now(), now()),
+('00000000-0000-4000-8000-650002000000', '00000000-0000-4000-8000-105000100000', 'Malabata Fan Zone', 'Sea-breeze fan zone at the marina.', NULL, 35.758200, -5.804900, 'FAN_ZONE', now(), now()),
+('00000000-0000-4000-8000-650003000000', '00000000-0000-4000-8000-105000100000', 'Strait Jazz Nights', 'Open-air concerts between matches.', NULL, 35.779400, -5.811300, 'EVENT', now(), now()),
+('00000000-0000-4000-8000-650004000000', '00000000-0000-4000-8000-105000100000', 'Tanger Ville Station', 'Al Boraq high-speed rail terminal.', NULL, 35.760100, -5.833700, 'STATION', now(), now()),
+-- Agadir (06)
+('00000000-0000-4000-8000-660001000000', '00000000-0000-4000-8000-106000100000', 'Agadir Oufella Kasbah', 'Hilltop ruins with a full-bay panorama.', NULL, 30.419700, -9.599800, 'ATTRACTION', now(), now()),
+('00000000-0000-4000-8000-660002000000', '00000000-0000-4000-8000-106000100000', 'Bay Fan Zone', 'Beach fan zone steps from the promenade.', NULL, 30.424200, -9.596900, 'FAN_ZONE', now(), now()),
+('00000000-0000-4000-8000-660003000000', '00000000-0000-4000-8000-106000100000', 'Beach Volley Showdown', 'Free-to-watch tournament on the sand.', NULL, 30.415800, -9.593500, 'EVENT', now(), now()),
+('00000000-0000-4000-8000-660004000000', '00000000-0000-4000-8000-106000100000', 'Agadir Bus Hub', 'Regional and stadium-shuttle terminus.', NULL, 30.412900, -9.594200, 'STATION', now(), now())
+ON CONFLICT (id) DO NOTHING;

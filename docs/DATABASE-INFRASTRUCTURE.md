@@ -56,7 +56,7 @@ cd atlas-api
 ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
 
 # 3. (optional) Frontend
-cd ../atlas-web && npm install && npm start
+cd ../frontend && npm install && npm start
 ```
 
 The backend listens on `http://localhost:8080`. Flyway output appears in the startup log.
@@ -181,8 +181,8 @@ docker exec -it atlas-db psql -U atlas -d atlas
 #   \q               quit
 ```
 
-Expected (from `V3`): `roles=2`, `cities=6`, `matches=12`, `hotels=8`,
-`restaurants=7`, `transport=7`, `places=10`.
+Expected (from `V3`): `roles=2`, `cities=6`, `matches=12`, `hotels=30`,
+`restaurants=30`, `transport=18`, `places=24`.
 
 Tables that must exist: `users`, `roles`, `user_roles`, `cities`, `matches`, `hotels`,
 `restaurants`, `transport`, `places` (+ `flyway_schema_history`).
@@ -269,8 +269,8 @@ Run through this to confirm the infrastructure is healthy.
 - [ ] `\dt` lists `users`, `roles`, `user_roles`, `cities`, `matches`, `hotels`,
       `restaurants`, `transport`, `places`.
 - [ ] Foreign keys and CHECK constraints are present (§6 queries return rows).
-- [ ] Seed data matches expectations: roles 2, cities 6, matches 12, hotels 8,
-      restaurants 7, transport 7, places 10.
+- [ ] Seed data matches expectations: roles 2, cities 6, matches 12, hotels 30,
+      restaurants 30, transport 18, places 24.
 - [ ] Restarting the backend prints `Schema "public" is up to date. No migration necessary.`
 - [ ] A clean `docker compose down -v && docker compose up -d db` + backend start recreates
       everything automatically.

@@ -8,7 +8,7 @@
 
 | Area | Paths |
 |---|---|
-| Core | `atlas-web/src/app/core/` — auth state, `authInterceptor`, guards, global services, layout |
+| Core | `frontend/src/app/core/` — auth state, `authInterceptor`, guards, global services, layout |
 | Routing | app routes, lazy-loaded `features/` shells |
 | Environments | `src/environments/`, `proxy.conf.json` |
 | Styles | global SCSS, design tokens, layout theme |

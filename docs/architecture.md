@@ -76,7 +76,7 @@ FilterChain (SecurityConfig)
   ↘ on any exception: GlobalExceptionHandler (shared) → standard error shape
 ```
 
-## Frontend structure (atlas-web)
+## Frontend structure (frontend)
 
 ```
 src/app/
