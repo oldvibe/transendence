@@ -150,22 +150,44 @@
   Phase 7 (`@DataJpaTest` T7.1).
 - ⚠️ M5 note for handoff: `distance_km` = straight-line to the city's PRIMARY stadium.
 
+### [x] T6.1–T6.3 — Restaurants, transport, places endpoints — **DONE**
+- **When:** 2026-09-26 · **Commits:** `5bb2204` (T6.1) · `a8d4f36` (T6.2) · `f801ca6` (T6.3) — one commit per module
+- **What was done** (hotels pattern reused end-to-end):
+  - T6.1 `restaurants/`: `RestaurantQuery` (minRating 0–5 validated; cuisine = case-insensitive
+    contains, blank → no filter), `PriceRangeParam` wrapper → unknown priceRange value = 400
+    VALIDATION_ERROR; `RestaurantSpecifications` (cityId/cuisine/priceRange/minRating, all
+    optional); service (unknown cityId → 404; detail 404); controller (`GET /api/v1/restaurants?…`,
+    `GET /api/v1/restaurants/{id}`); DTOs + mapper; aliased sort whitelist `rating_avg`,
+    `distance_km` (no `price` key — restaurants have no numeric price field, decided 2026-09-26).
+  - T6.2 `transport/`: list-only per frozen contract — `GET /api/v1/transport?cityId=&mode=`
+    (no page/size/sort params, no detail route); `ModeParam` wrapper → unknown mode = 400;
+    result sorted by city + name for a stable browsing order.
+  - T6.3 `places/`: `GET /api/v1/places?cityId=&type=` (unpaginated per contract) +
+    `GET /api/v1/places/{id}` detail; `TypeParam` wrapper → unknown type = 400; DTOs + mapper.
+- **Acceptance met:** `./mvnw compile` green after each module; every filter optional
+  (null = no predicate); 404s via shared handler; enum params never silently dropped;
+  DTOs over the wire, entities never.
+- ⚠️ Same caveats as Phase 5: E2E 200s need M1's V1 + SecurityConfig whitelist;
+  per-filter behavior tests land in Phase 7 (`@DataJpaTest` T7.1 / `@WebMvcTest` T7.2).
+
 ---
 
-## 📊 Status report — session 2026-09-25
+## 📊 Status report — session 2026-09-26
 
-- **Phases:** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅ · **Phase 5 ✅ (T5.1–T5.3)** · Phases 6–8: 0%
-- **Commits:** … → `a661364` (docs) → `1f43651` (T4.1–T4.3) → `00787d6` (docs) →
-  `6386533` (T5.1–T5.3) — one task = one commit, each verified
-- **Current task:** none open — Phase 5 closed; T6 next (restaurants, transport,
-  places — one commit per module)
-- **New since last session:** `WebPageables.ofAliased` (contract-key sort aliases);
-  shared stub handler now maps unparseable query params to 400 standard shape —
-  **both must survive the M1 kernel swap** (flagged in blockers)
+- **Phases:** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅ · Phase 5 ✅ · **Phase 6 ✅ (T6.1–T6.3)** · Phases 7–8: 0%
+- **Commits:** … → `6386533` (T5.1–T5.3) → `5bb2204` (T6.1) → `a8d4f36` (T6.2) →
+  `f801ca6` (T6.3) — one task = one commit, each compile-verified
+- **Current task:** none open — Phase 6 closed; T7 next (tests — gate: `./mvnw test` green)
+- **Contract decisions this session:** enum query params (`priceRange`, `mode`, `type`)
+  are bound as raw strings and validated in the query record → unknown values = 400
+  VALIDATION_ERROR (never Spring's default conversion error, never silently dropped);
+  transport & places lists are unpaginated per the frozen contract (no page/size/sort);
+  restaurants sort whitelist = `rating_avg`, `distance_km`
+- **Carry-over (must survive the M1 kernel swap):** `modules/pagination/WebPageables`
+  (+ `ofAliased`) and the stub `GlobalExceptionHandler` type-mismatch case now serve
+  hotels, restaurants, transport and places alike
 - **Pending verification (needs M1's V1):** fresh-DB Flyway boot + `ddl-auto: validate`;
   E2E 200s on new endpoints (401 until SecurityConfig whitelist lands)
-- **New since last session:** `modules/pagination/WebPageables` is M3-local — swap to
-  the canonical shared helper when the kernel lands (same package, mechanical swap)
 - **Send to M1 (coordination):** (1) confirm V1 column names match docs/database.md
   (City/Match entities map them); (2) `matches.stage` CHECK whitelist = MatchStage
   values (GROUP_STAGE, ROUND_OF_32, ROUND_OF_16, QUARTER_FINAL, SEMI_FINAL,
@@ -176,9 +198,7 @@
 
 ## ⬜ Todo (in order)
 
-### [ ] T5.1–T5.3 — Hotels + filters `feat(hotels): add hotel search with filters`
-### [ ] T6.1–T6.3 — Restaurants, transport, places (one commit per module) — **NEXT**
-### [ ] T7.1–T7.3 — Tests `test(catalog): …` — gate: `./mvnw test` green
+### [ ] T7.1–T7.3 — Tests `test(catalog): …` — gate: `./mvnw test` green — **NEXT**
 ### [ ] T8.1–T8.3 — Swagger annotations (needs springdoc from M1), handoff note, PR
 
 ---
