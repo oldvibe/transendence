@@ -1,77 +1,85 @@
--- ============================================================
+-- =============================================================================
 -- V1 — Core schema
--- users, roles, user_roles, cities, matches
--- ============================================================
+-- Accounts, roles, host cities and the match calendar.
+-- Flyway owns the schema; JPA only validates it (ddl-auto: validate), so every
+-- column here must match the mapping in modules/{cities,matches}/entity.
+--
+-- Conventions (docs/database.md): UUID PKs, snake_case plural tables, enums as
+-- TEXT + CHECK whitelist (never PostgreSQL enums), created_at/updated_at
+-- TIMESTAMPTZ on every table, an index on every FK column.
+-- =============================================================================
 
-CREATE TABLE users (
-    id                      VARCHAR(36) PRIMARY KEY,
-    name                    VARCHAR(80),
-    email                   VARCHAR(255),
-    password_hash           VARCHAR(255),
-    image                   VARCHAR(1024),
-    email_verification_time BIGINT,
-    is_anonymous            BOOLEAN NOT NULL DEFAULT FALSE,
-    origin_city_slug        VARCHAR(120),
-    favorite_teams          TEXT NOT NULL DEFAULT '[]',
-    interested_match_ids    TEXT NOT NULL DEFAULT '[]',
-    onboarded_at            BIGINT,
-    quiz_score              INTEGER,
-    quiz_total              INTEGER,
-    quiz_played_at          BIGINT,
-    creation_time           BIGINT NOT NULL
+-- ------------------------------------------------------------------- roles --
+create table roles (
+    id   uuid primary key default gen_random_uuid(),
+    name varchar(50) not null unique
 );
 
-CREATE UNIQUE INDEX ux_users_email
-    ON users (email)
-    WHERE email IS NOT NULL;
-
-
-CREATE TABLE roles (
-    id          VARCHAR(36) PRIMARY KEY,
-    name        VARCHAR(50) NOT NULL UNIQUE
+-- ------------------------------------------------------------------- users --
+create table users (
+    id            uuid primary key default gen_random_uuid(),
+    email         varchar(255),
+    password_hash varchar(255),
+    display_name  varchar(120),
+    image         varchar(1024),
+    is_anonymous  boolean not null default false,
+    created_at    timestamptz not null,
+    updated_at    timestamptz
 );
 
+-- Case-insensitive uniqueness, but multiple anonymous accounts stay allowed.
+create unique index uq_users_email on users (lower(email)) where email is not null;
 
-CREATE TABLE user_roles (
-    user_id     VARCHAR(36) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    role_id     VARCHAR(36) NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
-
-    PRIMARY KEY (user_id, role_id)
+-- --------------------------------------------------------------- user_roles --
+create table user_roles (
+    user_id uuid not null references users (id) on delete cascade,
+    role_id uuid not null references roles (id) on delete cascade,
+    primary key (user_id, role_id)
 );
 
+create index idx_user_roles_role on user_roles (role_id);
 
-CREATE TABLE cities (
-    id            VARCHAR(36) PRIMARY KEY,
-    slug          VARCHAR(120) NOT NULL,
-    name          VARCHAR(160) NOT NULL,
-    country       VARCHAR(120) NOT NULL,
-    description   TEXT NOT NULL,
-    latitude      DOUBLE PRECISION NOT NULL,
-    longitude     DOUBLE PRECISION NOT NULL,
-    image         TEXT NOT NULL,
-    creation_time BIGINT NOT NULL
+-- ------------------------------------------------------------------ cities --
+-- Columns consumed by modules/cities/entity/City.java (owner: M3).
+create table cities (
+    id               uuid primary key default gen_random_uuid(),
+    name             varchar(255) not null,
+    slug             varchar(255) not null,
+    stadium_name     varchar(255),
+    stadium_capacity integer,
+    lat              numeric(9,6) not null,
+    lon              numeric(9,6) not null,
+    description      text,
+    created_at       timestamptz not null,
+    updated_at       timestamptz,
+    constraint uq_cities_slug unique (slug)
 );
 
-CREATE UNIQUE INDEX ux_cities_slug
-    ON cities (slug);
+create index idx_cities_name on cities (name);
 
-CREATE INDEX ix_cities_name
-    ON cities (name);
-
-
-CREATE TABLE matches (
-    id            VARCHAR(36) PRIMARY KEY,
-    team_a        VARCHAR(120) NOT NULL,
-    team_b        VARCHAR(120) NOT NULL,
-    date_time     BIGINT NOT NULL,
-    stadium_id    VARCHAR(36),
-    city_id       VARCHAR(36) NOT NULL REFERENCES cities(id) ON DELETE CASCADE,
-    status        VARCHAR(20) NOT NULL DEFAULT 'SCHEDULED',
-    creation_time BIGINT NOT NULL
+-- ----------------------------------------------------------------- matches --
+-- Columns consumed by modules/matches/entity/Match.java (owner: M3).
+-- `stage` whitelist must mirror MatchStage (TEXT, add-only).
+create table matches (
+    id         uuid primary key default gen_random_uuid(),
+    city_id    uuid not null references cities (id) on delete cascade,
+    match_code varchar(255) not null,
+    home_team  varchar(255) not null,
+    away_team  varchar(255) not null,
+    kickoff_at timestamptz not null,
+    stage      text not null,
+    created_at timestamptz not null,
+    updated_at timestamptz,
+    constraint uq_matches_code unique (match_code),
+    constraint ck_matches_stage check (stage in (
+        'GROUP_STAGE',
+        'ROUND_OF_32',
+        'ROUND_OF_16',
+        'QUARTER_FINAL',
+        'SEMI_FINAL',
+        'THIRD_PLACE',
+        'FINAL'))
 );
 
-CREATE INDEX ix_matches_city
-    ON matches (city_id);
-
-CREATE INDEX ix_matches_kickoff
-    ON matches (date_time);
+create index idx_matches_city on matches (city_id);
+create index idx_matches_kickoff on matches (kickoff_at);

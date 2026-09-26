@@ -73,8 +73,8 @@ services:
   # Angular dev server with live reload. `src/` and `public/` are bind-mounted so
   # edits on the host are picked up; node_modules stay inside the image.
   web:
-    build: ./atlas-web
-    container_name: atlas-web
+    build: ./frontend
+    container_name: frontend
     command:
       - npx
       - ng
@@ -90,8 +90,8 @@ services:
     ports:
       - "${WEB_PORT:-4200}:4200"
     volumes:
-      - ./atlas-web/src:/app/src
-      - ./atlas-web/public:/app/public
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
     depends_on:
       api:
         condition: service_started

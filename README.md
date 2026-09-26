@@ -55,7 +55,7 @@ want to override a port or credential, copy the template first — see
 | 1 | Checks the host ports are free and fails fast with the exact fix if not. |
 | 2 | Starts **PostgreSQL 17** on a persistent named volume (`atlas_pgdata`) — while the two images build in the background. |
 | 3 | Builds the backend image (`atlas-api/Dockerfile`: Maven build → JRE 17 runtime; dependencies cached across builds). |
-| 4 | Builds the frontend image (`atlas-web/Dockerfile`: Node 22 + `npm ci`). |
+| 4 | Builds the frontend image (`frontend/Dockerfile`: Node 22 + `npm ci`). |
 | 5 | Creates the **`atlas` database and `atlas` user** on first start — no `psql`, no manual `CREATE DATABASE`. |
 | 6 | Waits for the PostgreSQL **healthcheck** (`pg_isready`) to pass. |
 | 7 | Starts **Spring Boot**, which runs **Flyway V1 → V2 → V3** automatically, then validates the schema with Hibernate (`ddl-auto: validate`). |
@@ -135,7 +135,7 @@ Flyway
  3       | seed demo data          | t
 
 Seed data
-   roles 2 · cities 6 · matches 12 · hotels 8 · restaurants 7 · transport 7 · places 10
+   roles 2 · cities 6 · matches 12 · hotels 30 · restaurants 30 · transport 18 · places 24
 ```
 
 To inspect the database directly (credentials and database name live in the container,
@@ -227,7 +227,7 @@ everything talks to the same database because port 5432 is published.
 ```bash
 make up                      # starts PostgreSQL + backend + frontend in Docker
 cd atlas-api && ./mvnw spring-boot:run        # backend on the host instead (dev profile)
-cd atlas-web && npm install && npm start      # frontend on the host instead
+cd frontend && npm install && npm start      # frontend on the host instead
 ```
 
 ---
@@ -235,7 +235,7 @@ cd atlas-web && npm install && npm start      # frontend on the host instead
 ## Structure
 
 - `atlas-api/`  modular monolith: `modules/<feature>/{controller,service,repository,entity,dto,mapper}`
-- `atlas-web/`  `core/` (auth, interceptors, guards, layout), `shared/` (dumb components), `features/` (lazy pages)
+- `frontend/`  `core/` (auth, interceptors, guards, layout), `shared/` (dumb components), `features/` (lazy pages)
 - `docs/`       project contracts, architecture, database, UML, per-member docs
 - `docker-compose.yml` + `Makefile` — the whole development stack in one command
 
@@ -268,7 +268,7 @@ Per-member docs: [01-backend-lead](docs/team/01-backend-lead.md) ·
 - **Infrastructure:** M1 owns `docker-compose.yml`, the root `Makefile`, `.env.example`
   and the Dockerfiles. Everybody uses them via `make` — don't add machine-specific
   setup steps, and don't commit a `.env`.
-- **Frontend:** M4 owns everything in `atlas-web/src/app/core/` (auth state, interceptor,
+- **Frontend:** M4 owns everything in `frontend/src/app/core/` (auth state, interceptor,
   guards, layout, proxy). M5 owns `shared/` components and the `features/cities/` +
   `features/matches/` pages.
 - **Later phases** (trips, reviews, community, chat, map, AI): ownership is assigned

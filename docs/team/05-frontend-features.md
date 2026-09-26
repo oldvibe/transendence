@@ -7,8 +7,8 @@
 
 | Area | Paths |
 |---|---|
-| Shared components | `atlas-web/src/app/shared/` — place-card, match-card, filters, paginator, map-view… |
-| Feature pages | `atlas-web/src/app/features/cities/`, `atlas-web/src/app/features/matches/` (you own these two; hotels/restaurants and later pages get assigned when their phase starts) |
+| Shared components | `frontend/src/app/shared/` — place-card, match-card, filters, paginator, map-view… |
+| Feature pages | `frontend/src/app/features/cities/`, `frontend/src/app/features/matches/` (you own these two; hotels/restaurants and later pages get assigned when their phase starts) |
 | UI states | loading / empty / error states on every page |
 
 ## Your phase-3 deliverables (week 2)

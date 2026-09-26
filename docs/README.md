@@ -45,7 +45,7 @@ Everything you need to read, in the order you should read it.
 ```bash
 docker compose up -d db
 cd atlas-api && ./mvnw spring-boot:run      # backend  :8080 (Swagger: /swagger-ui.html)
-cd atlas-web && npm install && npm start    # frontend :4200
+cd frontend && npm install && npm start    # frontend :4200
 ```
 
 Env vars: `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
