@@ -4,14 +4,12 @@ Choose a match or city → discover the city → plan your trip → connect with
 
 ## Stack
 
-| Layer     | Tech                                                          |
-|-----------|---------------------------------------------------------------|
-| Backend   | Java 17, Spring Boot 4, Spring Security (JWT), JPA, WebSocket  |
-| Frontend  | Angular (standalone), TypeScript, SCSS, @stomp/stompjs         |
-| Database  | PostgreSQL 17 with Flyway migrations (`ddl-auto: validate`)    |
-| Dev stack | Docker Compose — PostgreSQL + backend + frontend, via `make`   |
+| Layer    | Tech                                                         |
+|----------|--------------------------------------------------------------|
+| Backend  | Java 21, Spring Boot, Spring Security (JWT), JPA, WebSocket   |
+| Frontend | Angular (standalone), TypeScript, Tailwdind CSS, spartan/ui   |
+| Database | PostgreSQL 17 with Flyway migrations                          |
 
----
 
 ## Running the project (Getting Started)
 
