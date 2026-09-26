@@ -1,20 +1,105 @@
+# AtlasMatch — full development stack: PostgreSQL + Spring Boot API + Angular dev server.
+#
+#   make            # or: make up
+#
+# Everything is driven by optional environment variables with working development
+# defaults, so a fresh clone needs NO configuration. Copy .env.example to .env only
+# if you want to override a default (host ports, credentials, JWT secret, ...).
+#
+# Compose reads `.env` from this directory automatically when it exists — no file,
+# no problem: every value below has a `${VAR:-default}` fallback.
+#
+# Stable Compose project name so network/volume names don't depend on the folder name.
+name: atlasmatch
+
 services:
+  # ---------------------------------------------------------------- PostgreSQL
   db:
     image: postgres:17
     container_name: atlas-db
     environment:
-      POSTGRES_DB: atlas
-      POSTGRES_USER: atlas
-      POSTGRES_PASSWORD: atlas
+      POSTGRES_DB: ${POSTGRES_DB:-atlas}
+      POSTGRES_USER: ${POSTGRES_USER:-atlas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-atlas}
     ports:
-      - "5432:5432"
+      # Host port only — used when you connect from your machine (psql, DBeaver).
+      # Inside the Compose network the API always talks to `db:5432`.
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - atlas_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U atlas -d atlas"]
+      # Postgres is only "healthy" once it really accepts connections; the API waits
+      # for this before starting, so Flyway never races an uninitialised server.
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  # ------------------------------------------------------- Backend + migrations
+  # Flyway runs inside this container on startup and owns the schema, so a plain
+  # `docker compose up --build` produces a fully migrated database on every machine.
+  api:
+    build: ./atlas-api
+    container_name: atlas-api
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      # `db` is the Compose service name — never `localhost` between containers.
+      # Credentials are derived from the same variables as the db service above so
+      # the two can never drift apart.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-atlas}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-atlas}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-atlas}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-change-me-to-a-256-bit-random-string}
+      APP_CORS_ORIGIN: ${APP_CORS_ORIGIN:-http://localhost:4200}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # The JRE image has no curl/wget; bash's /dev/tcp proves the JVM is
+      # listening. Spring Boot's /actuator/health (added for this) is the real
+      # check, run via the Makefile once the app answers.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- Frontend
+  # Angular dev server with live reload. `src/` and `public/` are bind-mounted so
+  # edits on the host are picked up; node_modules stay inside the image.
+  web:
+    build: ./atlas-web
+    container_name: atlas-web
+    command:
+      - npx
+      - ng
+      - serve
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "4200"
+      - --poll
+      - "1000"
+      - --proxy-config
+      - proxy.conf.docker.json
+    ports:
+      - "${WEB_PORT:-4200}:4200"
+    volumes:
+      - ./atlas-web/src:/app/src
+      - ./atlas-web/public:/app/public
+    depends_on:
+      api:
+        condition: service_started
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
 
 volumes:
+  # Persists the database across `make down` / `make up`.
+  # `make db-reset` removes it and recreates the schema from V1.
   atlas_pgdata:
