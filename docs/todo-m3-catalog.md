@@ -201,6 +201,18 @@
 - ⚠️ Still pending M1's V1: Flyway-on boot parity (`ddl-auto: validate` over the real migrations) — tests
   deliberately use the Hibernate-created schema; fresh-DB Flyway boot remains the standing verification item.
 
+### [x] T8.2 — API handoff note for M5 — **DONE**
+- **When:** 2026-09-27 · **Commit:** this one · [`docs(api-handoff-m5.md`](api-handoff-m5.md)
+- **What was done:** per-endpoint reference for M5 covering all 11 M3 routes: paths, full param
+  tables (types, defaults, clamping, inclusivity), per-endpoint sort whitelists (incl. the
+  snake_case hotels/restaurants vs camelCase cities/matches asymmetry and the no-`price` restaurant
+  key), **sample payloads built from V3 seed rows** (fixed UUID scheme → reproducible against any
+  seeded dev DB), the current stub-era error shape + stable 400 message table, the `distance_km`
+  = straight-line-to-primary-stadium note (rule 5), and the three stub-era caveats (SecurityConfig
+  401s, error `code` field arriving with M1/M2's canonical handler, T8.1 blocked on springdoc).
+- **Acceptance met:** every shape/behaviour in the note is test-asserted (97 tests) — no
+  hand-written JSON that isn't covered by a test.
+
 ---
 
 ## 📊 Status report — session 2026-09-27
@@ -208,7 +220,7 @@
 - **Phases:** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅ · Phase 5 ✅ · Phase 6 ✅ · **Phase 7 ✅ (T7.1–T7.3)** · Phase 8: 0%
 - **Commits:** … → `f801ca6` (T6.3) → `f148ec5` (test infra) → `aac9ae9` (T7.1+T7.2) →
   `e269544` (T7.3) — one task = one commit, each compile/test-verified
-- **Current task:** none open — Phase 7 closed; T8 next (handoff — T8.1 gated on M1's springdoc)
+- **Current task:** T8.2 done — T8.1 gated on M1's springdoc; T8.3 (PR) next
 - **Contract decisions this session:** tests run on a shared `postgres:17` Testcontainers container with
   Flyway off + Hibernate `create-drop` (V1 placeholder makes Flyway un-runnable on any DB); transport &
   places list order is now city **name** then name (was city_id FK — unstable); test slices use real
@@ -231,7 +243,7 @@
 
 ## ⬜ Todo (in order)
 
-### [ ] T8.1–T8.3 — Swagger annotations (needs springdoc from M1), handoff note, PR — **NEXT**
+### [ ] T8.3 — PR to main (1 approval + green CI); T8.1 Swagger blocked on M1's springdoc — **NEXT**
 
 ---
 
