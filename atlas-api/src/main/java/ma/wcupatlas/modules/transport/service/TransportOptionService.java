@@ -38,8 +38,9 @@ public class TransportOptionService {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
+		// Sort by city NAME (not the city_id FK) so cross-city order is stable.
 		return transportOptionRepository
-				.findAll(TransportSpecifications.of(query), Sort.by(Sort.Direction.ASC, "city", "name"))
+				.findAll(TransportSpecifications.of(query), Sort.by(Sort.Direction.ASC, "city.name", "name"))
 				.stream()
 				.map(TransportOptionMapper::toDto)
 				.toList();

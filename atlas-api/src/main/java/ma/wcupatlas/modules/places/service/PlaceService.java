@@ -38,7 +38,8 @@ public class PlaceService {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
-		return placeRepository.findAll(PlaceSpecifications.of(query), Sort.by(Sort.Direction.ASC, "city", "name"))
+		// Sort by city NAME (not the city_id FK) so cross-city order is stable.
+		return placeRepository.findAll(PlaceSpecifications.of(query), Sort.by(Sort.Direction.ASC, "city.name", "name"))
 				.stream()
 				.map(PlaceMapper::toDto)
 				.toList();
