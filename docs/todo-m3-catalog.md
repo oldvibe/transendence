@@ -170,24 +170,57 @@
 - ⚠️ Same caveats as Phase 5: E2E 200s need M1's V1 + SecurityConfig whitelist;
   per-filter behavior tests land in Phase 7 (`@DataJpaTest` T7.1 / `@WebMvcTest` T7.2).
 
+### [x] T7.1–T7.3 — Tests — **DONE**
+- **When:** 2026-09-27 · **Commits:** `f148ec5` (infra) · `aac9ae9` (T7.1+T7.2) · `e269544` (T7.3) — one commit per task
+- **What was done:**
+  - Infra: shared singleton `postgres:17` Testcontainers container (`TestPostgres`) + datasource wiring via a
+    `DynamicPropertyRegistrar` bean (`PostgresProperties`) — bean-based registrar works from a base class,
+    unlike `@DynamicPropertySource`, which Framework 7 does not pick up on abstract superclasses.
+    `CatalogDataJpaTest` base with FK-safe table cleanup; `TestData` fixture factory (every NOT NULL column,
+    BigDecimal via String constructor → frozen scales hold). Flyway OFF in tests: V1 is still a placeholder →
+    Hibernate `create-drop` owns the test schema (`src/test/resources/application.yml`).
+  - T7.1 `@DataJpaTest` per repository (hotels, restaurants, matches, transport, places, cities): each filter
+    alone, combined, all-nulls, inclusive bounds, pagination + totals, sort, empty → **44 tests**.
+  - T7.2 `@WebMvcTest` per controller: 200 list with the frozen PageResponse JSON, 200 detail, 404 in the
+    standard error shape (`status/error/message/path`), 400s — unknown sort key, unknown enum value
+    (priceRange/mode/type), invalid ranges (minStars/minRating/maxPrice<minPrice), unparseable UUID/number/date
+    → **48 tests**. Slice = controller + real service over `@MockitoBean` repositories (real DTO mapping +
+    query validation; fixtures get synthetic ids via `TestData.withId`).
+  - T7.3 `CatalogJourneyTest` full `@SpringBootTest`: `/cities` → `/cities/{id}/matches` →
+    `/hotels?cityId=&minRating=4` over one real Postgres, plus 404 shapes and cross-connection visibility
+    → **4 tests**.
+  - **Bug found & fixed by T7.1:** transport/places "stable browsing order" sorted on `city` (the city_id FK →
+    random UUID order across cities) — now `city.name` (`TransportOptionService`, `PlaceService`).
+  - Scaffold `AtlasApiApplicationTests` repointed to the shared container → `./mvnw test` needs no local
+    atlas-db on 5432 (the other project's postgres can keep the port).
+- **Acceptance met:** `./mvnw test` green — **97/97** (14 classes, one shared container).
+- ⚠️ Test-stack notes for the team (Boot 4.1.1): slice annotations live in module packages
+  (`org.springframework.boot.{data.jpa,webmvc,jdbc}.test.autoconfigure`); `@WebMvcTest` is meta-`@SpringBootTest`
+  (adding an explicit one breaks the bootstrapper); `@MockitoBean` replaces `@MockBean`; Testcontainers is
+  2.0.5 with the 2.x artifact names (`org.testcontainers:testcontainers-postgresql`, not `postgresql`).
+- ⚠️ Still pending M1's V1: Flyway-on boot parity (`ddl-auto: validate` over the real migrations) — tests
+  deliberately use the Hibernate-created schema; fresh-DB Flyway boot remains the standing verification item.
+
 ---
 
-## 📊 Status report — session 2026-09-26
+## 📊 Status report — session 2026-09-27
 
-- **Phases:** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅ · Phase 5 ✅ · **Phase 6 ✅ (T6.1–T6.3)** · Phases 7–8: 0%
-- **Commits:** … → `6386533` (T5.1–T5.3) → `5bb2204` (T6.1) → `a8d4f36` (T6.2) →
-  `f801ca6` (T6.3) — one task = one commit, each compile-verified
-- **Current task:** none open — Phase 6 closed; T7 next (tests — gate: `./mvnw test` green)
-- **Contract decisions this session:** enum query params (`priceRange`, `mode`, `type`)
-  are bound as raw strings and validated in the query record → unknown values = 400
-  VALIDATION_ERROR (never Spring's default conversion error, never silently dropped);
-  transport & places lists are unpaginated per the frozen contract (no page/size/sort);
-  restaurants sort whitelist = `rating_avg`, `distance_km`
+- **Phases:** Phase 1 ✅ · Phase 2 ✅ · Phase 3 ✅ · Phase 4 ✅ · Phase 5 ✅ · Phase 6 ✅ · **Phase 7 ✅ (T7.1–T7.3)** · Phase 8: 0%
+- **Commits:** … → `f801ca6` (T6.3) → `f148ec5` (test infra) → `aac9ae9` (T7.1+T7.2) →
+  `e269544` (T7.3) — one task = one commit, each compile/test-verified
+- **Current task:** none open — Phase 7 closed; T8 next (handoff — T8.1 gated on M1's springdoc)
+- **Contract decisions this session:** tests run on a shared `postgres:17` Testcontainers container with
+  Flyway off + Hibernate `create-drop` (V1 placeholder makes Flyway un-runnable on any DB); transport &
+  places list order is now city **name** then name (was city_id FK — unstable); test slices use real
+  services over mocked repositories so DTO mapping and query validation are exercised
 - **Carry-over (must survive the M1 kernel swap):** `modules/pagination/WebPageables`
   (+ `ofAliased`) and the stub `GlobalExceptionHandler` type-mismatch case now serve
-  hotels, restaurants, transport and places alike
+  hotels, restaurants, transport and places alike; test infra (`TestPostgres`, `PostgresProperties`,
+  `CatalogDataJpaTest`, `TestData`) is M3-local and container-based — a canonical kernel datasource
+  helper must not re-point tests at H2
 - **Pending verification (needs M1's V1):** fresh-DB Flyway boot + `ddl-auto: validate`;
-  E2E 200s on new endpoints (401 until SecurityConfig whitelist lands)
+  E2E 200s on new endpoints (401 until SecurityConfig whitelist lands); Flyway-vs-Hibernate schema parity
+  (add a temporary Flyway-on smoke test when V1 lands)
 - **Send to M1 (coordination):** (1) confirm V1 column names match docs/database.md
   (City/Match entities map them); (2) `matches.stage` CHECK whitelist = MatchStage
   values (GROUP_STAGE, ROUND_OF_32, ROUND_OF_16, QUARTER_FINAL, SEMI_FINAL,
@@ -198,8 +231,7 @@
 
 ## ⬜ Todo (in order)
 
-### [ ] T7.1–T7.3 — Tests `test(catalog): …` — gate: `./mvnw test` green — **NEXT**
-### [ ] T8.1–T8.3 — Swagger annotations (needs springdoc from M1), handoff note, PR
+### [ ] T8.1–T8.3 — Swagger annotations (needs springdoc from M1), handoff note, PR — **NEXT**
 
 ---
 
