@@ -276,8 +276,18 @@
 
 ## ⬜ Todo (in order)
 
-### [ ] T8.3 (part 2) — push branch + open PR to main (1 approval + green CI) — **NEXT**
+### [x] T8.3 (part 2) — merged to main — **DONE**
+- **When:** 2026-09-30. `origin/main` had nothing new after the sync merge (branch already
+  contained all of main); merged `--no-ff` per the team's merge-commit convention and pushed.
+  Gate evidence: 97/97 tests + fresh-DB Flyway/validate boot (part 1). Direct-to-main merge on
+  the user's explicit instruction — no approver/CI exists in-repo yet.
 ### [ ] T8.1 — Swagger annotations — ⛔ still blocked on M1's springdoc (absent from main's pom too)
+
+---
+
+**M3 scope complete as of 2026-09-30** — Phases 1–8 done except T8.1 (blocked, owner M1).
+Carry-over for the kernel swap: keep the type-mismatch→400 case in `GlobalExceptionHandler`;
+add the SecurityConfig public-GET whitelist so catalog endpoints stop 401-ing at runtime.
 
 ---
 
