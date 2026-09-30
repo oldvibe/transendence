@@ -1,8 +1,10 @@
 # CI — GitHub Actions build pipeline
 
-This project runs a GitHub Actions pipeline (`.github/workflows/ci.yml`) that builds the
-backend and the frontend on **every push** and **every pull request**. This page explains
-what CI is, how the pipeline works, and how to run and verify the same steps locally.
+This project runs a GitHub Actions pipeline (`.github/workflows/ci.yml`) on **every push**
+and **every pull request**. It builds the backend and the frontend, runs the automated
+tests, builds the Docker images, and boots + verifies the full stack with the project's
+own Makefile verification. This page explains what CI is, how the pipeline works, and how
+to run and verify the same steps locally.
 
 ---
 
@@ -10,9 +12,10 @@ what CI is, how the pipeline works, and how to run and verify the same steps loc
 
 **Continuous Integration (CI)** is the practice of automatically building (and testing)
 the project every time someone pushes code, instead of only when a person remembers to
-run the build on their own machine. If a change breaks the build or a test, CI flags it
-within minutes — before it can be merged or break someone else's work. In short:
-**every push is proven to compile, pass its tests, and produce a working bundle.**
+run the build on their own machine. If a change breaks the build, a test, the Docker
+setup or the running application, CI flags it within minutes — before it can be merged or
+break someone else's work. In short: **every push is proven to compile, pass its tests,
+build its images, and produce a running, verified application.**
 
 **Why GitHub Actions here?**
 
@@ -25,27 +28,28 @@ within minutes — before it can be merged or break someone else's work. In shor
   backend lead (M1) owns it, per the team table in
   [`project.md` §12](project.md#12-team--ownership).
 - GitHub's `ubuntu-latest` runners ship with Docker, Java, and Node preinstalled, so our
-  Testcontainers-based backend tests run there with no extra setup.
+  Testcontainers-based backend tests, the Docker builds, and the Compose-based
+  integration verification all run there with no extra setup.
 - It is free for this usage (public repo / free tier minutes).
 
 ---
 
-## 2. How the CI pipeline works
+## 2. The pipeline
 
-The workflow is a single job, `build`, on `ubuntu-latest`:
+The workflow is a single job, `build`, on `ubuntu-latest`. Every stage must exit 0 for the
+run to pass — there is no `|| true` and no `continue-on-error` anywhere: **a failed test,
+Docker build or verification fails the CI run.**
 
 ```text
-Checkout
-   ↓
-Setup Java + Node
-   ↓
-Install dependencies
-   ↓
-Build backend
-   ↓
-Build frontend
-   ↓
-Success / Failure
+Build
+  ↓
+Tests
+  ↓
+Docker Build
+  ↓
+Integration Verification
+  ↓
+CI Success / Failure
 ```
 
 ### Trigger conditions
@@ -58,74 +62,200 @@ on:
 
 Every `push` to any branch and every `pull_request` (opened, updated, or synchronized)
 triggers the pipeline. There are no path or branch filters — anything that could be
-merged gets built.
+merged gets built and verified.
 
 ### Step by step
 
-| # | Step | What it does | Why this configuration |
+| # | Stage | Steps | What happens |
 |---|---|---|---|
-| 1 | **Checkout** | `actions/checkout@v4` fetches the pushed commit | The code under test |
-| 2 | **Set up Java 17** | `actions/setup-java@v4`, Temurin, **Java 17** | Matches `<java.version>17</java.version>` in [`backend/pom.xml`](../backend/pom.xml); `cache: maven` caches the local Maven repo keyed on `backend/pom.xml` |
-| 3 | **Set up Node.js 22** | `actions/setup-node@v4`, **Node 22** | Project prerequisite is "Node 22+" ([`project.md` §7](project.md#7-getting-started)); Angular 21 engines require `^20.19.0 \|\| ^22.12.0 \|\| >=24.0.0`. `cache: npm` caches `~/.npm` keyed on `frontend/package-lock.json` |
-| 4 | **Install frontend dependencies** | `npm ci` in `frontend/` | Clean install **from the lockfile** (`package-lock.json`, lockfile v3) — exact, reproducible versions, faster and stricter than `npm install` |
-| 5 | **Build backend** | `./mvnw -B verify` in `backend/` | The **Maven Wrapper** (`mvnw`, distribution 3.9.16 pinned in `backend/.mvn/wrapper/maven-wrapper.properties`) — no Maven preinstall needed. `verify` compiles, runs the tests (97 at the time of writing), and packages the Spring Boot jar. Tests use Testcontainers with real Postgres 17; Docker is preinstalled on `ubuntu-latest` |
-| 6 | **Build frontend** | `npm run build` in `frontend/` | Runs `ng build`, which uses the **production** configuration (`defaultConfiguration: production` in [`frontend/angular.json`](../frontend/angular.json)): AOT compile, budgets (initial ≤ 1 MB error), output hashing → bundle in `dist/frontend` |
+| 1 | **Build** | Checkout → Set up Java 17 → Set up Node.js 22 → `npm ci` → `./mvnw -B verify` → `npm run build` | Compile and package the backend, produce the frontend production bundle (details below) |
+| 2 | **Tests** | `npm test -- --watch=false --headless` | Frontend unit tests; the backend test suite already ran as part of `./mvnw verify` in stage 1 (details below) |
+| 3 | **Docker Build** | `docker compose build` | Build the existing `backend/Dockerfile` and `frontend/Dockerfile` images via the project's own [`docker-compose.yml`](../docker-compose.yml) |
+| 4 | **Integration Verification** | `make up && make verify` | Boot the full stack (PostgreSQL + API + Angular) and run the project's existing Makefile acceptance check |
+| 5 | **Cleanup** | `docker compose down -v --remove-orphans --rmi local` (+ label-filtered force-remove + network prune) | Runs with `if: always()` — even after a failure — so the runner is never left with AtlasMatch containers, networks, volumes or images |
+
+The job builds only images and runs verification — it never pushes images anywhere, and
+it overrides three environment variables (`COMPOSE_PROJECT_NAME`, `POSTGRES_PORT`,
+`API_PORT`, `WEB_PORT`) so the CI stack is isolated and can never collide with anything
+else on the runner.
 
 ### Success / Failure
 
-- **Success:** every step exits 0 → the run gets a green ✓ and, for PRs, the check
-  `Build backend & frontend` turns green, unblocking the merge.
-- **Failure:** the first step that exits non-zero stops the job → red ✗. Later steps do
-  not run. Because steps are ordered backend → frontend, a backend failure means the
-  frontend step never starts.
-- Backend builds and frontend builds run **sequentially in one job** (not parallel
-  matrices) to keep this pipeline simple; both are fast enough (roughly a minute each,
-  plus dependency download on the first run — later runs reuse the Maven and npm caches).
+- **Success:** every step exits 0 → green ✓ run, and for PRs the check
+  `Build, test, docker & integration verify` turns green, unblocking the merge.
+- **Failure:** the first step that exits non-zero stops the job → red ✗. Later stages do
+  not run (only the cleanup step still does, thanks to `if: always()`), and the run is
+  marked failed. Backend tests, frontend tests, Docker builds and integration checks are
+  all **hard gates** — none of them can be skipped or softened.
 
 ---
 
-## 3. How to test CI locally
+## 3. What each stage executes
 
-Run the exact same commands the workflow runs. Nothing here needs Docker Compose or a
-running database — Testcontainers starts its own Postgres container for the tests.
+### Backend build + tests
 
-Prerequisites: Docker Desktop/Engine running, Java 17, Node 22+ (`node -v`).
+```bash
+cd backend
+./mvnw -B verify
+```
 
-### Backend build
+The **Maven Wrapper** (`mvnw`, distribution 3.9.16 pinned in
+`backend/.mvn/wrapper/maven-wrapper.properties`) — no Maven preinstall needed. `verify`
+compiles the API, **runs the full backend test suite** (97 tests at the time of writing:
+`@DataJpaTest` repository tests, `@WebMvcTest` controller tests, and a full-stack
+`@SpringBootTest` journey test) and packages the Spring Boot jar.
+
+The tests use **Testcontainers**: a real `postgres:17` container is started for the test
+run (Docker is preinstalled on `ubuntu-latest` and locally wherever Docker Desktop/Engine
+runs), so the suite exercises real SQL against a real database.
+
+### Frontend checks
+
+```bash
+cd frontend
+npm ci                                # exact install from package-lock.json (CI never runs npm install)
+npm test -- --watch=false --headless  # ng test (vitest builder) in CI mode
+npm run build                         # ng build → production bundle
+```
+
+- `npm test` runs the Angular unit tests through the `@angular/build:unit-test` builder
+  (vitest + jsdom under the hood). The extra flags come from the builder's own schema:
+  `--watch=false` makes it run once and exit (vitest would otherwise stay in watch mode
+  and hang CI), `--headless` forces a CI-friendly run. At the time of writing: **2 tests
+  in `src/app/app.spec.ts`, 2/2 passing**.
+- `npm run build` runs `ng build` with the **production** configuration
+  (`defaultConfiguration: production` in `frontend/angular.json`): AOT compile, bundle
+  budgets (initial ≤ 1 MB error), output hashing → bundle in `dist/frontend`.
+  Verified on 2026-09-30: initial total **213.69 kB**.
+
+### Docker verification
+
+```bash
+docker compose build
+```
+
+Builds the two existing images **from the project's current configuration** — no Dockerfile
+or Compose changes:
+
+- `atlasmatch-api` ← `backend/Dockerfile` (multi-stage: Maven build with a BuildKit cache
+  mount → `eclipse-temurin:17-jre` runtime)
+- `atlasmatch-web` ← `frontend/Dockerfile` (node:22-bookworm-slim, `npm ci` at build time)
+
+If either Dockerfile or the Compose file breaks, this stage fails CI. Images are never
+pushed anywhere — they are only built to prove the Docker setup works.
+
+### Integration verification
+
+```bash
+make up && make verify
+```
+
+The CI **reuses the project's existing Makefile verification** instead of duplicating the
+logic in the workflow — the exact commands a developer runs locally:
+
+1. `make up` boots the full stack from [`docker-compose.yml`](../docker-compose.yml):
+   PostgreSQL (`db`) first, then the freshly built `api` and `web` images
+   (`--build` keeps them in sync with the sources), and waits until `db` and `api` are
+   **healthy** (compose healthchecks + the Makefile's `wait_healthy`).
+2. `make verify` is the project's full acceptance check. It fails (non-zero exit) unless:
+   - both containers are healthy,
+   - **Flyway** shows every migration `success` (it hard-fails on any `success = false`
+     row and on a missing `flyway_schema_history`),
+   - all expected tables exist,
+   - **seed data** counts are exact (cities 6, matches 12, hotels 30, restaurants 30,
+     transport 18, places 24, roles 2),
+   - the **backend** answers `http://localhost:$API_PORT/actuator/health` with `"UP"`,
+   - the **frontend** answers on `http://localhost:$WEB_PORT/` with HTTP 200.
+
+The workflow only overrides `COMPOSE_PROJECT_NAME` (`atlas-ci`) and the host ports
+(`POSTGRES_PORT=55432`, `API_PORT=58080`, `WEB_PORT=54200`) so the verification stack is
+fully isolated. The application code, database configuration, Dockerfiles and Compose
+file are untouched.
+
+### Docker cleanup
+
+The last step runs with `if: always()`, so it executes even when a previous stage failed:
+
+```yaml
+- name: Cleanup Docker (stop stack, remove containers/networks/volumes/images)
+  if: always()
+  run: |
+    docker compose down -v --remove-orphans --rmi local
+    docker ps --filter "label=com.docker.compose.project=atlas-ci" --format '{{.Names}}' \
+      | xargs -r docker rm -f
+    docker network prune -f
+```
+
+It removes the stack's containers, network, database volume and locally built images —
+nothing is left running on the runner after the job, regardless of the outcome.
+
+---
+
+## 4. How to test CI locally
+
+Run the exact same commands the workflow runs. Prerequisites: Docker Desktop/Engine
+running, Java 17, Node 22+ (`node -v`), GNU Make.
+
+### Backend build + tests
 
 ```bash
 cd backend
 ./mvnw -B verify        # Windows: mvnw.cmd -B verify
 ```
 
-Expected last lines:
+Expected: `[INFO] BUILD SUCCESS` with `Tests run: 97, Failures: 0, Errors: 0`
+(verified on 2026-09-30, ~49 s).
 
-```text
-[INFO] BUILD SUCCESS
-```
-
-On 2026-09-30 this compiled the API, ran **97 tests (0 failures, 0 errors)** and produced
-`backend/target/atlas-api-0.0.1-SNAPSHOT.jar`.
-
-### Frontend build
+### Frontend checks
 
 ```bash
 cd frontend
-npm ci                  # exact install from package-lock.json (what CI uses)
-npm run build           # ng build → production bundle
+npm ci                                # exact install from package-lock.json (what CI uses)
+npm test -- --watch=false --headless  # 2/2 tests, exits when done
+npm run build                         # production bundle → dist/frontend
 ```
-
-Expected output ends with:
-
-```text
-Application bundle generation complete.
-Output location: …/frontend/dist/frontend
-```
-
-Verified on 2026-09-30: initial total **213.69 kB**, emitted to `dist/frontend`.
 
 > If `node_modules` is stale, `npm ci` fixes it: it deletes `node_modules` and reinstalls
 > strictly from the lockfile. Never `npm install` into CI parity — CI never runs it.
+
+### Docker build
+
+```bash
+docker compose build
+```
+
+Expected: `Image atlasmatch-api Built` and `Image atlasmatch-web Built`.
+
+### Integration verification
+
+```bash
+make up        # boots PostgreSQL + api + web, waits for healthy
+make verify    # migrations, tables, seed data, endpoints — exits non-zero on any failure
+make down      # stop afterwards (keeps the DB volume; `make clean` also removes images)
+```
+
+Expected end of `make verify`:
+
+```text
+   ✔ backend  :8080 healthy — /actuator/health = UP
+   ✔ frontend :4200 reachable (HTTP 200)
+
+✔ Verification finished.
+```
+
+Both checks were re-verified on 2026-09-30. Note: `docker-compose.yml` pins the container
+names (`atlas-db`, `backend`, `frontend`) and default ports (5432/8080/4200), so only one
+stack can run at a time on a machine — stop any other AtlasMatch instance first. To run
+an isolated copy the same way CI does, prefix with the workflow's overrides:
+
+```bash
+COMPOSE_PROJECT_NAME=atlas-ci POSTGRES_PORT=55432 API_PORT=58080 WEB_PORT=54200 make up
+COMPOSE_PROJECT_NAME=atlas-ci POSTGRES_PORT=55432 API_PORT=58080 WEB_PORT=54200 make verify
+COMPOSE_PROJECT_NAME=atlas-ci docker compose down -v --remove-orphans --rmi local
+```
+
+(The fixed `container_name`s still apply — a second copy needs its own machine or a
+temporary name override, which is why CI runners are perfect for this.)
 
 ### Verify the workflow syntax/configuration
 
@@ -150,61 +280,64 @@ There is no workflow runner installed locally, so use these checks:
 
 ---
 
-## 4. How to test GitHub Actions
+## 5. How to test GitHub Actions
 
 CI runs on GitHub's machines; the only way to exercise it for real is to push.
 
-1. **Push the commit to GitHub**
+1. **Push a commit or open a pull request**
 
    ```bash
    git push origin <branch>        # e.g. git push -u origin ci/github-actions
    ```
 
+   Every push triggers a run; opening/updating a PR triggers one too and shows it in the
+   PR's **Checks** tab.
+
 2. **Open the repository's Actions tab** — `https://github.com/<owner>/<repo>/actions`.
    The workflow appears in the left sidebar as **CI** (its `name:`).
 
-3. **Find the CI workflow run** — the top entry, named after the commit message
-   (`ci: add github actions build pipeline`), with the branch and the commit that
-   triggered it. `push` and `pull_request` runs are separate entries; PR runs also appear
-   in the PR's **Checks** tab.
+3. **Open the CI workflow run** — the top entry, named after the commit message, with the
+   branch and commit that triggered it.
 
-4. **What a successful run looks like**
+4. **Inspect each step.** Expanding the job `Build, test, docker & integration verify`
+   shows every step with its own ✓/✗:
+   `Checkout` → `Set up Java 17` → `Set up Node.js 22` →
+   `Install frontend dependencies` → `Build backend (compile, test, package)` →
+   `Build frontend (production bundle)` → `Frontend unit tests` →
+   `Build Docker images` → `Start stack and run integration verification (make verify)`
+   → `Cleanup Docker`. A successful run is green on all of them; in the backend step's
+   log you should see `BUILD SUCCESS` and `Tests run: 97, Failures: 0, Errors: 0`, in the
+   frontend test step `Test Files  1 passed`, in the integration step
+   `✔ Verification finished.`
 
-   - Green ✓ on the run and on the single job **Build backend & frontend**.
-   - Expanding the job shows all six steps with green ✓:
-     `Checkout` → `Set up Java 17` → `Set up Node.js 22` →
-     `Install frontend dependencies` → `Build backend (compile, test, package)` →
-     `Build frontend (production bundle)`.
-   - In the backend step's log you should see `BUILD SUCCESS` and the test summary
-     (`Tests run: 97, Failures: 0, Errors: 0`); in the frontend step,
-     `Application bundle generation complete`.
-   - On the PR: the **CI / Build backend & frontend** check is green and merge is allowed.
+5. **A failed command makes the workflow fail.** If any step exits non-zero — a failing
+   test, a Docker build error, a `make verify` check — the run turns red ✗ and the PR
+   check fails (merge is blocked). Steps after the failing one are skipped; only the
+   cleanup step still runs. Nothing in the workflow hides failures: there is no `|| true`
+   and no `continue-on-error`.
 
-5. **Identifying a failed step and reading its logs**
-
-   - A failed run shows a red ✗ on the run and on the exact step that failed; steps after
-     it are grey (skipped).
-   - Click the failed job, then click the **failed step** to expand its log — the log
-     contains everything the command printed (Maven `[ERROR]` lines with file/line, test
-     failure reports, or npm/Angular errors). Scroll to the end first: the failing error
-     is almost always in the last lines.
-   - The Maven log lists every failing test class under `<<< FAILURE!` above the final
-     `Tests run: …, Failures: …` summary — the workflow does not upload reports as
-     artifacts, so the log is the source of truth.
-   - Fix, `git push` again — a new run starts automatically on the same PR/branch. The
-     red ✗ becomes green ✓ only when the whole pipeline passes.
+6. **Where to find the logs of the failed step.** Click the failed run → click the failed
+   job → click the **red failed step** to expand its log. The log contains everything the
+   command printed (Maven `[ERROR]` lines with file/line and the `<<< FAILURE!` test
+   blocks, npm/Angular errors, Docker build output, or the `make verify` section with the
+   ✖ message and the exact failing check). Scroll to the end first — the failing error is
+   almost always in the last lines. Fix, `git push` again — a new run starts
+   automatically; it turns green only when the whole pipeline passes.
 
 ---
 
-## 5. Expected result
+## 6. Expected result
 
 ```text
 Push / Pull Request
         ↓
 GitHub Actions
         ↓
-Backend build ✓
-Frontend build ✓
+Backend build + tests ✓      (97 tests, Testcontainers Postgres)
+Frontend checks ✓            (unit tests + production bundle)
+Docker Build ✓               (api + web images)
+Integration Verification ✓   (make up && make verify — migrations, seed, endpoints)
+Cleanup ✓                    (always, even on failure)
         ↓
 CI passed
 ```
@@ -218,10 +351,16 @@ CI*.
 ## Maintenance notes
 
 - **Bump Java** → edit `<java.version>` in `backend/pom.xml` **and** `java-version:` in
-  `.github/workflows/ci.yml` (they must stay equal).
+  `.github/workflows/ci.yml` (they must stay equal). The backend Dockerfile's base images
+  pin Java 17 too.
 - **Bump Node** → the workflow pins `22`; Angular's `engines` field in
-  `frontend/package-lock.json` is the compatibility reference.
+  `frontend/package-lock.json` is the compatibility reference (so is the web Dockerfile).
 - **Cache invalidation:** Maven cache re-keys automatically when `backend/pom.xml`
   changes; npm cache re-keys when `frontend/package-lock.json` changes.
+- **Add a Makefile verification check** → it runs in CI automatically, no workflow change
+  needed — that is the point of reusing `make verify`.
+- **Integration port collisions** → the workflow isolates itself via
+  `COMPOSE_PROJECT_NAME`/`*_PORT` env vars; adjust those in the workflow `env:` block if
+  the defaults ever need to change.
 - Questions about this workflow go to M1 (backend lead) — see
   [`team/01-backend-lead.md`](team/01-backend-lead.md).
