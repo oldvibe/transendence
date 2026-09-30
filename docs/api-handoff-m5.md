@@ -341,7 +341,7 @@ contract). Ordered by city **name**, then option name. **No detail route.** WALK
 
 ## 10. Where to verify
 
-- Tests: `atlas-api/src/test/java/ma/wcupatlas/modules/**` — every behaviour in this note is
+- Tests: `backend/src/test/java/ma/wcupatlas/modules/**` — every behaviour in this note is
   asserted there (97 tests, `./mvnw test`).
-- Local run: `docker compose up -d db && cd atlas-api && ./mvnw spring-boot:run` →
+- Local run: `docker compose up -d db && cd backend && ./mvnw spring-boot:run` →
   `http://localhost:8080/api/v1/...` (401s until §0.1 lands).
