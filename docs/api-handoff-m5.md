@@ -14,7 +14,9 @@
 1. **Everything 401s until M1's SecurityConfig whitelist lands.** The whitelist for public GETs
    (see api-conventions.md "Authentication → Public") is M1's task. The endpoints themselves are
    done and tested (`addFilters=false` in the test slices); only the runtime security chain is
-   missing. Not a frontend bug, not a catalog bug.
+   missing. Not a frontend bug, not a catalog bug. *(2026-09-30: main's real V1 landed and the
+   catalog schema is verified against it on a fresh DB — only the whitelist itself is still
+   missing.)*
 2. **Error bodies are stub-era.** Until M1/M2's canonical `GlobalExceptionHandler` replaces the
    stub, errors look like the sample in §2 (fields `timestamp/status/error/message/path`). The
    frozen contract promises `code` (+ `fieldErrors` for validation) — that upgrade happens when

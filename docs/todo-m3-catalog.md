@@ -213,6 +213,39 @@
 - **Acceptance met:** every shape/behaviour in the note is test-asserted (97 tests) — no
   hand-written JSON that isn't covered by a test.
 
+### [x] T8.3 (part 1) — Sync with main: real V1 landed, both standing verifications closed — **DONE**
+- **When:** 2026-09-30 · **Commit:** `2371a84` (merge of `origin/main` — M1 infra PRs #1–#5)
+- **What was done:** merged main into `feature/catalog-core`. V2/V3 conflicts resolved in favour of
+  main (its versions are supersets: identical catalog SQL + the auth `roles` seed; the obsolete
+  "⛔ Depends on V1" note goes with it). pom auto-merged: Testcontainers BOM + 2.x test deps kept,
+  main's `spring-boot-starter-actuator` added. `shared/`: kept OUR stub `GlobalExceptionHandler` —
+  main's copy lacks the M3 type-mismatch→400 case; ours is the superset until the canonical kernel
+  lands (do not regress it in the kernel swap).
+- **V1 confirmed:** main's `V1__create_core_schema.sql` has the real cities/matches columns exactly
+  per `docs/database.md`, incl. `ck_matches_stage` CHECK whitelist = the 7 `MatchStage` values —
+  T1.3 caveat closed with zero entity changes.
+- **Verification 1:** `./mvnw test` after the merge — **97/97 green**.
+- **Verification 2 (standing since T2.1):** fresh-DB Flyway boot parity — throwaway `postgres:17`
+  on a random port, real boot with Flyway ON + `ddl-auto: validate`: "Successfully validated 3
+  migrations", V1→V2→V3 applied, app started, `/actuator/health` UP (DB indicator), seed counts
+  exact 6/12/30/30/18/24. Throwaway container — no repo changes, no local DB touched.
+- **Acceptance met:** both ⚠️ pending-verification items from T2.1/T7 closed; branch is PR-ready.
+
+---
+
+## 📊 Status report — session 2026-09-30
+
+- **Phases:** 1–7 ✅ · Phase 8: T8.2 ✅ · T8.3 part 1 ✅ (sync + verification), part 2 (PR) next · T8.1 ⛔ blocked
+- **Headline:** M1's real V1 landed on main → the two long-standing pending items are CLOSED:
+  fresh-DB Flyway boot with `ddl-auto: validate` over the real migrations, and V1 column
+  confirmation (`ck_matches_stage` = our `MatchStage` whitelist, exactly as sent to M1).
+- **Coordination updates:** SecurityConfig landed but `anyRequest().authenticated()` remains —
+  the public-GET whitelist is still missing, so catalog GETs still 401 at runtime (still not my
+  bug); springdoc still absent from main's pom → T8.1 stays blocked; the canonical `code`-field
+  error handler is still pending — the stub swap must keep the type-mismatch→400 case.
+- **Next:** push branch → open PR to main (T8.3 part 2) → hand approver the green 97-test run +
+  fresh-boot evidence.
+
 ---
 
 ## 📊 Status report — session 2026-09-27
@@ -243,7 +276,8 @@
 
 ## ⬜ Todo (in order)
 
-### [ ] T8.3 — PR to main (1 approval + green CI); T8.1 Swagger blocked on M1's springdoc — **NEXT**
+### [ ] T8.3 (part 2) — push branch + open PR to main (1 approval + green CI) — **NEXT**
+### [ ] T8.1 — Swagger annotations — ⛔ still blocked on M1's springdoc (absent from main's pom too)
 
 ---
 
