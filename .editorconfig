@@ -7,6 +7,11 @@ insert_final_newline = true
 trim_trailing_whitespace = true
 indent_style = space
 
+# Makefiles require TAB-indented recipes — never let an editor rewrite them.
+[Makefile]
+indent_style = tab
+indent_size = 4
+
 [*.java]
 indent_size = 4
 [*.{ts,html,scss,json,yml,yaml}]

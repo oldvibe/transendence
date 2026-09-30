@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ============================================================
 #  AtlasMatch — part 2: config, docs and root files
-#  Run from the REPO ROOT (must contain atlas-api/ and atlas-web/)
+#  Run from the REPO ROOT (must contain atlas-api/ and frontend/)
 #  Save with LF line endings (VS Code: "End of Line Sequence" -> LF)
 # ============================================================
 set -e
 
 API="atlas-api"
-WEB="atlas-web"
+WEB="frontend"
 RES="$API/src/main/resources"
 
 [ -d "$API" ] && [ -d "$WEB" ] || { echo "✖ Run me from the repo root"; exit 1; }
@@ -16,6 +16,23 @@ if grep -q $'\r' "$0" 2>/dev/null; then
   echo "⚠ CRLF line endings detected in this script."
   echo "  Fix with:  sed -i 's/\r\$//' setup-structure.sh   then re-run."
   exit 1
+fi
+
+# ---------------------------------------------------------------- safety -----
+# This is a ONE-SHOT scaffold script written for the empty project skeleton.
+# It truncates the Flyway migrations and overwrites README.md / docs/*.md with
+# its embedded versions, so running it on a populated repository destroys real
+# work. Refuse unless the repo still looks uninitialised — or force explicitly.
+if [ "$1" != "--force" ]; then
+  for f in "$RES"/db/migration/V*.sql; do
+    [ -f "$f" ] || continue
+    if grep -q "CREATE TABLE" "$f"; then
+      echo "✖ Refusing to run: $f already contains real migrations."
+      echo "  This script would truncate it. Re-run with --force only if you really want that."
+      echo "  For the normal workflow (start the stack, run migrations) use:  make"
+      exit 1
+    fi
+  done
 fi
 
 echo "⚠ WARNING: this scaffold OVERWRITES README.md and docs/*.md with its embedded versions."
@@ -76,7 +93,7 @@ Choose a match or city -> discover the city -> plan your trip -> connect with ot
 
     docker compose up -d db
     cd atlas-api && ./mvnw spring-boot:run
-    cd atlas-web && npm install && npm start
+    cd frontend && npm install && npm start
 
 - API:     http://localhost:8080
 - Swagger: http://localhost:8080/swagger-ui.html
@@ -85,7 +102,7 @@ Choose a match or city -> discover the city -> plan your trip -> connect with ot
 ## Structure
 
 - atlas-api/  modular monolith: modules/<feature>/{controller,service,repository,entity,dto,mapper}
-- atlas-web/  core/ (auth, interceptors, services, layout), shared/ (dumb components), features/ (lazy pages)
+- frontend/  core/ (auth, interceptors, services, layout), shared/ (dumb components), features/ (lazy pages)
 
 ## Team
 
@@ -177,14 +194,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: atlas-web
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: atlas-web/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
 EOF
@@ -242,14 +259,14 @@ if command -v node >/dev/null 2>&1; then
     console.log('   ok: npm start now uses the API proxy');
   "
 else
-  echo "   ! node not found — add \"start\": \"ng serve --proxy-config proxy.conf.json\" to atlas-web/package.json"
+  echo "   ! node not found — add \"start\": \"ng serve --proxy-config proxy.conf.json\" to frontend/package.json"
 fi
 
 echo
 echo "Done. Verifying:"
 for f in README.md .gitignore .env.example docker-compose.yml .editorconfig CONTRIBUTING.md \
          docs/architecture.md docs/api-conventions.md docs/database.md \
-         .github/workflows/ci.yml atlas-web/proxy.conf.json \
+         .github/workflows/ci.yml frontend/proxy.conf.json \
          atlas-api/src/main/resources/application-dev.yml; do
   [ -f "$f" ] && echo "  ok  $f" || echo "  MISSING  $f"
 done

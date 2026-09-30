@@ -1,4 +1,4 @@
--- V3: seed demo data — host cities + matches + catalog rows (owner: M3)
+-- V3: seed demo data — roles + host cities + matches + catalog rows (owner: M3)
 -- IDEMPOTENT by design: fixed UUIDs + ON CONFLICT (id) DO NOTHING — re-running
 -- must change zero rows (gate: run twice → identical counts).
 -- City coordinates are contract-frozen (docs/roadmap-m3-catalog.md T3.1).
@@ -9,12 +9,18 @@
 --     T    = 1 city · 2 match · 3 hotel · 4 restaurant · 5 transport · 6 place
 --     CC   = city number 01-06
 --     NNNN = per-city item index
+-- Role ids use the same scheme with T=0 (00000000-0000-4000-8000-1000000000NN).
 -- City order: 01 Casablanca · 02 Rabat · 03 Marrakech · 04 Fes · 05 Tangier · 06 Agadir
---
--- ⛔ Depends on V1 (M1): cities + matches tables with the documented columns.
---    City lat/lon per contract: Casablanca 33.5731/-7.5898 · Rabat 34.0209/-6.8416 ·
+-- City lat/lon per contract: Casablanca 33.5731/-7.5898 · Rabat 34.0209/-6.8416 ·
 --    Marrakech 31.6295/-7.9811 · Fes 34.0331/-5.0003 · Tangier 35.7595/-5.8340 ·
 --    Agadir 30.4278/-9.5981.
+
+-- ------------------------------------------------------------------ roles --
+-- Reference rows consumed by the auth module (users.user_roles → roles.id).
+INSERT INTO roles (id, name) VALUES
+('00000000-0000-4000-8000-100000000001', 'USER'),
+('00000000-0000-4000-8000-100000000002', 'ADMIN')
+ON CONFLICT (id) DO NOTHING;
 
 -- ----------------------------------------------------------------- cities --
 INSERT INTO cities (id, name, slug, stadium_name, stadium_capacity, lat, lon, description, created_at, updated_at) VALUES

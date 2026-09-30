@@ -9,7 +9,7 @@
 git clone <repo-url> && cd <repo>
 docker compose up -d db          # PostgreSQL
 cd atlas-api && ./mvnw spring-boot:run      # backend  :8080 (Swagger: /swagger-ui.html)
-cd ../atlas-web && npm install && ng serve --proxy-config proxy.conf.json   # frontend :4200
+cd ../frontend && npm install && ng serve --proxy-config proxy.conf.json   # frontend :4200
 ```
 
 - Backend boots against seeded demo data (6 host cities) — if you see an empty database, check `.env` then re-run Flyway.

@@ -173,7 +173,7 @@ Rules:
 │   └── src/main/resources/
 │       ├── application.yml  application-dev.yml
 │       └── db/migration/    # V1__create_core_schema.sql, V2__catalog, V3__seed…
-├── atlas-web/                      # Angular frontend
+├── frontend/                      # Angular frontend
 │   └── src/app/
 │       ├── core/                   # auth, interceptors, guards, services, layout
 │       ├── shared/                 # place-card, match-card, filters, paginator, map-view…
@@ -208,7 +208,7 @@ cd atlas-api
 ./mvnw spring-boot:run            # Windows: mvnw.cmd spring-boot:run
 
 # 4. Frontend (http://localhost:4200)
-cd ../atlas-web
+cd ../frontend
 npm install
 ng serve --proxy-config proxy.conf.json
 ```

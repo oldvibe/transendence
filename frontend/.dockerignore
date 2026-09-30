@@ -1,0 +1,11 @@
+# Never copy host build output or dependencies into the image.
+node_modules
+dist
+.angular
+
+# Local tooling / VCS noise
+.git
+.gitignore
+.claude
+*.log
+.DS_Store

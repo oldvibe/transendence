@@ -6,12 +6,14 @@ atlas-api/target/
 
 # Node / Angular
 node_modules/
-atlas-web/dist/
-atlas-web/.angular/
+frontend/dist/
+frontend/.angular/
 npm-debug.log*
 
-# Env & secrets
+# Env & secrets — `.env` holds local credentials, `.env.example` is the template.
 .env
+.env.*
+!.env.example
 *.local
 
 # IDE / OS

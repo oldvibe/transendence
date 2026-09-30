@@ -26,6 +26,7 @@ Everything you need to read, in the order you should read it.
 | [architecture.md](architecture.md) | Modular monolith, module map, dependency rules, deployment plan |
 | [api-conventions.md](api-conventions.md) | Endpoint catalog, auth, error & pagination shapes, WebSocket |
 | [database.md](database.md) | ERD by migration, index rules, migration rules, seed strategy |
+| [DATABASE-INFRASTRUCTURE.md](DATABASE-INFRASTRUCTURE.md) | Docker + PostgreSQL + Spring Boot + Flyway wiring: startup, config, verification, reset, troubleshooting |
 | [uml/](uml/README.md) | PlantUML sources + rendered PNGs (class, use case, sequence, deployment) |
 | [team/](team/00-conventions.md) | One deep doc per member + shared conventions |
 
@@ -44,7 +45,7 @@ Everything you need to read, in the order you should read it.
 ```bash
 docker compose up -d db
 cd atlas-api && ./mvnw spring-boot:run      # backend  :8080 (Swagger: /swagger-ui.html)
-cd atlas-web && npm install && npm start    # frontend :4200
+cd frontend && npm install && npm start    # frontend :4200
 ```
 
 Env vars: `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,

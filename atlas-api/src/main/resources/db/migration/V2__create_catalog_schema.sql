@@ -5,6 +5,7 @@
 -- Scales (frozen rule 2): coords NUMERIC(9,6), rating NUMERIC(3,2),
 -- price NUMERIC(12,2), distance NUMERIC(7,2).
 -- FKs target cities(id) created in V1 (owner: M1).
+-- Columns match modules/{hotels,restaurants,transport,places}/entity + CatalogItem.
 
 -- ---------------------------------------------------------------- hotels --
 CREATE TABLE hotels (
