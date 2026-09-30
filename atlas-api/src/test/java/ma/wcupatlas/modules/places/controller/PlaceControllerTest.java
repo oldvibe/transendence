@@ -1,0 +1,120 @@
+package ma.wcupatlas.modules.places.controller;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import ma.wcupatlas.modules.TestData;
+import ma.wcupatlas.modules.cities.entity.City;
+import ma.wcupatlas.modules.cities.repository.CityRepository;
+import ma.wcupatlas.modules.places.entity.Place;
+import ma.wcupatlas.modules.places.entity.PlaceType;
+import ma.wcupatlas.modules.places.repository.PlaceRepository;
+import ma.wcupatlas.modules.places.service.PlaceService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+/**
+ * T7.2 — place web slice (T6.3 contract: list unpaginated — plain JSON
+ * array — plus detail; unknown type value = 400, never silently dropped).
+ */
+@WebMvcTest(controllers = PlaceController.class)
+@AutoConfigureMockMvc(addFilters = false)
+@Import(PlaceService.class)
+class PlaceControllerTest {
+
+	@Autowired
+	private MockMvc mockMvc;
+
+	@MockitoBean
+	private PlaceRepository placeRepository;
+	@MockitoBean
+	private CityRepository cityRepository;
+
+	@Test
+	void listReturnsPlainJsonArray() throws Exception {
+		City casablanca = TestData.city("Casablanca", "casablanca");
+		Place fanZone = TestData.place(casablanca, "Stade Fan Zone", PlaceType.FAN_ZONE);
+		Place station = TestData.place(casablanca, "Casa Voyageurs", PlaceType.STATION);
+		when(placeRepository.findAll(any(Specification.class), any(Sort.class)))
+				.thenReturn(List.of(fanZone, station));
+
+		mockMvc.perform(get("/api/v1/places"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].name").value("Stade Fan Zone"))
+				.andExpect(jsonPath("$[0].type").value("FAN_ZONE"))
+				.andExpect(jsonPath("$[1].type").value("STATION"))
+				.andExpect(jsonPath("$[0].cityName").value("Casablanca"));
+	}
+
+	@Test
+	void typeFilterIsAccepted() throws Exception {
+		when(placeRepository.findAll(any(Specification.class), any(Sort.class))).thenReturn(List.of());
+		UUID cityId = UUID.randomUUID();
+		when(cityRepository.existsById(cityId)).thenReturn(true);
+
+		mockMvc.perform(get("/api/v1/places").param("cityId", cityId.toString()).param("type", "ATTRACTION"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$").isArray())
+				.andExpect(jsonPath("$.length()").value(0));
+	}
+
+	@Test
+	void unknownTypeValueIs400() throws Exception {
+		mockMvc.perform(get("/api/v1/places").param("type", "MUSEUM"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("type: must be one of ATTRACTION, FAN_ZONE, EVENT, STATION"));
+	}
+
+	@Test
+	void unknownCityIdIs404NotAnEmptyList() throws Exception {
+		when(cityRepository.existsById(any(UUID.class))).thenReturn(false);
+
+		mockMvc.perform(get("/api/v1/places").param("cityId", UUID.randomUUID().toString()))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.status").value(404));
+	}
+
+	@Test
+	void unparseableCityIdIs400InStandardShape() throws Exception {
+		mockMvc.perform(get("/api/v1/places").param("cityId", "not-a-uuid"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.status").value(400))
+				.andExpect(jsonPath("$.error").value("Bad Request"));
+	}
+
+	@Test
+	void detailReturnsPlaceDescription() throws Exception {
+		City casablanca = TestData.city("Casablanca", "casablanca");
+		Place fanZone = TestData.withId(TestData.place(casablanca, "Stade Fan Zone", PlaceType.FAN_ZONE), UUID.randomUUID());
+		when(placeRepository.findById(fanZone.getId())).thenReturn(Optional.of(fanZone));
+
+		mockMvc.perform(get("/api/v1/places/{id}", fanZone.getId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.description").value("Place Stade Fan Zone"))
+				.andExpect(jsonPath("$.type").value("FAN_ZONE"));
+	}
+
+	@Test
+	void detailUnknownIdIs404InStandardShape() throws Exception {
+		UUID unknownId = UUID.randomUUID();
+		when(placeRepository.findById(unknownId)).thenReturn(Optional.empty());
+
+		mockMvc.perform(get("/api/v1/places/{id}", unknownId))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.error").value("Not Found"))
+				.andExpect(jsonPath("$.path").value("/api/v1/places/" + unknownId));
+	}
+}
