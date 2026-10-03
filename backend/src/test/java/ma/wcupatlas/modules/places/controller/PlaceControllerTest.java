@@ -92,7 +92,7 @@ class PlaceControllerTest {
 		mockMvc.perform(get("/api/v1/places").param("cityId", "not-a-uuid"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.status").value(400))
-				.andExpect(jsonPath("$.error").value("Bad Request"));
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 	}
 
 	@Test
@@ -114,7 +114,7 @@ class PlaceControllerTest {
 
 		mockMvc.perform(get("/api/v1/places/{id}", unknownId))
 				.andExpect(status().isNotFound())
-				.andExpect(jsonPath("$.error").value("Not Found"))
+				.andExpect(jsonPath("$.code").value("NOT_FOUND"))
 				.andExpect(jsonPath("$.path").value("/api/v1/places/" + unknownId));
 	}
 }

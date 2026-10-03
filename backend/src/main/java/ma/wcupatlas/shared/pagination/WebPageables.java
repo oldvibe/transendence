@@ -1,4 +1,4 @@
-package ma.wcupatlas.modules.pagination;
+package ma.wcupatlas.shared.pagination;
 
 import java.util.Map;
 import org.springframework.data.domain.PageRequest;
@@ -6,13 +6,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 /**
- * Catalog helper for the frozen list contract (docs/api-conventions.md):
+ * Shared-kernel helper for the frozen list contract (docs/api-conventions.md):
  * page defaults 0, size defaults 20 with max 100 (silently clamped),
  * sort limited to a per-endpoint whitelist → unknown field = 400
  * VALIDATION_ERROR via {@link UnknownSortFieldException}.
  *
- * M3-local until the shared kernel ships one — same package name so the
- * swap to a canonical helper stays mechanical.
+ * <p>Canonical since the 2026-10-03 kernel swap — previously M3-local under
+ * {@code modules/pagination} (same class, mechanical package rename).
  */
 public final class WebPageables {
 

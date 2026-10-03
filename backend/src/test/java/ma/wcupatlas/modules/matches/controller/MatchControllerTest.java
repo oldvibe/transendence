@@ -136,7 +136,7 @@ class MatchControllerTest {
 
 		mockMvc.perform(get("/api/v1/matches/{id}", unknownId))
 				.andExpect(status().isNotFound())
-				.andExpect(jsonPath("$.error").value("Not Found"))
+				.andExpect(jsonPath("$.code").value("NOT_FOUND"))
 				.andExpect(jsonPath("$.path").value("/api/v1/matches/" + unknownId));
 	}
 }

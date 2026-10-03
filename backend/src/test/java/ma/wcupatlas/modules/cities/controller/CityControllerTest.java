@@ -36,8 +36,9 @@ import org.springframework.test.web.servlet.MockMvc;
  * T7.2 — city/match web slice: controllers + real services over mocked
  * repositories (real DTO mapping). Covers the contract quartet per endpoint:
  * 200 list with the frozen PageResponse JSON shape, 200 detail, 404 (shared
- * error shape), 400 (bad UUID / unknown sort). Security filters are off —
- * the whitelist itself is M1's open blocker, not mine.
+ * error shape, canonical code field), 400 (bad UUID / unknown sort). Security
+ * filters are off in the slice — chain/whitelist behaviour is covered by
+ * CatalogJourneyTest.
  */
 @WebMvcTest(controllers = CityController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -115,7 +116,7 @@ class CityControllerTest {
 		mockMvc.perform(get("/api/v1/cities/{id}", unknownId))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.status").value(404))
-				.andExpect(jsonPath("$.error").value("Not Found"))
+				.andExpect(jsonPath("$.code").value("NOT_FOUND"))
 				.andExpect(jsonPath("$.path").value("/api/v1/cities/" + unknownId));
 	}
 
@@ -150,6 +151,6 @@ class CityControllerTest {
 		mockMvc.perform(get("/api/v1/cities/not-a-uuid"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.status").value(400))
-				.andExpect(jsonPath("$.error").value("Bad Request"));
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 	}
 }

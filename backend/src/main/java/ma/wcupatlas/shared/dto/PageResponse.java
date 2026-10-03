@@ -4,10 +4,8 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 
 /**
- * STUB — owned by the shared-kernel member (M1/M2). Replace when canonical
- * version lands on main.
- *
- * Frozen shape: { content, page, size, totalElements, totalPages }
+ * Canonical frozen pagination shape (docs/api-conventions.md):
+ * { content, page, size, totalElements, totalPages }
  */
 public record PageResponse<T>(
 		List<T> content,
