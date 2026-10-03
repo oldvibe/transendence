@@ -1,7 +1,9 @@
 package ma.wcupatlas.modules;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -38,12 +40,13 @@ import org.springframework.transaction.support.TransactionTemplate;
  * boot-time parity with the Flyway schema is the separately-tracked
  * pending-verification item, not this test's job.
  *
- * <p>Security filters are off: the public-GET whitelist is M1's open blocker —
- * every endpoint 401s under the default chain, which would test M1's gap, not
- * my endpoints.
+ * <p>Security filters are ON (2026-10-03): the public-GET whitelist landed in
+ * SecurityConfig, so the journey runs unauthenticated — exactly what M4/M5 get
+ * at runtime. Writes still 401 until M2's auth lands; /v3/api-docs and
+ * /actuator/health are public too.
  */
 @SpringBootTest
-@AutoConfigureMockMvc(addFilters = false)
+@AutoConfigureMockMvc
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(PostgresProperties.class)
 class CatalogJourneyTest {
@@ -124,7 +127,7 @@ class CatalogJourneyTest {
 		mockMvc.perform(get("/api/v1/cities/{id}/matches", unknown))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.status").value(404))
-				.andExpect(jsonPath("$.error").value("Not Found"))
+				.andExpect(jsonPath("$.code").value("NOT_FOUND"))
 				.andExpect(jsonPath("$.path").value("/api/v1/cities/" + unknown + "/matches"));
 	}
 
@@ -133,6 +136,30 @@ class CatalogJourneyTest {
 		mockMvc.perform(get("/api/v1/hotels").param("cityId", UUID.randomUUID().toString()))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.status").value(404));
+	}
+
+	@Test
+	void journey_publicReadsAndSwaggerAndHealthAreOpen() throws Exception {
+		// Catalog GETs are whitelisted (SecurityConfig) — unauthenticated, like M5's browser.
+		mockMvc.perform(get("/api/v1/cities")).andExpect(status().isOk());
+		mockMvc.perform(get("/api/v1/hotels")).andExpect(status().isOk());
+
+		// OpenAPI doc (T8.1): public, and the annotations describe the catalog.
+		mockMvc.perform(get("/v3/api-docs"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.openapi").exists())
+				.andExpect(jsonPath("$.paths['/api/v1/cities']").exists());
+
+		// Docker healthcheck + make verify stay open.
+		mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
+	}
+
+	@Test
+	void journey_writesStay401UntilM2AuthLands() throws Exception {
+		// The whitelist is GET-only: a write with a CSRF token but no credentials
+		// still hits the chain and gets 401 — M2's JWT filter will own this path.
+		mockMvc.perform(post("/api/v1/cities").with(csrf()))
+				.andExpect(status().isUnauthorized());
 	}
 
 	@Test
