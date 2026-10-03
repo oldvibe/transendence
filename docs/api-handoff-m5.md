@@ -4,26 +4,24 @@
 > Contract source of truth: [`api-conventions.md`](api-conventions.md) ("Cities & matches — M3",
 > "Catalog — M3"). This note adds what the frozen contract alone can't tell you: exact param
 > behaviour, per-endpoint sort whitelists, **working sample payloads** (values from the V3 seed —
-> reproducible against any seeded dev DB), and the current stub-era caveats.
-> Status: Phase 7 complete — 97/97 tests green (`./mvnw test`).
+> reproducible against any seeded dev DB), and the launch caveats — **all resolved 2026-10-03**.
+> Status: complete — 99/99 tests green (`./mvnw test`), T8.1 + whitelist + canonical handler landed.
 
 ---
 
-## 0. Read this first — three caveats (all temporary, none are M5's problem)
+## 0. Read this first — the three launch caveats (all RESOLVED 2026-10-03)
 
-1. **Everything 401s until M1's SecurityConfig whitelist lands.** The whitelist for public GETs
-   (see api-conventions.md "Authentication → Public") is M1's task. The endpoints themselves are
-   done and tested (`addFilters=false` in the test slices); only the runtime security chain is
-   missing. Not a frontend bug, not a catalog bug. *(2026-09-30: main's real V1 landed and the
-   catalog schema is verified against it on a fresh DB — only the whitelist itself is still
-   missing.)*
-2. **Error bodies are stub-era.** Until M1/M2's canonical `GlobalExceptionHandler` replaces the
-   stub, errors look like the sample in §2 (fields `timestamp/status/error/message/path`). The
-   frozen contract promises `code` (+ `fieldErrors` for validation) — that upgrade happens when
-   the canonical handler lands, **without any change to M3 endpoints**. Code your error handling
-   against `code` when it appears; today you'll get `error: "Not Found" | "Bad Request"`.
-3. **Swagger UI (`/swagger-ui.html`) is not verifiable yet** — springdoc isn't on the classpath
-   (M1's dependency, tracked as T8.1). The JSON shapes below are test-asserted, not hand-written.
+1. **~~Everything 401s~~ → RESOLVED.** The SecurityConfig public-GET whitelist landed:
+   GET on all six catalog module paths (+ Swagger + `/actuator/health`) is public; everything
+   else (writes) stays authenticated until M2. Browse the API unauthenticated, exactly like a
+   logged-out user will.
+2. **~~Error bodies are stub-era~~ → RESOLVED.** The canonical `GlobalExceptionHandler` landed:
+   errors now carry the contract **`code`** field (`NOT_FOUND`, `VALIDATION_ERROR`, …) and
+   `fieldErrors` for validation failures — see §2. `UNAUTHORIZED`/`FORBIDDEN`/`CONFLICT` codes
+   arrive with M2's auth wiring; switch on `code` from day one.
+3. **~~Swagger UI not verifiable~~ → RESOLVED.** springdoc 3.1.1 is on the classpath (T8.1 done):
+   **`/swagger-ui.html`** is live and public, `/v3/api-docs` serves the OpenAPI 3 document.
+   Every param table below is browsable there.
 
 ---
 
@@ -52,6 +50,13 @@
   cities → `name`, `slug`, `stadiumName`; matches → `kickoffAt`, `matchCode`.
 - Restaurants deliberately have **no `price` key** (no numeric price field — decided 2026-09-26).
 
+### `rating_avg` formatting — decided 2026-10-03 (M5 was unassigned)
+
+Precision is frozen at **2 decimals**: `NUMERIC(3,2)` in V2, `precision=3, scale=2` on the
+entities, rating `(3,2)` in docs/database.md. JSON keeps the scale (e.g. `4.40`). In the UI,
+render `4.4/5` or `4.40/5` — your choice — but never display more precision than the API
+carries (no `4.433`).
+
 ### `distance_km` semantics (the M5 note from roadmap rule 5)
 
 `distance_km` on hotels and restaurants = **straight-line distance to the city's PRIMARY stadium**,
@@ -60,17 +65,22 @@ not "2 min drive").
 
 ---
 
-## 2. Error shape (current stub era)
+## 2. Error shape (canonical since 2026-10-03)
 
 ```json
 {
-  "timestamp": "2026-09-27T15:04:05.123Z",
+  "timestamp": "2026-10-03T15:04:05.123Z",
   "status": 404,
-  "error": "Not Found",
+  "code": "NOT_FOUND",
   "message": "City not found: 00000000-0000-4000-8000-999999999999",
   "path": "/api/v1/hotels?cityId=00000000-0000-4000-8000-999999999999"
 }
 ```
+
+- Stable codes today: `NOT_FOUND` (404) · `VALIDATION_ERROR` (400) · `INTERNAL_ERROR` (500);
+  `UNAUTHORIZED`/`FORBIDDEN`/`CONFLICT` come with M2. Switch on `code`, never on `message`.
+- `fieldErrors` (object, field name → reason) is present **only** for `VALIDATION_ERROR`
+  from bean validation; the 400s below carry their reason in `message`.
 
 400 examples (message strings are stable — asserted in tests):
 
