@@ -15,13 +15,14 @@ spring:
   flyway:
     enabled: true                  # migrations run automatically on startup
     locations: classpath:db/migration
-# Docker's healthcheck and `make verify` hit /actuator/health. `show-details`
-# is off (no internals leaked); the DB health indicator still drives the status.
+# Docker's healthcheck and `make verify` hit /actuator/health; Prometheus scrapes
+# /actuator/prometheus. Only these two are exposed — never `*`. `show-details` is
+# off (no internals leaked); the DB health indicator still drives the status.
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
   endpoint:
     health:
       show-details: never
