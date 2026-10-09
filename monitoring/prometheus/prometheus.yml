@@ -41,3 +41,15 @@ scrape_configs:
       - targets: ["api:8080"]
         labels:
           application: atlas-api
+
+  # PostgreSQL exporter — database-level metrics read from PostgreSQL's own
+  # statistics views: `pg_stat_database` (connections via numbackends, activity
+  # via xact_commit/xact_rollback) and `pg_database_size_bytes` (size).
+  # `postgres-exporter` is the Compose service name; the exporter publishes its
+  # metrics on the conventional port 9187. The exporter is internal-only, so it
+  # is addressed by service name and never through a host port.
+  - job_name: atlas-postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+        labels:
+          application: atlas-postgres
