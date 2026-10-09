@@ -99,6 +99,35 @@ services:
     stdin_open: true
     restart: unless-stopped
 
+  # ---------------------------------------------------------------- Prometheus
+  # Scrapes the Atlas API's Micrometer endpoint and stores the time series.
+  # What gets scraped — the interval and the target(s) — lives in
+  # monitoring/prometheus/prometheus.yml, which is mounted read-only below, so
+  # the scrape configuration is versioned with the code, not baked into an image.
+  # Prometheus starts after the API is healthy, so `atlas-api` is UP immediately.
+  prometheus:
+    image: prom/prometheus:v3.15.0
+    container_name: atlas-prometheus
+    volumes:
+      # Read-only: Prometheus must never write back into the repository.
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      # UI + query API on the host; inside the Compose network Grafana will later
+      # reach it as `prometheus:9090`.
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      # Prometheus ships a self-check endpoint; busybox wget (present in the image)
+      # proves the HTTP server answers without pulling in curl.
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090/-/healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
 volumes:
   # Persists the database across `make down` / `make up`.
   # `make db-reset` removes it and recreates the schema from V1.

@@ -1,0 +1,43 @@
+# ============================================================================
+#  AtlasMatch — Prometheus scrape configuration.
+#
+#  Prometheus runs as the `prometheus` service in docker-compose.yml and is
+#  started by the same `docker compose` / `make` workflow as the rest of the
+#  stack. Because it lives on the Compose network alongside the API, the Atlas
+#  API is addressed by its service name — `api:8080`, never `localhost`.
+#
+#  The API exposes its Micrometer metrics for Prometheus at
+#  `/actuator/prometheus` (see backend/src/main/resources/application.yml and
+#  config/SecurityConfig.java, which permits that path without credentials).
+#
+#  This file is mounted read-only at /etc/prometheus/prometheus.yml. Changing it
+#  requires `docker compose restart prometheus` (or `make restart`).
+# ============================================================================
+
+global:
+  # How often every target below is scraped. 15s matches Micrometer's default
+  # step and is frequent enough to see a scrape failure quickly without loading
+  # the API. Scrapes that take longer than scrape_timeout are marked failed.
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  # How often recording/alerting rules are evaluated. Rules themselves arrive in
+  # a later monitoring step; the interval is defined now so it never has to
+  # change when they do.
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Prometheus scrapes itself, so its own health and scrape metrics are visible
+  # in the expression browser (`up`, `scrape_duration_seconds`, ...).
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Atlas API — Spring Boot + Micrometer (JVM, HTTP server, datasource, ...).
+  # `metrics_path` is the Actuator endpoint the micrometer-registry-prometheus
+  # dependency publishes; the default `/metrics` would return 404 here.
+  - job_name: atlas-api
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["api:8080"]
+        labels:
+          application: atlas-api
