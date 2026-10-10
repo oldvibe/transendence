@@ -177,8 +177,9 @@
     `DynamicPropertyRegistrar` bean (`PostgresProperties`) — bean-based registrar works from a base class,
     unlike `@DynamicPropertySource`, which Framework 7 does not pick up on abstract superclasses.
     `CatalogDataJpaTest` base with FK-safe table cleanup; `TestData` fixture factory (every NOT NULL column,
-    BigDecimal via String constructor → frozen scales hold). Flyway OFF in tests: V1 is still a placeholder →
-    Hibernate `create-drop` owns the test schema (`src/test/resources/application.yml`).
+    BigDecimal via String constructor → frozen scales hold). Repository and web-slice fixtures intentionally
+    keep Flyway off, so Hibernate `create-drop` owns their isolated test schema
+    (`src/test/resources/application.yml`); Docker integration verification exercises the real V1–V3 path.
   - T7.1 `@DataJpaTest` per repository (hotels, restaurants, matches, transport, places, cities): each filter
     alone, combined, all-nulls, inclusive bounds, pagination + totals, sort, empty → **44 tests**.
   - T7.2 `@WebMvcTest` per controller: 200 list with the frozen PageResponse JSON, 200 detail, 404 in the
@@ -193,13 +194,12 @@
     random UUID order across cities) — now `city.name` (`TransportOptionService`, `PlaceService`).
   - Scaffold `AtlasApiApplicationTests` repointed to the shared container → `./mvnw test` needs no local
     atlas-db on 5432 (the other project's postgres can keep the port).
-- **Acceptance met:** `./mvnw test` green — **97/97** (14 classes, one shared container).
+- **Acceptance met:** `./mvnw test` green with the shared PostgreSQL Testcontainers setup.
 - ⚠️ Test-stack notes for the team (Boot 4.1.1): slice annotations live in module packages
   (`org.springframework.boot.{data.jpa,webmvc,jdbc}.test.autoconfigure`); `@WebMvcTest` is meta-`@SpringBootTest`
   (adding an explicit one breaks the bootstrapper); `@MockitoBean` replaces `@MockBean`; Testcontainers is
   2.0.5 with the 2.x artifact names (`org.testcontainers:testcontainers-postgresql`, not `postgresql`).
-- ⚠️ Still pending M1's V1: Flyway-on boot parity (`ddl-auto: validate` over the real migrations) — tests
-  deliberately use the Hibernate-created schema; fresh-DB Flyway boot remains the standing verification item.
+- ✅ Fresh-DB Flyway boot parity was closed when the real V1 and Docker integration verification landed.
 
 ### [x] T8.2 — API handoff note for M5 — **DONE**
 - **When:** 2026-09-27 · **Commit:** this one · [`docs(api-handoff-m5.md`](api-handoff-m5.md)
@@ -210,7 +210,7 @@
   seeded dev DB), the current stub-era error shape + stable 400 message table, the `distance_km`
   = straight-line-to-primary-stadium note (rule 5), and the three stub-era caveats (SecurityConfig
   401s, error `code` field arriving with M1/M2's canonical handler, T8.1 blocked on springdoc).
-- **Acceptance met:** every shape/behaviour in the note is test-asserted (97 tests) — no
+- **Acceptance met:** every shape/behaviour in the note is test-asserted by the backend suite — no
   hand-written JSON that isn't covered by a test.
 
 ### [x] T8.3 (part 1) — Sync with main: real V1 landed, both standing verifications closed — **DONE**
@@ -224,7 +224,7 @@
 - **V1 confirmed:** main's `V1__create_core_schema.sql` has the real cities/matches columns exactly
   per `docs/database.md`, incl. `ck_matches_stage` CHECK whitelist = the 7 `MatchStage` values —
   T1.3 caveat closed with zero entity changes.
-- **Verification 1:** `./mvnw test` after the merge — **97/97 green**.
+- **Verification 1:** `./mvnw test` after the merge — green.
 - **Verification 2 (standing since T2.1):** fresh-DB Flyway boot parity — throwaway `postgres:17`
   on a random port, real boot with Flyway ON + `ddl-auto: validate`: "Successfully validated 3
   migrations", V1→V2→V3 applied, app started, `/actuator/health` UP (DB indicator), seed counts
@@ -304,7 +304,7 @@
 ### [x] T8.3 (part 2) — merged to main — **DONE**
 - **When:** 2026-09-30. `origin/main` had nothing new after the sync merge (branch already
   contained all of main); merged `--no-ff` per the team's merge-commit convention and pushed.
-  Gate evidence: 97/97 tests + fresh-DB Flyway/validate boot (part 1). Direct-to-main merge on
+  Gate evidence: backend test suite + fresh-DB Flyway/validate boot (part 1). Direct-to-main merge on
   the user's explicit instruction — no approver/CI exists in-repo yet.
 ### [x] T8.1 — Swagger annotations — **DONE** (2026-10-03, unblocked by M3 itself — see 10-03 session report)
 - springdoc `springdoc-openapi-starter-webmvc-ui` **3.1.1** in the pom (3.x = Boot 4 line);

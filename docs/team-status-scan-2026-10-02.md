@@ -52,7 +52,7 @@ Still missing (all of phase-2 deliverables):
 ### M3 — Backend catalog (oldvibe) — ✅ complete (scope-wise)
 
 Done (per `docs/todo-m3-catalog.md`, all verified):
-- Phases 1–7 ✅: enums, entities (`CatalogItem` super + 5 modules), V2 schema + 7 indexes, V3 seed (exact counts 6 cities / 12 matches / 30 hotels / 30 restaurants / 18 transport / 24 places), all endpoints for cities/matches/hotels/restaurants/transport/places, 97/97 tests
+- Phases 1–7 ✅: enums, entities (`CatalogItem` super + 5 modules), V2 schema + 7 indexes, V3 seed (exact counts 6 cities / 12 matches / 30 hotels / 30 restaurants / 18 transport / 24 places), all endpoints for cities/matches/hotels/restaurants/transport/places, backend suite green at the time of the scan
 - T8.2 ✅ API handoff note for M5 (`docs/api-handoff-m5.md`)
 - T8.3 ✅ merged to main (direct merge, user-approved; no approver process yet)
 
@@ -93,7 +93,7 @@ All 23 placeholder dirs (`shared/components/place-card`, `features/cities`, `fea
 
 ## 4. One-page summary for the team
 
-**Green (merge-ready):** M3 catalog backend is done and in main — schema, seed, 6 modules' endpoints, 97/97 tests, M5 handoff doc.
+**Green (merge-ready):** M3 catalog backend is done and in main — schema, seed, 6 modules' endpoints, backend test suite, M5 handoff doc.
 
 **Yellow:** M1 infra — CI, V1, docker all landed, but three deliverables are open: SecurityConfig whitelist, canonical error handler/pagination, springdoc. These are the **cheapest unblocks for the most people** — M1 first priority.
 
