@@ -97,6 +97,22 @@ class CityControllerTest {
 	}
 
 	@Test
+	void listRejectsNegativePageInStandardErrorShape() throws Exception {
+		mockMvc.perform(get("/api/v1/cities?page=-1"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+				.andExpect(jsonPath("$.message").value("page: must be >= 0"));
+	}
+
+	@Test
+	void listRejectsInvalidSortDirectionInStandardErrorShape() throws Exception {
+		mockMvc.perform(get("/api/v1/cities?sort=slug,sideways"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+				.andExpect(jsonPath("$.message").value("sort: direction must be asc or desc"));
+	}
+
+	@Test
 	void detailReturnsCityWithDescription() throws Exception {
 		City casablanca = TestData.withId(TestData.city("Casablanca", "casablanca"), UUID.randomUUID());
 		when(cityRepository.findById(casablanca.getId())).thenReturn(Optional.of(casablanca));
