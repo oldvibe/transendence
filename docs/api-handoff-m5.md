@@ -346,12 +346,12 @@ contract). Ordered by city **name**, then option name. **No detail route.** WALK
   don't rely on `response.size` echoing your request.
 - **Empty results are legitimate** for *valid* filters (e.g. `?type=EVENT` in a city without
   events) — only *invalid* filters/values produce 400, only *unknown ids* produce 404.
-- **All catalog/match GETs are public** in the final state (whitelist pending, §0.1) — no token
+- **All catalog/match GETs are public** in the final state — no token
   handling needed for this module.
 
 ## 10. Where to verify
 
 - Tests: `backend/src/test/java/ma/wcupatlas/modules/**` — every behaviour in this note is
-  asserted there (97 tests, `./mvnw test`).
+  asserted there (`./mvnw test`).
 - Local run: `docker compose up -d db && cd backend && ./mvnw spring-boot:run` →
-  `http://localhost:8080/api/v1/...` (401s until §0.1 lands).
+  `http://localhost:8080/api/v1/...`.

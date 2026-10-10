@@ -12,7 +12,8 @@
 - Dates: `yyyy-MM-dd`; times include timezone offset when relevant.
 - Enums: UPPER_SNAKE_CASE strings (`ATTRACTION`, `FAN_ZONE`, `TRAIN`…).
 - No JPA entities over the wire — controllers return DTO records only.
-- Every list endpoint is paginated (shape below), even if it currently fits one page.
+- List endpoints are paginated by default (shape below). Transport and places
+  are explicitly unpaginated exceptions in the endpoint catalog.
 
 ## Authentication
 
@@ -65,7 +66,7 @@ GET  /api/v1/matches/{matchId}                                        → 200 Ma
 ```
 GET  /api/v1/hotels                     ?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceKm=&page=&size=&sort=
 GET  /api/v1/hotels/{hotelId}
-GET  /api/v1/restaurants                ?cityId=&cuisine=&priceRange=&minRating=&page=&size=
+GET  /api/v1/restaurants                ?cityId=&cuisine=&priceRange=&minRating=&page=&size=&sort=
 GET  /api/v1/restaurants/{restaurantId}
 GET  /api/v1/transport                  ?cityId=&mode=
 GET  /api/v1/places                     ?cityId=&type=ATTRACTION|FAN_ZONE|EVENT|STATION
@@ -74,8 +75,10 @@ GET  /api/v1/places/{placeId}
 
 Filter semantics agreed with M5:
 - `minPrice`/`maxPrice` in MAD; `maxDistanceKm` in km (straight-line, rounded to 1 decimal).
-- `minRating`/`minStars` inclusive; `sort` whitelist: `rating_avg`, `price`, `distance_km` (append `,asc`/`,desc`).
+- Hotel sort whitelist: `rating_avg`, `price`, `distance_km`; restaurant sort
+  whitelist: `rating_avg`, `distance_km` (append `,asc` or `,desc`).
 - Unknown filter values → `400 VALIDATION_ERROR`, not empty results.
+- `transport` and `places` intentionally return stable, unpaginated arrays.
 
 ### Status codes
 
@@ -120,8 +123,9 @@ Filter semantics agreed with M5:
 }
 ```
 
-- Defaults: `page=0`, `size=20`, max `size=100` (silently clamped).
-- `sort=field,asc|desc` — only whitelisted fields per endpoint.
+- Defaults: `page=0`, `size=20`; size is clamped to the inclusive range 1–100.
+- `sort=field,asc|desc` — only whitelisted fields per endpoint; a missing
+  direction means ascending, and any other direction is a `400 VALIDATION_ERROR`.
 
 ## WebSocket (chat — later phases)
 

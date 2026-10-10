@@ -1,6 +1,8 @@
 package ma.wcupatlas.shared.pagination;
 
+import java.util.Locale;
 import java.util.Map;
+import ma.wcupatlas.shared.exception.BusinessException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -28,10 +30,8 @@ public final class WebPageables {
 	 *                     that the endpoint's DTO mapping actually sorts on
 	 */
 	public static Pageable of(int page, int size, String sort, String... allowedSorts) {
-		if (page < 0) {
-			throw new IllegalArgumentException("page must be >= 0");
-		}
-		int clampedSize = Math.min(Math.max(size, 1), MAX_SIZE);
+		validatePage(page);
+		int clampedSize = clampSize(size);
 		Sort springSort = toSort(sort, allowedSorts);
 		return PageRequest.of(page, clampedSize, springSort);
 	}
@@ -41,14 +41,11 @@ public final class WebPageables {
 		if (sort == null || sort.isBlank()) {
 			return Sort.unsorted();
 		}
-		String[] parts = sort.split(",", 2);
+		String[] parts = sort.split(",", -1);
 		String field = parts[0].trim();
 		for (String allowed : allowedSorts) {
 			if (allowed.equalsIgnoreCase(field)) {
-				Sort.Direction direction = (parts.length > 1 && "desc".equalsIgnoreCase(parts[1].trim()))
-						? Sort.Direction.DESC
-						: Sort.Direction.ASC;
-				return Sort.by(direction, allowed);
+				return Sort.by(parseDirection(parts), allowed);
 			}
 		}
 		throw new UnknownSortFieldException(sort);
@@ -62,10 +59,8 @@ public final class WebPageables {
 	 * mapping actually reflects; unknown key → 400.
 	 */
 	public static Pageable ofAliased(int page, int size, String sort, Map<String, String> allowedSorts) {
-		if (page < 0) {
-			throw new IllegalArgumentException("page must be >= 0");
-		}
-		int clampedSize = Math.min(Math.max(size, 1), MAX_SIZE);
+		validatePage(page);
+		int clampedSize = clampSize(size);
 		return PageRequest.of(page, clampedSize, toAliasedSort(sort, allowedSorts));
 	}
 
@@ -73,14 +68,35 @@ public final class WebPageables {
 		if (sort == null || sort.isBlank()) {
 			return Sort.unsorted();
 		}
-		String[] parts = sort.split(",", 2);
-		String property = allowed.get(parts[0].trim().toLowerCase());
+		String[] parts = sort.split(",", -1);
+		String property = allowed.get(parts[0].trim().toLowerCase(Locale.ROOT));
 		if (property == null) {
 			throw new UnknownSortFieldException(sort);
 		}
-		Sort.Direction direction = (parts.length > 1 && "desc".equalsIgnoreCase(parts[1].trim()))
-				? Sort.Direction.DESC
-				: Sort.Direction.ASC;
-		return Sort.by(direction, property);
+		return Sort.by(parseDirection(parts), property);
+	}
+
+	private static void validatePage(int page) {
+		if (page < 0) {
+			throw new BusinessException("page: must be >= 0");
+		}
+	}
+
+	private static int clampSize(int size) {
+		return Math.min(Math.max(size, 1), MAX_SIZE);
+	}
+
+	private static Sort.Direction parseDirection(String[] parts) {
+		if (parts.length == 1) {
+			return Sort.Direction.ASC;
+		}
+		if (parts.length != 2) {
+			throw new BusinessException("sort: expected field,asc or field,desc");
+		}
+		return switch (parts[1].trim().toLowerCase(Locale.ROOT)) {
+			case "asc" -> Sort.Direction.ASC;
+			case "desc" -> Sort.Direction.DESC;
+			default -> throw new BusinessException("sort: direction must be asc or desc");
+		};
 	}
 }
