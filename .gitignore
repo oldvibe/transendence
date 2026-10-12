@@ -1,8 +1,8 @@
 # Java / Maven
-atlas-api/target/
+backend/target/
 *.class
 *.jar
-!atlas-api/.mvn/wrapper/maven-wrapper.jar
+!backend/.mvn/wrapper/maven-wrapper.jar
 
 # Node / Angular
 node_modules/

@@ -74,7 +74,7 @@ builds the feature owns the migration, and **every migration is co-reviewed by M
 
 ## Migration rules
 
-1. Files live in `atlas-api/src/main/resources/db/migration/` and are named
+1. Files live in `backend/src/main/resources/db/migration/` and are named
    `V<n>__<snake_description>.sql`. Flyway runs them in version order at startup.
 2. **Append-only.** Never renumber, never edit a merged migration (checksum mismatch on
    every other machine). Mistake made? Add a new migration that fixes it.

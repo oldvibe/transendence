@@ -7,7 +7,7 @@
 
 | Area | Paths |
 |---|---|
-| Modules | `atlas-api/…/modules/auth/`, `atlas-api/…/modules/user/` (full `controller/ service/ repository/ entity/ dto/ mapper/` layout) |
+| Modules | `backend/…/modules/auth/`, `backend/…/modules/user/` (full `controller/ service/ repository/ entity/ dto/ mapper/` layout) |
 | JWT | JWT service + filter (you own the filter; M1 owns the security chain and its hook point) |
 | Roles | role model, `ADMIN` checks for `/api/v1/admin/**` |
 | Profile | `GET/PATCH /api/v1/users/me` |

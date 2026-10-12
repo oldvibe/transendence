@@ -7,7 +7,7 @@
 
 | Area | Paths |
 |---|---|
-| Modules | `atlas-api/…/modules/{cities,matches,hotels,restaurants,transport,places}/` |
+| Modules | `backend/…/modules/{cities,matches,hotels,restaurants,transport,places}/` |
 | Migrations | `V2__create_catalog_schema.sql` (hotels, restaurants, transport, places), `V3__seed_demo_data.sql` (6 host cities + demo data, idempotent) |
 | Filters | all list-endpoint query params (`?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceKm=&page=&size=&sort=`) |
 | Read contract | the frozen `GET /api/v1/...` endpoints for catalog resources |

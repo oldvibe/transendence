@@ -7,9 +7,9 @@
 
 | Area | Paths |
 |---|---|
-| App wiring | `atlas-api/src/main/java/ma/wcupatlas/config/` (Security, CORS, WebSocket, OpenAPI, Jackson) |
-| Shared kernel | `atlas-api/…/shared/` — `AuditableEntity`, `PageResponse`, exceptions, `GlobalExceptionHandler`, JWT filter **hook point** in the security chain (the filter itself belongs to M2) |
-| Build & config | `atlas-api/pom.xml`, `application.yml`, `application-dev.yml` |
+| App wiring | `backend/src/main/java/ma/wcupatlas/config/` (Security, CORS, WebSocket, OpenAPI, Jackson) |
+| Shared kernel | `backend/…/shared/` — `AuditableEntity`, `PageResponse`, exceptions, `GlobalExceptionHandler`, JWT filter **hook point** in the security chain (the filter itself belongs to M2) |
+| Build & config | `backend/pom.xml`, `application.yml`, `application-dev.yml` |
 | DevOps | `docker-compose.yml`, `.env.example`, `.github/workflows/ci.yml` |
 | Database | Flyway coordination, `V1__create_core_schema.sql` (users, roles, user_roles, cities, matches) |
 

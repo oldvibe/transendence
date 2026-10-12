@@ -54,7 +54,7 @@ want to override a port or credential, copy the template first — see
 |------|--------------|
 | 1 | Checks the host ports are free and fails fast with the exact fix if not. |
 | 2 | Starts **PostgreSQL 17** on a persistent named volume (`atlas_pgdata`) — while the two images build in the background. |
-| 3 | Builds the backend image (`atlas-api/Dockerfile`: Maven build → JRE 17 runtime; dependencies cached across builds). |
+| 3 | Builds the backend image (`backend/Dockerfile`: Maven build → JRE 17 runtime; dependencies cached across builds). |
 | 4 | Builds the frontend image (`frontend/Dockerfile`: Node 22 + `npm ci`). |
 | 5 | Creates the **`atlas` database and `atlas` user** on first start — no `psql`, no manual `CREATE DATABASE`. |
 | 6 | Waits for the PostgreSQL **healthcheck** (`pg_isready`) to pass. |
@@ -205,7 +205,7 @@ Full infrastructure reference: [`docs/DATABASE-INFRASTRUCTURE.md`](docs/DATABASE
 Infrastructure is complete; some application code is still a scaffold. These are
 **not** available until the owning team member lands them:
 
-* `atlas-api/src/main/java/ma/wcupatlas/config/CorsConfig.java`, `OpenApiConfig.java` and
+* `backend/src/main/java/ma/wcupatlas/config/CorsConfig.java`, `OpenApiConfig.java` and
   `WebSocketConfig.java` are still empty files, and `pom.xml` has no
   `springdoc-openapi-starter-webmvc-ui`. Consequences:
   * Swagger UI is not published;
@@ -226,7 +226,7 @@ everything talks to the same database because port 5432 is published.
 
 ```bash
 make up                      # starts PostgreSQL + backend + frontend in Docker
-cd atlas-api && ./mvnw spring-boot:run        # backend on the host instead (dev profile)
+cd backend && ./mvnw spring-boot:run        # backend on the host instead (dev profile)
 cd frontend && npm install && npm start      # frontend on the host instead
 ```
 
@@ -234,7 +234,7 @@ cd frontend && npm install && npm start      # frontend on the host instead
 
 ## Structure
 
-- `atlas-api/`  modular monolith: `modules/<feature>/{controller,service,repository,entity,dto,mapper}`
+- `backend/`  modular monolith: `modules/<feature>/{controller,service,repository,entity,dto,mapper}`
 - `frontend/`  `core/` (auth, interceptors, guards, layout), `shared/` (dumb components), `features/` (lazy pages)
 - `docs/`       project contracts, architecture, database, UML, per-member docs
 - `docker-compose.yml` + `Makefile` — the whole development stack in one command

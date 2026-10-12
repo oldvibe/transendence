@@ -3,8 +3,9 @@ package ma.wcupatlas.shared.exception;
 import java.util.UUID;
 
 /**
- * STUB — owned by the shared-kernel member (M1/M2). Replace when canonical
- * version lands on main.
+ * Unknown id/resource → 404 NOT_FOUND in the standard error shape
+ * (docs/api-conventions.md). The {@code (resource, id)} form keeps the stable
+ * message format {@code "<resource> not found: <uuid>"} used across M3.
  */
 public class ResourceNotFoundException extends RuntimeException {
 

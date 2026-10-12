@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================
 #  AtlasMatch — part 2: config, docs and root files
-#  Run from the REPO ROOT (must contain atlas-api/ and frontend/)
+#  Run from the REPO ROOT (must contain backend/ and frontend/)
 #  Save with LF line endings (VS Code: "End of Line Sequence" -> LF)
 # ============================================================
 set -e
 
-API="atlas-api"
+API="backend"
 WEB="frontend"
 RES="$API/src/main/resources"
 
@@ -92,7 +92,7 @@ Choose a match or city -> discover the city -> plan your trip -> connect with ot
 ## Quick start
 
     docker compose up -d db
-    cd atlas-api && ./mvnw spring-boot:run
+    cd backend && ./mvnw spring-boot:run
     cd frontend && npm install && npm start
 
 - API:     http://localhost:8080
@@ -101,7 +101,7 @@ Choose a match or city -> discover the city -> plan your trip -> connect with ot
 
 ## Structure
 
-- atlas-api/  modular monolith: modules/<feature>/{controller,service,repository,entity,dto,mapper}
+- backend/  modular monolith: modules/<feature>/{controller,service,repository,entity,dto,mapper}
 - frontend/  core/ (auth, interceptors, services, layout), shared/ (dumb components), features/ (lazy pages)
 
 ## Team
@@ -157,7 +157,7 @@ EOF
 cat > docs/database.md <<'EOF'
 # Database
 
-PostgreSQL 17. Flyway migrations live in atlas-api/src/main/resources/db/migration
+PostgreSQL 17. Flyway migrations live in backend/src/main/resources/db/migration
 
 - UUID primary keys plus created_at / updated_at (AuditableEntity)
 - @Version optimistic locking on availability and booking rows
@@ -179,7 +179,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: atlas-api
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -267,6 +267,6 @@ echo "Done. Verifying:"
 for f in README.md .gitignore .env.example docker-compose.yml .editorconfig CONTRIBUTING.md \
          docs/architecture.md docs/api-conventions.md docs/database.md \
          .github/workflows/ci.yml frontend/proxy.conf.json \
-         atlas-api/src/main/resources/application-dev.yml; do
+         backend/src/main/resources/application-dev.yml; do
   [ -f "$f" ] && echo "  ok  $f" || echo "  MISSING  $f"
 done

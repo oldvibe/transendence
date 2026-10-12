@@ -5,7 +5,7 @@
 
 ## Style: modular monolith
 
-One Spring Boot app (`atlas-api`) split into feature modules. **No microservices** — the
+One Spring Boot app (`backend`) split into feature modules. **No microservices** — the
 team is 5 people and the deployment target is a single container. Modules give us the
 boundaries of services with none of the operational cost.
 
