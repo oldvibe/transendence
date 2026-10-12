@@ -7,7 +7,7 @@ node "Developer machine — now (local dev)" {
   artifact "frontend\nng serve :4200" as Web {
     artifact "Angular dev server\nproxy /api,/ws → :8080"
   }
-  artifact "atlas-api\n:8080 (profile dev)" as API {
+  artifact "backend\n:8080 (profile dev)" as API {
     artifact "Spring Boot 3.4\nFlyway · Swagger /swagger-ui.html"
   }
   node "Docker Desktop" {
@@ -22,7 +22,7 @@ DB -- Vol
 
 node "Single server — first demo (docker compose)" {
   node "nginx :80\nserves frontend dist" as Nginx
-  artifact "atlas-api container\n:8080 (profile prod, env vars)" as API2
+  artifact "backend container\n:8080 (profile prod, env vars)" as API2
   node "atlas-db container\nPostgreSQL 17 :5432" as DB2
   artifact "GitHub Actions CI\nbuild · test · images" as CI
 }

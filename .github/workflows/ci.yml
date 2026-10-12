@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Isolate the integration stack from any dev containers (unique project name,
+  # non-default host ports) so the CI verification can never collide with them.
+  COMPOSE_PROJECT_NAME: atlas-ci
+  POSTGRES_PORT: 55432
+  API_PORT: 58080
+  WEB_PORT: 54200
+
+jobs:
+  build:
+    name: Build, test, docker & integration verify
+    runs-on: ubuntu-latest
+
+    steps:
+      # ---------- Build ----------
+      # Checkout → Setup Java + Node → Install dependencies → Build backend → Build frontend
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'          # = <java.version> in backend/pom.xml
+          cache: maven                # cached from backend/pom.xml
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'          # project prerequisite (docs: "Node 22+")
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci                   # clean install from the npm lockfile
+
+      - name: Build backend (compile, test, package)
+        working-directory: backend
+        run: ./mvnw -B verify         # tests use Testcontainers (Docker is preinstalled on ubuntu-latest)
+
+      - name: Build frontend (production bundle)
+        working-directory: frontend
+        run: npm run build            # ng build → production configuration (angular.json)
+
+      # ---------- Tests ----------
+      # ./mvnw verify above already ran the full backend test suite (97 tests,
+      # Testcontainers Postgres). The frontend unit tests run here explicitly.
+
+      - name: Frontend unit tests
+        working-directory: frontend
+        run: npm test -- --watch=false --headless   # ng test (vitest) — CI mode, no watcher, no browser window
+
+      # ---------- Docker Build ----------
+      # Build the existing backend/frontend images with the project's compose file.
+
+      - name: Build Docker images
+        run: docker compose build     # backend + frontend images from docker-compose.yml
+
+      # ---------- Integration Verification ----------
+      # Boot the full stack (db + api + web) with `make up` and run the existing
+      # Makefile acceptance check (`make verify`: migrations, tables, seed data,
+      # endpoints). Only overridden here: compose project name + host ports, so a
+      # local dev stack on the same runner ports can never be touched.
+
+      - name: Start stack and run integration verification (make verify)
+        run: make up && make verify
+
+      # Docker cleanup — runs even if a previous step failed so the runner is
+      # never left with AtlasMatch containers, networks, volumes or images.
+
+      - name: Cleanup Docker (stop stack, remove containers/networks/volumes/images)
+        if: always()
+        run: |
+          docker compose down -v --remove-orphans --rmi local
+          docker ps --filter "label=com.docker.compose.project=atlas-ci" --format '{{.Names}}' \
+            | xargs -r docker rm -f
+          docker network prune -f

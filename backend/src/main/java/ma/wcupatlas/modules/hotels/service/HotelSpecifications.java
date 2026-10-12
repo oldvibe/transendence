@@ -1,0 +1,57 @@
+package ma.wcupatlas.modules.hotels.service;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+import ma.wcupatlas.modules.hotels.dto.HotelQuery;
+import ma.wcupatlas.modules.hotels.entity.Hotel;
+import org.springframework.data.jpa.domain.Specification;
+
+/**
+ * Hotel filter specifications — T5.2. Every filter is optional: null = no
+ * predicate, so "no filters" returns the full paginated list. Bounds are
+ * inclusive (min/max semantics agreed with M5). Same pattern as
+ * {@link ma.wcupatlas.modules.matches.service.MatchSpecifications}.
+ */
+public final class HotelSpecifications {
+
+	private HotelSpecifications() {
+	}
+
+	public static Specification<Hotel> of(HotelQuery q) {
+		return hasCity(q.cityId())
+				.and(priceAtLeast(q.minPrice()))
+				.and(priceAtMost(q.maxPrice()))
+				.and(starsAtLeast(q.minStars()))
+				.and(ratingAtLeast(q.minRating()))
+				.and(distanceAtMost(q.maxDistanceKm()));
+	}
+
+	private static Specification<Hotel> hasCity(UUID cityId) {
+		return (root, query, cb) -> cityId == null ? null : cb.equal(root.get("city").get("id"), cityId);
+	}
+
+	private static Specification<Hotel> priceAtLeast(BigDecimal minPrice) {
+		return (root, query, cb) -> minPrice == null ? null
+				: cb.greaterThanOrEqualTo(root.get("pricePerNight"), minPrice);
+	}
+
+	private static Specification<Hotel> priceAtMost(BigDecimal maxPrice) {
+		return (root, query, cb) -> maxPrice == null ? null
+				: cb.lessThanOrEqualTo(root.get("pricePerNight"), maxPrice);
+	}
+
+	private static Specification<Hotel> starsAtLeast(Integer minStars) {
+		return (root, query, cb) -> minStars == null ? null
+				: cb.greaterThanOrEqualTo(root.get("stars"), minStars);
+	}
+
+	private static Specification<Hotel> ratingAtLeast(BigDecimal minRating) {
+		return (root, query, cb) -> minRating == null ? null
+				: cb.greaterThanOrEqualTo(root.get("ratingAvg"), minRating);
+	}
+
+	private static Specification<Hotel> distanceAtMost(BigDecimal maxDistanceKm) {
+		return (root, query, cb) -> maxDistanceKm == null ? null
+				: cb.lessThanOrEqualTo(root.get("distanceKm"), maxDistanceKm);
+	}
+}

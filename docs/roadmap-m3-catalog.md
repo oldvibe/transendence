@@ -20,7 +20,7 @@
 ## 1. Environment facts I must remember
 
 - **Scaffold is Spring Boot 4.1.1**, not the 3.4.x written in the project brief (Hibernate 7.4, Boot-4 starter names like `spring-boot-starter-webmvc`). Team decision pending; my code targets whatever main uses — test annotations may differ from classic 3.x examples.
-- **Java 17** in `atlas-api/pom.xml` (was downgraded from 21 by a team commit).
+- **Java 17** in `backend/pom.xml` (was downgraded from 21 by a team commit).
 - **No springdoc/OpenAPI dependency yet** → T8.1 Swagger annotations can't be verified until the team adds it (M1's call).
 - **SecurityConfig is empty** → app runs with Spring's generated password; all my GETs will 401 under default security until M1 lands the whitelist. Not my bug.
 - **Local DB:** docker compose service `db`, container `atlas-db`, `atlas/atlas@localhost:5432/atlas`. On this machine another project's postgres (`postgres_db`) normally occupies 5432 — it is currently STOPPED. Restart it when done with catalog work: `docker start postgres_db`.
@@ -114,7 +114,7 @@ Order of work after unblock: T1.1 → (V1 unblocked?) → T1.2 → T1.3 → T1.4
 
 ```bash
 docker compose up -d db                 # start atlas-db (needs port 5432 free)
-cd atlas-api && ./mvnw spring-boot:run  # boot :8080
+cd backend && ./mvnw spring-boot:run  # boot :8080
 ./mvnw test                             # Phase 7 gate
 
 # Flyway checksum trap after V1 changes:

@@ -158,7 +158,7 @@ Rules:
 
 ```
 .
-├── atlas-api/                      # Spring Boot backend
+├── backend/                      # Spring Boot backend
 │   ├── pom.xml
 │   └── src/main/java/ma/wcupatlas/
 │       ├── AtlasApiApplication.java
@@ -204,7 +204,7 @@ git clone <repo-url> && cd <repo>
 docker compose up -d db
 
 # 3. Backend (http://localhost:8080, Swagger at /swagger-ui.html)
-cd atlas-api
+cd backend
 ./mvnw spring-boot:run            # Windows: mvnw.cmd spring-boot:run
 
 # 4. Frontend (http://localhost:4200)
@@ -291,7 +291,7 @@ GET    /api/v1/places/{placeId}
 ## 10. Database & migrations
 
 - Flyway is the single source of truth for the schema. JPA only validates.
-- Migration files live in `atlas-api/src/main/resources/db/migration/`.
+- Migration files live in `backend/src/main/resources/db/migration/`.
 - Numbering is append-only — **never renumber or edit a merged migration**:
 
 | File | Owner | Content |
