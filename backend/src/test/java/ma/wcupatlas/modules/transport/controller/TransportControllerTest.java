@@ -1,0 +1,114 @@
+package ma.wcupatlas.modules.transport.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.UUID;
+import ma.wcupatlas.modules.TestData;
+import ma.wcupatlas.modules.cities.entity.City;
+import ma.wcupatlas.modules.cities.repository.CityRepository;
+import ma.wcupatlas.modules.transport.entity.TransportMode;
+import ma.wcupatlas.modules.transport.entity.TransportOption;
+import ma.wcupatlas.modules.transport.repository.TransportOptionRepository;
+import ma.wcupatlas.modules.transport.service.TransportOptionService;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+/**
+ * T7.2 — transport web slice (T6.2 contract: list-only, unpaginated —
+ * response is a plain JSON array, no PageResponse wrapper).
+ */
+@WebMvcTest(controllers = TransportController.class)
+@AutoConfigureMockMvc(addFilters = false)
+@Import(TransportOptionService.class)
+class TransportControllerTest {
+
+	@Autowired
+	private MockMvc mockMvc;
+
+	@MockitoBean
+	private TransportOptionRepository transportRepository;
+	@MockitoBean
+	private CityRepository cityRepository;
+
+	@Test
+	void listReturnsPlainJsonArray() throws Exception {
+		City casablanca = TestData.city("Casablanca", "casablanca");
+		TransportOption tram = TestData.transport(casablanca, "Tram T1", TransportMode.TRAM, "Hub", "Stadium", "4.00", 15);
+		TransportOption walk = TestData.transport(casablanca, "Walk Corniche", TransportMode.WALK, "Corniche", "Stadium", "0.00", 25);
+		when(transportRepository.findAll(any(Specification.class), any(Sort.class)))
+				.thenReturn(List.of(tram, walk));
+
+		mockMvc.perform(get("/api/v1/transport"))
+				.andExpect(status().isOk())
+				// Unpaginated contract: array, not PageResponse.
+				.andExpect(jsonPath("$[0].name").value("Tram T1"))
+				.andExpect(jsonPath("$[0].mode").value("TRAM"))
+				.andExpect(jsonPath("$[0].price").value(4.0))
+				.andExpect(jsonPath("$[1].mode").value("WALK"))
+				.andExpect(jsonPath("$[1].price").value(0.0))
+				.andExpect(jsonPath("$[0].cityName").value("Casablanca"));
+	}
+
+	@Test
+	void cityAndModeFiltersAreAccepted() throws Exception {
+		when(transportRepository.findAll(any(Specification.class), any(Sort.class)))
+				.thenReturn(List.of());
+		UUID cityId = UUID.randomUUID();
+		when(cityRepository.existsById(cityId)).thenReturn(true);
+
+		mockMvc.perform(get("/api/v1/transport").param("cityId", cityId.toString()).param("mode", "TRAM"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$").isArray())
+				.andExpect(jsonPath("$.length()").value(0));
+	}
+
+	@Test
+	void unknownModeValueIs400() throws Exception {
+		mockMvc.perform(get("/api/v1/transport").param("mode", "SCOOTER"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("mode: must be one of TRAM, BUS, TRAIN, TAXI, WALK"));
+	}
+
+	@Test
+	void unknownCityIdIs404NotAnEmptyList() throws Exception {
+		when(cityRepository.existsById(any(UUID.class))).thenReturn(false);
+
+		mockMvc.perform(get("/api/v1/transport").param("cityId", UUID.randomUUID().toString()))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.status").value(404));
+	}
+
+	@Test
+	void unparseableCityIdIs400InStandardShape() throws Exception {
+		mockMvc.perform(get("/api/v1/transport").param("cityId", "not-a-uuid"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.status").value(400))
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+	}
+
+	@Test
+	void serviceSortsByCityNameThenName() throws Exception {
+		when(transportRepository.findAll(any(Specification.class), any(Sort.class))).thenReturn(List.of());
+
+		mockMvc.perform(get("/api/v1/transport")).andExpect(status().isOk());
+
+		ArgumentCaptor<Sort> sort = ArgumentCaptor.forClass(Sort.class);
+		verify(transportRepository).findAll(any(Specification.class), sort.capture());
+		assertThat(sort.getValue().getOrderFor("city.name")).isNotNull();
+	}
+}

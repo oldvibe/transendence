@@ -14,7 +14,7 @@
 
 ```
 ┌──────────────────────────┐        JDBC        ┌─────────────────────────┐
-│  Spring Boot atlas-api   │  jdbc:postgresql   │  PostgreSQL 17 (Docker) │
+│  Spring Boot backend   │  jdbc:postgresql   │  PostgreSQL 17 (Docker) │
 │  port 8080               │ ─────────────────► │  container: atlas-db    │
 │  Spring Data JPA         │   host:5432        │  database: atlas        │
 │  Hibernate ddl-auto:     │                    │  user/pass: atlas/atlas │
@@ -27,7 +27,7 @@
 - **Flyway owns the schema.** The backend runs migrations at startup; JPA only *validates*
   entities against the schema (`spring.jpa.hibernate.ddl-auto: validate`). Nobody edits the
   database by hand.
-- **Migration files** live in `atlas-api/src/main/resources/db/migration/` and are applied
+- **Migration files** live in `backend/src/main/resources/db/migration/` and are applied
   in version order: `V1` → `V2` → `V3` → …
 - Tables created by the current migrations:
 
@@ -52,7 +52,7 @@ docker compose up -d db
 docker compose ps          # atlas-db should be "Up ... (healthy)"
 
 # 2. Start the backend (Flyway migrates automatically on startup)
-cd atlas-api
+cd backend
 ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
 
 # 3. (optional) Frontend
@@ -81,9 +81,9 @@ Copy [`.env.example`](../.env.example) to `.env` and adjust. **Never commit `.en
 
 Where these are used:
 
-- `atlas-api/src/main/resources/application.yml` — common config, activates the `dev`
+- `backend/src/main/resources/application.yml` — common config, activates the `dev`
   profile by default (`spring.profiles.active: ${SPRING_PROFILES_ACTIVE:dev}`).
-- `atlas-api/src/main/resources/application-dev.yml` — datasource with env-var overrides,
+- `backend/src/main/resources/application-dev.yml` — datasource with env-var overrides,
   `ddl-auto: validate`, `flyway.enabled: true`, `flyway.locations: classpath:db/migration`.
 - `docker-compose.yml` — the `db` service (`POSTGRES_DB/USER/PASSWORD`, port mapping).
 
@@ -95,7 +95,7 @@ same Compose network use `db:5432`. Using the wrong one gives "connection refuse
 ## 4. How Flyway migrations work
 
 1. On startup, Flyway looks in `classpath:db/migration` (i.e.
-   `atlas-api/src/main/resources/db/migration/`).
+   `backend/src/main/resources/db/migration/`).
 2. Files must be named **`V<number>__<snake_description>.sql`** (two underscores).
 3. Flyway sorts them by the numeric version (`V1`, `V2`, `V3`, `V10` …) — **not**
    alphabetically — and applies the ones not yet recorded.
@@ -120,7 +120,7 @@ same Compose network use `db:5432`. Using the wrong one gives "connection refuse
 
 ```bash
 # 1. Files on disk
-ls atlas-api/src/main/resources/db/migration/
+ls backend/src/main/resources/db/migration/
 
 # 2. What Flyway actually applied (every row must show success = t)
 docker exec -it atlas-db psql -U atlas -d atlas \
@@ -199,7 +199,7 @@ docker exec -it atlas-db pg_isready -U atlas -d atlas
 # 2. The backend proves the connection at startup. Look for these lines:
 #    org.flywaydb.core.FlywayExecutor : Database: jdbc:postgresql://localhost:5432/atlas (PostgreSQL 17.x)
 #    ... Started AtlasApiApplication in X seconds
-cd atlas-api && ./mvnw spring-boot:run 2>&1 | grep -Ei "flyway|database:|Started AtlasApiApplication"
+cd backend && ./mvnw spring-boot:run 2>&1 | grep -Ei "flyway|database:|Started AtlasApiApplication"
 ```
 
 If Flyway reports `Database: jdbc:postgresql://…` and then `Successfully applied …` (or
@@ -221,7 +221,7 @@ a clean install.
 # Stop the API first (Ctrl+C), then:
 docker compose down -v          # stops the db and DELETES the atlas_pgdata volume
 docker compose up -d db         # fresh, empty PostgreSQL
-cd atlas-api && ./mvnw spring-boot:run   # Flyway recreates everything from V1
+cd backend && ./mvnw spring-boot:run   # Flyway recreates everything from V1
 ```
 
 `down -v` is the important flag: without `-v`, the volume (and its data) is kept and Flyway

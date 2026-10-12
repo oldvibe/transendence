@@ -1,8 +1,9 @@
 package ma.wcupatlas.shared.exception;
 
 /**
- * STUB — owned by the shared-kernel member (M1/M2). Replace when canonical
- * version lands on main.
+ * Domain rule violation → 400 VALIDATION_ERROR in the standard error shape
+ * (docs/api-conventions.md). Message strings are contract-stable and
+ * test-asserted — e.g. {@code minRating: must be between 0 and 5}.
  */
 public class BusinessException extends RuntimeException {
 

@@ -41,8 +41,8 @@ services:
   # Flyway runs inside this container on startup and owns the schema, so a plain
   # `docker compose up --build` produces a fully migrated database on every machine.
   api:
-    build: ./atlas-api
-    container_name: atlas-api
+    build: ./backend
+    container_name: backend
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       # `db` is the Compose service name — never `localhost` between containers.
