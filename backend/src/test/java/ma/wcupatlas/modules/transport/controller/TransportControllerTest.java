@@ -98,7 +98,7 @@ class TransportControllerTest {
 		mockMvc.perform(get("/api/v1/transport").param("cityId", "not-a-uuid"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.status").value(400))
-				.andExpect(jsonPath("$.error").value("Bad Request"));
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 	}
 
 	@Test

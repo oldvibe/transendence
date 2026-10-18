@@ -3,8 +3,9 @@ package ma.wcupatlas.shared.exception;
 import java.util.UUID;
 
 /**
- * STUB — owned by the shared-kernel member (M1/M2). Replace when canonical
- * version lands on main.
+ * Missing resource → 404 {@link ErrorCode#NOT_FOUND} via
+ * {@link GlobalExceptionHandler}. Throw this instead of returning {@code null}
+ * or an empty page for an unknown id.
  */
 public class ResourceNotFoundException extends RuntimeException {
 

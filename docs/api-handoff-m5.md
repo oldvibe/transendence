@@ -4,26 +4,25 @@
 > Contract source of truth: [`api-conventions.md`](api-conventions.md) ("Cities & matches — M3",
 > "Catalog — M3"). This note adds what the frozen contract alone can't tell you: exact param
 > behaviour, per-endpoint sort whitelists, **working sample payloads** (values from the V3 seed —
-> reproducible against any seeded dev DB), and the current stub-era caveats.
+> reproducible against any seeded dev DB), and the current implementation caveats.
 > Status: Phase 7 complete — 97/97 tests green (`./mvnw test`).
 
 ---
 
 ## 0. Read this first — three caveats (all temporary, none are M5's problem)
 
-1. **Everything 401s until M1's SecurityConfig whitelist lands.** The whitelist for public GETs
-   (see api-conventions.md "Authentication → Public") is M1's task. The endpoints themselves are
-   done and tested (`addFilters=false` in the test slices); only the runtime security chain is
-   missing. Not a frontend bug, not a catalog bug. *(2026-09-30: main's real V1 landed and the
-   catalog schema is verified against it on a fresh DB — only the whitelist itself is still
-   missing.)*
-2. **Error bodies are stub-era.** Until M1/M2's canonical `GlobalExceptionHandler` replaces the
-   stub, errors look like the sample in §2 (fields `timestamp/status/error/message/path`). The
-   frozen contract promises `code` (+ `fieldErrors` for validation) — that upgrade happens when
-   the canonical handler lands, **without any change to M3 endpoints**. Code your error handling
-   against `code` when it appears; today you'll get `error: "Not Found" | "Bad Request"`.
-3. **Swagger UI (`/swagger-ui.html`) is not verifiable yet** — springdoc isn't on the classpath
-   (M1's dependency, tracked as T8.1). The JSON shapes below are test-asserted, not hand-written.
+1. **The public-route whitelist has landed.** `SecurityConfig` opens public catalog GETs, the
+   three auth POSTs, Swagger and the ops endpoints; protected routes answer 401 and
+   `/api/v1/admin/**` answers 403 — both in the standard error shape. Protected routes still 401
+   for everyone until M2's JWT filter is plugged into the documented hook point.
+2. **Error bodies are canonical.** `GlobalExceptionHandler` now produces
+   `{ timestamp, status, code, message, path, fieldErrors }`; `code` is one of `VALIDATION_ERROR`,
+   `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `INTERNAL_ERROR`, and `fieldErrors` is
+   present only on validation errors. Switch on `code` (the old `error: "Not Found" | "Bad Request"`
+   field is gone).
+3. **Swagger UI is live.** springdoc is on the classpath and `/v3/api-docs` is test-verified
+   (`OpenApiEndpointTest`); `springdoc.packages-to-scan` publishes the feature modules only. The
+   JSON shapes below are test-asserted, not hand-written.
 
 ---
 
@@ -60,13 +59,13 @@ not "2 min drive").
 
 ---
 
-## 2. Error shape (current stub era)
+## 2. Error shape (canonical)
 
 ```json
 {
   "timestamp": "2026-09-27T15:04:05.123Z",
   "status": 404,
-  "error": "Not Found",
+  "code": "NOT_FOUND",
   "message": "City not found: 00000000-0000-4000-8000-999999999999",
   "path": "/api/v1/hotels?cityId=00000000-0000-4000-8000-999999999999"
 }

@@ -1,4 +1,6 @@
 spring:
+  application:
+    name: atlas-api
   # Shared base configuration, loaded for every profile.
   # `dev` (local development) is the default; a production deployment sets
   # SPRING_PROFILES_ACTIVE=prod. Everything environment-specific — datasource,
@@ -10,6 +12,18 @@ spring:
   flyway:
     enabled: true                  # migrations run automatically on startup
     locations: classpath:db/migration
+server:
+  port: ${SERVER_PORT:8080}
+# Swagger UI + /v3/api-docs. Scans feature modules only, so actuator internals
+# are never published in the API contract.
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  packages-to-scan: ma.wcupatlas.modules
 # Docker's healthcheck and `make verify` hit /actuator/health; Prometheus scrapes
 # /actuator/prometheus. Only these two are exposed — never `*`. `show-details` is
 # off (no internals leaked); the DB health indicator still drives the status.

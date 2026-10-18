@@ -124,7 +124,7 @@ class CatalogJourneyTest {
 		mockMvc.perform(get("/api/v1/cities/{id}/matches", unknown))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.status").value(404))
-				.andExpect(jsonPath("$.error").value("Not Found"))
+				.andExpect(jsonPath("$.code").value("NOT_FOUND"))
 				.andExpect(jsonPath("$.path").value("/api/v1/cities/" + unknown + "/matches"));
 	}
 
