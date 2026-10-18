@@ -18,10 +18,10 @@ RUN --mount=type=cache,target=/root/.npm \
 ENV NG_CLI_ANALYTICS=false
 ENV CI=true
 
-# The rest of the sources. docker-compose bind-mounts src/ and public/ on top of
-# this at runtime so file edits trigger a rebuild in the dev server.
+# Source can be bind-mounted at runtime; polling detects host edits across Docker
+# filesystem boundaries.
 COPY . .
 
 EXPOSE 4200
 
-CMD ["npm", "start"]
+CMD ["npm", "start", "--", "--host", "0.0.0.0", "--poll", "1000"]

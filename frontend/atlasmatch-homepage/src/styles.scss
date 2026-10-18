@@ -1,0 +1,45 @@
+@use 'sass:color';
+
+:root {
+  --page-bg: #101713;
+  --header-bg: #101713;
+  --section-bg: #131b16;
+  --card-bg: #171f1a;
+  --surface: #202a23;
+  --trip-bg: #141e17;
+  --closing-bg: #141c16;
+  --footer-bg: #0c120e;
+  --floating-bg: #f5f6ef;
+  --nav-bg: rgba(16, 23, 19, .93);
+  --dialog-bg: #171f1a;
+  --text: #f1f3ed;
+  --muted: #9ba99f;
+  --border: #29362e;
+  --border-strong: #435348;
+}
+
+:root[data-theme='light'] {
+  --page-bg: #f6f7f3;
+  --header-bg: #f6f7f3;
+  --section-bg: #eef1eb;
+  --card-bg: #ffffff;
+  --surface: #ffffff;
+  --trip-bg: #f0f3ec;
+  --closing-bg: #edf1e9;
+  --footer-bg: #e9eee7;
+  --floating-bg: #ffffff;
+  --nav-bg: rgba(246, 247, 243, .94);
+  --dialog-bg: #ffffff;
+  --text: #26332e;
+  --muted: #65736c;
+  --border: #dce3db;
+  --border-strong: #c4d0c5;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; background: var(--page-bg); }
+body { margin: 0; min-width: 320px; background: var(--page-bg); color: var(--text); font-family: 'DM Sans', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible { outline: 2px solid #d9f36a; outline-offset: 3px; }
+::selection { background: #d9f36a; color: #12372d; }
