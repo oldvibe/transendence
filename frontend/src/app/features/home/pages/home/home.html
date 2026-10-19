@@ -1,0 +1,16 @@
+
+@if (isLoading) {
+    <div class="loading-spinner">
+        <p>Loading...</p>
+    </div>
+} @else {
+    <div class="cities-list">
+        <h2>Cities</h2>
+        <ul>
+            @for (city of cities; track city) {
+                <li>{{city}}</li>
+            }
+        </ul>
+    </div>
+
+}
