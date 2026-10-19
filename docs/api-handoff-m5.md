@@ -241,7 +241,8 @@ Params: `cityId` · `minPrice`/`maxPrice` (MAD, inclusive) · `minStars` (1–5;
 ### `GET /api/v1/restaurants`
 
 Params: `cityId` · `cuisine` (**case-insensitive contains** — `cuisine=moroccan` matches
-"Moroccan"; blank = no filter) · `priceRange=BUDGET|MID|PREMIUM` · `minRating` (inclusive) ·
+"Moroccan"; `%`, `_`, and `\` are literal characters; blank = no filter) ·
+`priceRange=BUDGET|MID|PREMIUM` · `minRating` (inclusive) ·
 `page` · `size` · `sort=rating_avg|distance_km` (**no `price` key**).
 
 ```json

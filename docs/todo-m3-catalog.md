@@ -8,6 +8,20 @@
 
 ---
 
+## Release check — 2026-10-19
+
+- Fixed restaurant cuisine filtering to treat SQL LIKE metacharacters as literal text,
+  and made restaurant, transport, and place enum filters independent of server locale.
+- The backend compiled and 55 catalog controller/unit tests passed, including regression
+  tests for the changes above.
+- The PostgreSQL restaurant repository tests could not start locally because Docker was
+  unavailable. Run the full backend suite with Docker and require green CI and review
+  before merging to `main`.
+- Places and transport still return arrays under the existing M5 contract. Bounding
+  these endpoints requires an agreed frontend/API change; it is not included here.
+
+---
+
 ## ✅ Finished tasks
 
 ### [x] T0.1 — Shared kernel verified, stubs committed — **DONE**
