@@ -1,3 +1,30 @@
 /* You can add global styles to this file, and also import other style files */
 
 @use "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  --atlas-bg: #08111f;
+  --atlas-surface: #122238;
+  --atlas-text: #f4f1e8;
+  --atlas-muted: #a8b5c5;
+  --atlas-accent: #d9f36a;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --atlas-bg: #e8dcc5;
+  --atlas-surface: #f8f0e2;
+  --atlas-text: #172338;
+  --atlas-muted: #5c6877;
+  --atlas-accent: #c9e84e;
+}
+
+body {
+  margin: 0;
+  background: var(--atlas-bg);
+  color: var(--atlas-text);
+}
+
