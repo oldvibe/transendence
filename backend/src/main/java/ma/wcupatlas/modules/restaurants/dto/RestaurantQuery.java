@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules.restaurants.dto;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.UUID;
 import ma.wcupatlas.shared.exception.BusinessException;
 
@@ -34,7 +35,7 @@ public record RestaurantQuery(
 				return null;
 			}
 			try {
-				return ma.wcupatlas.modules.restaurants.entity.PriceRange.valueOf(value.trim().toUpperCase());
+				return ma.wcupatlas.modules.restaurants.entity.PriceRange.valueOf(value.trim().toUpperCase(Locale.ROOT));
 			}
 			catch (IllegalArgumentException ex) {
 				throw new BusinessException("priceRange: must be one of BUDGET, MID, PREMIUM");
