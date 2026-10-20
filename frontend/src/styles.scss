@@ -1,20 +1,42 @@
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+@import 'tailwindcss';
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
 /* You can add global styles to this file, and also import other style files */
 
-@import "tailwindcss";
 
 :root {
   color-scheme: dark;
-
-  --atlas-bg: #08111f;
+  --atlas-bg: #060d1f;
   --atlas-surface: #122238;
   --atlas-text: #f4f1e8;
+  --atlas-text-hover: #f4f1e8cc;
   --atlas-muted: #a8b5c5;
   --atlas-accent: #d9f36a;
+  --atlas-font: 'Quantico', sans-serif;
 }
 
-:root[data-theme="light"] {
+:root[data-theme='light'] {
   color-scheme: light;
-
   --atlas-bg: #e8dcc5;
   --atlas-surface: #f8f0e2;
   --atlas-text: #172338;
@@ -27,4 +49,3 @@ body {
   background: var(--atlas-bg);
   color: var(--atlas-text);
 }
-

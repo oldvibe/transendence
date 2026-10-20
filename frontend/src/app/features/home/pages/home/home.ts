@@ -9,6 +9,8 @@ import { Component } from '@angular/core';
 
 export class Home {
   isLoading = true;
+  theme = "Dark";
+  user = null; // mock user data
   cities = ['Marrakesh', 'Casablanca', 'Rabat', 'Agadir'];
 }
 

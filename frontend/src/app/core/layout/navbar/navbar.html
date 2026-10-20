@@ -1,14 +1,23 @@
-<header class="border-b border-white/10 bg-[var(--atlas-surface)] text-[var(--atlas-text)]">
-  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+<header class="flex flex-row items-center justify-around gap-1 border-b border-white/10 bg-[var(--atlas-bg)] px-6 py-4 text-[var(--atlas-text)] font-[var(--atlas-font)]">
+  <div class="shrink-0">
+    Logo here
+  </div>
+  <nav class="flex gap-8 items-center font-[var(--atlas-font)]">
     @for (link of links; track link) {
       <a
-        href="{{link.url}}"
+        href="{{ link.url }}"
         target="_self"
         rel="noopener noreferrer"
-        class="text-sm font-medium text-[var(--atlas-text)] hover:text-[var(--atlas-text-hover)]"
+        class="whitespace-nowrap text-sm font-medium text-[var(--atlas-text)] hover:text-[var(--atlas-text-hover)]"
       >
-        {{link.name}}
+        {{ link.name }}
       </a>
     }
   </nav>
+  <div class="flex gap-4">
+    <button class="whitespace-nowrap px-2 py-1">theme-dark</button>
+      <button class="whitespace-nowrap px-2 py-1 text-[var(--atlas-text)] hover:text-[var(--atlas-text-hover)] font-[var(--atlas-font)]">
+        Sign up
+      </button>
+  </div>
 </header>
