@@ -204,6 +204,7 @@ html {
   --atlas-muted: var(--text-muted);
   --atlas-accent: var(--accent);
   --atlas-button-bg: var(--button-bg);
+  --atlas-nav-border: #ffffff;
   --atlas-button-text: var(--button-text);
   --atlas-font: 'DM Sans', sans-serif;
   --atlas-display-font: 'Barlow Condensed', sans-serif;
@@ -219,6 +220,7 @@ html {
   --atlas-surface: var(--surface);
   --atlas-text: var(--text);
   --atlas-text-hover: color-mix(in srgb, var(--text) 80%, transparent);
+  --atlas-nav-border: #000000;
   --atlas-muted: var(--text-muted);
   --atlas-accent: var(--accent);
   --atlas-button-bg: var(--button-bg);

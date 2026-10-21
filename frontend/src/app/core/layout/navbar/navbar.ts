@@ -22,7 +22,7 @@ export class NavbarComponent {
         { name: 'Matches', url: '/matches', icon: 'sports_soccer' },
         { name: 'Cities', url: '/cities', icon: 'location_on' },
         { name: 'Trip', url: '/trip', icon: 'train' },
-        { name: 'Community', url: '/community', icon: 'group' },
+    { name: 'Community', url: '/community', icon: 'group' },
     ];
 
     toggleMenu() {

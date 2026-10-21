@@ -1,4 +1,4 @@
-<header class="relative z-50 border-b border-white/10 bg-[var(--atlas-bg)]/85 text-[var(--atlas-text)] backdrop-blur-md">
+<header class="relative z-50 border-b border-[var(--atlas-nav-border)]/10 bg-[var(--atlas-bg)]/85 text-[var(--atlas-text)] backdrop-blur-md">
 
   <div class="mx-auto flex min-h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
     <a
@@ -53,7 +53,7 @@
   </div>
 
   @if (!isCollapsed) {
-    <nav class="border-t border-white/10 bg-[var(--atlas-surface)] px-4 py-3 sm:px-6 lg:hidden" aria-label="Mobile navigation">
+    <nav class="border-t border-white/10 bg-[var(--atlas-bg)]/85 px-4 py-3 sm:px-6 lg:hidden" aria-label="Mobile navigation">
       <div class="mx-auto grid max-w-7xl gap-1 sm:grid-cols-2">
         @for (link of links; track link.url) {
           <a
@@ -68,7 +68,7 @@
           </a>
         }
         <a
-          class="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-bold text-[var(--atlas-link)] transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] sm:hidden"
+          class="flex items-center gap-3 rounded-md bg-[var(--atlas-accent)] px-3 py-3 text-sm font-bold text-[var(--atlas-link)] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--atlas-bg)] sm:hidden"
           routerLink="/register"
           (click)="closeMenu()"
         >
