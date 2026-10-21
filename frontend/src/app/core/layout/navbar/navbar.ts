@@ -16,13 +16,17 @@ export class NavbarComponent {
     private readonly document = inject(DOCUMENT);
 
     isCollapsed = true;
-    isDarkTheme = true;
+    isDarkTheme = localStorage.getItem('transendence-theme') !== 'light';
+
+    constructor() {
+        this.applyTheme();
+    }
     
     links = [
         { name: 'Matches', url: '/matches', icon: 'sports_soccer' },
         { name: 'Cities', url: '/cities', icon: 'location_on' },
         { name: 'Trip', url: '/trip', icon: 'train' },
-    { name: 'Community', url: '/community', icon: 'group' },
+        { name: 'Community', url: '/community', icon: 'group' },
     ];
 
     toggleMenu() {
@@ -35,6 +39,11 @@ export class NavbarComponent {
 
     toggleTheme() {
         this.isDarkTheme = !this.isDarkTheme;
+        localStorage.setItem('transendence-theme', this.isDarkTheme ? 'dark' : 'light');
+        this.applyTheme();
+    }
+
+    private applyTheme() {
         if (this.isDarkTheme) {
             this.document.documentElement.removeAttribute('data-theme');
         } else {
