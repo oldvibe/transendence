@@ -1,8 +1,35 @@
-<!-- <footer>
+<footer class="border-t border-[var(--border)] bg-[var(--surface)]/30 text-[var(--text)]">
+	<div class="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 sm:px-6 md:grid-cols-[1fr_auto] md:items-center lg:px-8">
+		<div>
+			<a
+				class="inline-flex rounded-md font-['Audiowide'] text-base tracking-wide text-[var(--text)] outline-none transition-colors hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-lg"
+				routerLink="/"
+				aria-label="Transendence home"
+			>
+				Transendence
+			</a>
+			<p class="mt-2 max-w-md text-sm text-[var(--text-muted)]">
+				Explore, connect, and plan your next experience.
+			</p>
+		</div>
 
-    @for (link of links; track link) {
-        <a href="{{link.url}}" target="_blank" rel="noopener noreferrer">
-            {{link.name}}
-        </a>
-    }
-</footer> -->
+		<nav class="flex flex-col gap-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-3 md:justify-end" aria-label="Footer navigation">
+			@for (link of links; track link.url) {
+				<a
+					class="w-fit rounded-sm text-[var(--text-muted)] outline-none transition-colors hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+					[href]="link.url"
+					[attr.target]="link.url.startsWith('http') ? '_blank' : null"
+					[attr.rel]="link.url.startsWith('http') ? 'noreferrer' : null"
+				>
+					{{ link.name }}
+				</a>
+			}
+		</nav>
+	</div>
+
+	<div class="border-t border-[var(--border)] px-4 py-4 sm:px-6 lg:px-8">
+		<p class="mx-auto w-full max-w-7xl text-xs text-[var(--text-muted)]">
+			&copy; {{ copyrightYear }} {{ copyrightHolder }}. All rights reserved.
+		</p>
+	</div>
+</footer>

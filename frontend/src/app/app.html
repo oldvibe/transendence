@@ -1,7 +1,7 @@
-<app-navbar />
-
-<main>
+<div class="flex min-h-screen flex-col">
+  <app-navbar />
+  <main class="w-full flex-1 bg-[var(--atlas-bg)]">
     <router-outlet />
-</main>
-
-<app-footer />
+  </main>
+  <app-footer />
+</div>

@@ -9,11 +9,10 @@ export const routes: Routes = [
     title: 'Atlas Match',
   },
 
-
   /* keep this route at the end of the routes array */
   {
     path: '**',
     component: NotFound,
-    title: '404 - Not Found',
+    title: 'Page Not Found',
   }
 ];
