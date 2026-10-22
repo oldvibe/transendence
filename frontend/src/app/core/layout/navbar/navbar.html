@@ -35,7 +35,7 @@
         <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
       </button>
       <a
-        class="hidden rounded-md bg-[var(--atlas-accent)] px-4 py-2 text-sm font-bold text-[var(--atlas-link)] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--atlas-bg)] sm:inline-flex"
+        class="btn hidden rounded-md px-4 py-2 text-sm font-bold transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:inline-flex"
         routerLink="/register"
         (click)="closeMenu()"
       >Sign up</a>
@@ -68,7 +68,7 @@
           </a>
         }
         <a
-          class="flex items-center gap-3 rounded-md bg-[var(--atlas-accent)] px-3 py-3 text-sm font-bold text-[var(--atlas-link)] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--atlas-bg)] sm:hidden"
+          class="flex btn items-center gap-3 rounded-md bg-[var(--atlas-accent)] px-3 py-3 text-sm font-bold text-[var(--atlas-link)] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:hidden"
           routerLink="/register"
           (click)="closeMenu()"
         >

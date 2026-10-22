@@ -31,7 +31,7 @@
 // 1. BRAND COLORS
 // -----------------------------------------------------------------------------
 $riad-ivory:        #c2b2801f; // light background  — warm plaster / riad wall
-$pitch-green:       #0B6B3A; // light primary     — buttons, links, active tabs
+$pitch-green:       #366b0b; // light primary     — buttons, links, active tabs
 $atlas-red:         #070e11; // light accent      — live, book, favourite
 $green-black:       #14201A; // light-mode text
 $surface-light:     #9be5d9ce;
@@ -43,13 +43,6 @@ $terracotta-glow:   #7adf36; // dark accent
 $ivory-text:        #F3EEE3; // dark-mode text
 $surface-dark:      #17211C;
 $border-dark:       #021a14;
-
-// High-contrast mode (direct sunlight)
-$hc-bg:             #FFFFFF;
-$hc-text:           #000000;
-$hc-primary:        #004D29;
-$hc-accent:         #9E0F16;
-$hc-border:         #000000;
 
 // Optional extras
 $majorelle-blue:        #1F4FB8; // maps, transport lines, info tags (light)
@@ -99,13 +92,13 @@ $theme-light: (
   text-muted:      muted($green-black, $riad-ivory),
   primary:         $pitch-green,
   primary-on:      #FFFFFF,
-  button-bg:        $pitch-green,
-  button-text:      #FFFFFF,
   accent:          $atlas-red,
   accent-on:       #FFFFFF,
   info:            $majorelle-blue,
   border:          $border-light,
   border-width:    1px,
+  button-bg:       $atlas-red,
+  button-text:      #ffffffdc,
   zellige:         color.change($pitch-green, $alpha: $zellige-opacity),
 );
 
@@ -116,8 +109,8 @@ $theme-dark: (
   text-muted:      muted($ivory-text, $stadium-night),
   primary:         $floodlight-green,
   primary-on:      $stadium-night,
-  button-bg:        $floodlight-green,
-  button-text:      $stadium-night,
+  button-bg:       $terracotta-glow,
+  button-text:     $stadium-night,
   accent:          $terracotta-glow,
   accent-on:       $stadium-night,
   info:            $majorelle-blue-dark,
@@ -204,8 +197,9 @@ html {
   --atlas-muted: var(--text-muted);
   --atlas-accent: var(--accent);
   --atlas-button-bg: var(--button-bg);
-  --atlas-nav-border: #ffffff;
   --atlas-button-text: var(--button-text);
+  --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
+  --atlas-nav-border: #ffffff;
   --atlas-font: 'DM Sans', sans-serif;
   --atlas-display-font: 'Barlow Condensed', sans-serif;
   --atlas-focus-line: 2px solid var(--atlas-primary);
@@ -225,6 +219,7 @@ html {
   --atlas-accent: var(--accent);
   --atlas-button-bg: var(--button-bg);
   --atlas-button-text: var(--button-text);
+  --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
 }
 
 body {
@@ -234,11 +229,17 @@ body {
   font-family: var(--atlas-font);
 }
 
-button {
-  background: var(--atlas-button-bg);
+button, .btn {
+  background-color: var(--atlas-button-bg);
   color: var(--atlas-button-text);
   font: inherit;
   cursor: pointer;
+  font-weight: 500;
+}
+
+
+button:hover, .btn:hover {
+  background-color: var(--atlas-button-hover);
 }
 
 h1,
