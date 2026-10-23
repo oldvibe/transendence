@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Match, MatchStatus } from '@/features/matches/models/match.model';
 
 @Component({
   selector: 'app-home',
@@ -9,8 +10,7 @@ import { Component } from '@angular/core';
 
 export class Home {
   isLoading = true;
-  theme = "Dark";
-  user = null; // mock user data
+  theme = 'dark';
+  matches: Match[] = [];
   cities = ['Marrakesh', 'Casablanca', 'Rabat', 'Agadir'];
 }
-

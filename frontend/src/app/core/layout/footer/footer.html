@@ -2,7 +2,7 @@
 	<div class="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 sm:px-6 md:grid-cols-[1fr_auto] md:items-center lg:px-8">
 		<div>
 			<a
-				class="inline-flex rounded-md font-['Audiowide'] text-base tracking-wide text-[var(--text)] outline-none transition-colors hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-lg"
+				class="inline-flex rounded-md text-base tracking-wide text-[var(--text)] outline-none transition-colors hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:text-lg"
 				routerLink="/"
 				aria-label="Transendence home"
 			>
@@ -15,15 +15,24 @@
 
 		<nav class="flex flex-col gap-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-3 md:justify-end" aria-label="Footer navigation">
 			@for (link of links; track link.url) {
-				<a
-					class="w-fit rounded-sm text-[var(--text-muted)] outline-none transition-colors hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-					[routerLink]="link.url.startsWith('http') ? null : link.url"
-					[href]="link.url.startsWith('http') ? link.url : null"
-					[attr.target]="link.url.startsWith('http') ? '_blank' : null"
-					[attr.rel]="link.url.startsWith('http') ? 'noreferrer' : null"
-				>
+						
+				@if (link.url.startsWith('http')) {
+					<a
+						class="'w-fit rounded-sm text-[var(--text-muted)] outline-none transition-colors hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]'"
+						[href]="link.url"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
 					{{ link.name }}
-				</a>
+					</a>
+				} @else {
+					<a
+						class="'w-fit rounded-sm text-[var(--text-muted)] outline-none transition-colors hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]'"
+						[routerLink]="link.url"
+					>
+					{{ link.name }}
+					</a>
+				}
 			}
 		</nav>
 	</div>
