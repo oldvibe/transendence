@@ -171,6 +171,8 @@ $themes: (
 
 html {
   height: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
   @include mat.theme(
     (
       color: (
@@ -203,7 +205,8 @@ html {
   --atlas-font: 'DM Sans', sans-serif;
   --atlas-display-font: 'Barlow Condensed', sans-serif;
   --atlas-focus-line: 2px solid var(--atlas-primary);
-  
+  --atlas-card: var(--atlas-bg);
+  --atlas-border: var(--atlas-accent);
 }
 
 :root[data-theme='light'] {
@@ -220,6 +223,8 @@ html {
   --atlas-button-bg: var(--button-bg);
   --atlas-button-text: var(--button-text);
   --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
+  --atlas-card: var(--atlas-bg);
+  --atlas-border: #0ccfcf8e;
 }
 
 body {
@@ -234,7 +239,8 @@ button, .btn {
   color: var(--atlas-button-text);
   font: inherit;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 700;
+  font-size: 0.875rem;
 }
 
 

@@ -1,0 +1,23 @@
+<a class="group block rounded-lg border border-[var(--border)] bg-[var(--atlas-card)] p-5 text-[var(--atlas-text)] no-underline shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-1 hover:border-[var(--atlas-border)] hover:shadow-xl hover:shadow-black/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]" routerLink="/matches" [attr.aria-label]="homeTeam() + ' versus ' + awayTeam() + ' in ' + city()">
+	<div class="flex items-center justify-between text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-muted)]">
+		<span>{{ matchDay() }}</span>
+		<span class="text-[var(--atlas-accent)]">{{ matchTime() }}</span>
+	</div>
+
+	<div class="my-7 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+		<div class="flex min-w-0 flex-col items-center gap-3 text-center">
+			<img class="size-14 rounded-full border border-[var(--border)] bg-[var(--atlas-surface)] object-cover p-1 shadow-md" [ngSrc]="homeImage()" width="56" height="56" [alt]="homeTeam() + ' team image'">
+			<span class="w-full break-words text-sm font-bold">{{ homeTeam() }}</span>
+		</div>
+		<span class="text-xs font-bold text-[var(--atlas-muted)]">VS</span>
+		<div class="flex min-w-0 flex-col items-center gap-3 text-center">
+			<img class="size-14 rounded-full border border-[var(--border)] bg-[var(--atlas-surface)] object-cover p-1 shadow-md" [ngSrc]="awayImage()" width="56" height="56" [alt]="awayTeam() + ' team image'">
+			<span class="w-full break-words text-sm font-bold">{{ awayTeam() }}</span>
+		</div>
+	</div>
+
+	<div class="border-t border-[var(--border)] pt-4 text-sm text-[var(--atlas-muted)]">
+		<p class="font-semibold text-[var(--atlas-text)]">{{ city() }}</p>
+		<p class="mt-1">{{ stadium() }}</p>
+	</div>
+</a>

@@ -1,5 +1,6 @@
 <div class="w-[100%] overflow-hidden bg-[var(--atlas-bg)] text-[var(--atlas-text)]">
     <section class="mx-auto flex min-h-0 w-full flex-col items-stretch gap-8 px-4 pb-12 pt-6 sm:gap-12 sm:px-6 lg:w-[92%] xl:min-h-[80svh] xl:grid xl:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] xl:items-center xl:gap-[clamp(2rem,6vw,6rem)] xl:px-8 xl:py-8" aria-labelledby="home-hero-title">
+        
         <div class="hero__visual xl:order-2" role="img" aria-label="A football stadium glowing under the night sky in Morocco">
             
         </div>
@@ -8,33 +9,53 @@
             <h1 id="home-hero-title" class="my-5 max-w-[9ch] text-[clamp(3.2rem,15vw,5rem)] font-extrabold leading-[0.9] tracking-[-0.035em] text-[var(--atlas-text)] sm:text-[clamp(3.6rem,6.3vw,6.4rem)]">Morocco 2030.<br><em class="text-[var(--atlas-primary,var(--atlas-accent))] not-italic">More than a match.</em></h1>
             <p class="max-w-lg text-[0.95rem] leading-7 text-[var(--atlas-muted)] sm:text-base">Follow the fixtures, find your city, and turn every match into a story worth travelling for.</p>
             <div class="mt-8 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
-                <a class="inline-flex min-h-13 w-full items-center justify-center gap-5 rounded border border-transparent bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] no-underline transition duration-200 hover:-translate-y-0.5 hover:bg-[var(--atlas-button-hover)] sm:w-auto" href="#matches">Explore matches <span class="text-lg leading-none" aria-hidden="true">&#8599;</span></a>
+                <a class="inline-flex min-h-13 w-full items-center justify-center gap-5 rounded border border-transparent bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] no-underline transition duration-200 hover:-translate-y-0.5 hover:bg-[var(--atlas-button-hover)] sm:w-auto" href="#featured-matches">Explore matches <span class="text-lg leading-none" aria-hidden="true">&#8599;</span></a>
                 <a class="inline-flex min-h-13 w-full items-center justify-center gap-5 rounded border border-[var(--border)] px-5 py-3 text-sm font-bold text-[var(--atlas-text)] no-underline transition duration-200 hover:-translate-y-0.5 hover:border-[var(--atlas-accent)] hover:bg-[color-mix(in_srgb,var(--atlas-accent)_10%,transparent)] sm:w-auto" href="#cities">Discover Morocco <span class="text-lg leading-none" aria-hidden="true">&#8599;</span></a>
             </div>
         </div>
     </section>
 
-    @if (matches.length > 0) {
-        <div id="matches" class="flex flex-col gap-2">
-            @for (match of matches; track match) {
+    <section id="featured-matches" class="mx-auto w-full px-4 pb-12 sm:px-6 lg:w-[92%] lg:px-8" aria-labelledby="featured-matches-title">
+        <div class="mb-6 flex items-end justify-between gap-4">
+            <div>
+                <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">On the pitch</p>
+                <h2 id="featured-matches-title" class="text-3xl font-bold text-[var(--atlas-text)] sm:text-4xl">Featured matches</h2>
+            </div>
+        </div>
 
-                <div class="flex flex-col gap-1 rounded-lg bg-[var(--atlas-card)] p-4">
-                    <div class="text-lg font-bold">Match Data</div>
-                    <div class="text-sm">Data about match here</div>
-                </div>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            @for (featuredMatch of featuredMatches; track featuredMatch.homeTeam + featuredMatch.awayTeam) {
+                <app-match-card
+                    [homeTeam]="featuredMatch.homeTeam"
+                    [awayTeam]="featuredMatch.awayTeam"
+                    [homeImage]="featuredMatch.homeImage"
+                    [awayImage]="featuredMatch.awayImage"
+                    [matchDay]="featuredMatch.matchDay"
+                    [matchTime]="featuredMatch.matchTime"
+                    [city]="featuredMatch.city"
+                    [stadium]="featuredMatch.stadium"
+                ></app-match-card>
             }
         </div>
-    }
+    </section>
 
-    @if (cities.length > 0) {
-        <div id="cities" class="flex flex-col gap-2">
-            @for (city of cities; track city) {
+    <section id="cities" class="mx-auto w-full px-4 pb-12 pt-6 sm:px-6 lg:w-[92%] lg:px-8" aria-labelledby="cities-title">
+        <div class="mb-6">
+            <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">Beyond the stadium</p>
+            <h2 id="cities-title" class="text-3xl font-bold text-[var(--atlas-text)] sm:text-4xl">Discover Morocco</h2>
+        </div>
 
-                <div class="flex flex-col gap-1 rounded-lg bg-[var(--atlas-card)] p-4">
-                    <div class="text-lg font-bold">{{ city }}</div>
-                    <div class="text-sm"> {{ city }} is a city in Morocco</div>
-                </div>
+        <div class="grid grid-cols-1 gap-6 gap-y-8 lg:grid-cols-2">
+            @for (city of cityCards; track city.name) {
+                <app-city-card
+                    [cityName]="city.name"
+                    [cityImage]="city.image"
+                    [imagePlace]="city.place"
+                    [description]="city.description"
+                    [isWorldCupHost]="city.host"
+                ></app-city-card>
             }
         </div>
-    }
+    </section>
+
 </div>
