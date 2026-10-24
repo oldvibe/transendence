@@ -30,7 +30,7 @@
 // -----------------------------------------------------------------------------
 // 1. BRAND COLORS
 // -----------------------------------------------------------------------------
-$riad-ivory:        #c2b2801f; // light background  — warm plaster / riad wall
+$riad-ivory:        #FAF6EE; // light background  — warm plaster / riad wall
 $pitch-green:       #366b0b; // light primary     — buttons, links, active tabs
 $atlas-red:         #070e11; // light accent      — live, book, favourite
 $green-black:       #14201A; // light-mode text
@@ -207,6 +207,8 @@ html {
   --atlas-focus-line: 2px solid var(--atlas-primary);
   --atlas-card: var(--atlas-bg);
   --atlas-border: var(--atlas-accent);
+  --atlas-input-bg: var(--atlas-bg);
+  --atlas-input-border: var(--atlas-border);
 }
 
 :root[data-theme='light'] {
@@ -225,6 +227,8 @@ html {
   --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
   --atlas-card: var(--atlas-bg);
   --atlas-border: #0ccfcf8e;
+  --atlas-input-bg: var(--atlas-bg);
+  --atlas-input-border: #0b6880f5;
 }
 
 body {
