@@ -1,0 +1,26 @@
+package ma.wcupatlas.config;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ma.wcupatlas.modules.auth.security.CustomUserDetailsService;
+import ma.wcupatlas.modules.user.repository.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+class SecurityConfigTest {
+
+    private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
+            .withUserConfiguration(SecurityConfig.class)
+            .withBean(UserRepository.class, () -> null)
+            .withBean(CustomUserDetailsService.class, () -> new CustomUserDetailsService(null))
+            .withBean(BCryptPasswordEncoder.class, BCryptPasswordEncoder::new);
+
+    @Test
+    void securityConfigLoadsWithoutJwtFilterBean() {
+        contextRunner.run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).hasSingleBean(SecurityConfig.class);
+        });
+    }
+}

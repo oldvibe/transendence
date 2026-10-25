@@ -2,14 +2,17 @@ package ma.wcupatlas.modules.user.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ma.wcupatlas.modules.PostgresProperties;
 import ma.wcupatlas.modules.user.entity.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(PostgresProperties.class)
 class UserRepositoryTest {
 
     @Autowired
