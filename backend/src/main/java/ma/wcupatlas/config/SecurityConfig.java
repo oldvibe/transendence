@@ -1,7 +1,11 @@
 package ma.wcupatlas.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import ma.wcupatlas.modules.auth.security.CustomUserDetailsService;
 import ma.wcupatlas.modules.auth.security.JwtAuthenticationFilter;
+import ma.wcupatlas.modules.auth.service.JwtService;
+import ma.wcupatlas.modules.user.repository.UserRepository;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -55,13 +59,16 @@ public class SecurityConfig {
 			"/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"
 	};
 
-	private final CustomUserDetailsService customUserDetailsService;
-	private final JwtAuthenticationFilter jwtAuthenticationFilter;
+	private final ObjectProvider<CustomUserDetailsService> customUserDetailsServiceProvider;
+	private final ObjectProvider<JwtService> jwtServiceProvider;
+	private final ObjectProvider<UserRepository> userRepositoryProvider;
 
-	public SecurityConfig(CustomUserDetailsService customUserDetailsService,
-			JwtAuthenticationFilter jwtAuthenticationFilter) {
-		this.customUserDetailsService = customUserDetailsService;
-		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+	public SecurityConfig(ObjectProvider<CustomUserDetailsService> customUserDetailsServiceProvider,
+			ObjectProvider<JwtService> jwtServiceProvider,
+			ObjectProvider<UserRepository> userRepositoryProvider) {
+		this.customUserDetailsServiceProvider = customUserDetailsServiceProvider;
+		this.jwtServiceProvider = jwtServiceProvider;
+		this.userRepositoryProvider = userRepositoryProvider;
 	}
 
 	@Bean
@@ -69,14 +76,24 @@ public class SecurityConfig {
 		http
 			.csrf(csrf -> csrf.disable())
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.exceptionHandling(ex -> ex
+				.authenticationEntryPoint((request, response, authException) ->
+					response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+				.accessDeniedHandler((request, response, accessDeniedException) ->
+					response.sendError(HttpServletResponse.SC_FORBIDDEN)))
 			.authorizeHttpRequests(authorize -> authorize
 				.requestMatchers(HttpMethod.GET, PUBLIC_GET_CATALOG).permitAll()
 				.requestMatchers(SWAGGER_PATHS).permitAll()
 				.requestMatchers("/actuator/health").permitAll()
 				.requestMatchers("/api/v1/auth/**").permitAll()
-				.anyRequest().authenticated())
-			.authenticationProvider(authenticationProvider())
-			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+				.anyRequest().authenticated());
+
+		customUserDetailsServiceProvider.ifAvailable(customUserDetailsService ->
+			http.authenticationProvider(authenticationProvider(customUserDetailsService)));
+		jwtServiceProvider.ifAvailable(jwtService ->
+			userRepositoryProvider.ifAvailable(userRepository ->
+				http.addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository),
+					UsernamePasswordAuthenticationFilter.class)));
 		return http.build();
 	}
 
@@ -86,7 +103,7 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	AuthenticationProvider authenticationProvider() {
+	AuthenticationProvider authenticationProvider(CustomUserDetailsService customUserDetailsService) {
 		DaoAuthenticationProvider provider = new DaoAuthenticationProvider(customUserDetailsService);
 		provider.setPasswordEncoder(passwordEncoder());
 		return provider;
