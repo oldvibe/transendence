@@ -1,18 +1,21 @@
+import { LanguageService } from '@/core/services/language.service';
 import { DOCUMENT } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
     selector: 'app-navbar',
-    imports: [MatButtonModule, MatIconModule, RouterLink, RouterLinkActive],
+    imports: [MatButtonModule, MatIconModule, MatMenuModule, RouterLink, RouterLinkActive, TranslocoDirective],
     templateUrl: './navbar.html',
     styleUrl: './navbar.scss'
 })
 
 export class NavbarComponent {
+    readonly language = inject<LanguageService>(LanguageService);
     private readonly document = inject(DOCUMENT);
 
     isCollapsed = true;
@@ -23,10 +26,10 @@ export class NavbarComponent {
     }
     
     links = [
-        { name: 'Matches', url: '/matches', icon: 'sports_soccer' },
-        { name: 'Cities', url: '/cities', icon: 'location_on' },
-        { name: 'Trip', url: '/trip', icon: 'train' },
-        { name: 'Community', url: '/community', icon: 'group' },
+        { key: 'nav.links.matches', url: '/matches', icon: 'sports_soccer' },
+        { key: 'nav.links.cities', url: '/cities', icon: 'location_on' },
+        { key: 'nav.links.trip', url: '/trip', icon: 'train' },
+        { key: 'nav.links.community', url: '/community', icon: 'group' },
     ];
 
     toggleMenu() {

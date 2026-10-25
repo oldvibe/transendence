@@ -17,5 +17,4 @@ export class FooterComponent {
     ]
     copyrightYear = new Date().getFullYear();
     copyrightHolder = 'Transendence';
-    
 }

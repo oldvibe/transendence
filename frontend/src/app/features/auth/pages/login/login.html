@@ -1,34 +1,34 @@
-<div class="space-y-8">
+<div *transloco="let t" class="space-y-8">
     <header class="space-y-2">
-        <p class="text-sm font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">Welcome back</p>
-        <h2 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">Back to the match.</h2>
-        <p class="text-sm leading-6 text-[var(--atlas-muted)]">Sign in to keep up with your community and the game.</p>
+        <p class="text-sm font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('auth.login.eyebrow') }}</p>
+        <h2 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">{{ t('auth.login.title') }}</h2>
+        <p class="text-sm leading-6 text-[var(--atlas-muted)]">{{ t('auth.login.description') }}</p>
     </header>
 
     <form class="space-y-5" #loginForm="ngForm">
         <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="username">Username</label>
+            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="username">{{ t('auth.fields.username') }}</label>
             <input
                 class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
                 id="username"
                 name="username"
                 type="text"
                 autocomplete="username"
-                placeholder="Your fan name"
+                [placeholder]="t('auth.fields.usernamePlaceholder')"
                 [(ngModel)]="username"
                 required
             />
         </div>
 
         <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="password">Password</label>
+            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="password">{{ t('auth.fields.password') }}</label>
             <input
                 class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
                 id="password"
                 name="password"
                 type="password"
                 autocomplete="current-password"
-                placeholder="Your password"
+                [placeholder]="t('auth.fields.passwordPlaceholder')"
                 [(ngModel)]="password"
                 required
             />
@@ -39,12 +39,12 @@
             type="submit"
             [disabled]="loginForm.invalid"
         >
-            Sign in
+            {{ t('auth.login.submit') }}
         </button>
     </form>
 
     <p class="text-center text-sm text-[var(--atlas-muted)]">
-        New to AtlasMatch?
-        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" routerLink="/register">Create an account</a>
+        {{ t('auth.login.noAccount') }}
+        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" routerLink="/register">{{ t('auth.login.createAccount') }}</a>
     </p>
 </div>

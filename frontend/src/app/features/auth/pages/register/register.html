@@ -1,13 +1,13 @@
-<div class="space-y-8">
+<div *transloco="let t" class="space-y-8">
     <header class="space-y-2">
-        <p class="text-sm font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">Create your account</p>
-        <h2 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">Join the match.</h2>
-        <p class="text-sm leading-6 text-[var(--atlas-muted)]">Build your fan profile and start discovering your community.</p>
+        <p class="text-sm font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('auth.register.eyebrow') }}</p>
+        <h2 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">{{ t('auth.register.title') }}</h2>
+        <p class="text-sm leading-6 text-[var(--atlas-muted)]">{{ t('auth.register.description') }}</p>
     </header>
 
     <form class="space-y-5" #registerForm="ngForm">
         <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="email">Email address</label>
+            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="email">{{ t('auth.fields.email') }}</label>
             <input
                 class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
                 id="email"
@@ -21,28 +21,28 @@
         </div>
 
         <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="username">Username</label>
+            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="username">{{ t('auth.fields.username') }}</label>
             <input
                 class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
                 id="username"
                 name="username"
                 type="text"
                 autocomplete="username"
-                placeholder="Your fan name"
+                [placeholder]="t('auth.fields.usernamePlaceholder')"
                 [(ngModel)]="username"
                 required
             />
         </div>
 
         <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="password">Password</label>
+            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="password">{{ t('auth.fields.password') }}</label>
             <input
                 class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
                 id="password"
                 name="password"
                 type="password"
                 autocomplete="new-password"
-                placeholder="At least 8 characters"
+                [placeholder]="t('auth.fields.passwordRegisterPlaceholder')"
                 minlength="8"
                 [(ngModel)]="password"
                 required
@@ -58,10 +58,10 @@
                 required
             />
             <span>
-                I agree to the
-                <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/terms-of-service">Terms of Service</a>
-                and
-                <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/privacy-policy">Privacy Policy</a>.
+                {{ t('auth.register.agreePrefix') }}
+                <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/terms-of-service">{{ t('auth.register.terms') }}</a>
+                {{ t('auth.register.and') }}
+                <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/privacy-policy">{{ t('auth.register.privacy') }}</a>{{ t('auth.register.agreementEnd') }}
             </span>
         </label>
 
@@ -70,12 +70,12 @@
             type="submit"
             [disabled]="registerForm.invalid || !termsAccepted"
         >
-            Create account
+            {{ t('auth.register.submit') }}
         </button>
     </form>
 
     <p class="text-center text-sm text-[var(--atlas-muted)]">
-        Already have an account?
-        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" routerLink="/login">Sign in</a>
+        {{ t('auth.register.hasAccount') }}
+        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" routerLink="/login">{{ t('auth.register.signIn') }}</a>
     </p>
 </div>

@@ -1,16 +1,23 @@
-<header class="relative z-50 border-b border-[var(--atlas-nav-border)]/10 bg-[var(--atlas-bg)]/85 text-[var(--atlas-text)] backdrop-blur-md">
+<header *transloco="let t" class="relative z-50 border-b border-[var(--atlas-nav-border)]/10 bg-[var(--atlas-bg)]/85 text-[var(--atlas-text)] backdrop-blur-md">
 
   <div class="mx-auto flex min-h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
     <a
       class="group flex shrink-0 items-center gap-2.5 rounded-md outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
       routerLink="/"
-      aria-label="AtlasMatch home"
+      [attr.aria-label]="t('nav.homeAria')"
       (click)="closeMenu()"
     >      
-      <span class="font-['Audiowide'] text-base tracking-wide text-[var(--atlas-brand-green)] sm:text-lg">Atlas<span class="text-[var(--atlas-brand-red)]">Match</span></span>
+      <span
+        translate="no"
+        dir="ltr"
+        class="font-['Audiowide'] text-base tracking-wide text-[var(--atlas-brand-green)] sm:text-lg">
+        Atlas<span class="text-[var(--atlas-brand-red)]">Match</span>
+      </span>
     </a>
 
-    <nav class="hidden flex-1 items-center justify-center gap-10 lg:flex" aria-label="Primary navigation">
+    <nav
+      class="hidden flex-1 items-center justify-center gap-10 lg:flex"
+      [attr.aria-label]="t('nav.primary')">
       @for (link of links; track link.url) {
         <a
           class="group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
@@ -19,17 +26,41 @@
           [routerLinkActiveOptions]="{ exact: link.url === '/' }"
         >
           <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
-          <span>{{ link.name }}</span>
+          <span>{{ t(link.key) }}</span>
         </a>
       }
     </nav>
 
-    <div class="ml-auto flex items-center gap-1">
+    <div class="ms-auto flex items-center gap-1">
       <button
         mat-icon-button
         type="button"
         class="!text-[var(--atlas-text)] hover:!bg-white/10"
-        [attr.aria-label]="isDarkTheme ? 'Switch to light theme' : 'Switch to dark theme'"
+        [aria-label]="t('nav.changeLanguage')"
+        [matMenuTriggerFor]="langMenu"
+      >
+        <mat-icon aria-hidden="true">language</mat-icon>
+    </button>
+    <mat-menu #langMenu="matMenu">
+      @for (lang of language.languages; track lang.code) {
+        <button
+          mat-menu-item
+          type="button"
+          [attr.lang]="lang.code"
+          [attr.dir]="lang.dir"
+          [attr.aria-current]="lang.code === language.locale() ? 'true' : null"
+          (click)="language.setLocale(lang.code)"
+        >
+          {{ lang.label }}
+        </button>
+      }
+    </mat-menu>
+
+      <button
+        mat-icon-button
+        type="button"
+        class="!text-[var(--atlas-text)] hover:!bg-white/10"
+        [attr.aria-label]="isDarkTheme ? t('nav.theme.toLight') : t('nav.theme.toDark')"
         (click)="toggleTheme()"
       >
         <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
@@ -38,7 +69,7 @@
         class="btn hidden rounded-md px-4 py-2 text-sm font-bold transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:inline-flex"
         routerLink="/register"
         (click)="closeMenu()"
-      >Sign up</a>
+      >{{ t('nav.signUp') }}</a>
       <button
         mat-icon-button
         type="button"
@@ -53,7 +84,9 @@
   </div>
 
   @if (!isCollapsed) {
-    <nav class="border-t border-white/10 bg-[var(--atlas-bg)]/85 px-4 py-3 sm:px-6 lg:hidden" aria-label="Mobile navigation">
+    <nav
+      class="border-t border-white/10 bg-[var(--atlas-bg)]/85 px-4 py-3 sm:px-6 lg:hidden"
+      [attr.aria-label]="t('nav.mobile')">
       <div class="mx-auto grid max-w-7xl gap-1 sm:grid-cols-2">
         @for (link of links; track link.url) {
           <a
@@ -64,7 +97,7 @@
             (click)="closeMenu()"
           >
             <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
-            <span>{{ link.name }}</span>
+            <span>{{ t(link.key) }}</span>
           </a>
         }
         <a
@@ -73,7 +106,7 @@
           (click)="closeMenu()"
         >
           <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person_add</mat-icon>
-          <span>Sign up</span>
+          <span>{{ t('nav.signUp') }}</span>
         </a>
       </div>
     </nav>

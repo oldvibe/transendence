@@ -1,0 +1,79 @@
+{
+  "nav": {
+    "homeAria": "Accueil AtlasMatch",
+    "primary": "Navigation principale",
+    "mobile": "Navigation mobile",
+    "toggleMenu": "Afficher ou masquer le menu de navigation",
+    "changeLanguage": "Changer de langue",
+    "signUp": "S’inscrire",
+    "theme": {
+      "toLight": "Passer au thème clair",
+      "toDark": "Passer au thème sombre"
+    },
+    "links": {
+      "matches": "Matchs",
+      "cities": "Villes",
+      "trip": "Voyage",
+      "community": "Communauté"
+    }
+  },
+  "home": {
+    "hero": {
+      "visualAlt": "Un stade de football illuminé sous le ciel nocturne du Maroc",
+      "eyebrow": "AtlasMatch / Maroc 2030",
+      "title": "Maroc 2030.",
+      "titleAccent": "Bien plus qu’un match.",
+      "description": "Suivez les rencontres, trouvez votre ville et transformez chaque match en une histoire qui mérite le voyage.",
+      "exploreMatches": "Explorer les matchs",
+      "discoverMorocco": "Découvrir le Maroc"
+    },
+    "matches": {
+      "eyebrow": "Sur le terrain",
+      "title": "Matchs à l’affiche"
+    },
+    "cities": {
+      "eyebrow": "Au-delà du stade",
+      "title": "Découvrir le Maroc"
+    }
+  },
+  "auth": {
+    "layout": {
+      "accountAccess": "Accès au compte",
+      "stadiumAside": "Stade AtlasMatch",
+      "stadiumAlt": "Les lumières d’un stade éclairent un terrain de football",
+      "eyebrow": "Votre journée de match commence ici",
+      "titleFirst": "Trouvez votre communauté.",
+      "titleSecond": "Suivez le jeu.",
+      "description": "Échangez avec les supporters, découvrez les villes et faites de chaque rencontre un moment inoubliable."
+    },
+    "fields": {
+      "email": "Adresse e-mail",
+      "username": "Nom d’utilisateur",
+      "usernamePlaceholder": "Votre nom de supporter",
+      "password": "Mot de passe",
+      "passwordPlaceholder": "Votre mot de passe",
+      "passwordRegisterPlaceholder": "Au moins 8 caractères"
+    },
+    "login": {
+      "eyebrow": "Bon retour parmi nous",
+      "title": "Retrouvez le match.",
+      "description": "Connectez-vous pour suivre votre communauté et le jeu.",
+      "submit": "Se connecter",
+      "noAccount": "Nouveau sur AtlasMatch ?",
+      "createAccount": "Créer un compte"
+    },
+    "register": {
+      "eyebrow": "Créez votre compte",
+      "title": "Rejoignez le match.",
+      "description": "Créez votre profil de supporter et commencez à découvrir votre communauté.",
+      "agreePrefix": "J’accepte les",
+      "terms": "conditions d’utilisation",
+      "and": "et la",
+      "privacy": "politique de confidentialité",
+      "agreementEnd": ".",
+      "submit": "Créer un compte",
+      "hasAccount": "Vous avez déjà un compte ?",
+      "signIn": "Se connecter"
+    }
+  }
+}

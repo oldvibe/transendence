@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { CityCard } from '@/features/cities/components/city-card/city-card';
 import { MatchCard } from '@/features/matches/components/match-card/match-card';
 import { Match } from '@/features/matches/models/match.model';
 
 @Component({
   selector: 'app-home',
-  imports: [CityCard, MatchCard],
+  imports: [CityCard, MatchCard, TranslocoDirective],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
@@ -13,8 +14,7 @@ import { Match } from '@/features/matches/models/match.model';
 export class Home {
   isLoading = true;
   theme = 'dark';
-  matches: Match[] = [];
-  /* Mock match for UI proof of concept */
+  
   featuredMatches = [
     { homeTeam: 'Morocco', awayTeam: 'Portugal', homeImage: 'https://flagcdn.com/w160/ma.png', awayImage: 'https://flagcdn.com/w160/pt.png', matchDay: 'Today', matchTime: '18:00', city: 'Rabat', stadium: 'Prince Moulay Abdellah Stadium' },
     { homeTeam: 'Spain', awayTeam: 'Brazil', homeImage: 'https://flagcdn.com/w160/es.png', awayImage: 'https://flagcdn.com/w160/br.png', matchDay: 'Today', matchTime: '20:30', city: 'Casablanca', stadium: 'Stade Mohammed V' },
