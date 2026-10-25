@@ -17,6 +17,16 @@
       "community": "المجتمع"
     }
   },
+  "footer": {
+    "homeAria": "الصفحة الرئيسية لـ AtlasMatch",
+    "description": "استكشف، تواصل، وخطط لتجربتك القادمة.",
+    "copyright": "جميع الحقوق محفوظة.",
+    "links": {
+      "github": "GitHub",
+      "privacyPolicy": "سياسة الخصوصية",
+      "termsOfService": "شروط الخدمة"
+    }
+  },
   "home": {
     "hero": {
       "visualAlt": "ملعب كرة قدم متوهج تحت سماء الليل في المغرب",

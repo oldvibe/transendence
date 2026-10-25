@@ -36,6 +36,16 @@
       "title": "Découvrir le Maroc"
     }
   },
+  "footer": {
+    "homeAria": "Accueil AtlasMatch",
+    "description": "Explorez, connectez-vous et planifiez votre prochaine expérience.",
+    "copyright": "Tous droits réservés.",
+    "links": {
+      "github": "GitHub",
+      "privacyPolicy": "Politique de confidentialité",
+      "termsOfService": "Conditions d’utilisation"
+    }
+  },
   "auth": {
     "layout": {
       "accountAccess": "Accès au compte",

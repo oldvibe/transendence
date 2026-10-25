@@ -1,19 +1,20 @@
 
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
     selector: 'app-footer',
-    imports: [RouterLink],
+    imports: [RouterLink, TranslocoDirective],
     templateUrl: './footer.html',
     styleUrl: './footer.scss'
 })
 
 export class FooterComponent {
     links = [
-        { name: 'GitHub', url: 'https://github.com/oldvibe/transendence' },
-        { name: 'Privacy Policy', url: '/privacy-policy' },
-        { name: 'Terms of Service', url: '/terms-of-service' }
+        { key: 'footer.links.github', url: 'https://github.com/oldvibe/transendence' },
+        { key: 'footer.links.privacyPolicy', url: '/privacy-policy' },
+        { key: 'footer.links.termsOfService', url: '/terms-of-service' }
     ]
     copyrightYear = new Date().getFullYear();
     copyrightHolder = 'Transendence';

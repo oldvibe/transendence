@@ -17,7 +17,6 @@ export const appConfig: ApplicationConfig = {
         availableLangs: ['en', 'fr', 'ar'],
         defaultLang: 'en',
         fallbackLang: 'en',
-        // Remove this option if your application doesn't support changing language in runtime.
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
       },
