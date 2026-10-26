@@ -1,4 +1,34 @@
 {
+  "pages": {
+    "notFound": {
+      "eyebrow": "Page not found",
+      "title": "404",
+      "description": "Sorry, we couldn't find the page you were looking for.",
+      "homeLink": "Back to home"
+    },
+    "error": {
+      "eyebrow": "Something went wrong",
+      "title": "Error",
+      "description": "An unexpected error occurred. Please try again later.",
+      "homeLink": "Back to home"
+    },
+    "home": {
+      "title": "AtlasMatch - Morocco 2030",
+      "description": "Follow the fixtures, find your city, and turn every match into a story worth travelling for."
+    },
+    "matches": {
+      "title": "Matches",
+      "description": "Explore the matches and find your favorite teams."
+    },
+    "cities": {
+      "title": "Cities",
+      "description": "Discover the cities hosting the matches and plan your trip."
+    },
+    "trip": {
+      "title": "Trip",
+      "description": "Plan your trip to Morocco and make the most of your experience."
+    }
+  },
   "nav": {
     "homeAria": "AtlasMatch home",
     "primary": "Primary navigation",

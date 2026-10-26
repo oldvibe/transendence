@@ -22,7 +22,7 @@ export interface TokenResponse {
     expiresIn: number;
 }
 
-export type Role = 'admin' | 'user';
+export type Role = 'ADMIN' | 'USER';
 
 export interface User {
     id: string;

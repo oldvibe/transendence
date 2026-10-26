@@ -25,7 +25,7 @@ export class Home {
   ];
   cities = ['Marrakesh', 'Casablanca', 'Rabat', 'Agadir'];
   cityCards = [
-    { name: 'Marrakesh', image: '/assets/images/hero/stadium-molay-abdellah.jpg', place: 'Medina rooftops', description: 'Lose yourself in ochre streets, rooftop sunsets, and the rhythm of Jemaa el-Fnaa. Marrakesh is a World Cup 2030 host city.', host: true },
+    { name: 'Marrakesh', image: '/assets/images/koutoubia.jpg', place: 'Medina rooftops', description: 'Lose yourself in ochre streets, rooftop sunsets, and the rhythm of Jemaa el-Fnaa. Marrakesh is a World Cup 2030 host city.', host: true },
     { name: 'Casablanca', image: '/assets/images/hero/stadium-molay-abdellah.jpg', place: 'Atlantic coast', description: 'A bold coastal city of art deco avenues, ocean air, and late-night energy. Casablanca is a World Cup 2030 host city.', host: true },
     { name: 'Rabat', image: '/assets/images/hero/stadium-molay-abdellah.jpg', place: 'Kasbah of the Udayas', description: 'Discover a calmer capital where ancient walls meet galleries, gardens, and the Bouregreg river. Rabat is a World Cup 2030 host city.', host: true },
     { name: 'Agadir', image: '/assets/images/hero/stadium-molay-abdellah.jpg', place: 'Agadir shoreline', description: 'Come for the wide beaches, stay for the relaxed surf culture and modern Amazigh spirit. Agadir is a World Cup 2030 host city.', host: true },

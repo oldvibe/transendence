@@ -1,0 +1,77 @@
+
+{
+  "uuid": "b5c6d7e8-f901-4234-8567-890123456789",
+  "lastMigration": 33,
+  "name": "AtlasMatch API",
+  "endpointPrefix": "api/v1",
+  "latency": 0,
+  "port": 8080,
+  "hostname": "0.0.0.0",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "c6d7e8f9-0123-4567-8901-234567890123",
+      "type": "http",
+      "documentation": "Health check",
+      "method": "get",
+      "endpoint": "health",
+      "responses": [
+        {
+          "uuid": "d7e8f90a-1234-4567-8901-234567890123",
+          "body": "{\"status\":\"ok\"}",
+          "statusCode": 200,
+          "label": "Success",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "filePath": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false
+        }
+      ],
+      "enabled": true,
+      "responseMode": "mock"
+    },
+  
+  {
+    "uuid": "e8f90123-4567-4890-abcd-123456789012",
+    "type": "http",
+    "documentation": "Login",
+    "method": "post",
+    "endpoint": "auth/login",
+    "responses": [
+      {
+        "uuid": "f9012345-6789-4012-abcd-123456789012",
+        "body": "{\"accessToken\":\"mock-access-token\",\"refreshToken\":\"mock-refresh-token\",\"expiresIn\":900}",
+        "statusCode": 200,
+        "label": "Login success",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      }
+    ],
+    "enabled": true,
+    "responseMode": "mock"
+  }
+
+  ],
+  "rootChildren": [
+    {
+      "type": "route",
+      "uuid": "c6d7e8f9-0123-4567-8901-234567890123"
+    }
+  ]
+}

@@ -9,4 +9,6 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 	styleUrl: './auth-layout.scss',
 })
 
-export class AuthLayout {}
+export class AuthLayout {
+	
+}

@@ -1,6 +1,6 @@
 /* something about authentication is happening here */
 
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, computed } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { LoginRequest, RegisterRequest, RegisterResponse, TokenResponse, User } from './auth.models';
@@ -16,9 +16,21 @@ export class AuthService {
     
     private readonly _currentUser = signal<User | null>(null);
     readonly currentUser = this._currentUser.asReadonly();
-    readonly isAuthenticated = this.currentUser() !== null;
+    readonly isAuthenticated = computed(() => this.currentUser() !== null);
+    readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
+
+    private accessToken: string | null = null;
+
     private http = inject(HttpClient);
 
+    getAccessToken(): string | null {
+        return this.accessToken;
+    }
+
+    hasRole(role: string): boolean {
+        return this.currentUser()?.role === role;
+    }
+    
     register(request: RegisterRequest): Observable<RegisterResponse> {
         return this.http.post<RegisterResponse>(API_ENDPOINTS.AUTH.REGISTER, request);
     }
