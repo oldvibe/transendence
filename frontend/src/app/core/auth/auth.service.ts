@@ -44,6 +44,6 @@ export class AuthService {
     }
 
     loadCurrentUser(): Observable<User> {
-        return this.http.get<User>(API_ENDPOINTS.AUTH.CURRENT_USER);
+        return this.http.get<User>(API_ENDPOINTS.USERS.ME);
     }
 }

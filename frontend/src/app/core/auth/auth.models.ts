@@ -30,3 +30,13 @@ export interface User {
     displayName: string;
     role: Role;
 }
+
+// This interface represents the structure of an error response returned by the backend API.
+export interface ErrorResponse {
+  timestamp: string,
+  status: number,
+  code: string,
+  message: string,
+  path: string,
+  fieldErrors: { name: string }
+}

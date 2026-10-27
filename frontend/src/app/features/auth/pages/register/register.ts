@@ -1,55 +1,146 @@
 import { AuthService } from '@/core/auth/auth.service';
-import { inject } from '@angular/core';
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
+import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
+import { inject, Component, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 
-@Component({
-    selector: 'app-register',
-    imports: [FormsModule, RouterLink, TranslocoDirective],
-    templateUrl: './register.html',
-    styleUrl: './register.scss',
-})
+type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
-export interface RegisterState {
-    state: 'idle' | 'loading' | 'success' | 'error';
-    message?: string;
-}
-
-export interface RegisterError {
-    field: 'username' | 'email' | 'password' | 'termsAccepted';
+type FieldServerError = {
+    field: string;
     message: string;
 }
 
+const passwordRules = [
+    {
+        key: 'minLength',
+        test: (password: string) => password.length >= 8,
+        message: 'auth.register.password.minLength'
+    },
+    {
+        key: 'uppercase',
+        test: (password: string) => /[A-Z]/.test(password),
+        message: 'auth.register.password.uppercase'
+    },
+    {
+        key: 'lowercase',
+        test: (password: string) => /[a-z]/.test(password),
+        message: 'auth.register.password.lowercase'
+    },
+    {
+        key: 'digit',
+        test: (password: string) => /\d/.test(password),
+        message: 'auth.register.password.number'
+    }
+]
+
+@Component({
+    selector: 'app-register',
+    imports: [ReactiveFormsModule, RouterLink, TranslocoDirective],
+    templateUrl: './register.html',
+    styleUrl: './register.scss',
+})
 export class Register {
-    username: string = '';
-    email: string = '';
-    password: string = '';
-    termsAccepted: boolean = false;
-    registerState: RegisterState = { state: 'idle' };
-    registerErrors: RegisterError[] = [];
+    
+    state: RegisterState = 'idle';
     private readonly authService = inject(AuthService);
+    private router = inject(Router);
+
+    filedServeError = signal<FieldServerError | null>(null);
+    formError = signal<string | null>(null);
+
+    fieldErrors = {
+        username: null as string | null,
+        email: null as string | null,
+        password: null as string | null,
+        termsAccepted: null as string | null
+    };
+
+    form = new FormGroup({
+        displayName: new FormControl('', {
+            nonNullable: true,
+            validators: [Validators.required, Validators.minLength(3), notBlank]
+        }),
+        email: new FormControl('', {
+            nonNullable: true,
+            validators: [Validators.required, Validators.email]
+        }),
+        password: new FormControl('', {
+            nonNullable: true,
+            validators: [Validators.required, Validators.minLength(8), notBlank]
+        }),
+        termsAccepted: new FormControl(false, {
+            nonNullable: true,
+            validators: [Validators.requiredTrue]
+        })
+    });
+
+    updateFieldErrors() {
+        this.fieldErrors.username = getFormErrorMessage(this.form.controls.displayName, {
+            required: 'Username is required.',
+            notBlank: 'Username cannot be blank.',
+            minlength: 'Username must be at least 3 characters.'
+        });
+
+        this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, {
+            required: 'Email is required.',
+            email: 'Enter a valid email address.'
+        });
+        
+        this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, {
+            required: 'Password is required.',
+            minlength: 'Password must be at least 8 characters.',
+            notBlank: 'Password cannot be blank.'
+        });
+        
+        this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, {
+            required: 'You must accept the terms and conditions.'
+        });
+    }
+
+    updateServerError() {
+        const serverError = this.filedServeError();
+        if (serverError) {
+            if (serverError.field === 'username') {
+                this.fieldErrors.username = serverError.message;
+            } else if (serverError.field === 'email') {
+                this.fieldErrors.email = serverError.message;
+            } else if (serverError.field === 'password') {
+                this.fieldErrors.password = serverError.message;
+            }
+        }
+    }
 
     register() {
-        if (!this.termsAccepted) {
-            alert('You must accept the terms and conditions to register.');
-            return;
-        }
-        if (this.username.length < 3) {
-            alert('Username must be at least 3 characters long.');
-            return;
-        }
-        if (!this.isValidEmail(this.email)) {
-            alert('Please enter a valid email address.');
-            return;
-        }
-        if (!this.isStrongPassword(this.password)) {
-            alert('Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, and one number.');
+        this.state = 'submitting';
+        if (this.form.invalid) {
+            this.form.markAllAsTouched();
+            this.updateFieldErrors();
+            this.state = 'error';
             return;
         }
 
-        console.log('Registering user:', this.username, this.email, this.password, this.termsAccepted);
+        const request = this.form.getRawValue() as RegisterRequest;
+
+        this.authService.register(request).subscribe({
+            next: (response) => {
+                this.state = 'success';
+                console.log('Registration successful:', response);
+                this.router.navigate(['/login']);
+            },
+            error: (error: ErrorResponse) => {
+                this.state = 'error';
+                if (error.fieldErrors && error.fieldErrors) {
+                    this.filedServeError.set({ field: error.fieldErrors.name, message: error.message });
+                } else if (error.message) {
+                    this.formError.set(error.message);
+                }
+            }
+        });
     }
 
     isValidEmail(email: string): boolean {
@@ -61,6 +152,5 @@ export class Register {
         const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
         return passwordRegex.test(password);
     }
-
 
 }

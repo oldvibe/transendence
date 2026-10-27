@@ -50,6 +50,7 @@
   "footer": {
     "homeAria": "AtlasMatch home",
     "description": "Explore, connect, and plan your next experience.",
+    "copyright": "All rights reserved.",
     "links": {
       "github": "GitHub",
       "privacyPolicy": "Privacy Policy",
@@ -112,7 +113,19 @@
       "agreementEnd": ".",
       "submit": "Create account",
       "hasAccount": "Already have an account?",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "password": {
+        "minLength": "Password must be at least 8 characters long.",
+        "required": "Password is required.",
+        "uppercase": "Password must contain at least one uppercase letter.",
+        "lowercase": "Password must contain at least one lowercase letter.",
+        "number": "Password must contain at least one number."
+      },
+      "errors": {
+        "usernameTaken": "This username is already taken.",
+        "emailTaken": "This email is already registered.",
+        "termsAccepted": "You must accept the terms and privacy policy."
+      }
     }
   }
 }

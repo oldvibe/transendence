@@ -5,7 +5,7 @@
         <p class="text-sm leading-6 text-[var(--atlas-muted)]">{{ t('auth.register.description') }}</p>
     </header>
 
-    <form class="space-y-5" #registerForm="ngForm">
+    <form class="space-y-5" [formGroup]="form" (ngSubmit)="register()">
         <div class="space-y-2">
             <label class="block text-sm font-bold text-[var(--atlas-text)]" for="email">{{ t('auth.fields.email') }}</label>
             <input
@@ -15,9 +15,14 @@
                 type="email"
                 autocomplete="email"
                 placeholder="you@example.com"
-                [(ngModel)]="email"
+                formControlName="email"
+                (blur)="updateFieldErrors()"
                 required
             />
+            @if (fieldErrors.email) {
+                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.email }}</p>
+            }
+    
         </div>
 
         <div class="space-y-2">
@@ -29,9 +34,13 @@
                 type="text"
                 autocomplete="username"
                 [placeholder]="t('auth.fields.usernamePlaceholder')"
-                [(ngModel)]="username"
+                formControlName="displayName"
+                (blur)="updateFieldErrors()"
                 required
             />
+            @if (fieldErrors.username) {
+                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.username }}</p>
+            }
         </div>
 
         <div class="space-y-2">
@@ -44,9 +53,13 @@
                 autocomplete="new-password"
                 [placeholder]="t('auth.fields.passwordRegisterPlaceholder')"
                 minlength="8"
-                [(ngModel)]="password"
+                formControlName="password"
+                (blur)="updateFieldErrors()"
                 required
             />
+            @if (fieldErrors.password) {
+                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.password }}</p>
+            }
         </div>
 
         <label class="flex items-start gap-3 text-sm leading-6 text-[var(--atlas-muted)]">
@@ -54,7 +67,8 @@
                 class="mt-1 size-4 shrink-0 input-border-[var(--primary)]"
                 name="termsAccepted"
                 type="checkbox"
-                [(ngModel)]="termsAccepted"
+                formControlName="termsAccepted"
+                (blur)="updateFieldErrors()"
                 required
             />
             <span>
@@ -64,12 +78,11 @@
                 <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/privacy-policy">{{ t('auth.register.privacy') }}</a>{{ t('auth.register.agreementEnd') }}
             </span>
         </label>
-
+        
         <button
             class="w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
             type="submit"
-            [disabled]="!termsAccepted"
-            (click)="register()"
+            [disabled]="form.invalid || state === 'submitting' || state === 'loading'"
         >
             {{ t('auth.register.submit') }}
         </button>
