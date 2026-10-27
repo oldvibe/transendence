@@ -1,0 +1,35 @@
+package ma.wcupatlas.modules.user.controller;
+
+import jakarta.validation.Valid;
+import ma.wcupatlas.modules.auth.security.UserPrincipal;
+import ma.wcupatlas.modules.user.dto.UserDto;
+import ma.wcupatlas.modules.user.dto.UserUpdateRequest;
+import ma.wcupatlas.modules.user.service.UserService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1")
+public class UserController {
+
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping("/users/me")
+    public UserDto getCurrentUser(@AuthenticationPrincipal UserPrincipal principal) {
+        return userService.getCurrentUser(principal.userId());
+    }
+
+    @PatchMapping("/users/me")
+    public UserDto updateCurrentUser(@AuthenticationPrincipal UserPrincipal principal,
+        @Valid @RequestBody UserUpdateRequest request) {
+        return userService.updateCurrentUser(principal.userId(), request);
+    }
+}
