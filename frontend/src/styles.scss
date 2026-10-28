@@ -272,3 +272,38 @@ h6 {
 a {
   cursor: pointer;
 }
+
+/* toast notifications */
+
+.toast-snackbar {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  border-radius: 4px;
+  padding: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+  background-color: var(--atlas-bg);
+}
+
+.success-snackbar {
+  background-color: var(--atlas-brand-green);
+  color: var(--atlas-button-text);
+}
+
+.error-snackbar {
+  background-color: var(--atlas-brand-red);
+  color: var(--atlas-button-text);
+}
+
+.info-snackbar {
+  background-color: var(--atlas-accent);
+  color: var(--atlas-button-text);
+}
+
+.warning-snackbar {
+  background-color: var(--atlas-accent);
+  color: var(--atlas-button-text);
+}
