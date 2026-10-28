@@ -5,6 +5,11 @@
         <p class="text-sm leading-6 text-[var(--atlas-muted)]">{{ t('auth.register.description') }}</p>
     </header>
 
+    @if (serverError()) {
+        <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ serverError()?.message || 'An unknown error occurred.' }}</p>
+    }
+    
+
     <form class="space-y-5" [formGroup]="form" (ngSubmit)="register()">
         <div class="space-y-2">
             <label class="block text-sm font-bold text-[var(--atlas-text)]" for="email">{{ t('auth.fields.email') }}</label>
@@ -16,6 +21,7 @@
                 autocomplete="email"
                 placeholder="you@example.com"
                 formControlName="email"
+                (input)="clearServerFeedback('email')"
                 (blur)="updateFieldErrors()"
                 required
             />
@@ -35,6 +41,7 @@
                 autocomplete="username"
                 [placeholder]="t('auth.fields.usernamePlaceholder')"
                 formControlName="displayName"
+                (input)="clearServerFeedback('username')"
                 (blur)="updateFieldErrors()"
                 required
             />
@@ -54,6 +61,7 @@
                 [placeholder]="t('auth.fields.passwordRegisterPlaceholder')"
                 minlength="8"
                 formControlName="password"
+                (input)="clearServerFeedback('password')"
                 (blur)="updateFieldErrors()"
                 required
             />
@@ -68,6 +76,7 @@
                 name="termsAccepted"
                 type="checkbox"
                 formControlName="termsAccepted"
+                (change)="clearServerFeedback('termsAccepted')"
                 (blur)="updateFieldErrors()"
                 required
             />
@@ -83,8 +92,16 @@
             class="w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
             type="submit"
             [disabled]="form.invalid || state === 'submitting' || state === 'loading'"
+            [attr.aria-busy]="state === 'submitting'"
+            [attr.aria-label]="state === 'submitting' ? 'Creating account' : null"
         >
-            {{ t('auth.register.submit') }}
+            @if (state === 'submitting') {
+                <span class="inline-flex items-center justify-center" aria-hidden="true">
+                    <mat-icon class="!m-0 !size-5 animate-spin !text-[20px] !leading-5">sync</mat-icon>
+                </span>
+            } @else {
+                {{ t('auth.register.submit') }}
+            }
         </button>
     </form>
 
