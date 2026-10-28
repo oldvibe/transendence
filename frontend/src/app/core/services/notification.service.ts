@@ -16,20 +16,15 @@ export interface Toast {
 export class NotificationService {
 
     private readonly snackBar: MatSnackBar = inject(MatSnackBar);
-    readonly toasts = signal<Toast[]>([]);
-    private nextId = 0;
+    // readonly toasts = signal<Toast[]>([]);
+    // private nextId = 0;
 
     show(type: ToastType, message: string, duration = 5000) {
-        const id = this.nextId++;
-        this.toasts.update(toasts => [...toasts,  { id, type, message, duration }]);
-    
-        if (duration > 0) {
-            setTimeout(() => this.dismiss(id), duration);
-        }
+        this.snackBar.open(message, 'Close', { duration, panelClass: ['toast-snackbar', type + '-snackbar'] });
     }
 
     success(message: string) {
-        this.snackBar.open(message, 'Close', { duration: 3000, panelClass: ['success-snackbar'] });
+        this.show('success', message);
     }
 
     error(message: string) {
@@ -42,9 +37,5 @@ export class NotificationService {
 
     info(message: string) {
         this.show('info', message);
-    }
-
-    dismiss(id: number) {
-        this.toasts.update(toasts => toasts.filter(toast => toast.id !== id));
     }
 }
