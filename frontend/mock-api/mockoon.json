@@ -47,9 +47,9 @@
     "responses": [
       {
         "uuid": "f9012345-6789-4012-abcd-123456789012",
-        "body": "{\"accessToken\":\"mock-access-token\",\"refreshToken\":\"mock-refresh-token\",\"expiresIn\":900}",
-        "statusCode": 200,
-        "label": "Login success",
+        "body": "{\"timestamp\":\"2026-10-28T12:00:00Z\",\"status\":401,\"code\":\"UNAUTHORIZED\",\"message\":\"Invalid email or password\",\"path\":\"/api/v1/auth/login\"}",
+        "statusCode": 401,
+        "label": "Login unauthorized (default)",
         "headers": [
           {
             "key": "Content-Type",
@@ -59,6 +59,31 @@
         "filePath": "",
         "sendFileAsBody": false,
         "rules": [],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      },
+      {
+        "uuid": "c2345678-9abc-4def-0123-456789012345",
+        "body": "{\"accessToken\":\"mock-access-token\",\"refreshToken\":\"mock-refresh-token\",\"expiresIn\":900}",
+        "statusCode": 200,
+        "label": "Login success (success@example.com)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [
+          {
+            "target": "body",
+            "modifier": "email",
+            "value": "success@example.com",
+            "operator": "equals",
+            "context": "all"
+          }
+        ],
         "rulesOperator": "OR",
         "disableTemplating": false
       }
@@ -75,9 +100,9 @@
     "responses": [
       {
         "uuid": "b1234567-89ab-4cde-0123-456789012345",
-        "body": "{\"userId\":\"mock-user-id\",\"email\":\"user@example.com\",\"displayName\":\"Mock User\"}",
-        "statusCode": 200,
-        "label": "Register success",
+        "body": "{\"timestamp\":\"2026-10-28T12:00:00Z\",\"status\":409,\"code\":\"VALIDATION_ERROR\",\"message\":\"Email invalid\",\"path\":\"/api/v1/auth/register\"}",
+        "statusCode": 401,
+        "label": "Invalid email (default)",
         "headers": [
           {
             "key": "Content-Type",
@@ -87,6 +112,31 @@
         "filePath": "",
         "sendFileAsBody": false,
         "rules": [],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      },
+      {
+        "uuid": "d3456789-abcd-4ef0-1234-567890123456",
+        "body": "{\"userId\":\"mock-user-id\",\"email\":\"user@example.com\",\"displayName\":\"Mock User\"}",
+        "statusCode": 201,
+        "label": "Register success (success@example.com)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [
+          {
+            "target": "body",
+            "modifier": "email",
+            "value": "success@example.com",
+            "operator": "equals",
+            "context": "all"
+          }
+        ],
         "rulesOperator": "OR",
         "disableTemplating": false
       }
