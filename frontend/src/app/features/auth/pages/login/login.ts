@@ -6,6 +6,8 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { NotificationService } from '@/core/services/notification.service';
+
 type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
 @Component({
@@ -15,8 +17,11 @@ type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
   styleUrl: './login.scss',
 })
 export class Login {
+
   state: LoginState = 'idle';
+  
   private readonly authService = inject(AuthService);
+  private readonly notificationService = inject(NotificationService);
 
   form = new FormGroup({
     email: new FormControl('', {

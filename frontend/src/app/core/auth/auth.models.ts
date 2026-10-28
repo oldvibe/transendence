@@ -38,5 +38,5 @@ export interface ErrorResponse {
   code: string,
   message: string,
   path: string,
-  fieldErrors: { name: string }
+  fieldErrors?: Record<string, string>
 }
