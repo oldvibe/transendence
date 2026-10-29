@@ -12,22 +12,22 @@ export const routes: Routes = [
   {
     path: '',
     component: Home,
-    title: 'Atlas Match',
+    title: 'AtlasMatch',
   },
   {
     path: 'cities',
     component: Cities,
-    title: 'Atlas Match | Cities',
+    title: 'AtlasMatch | Cities',
   },
   {
     path: 'trip',
     component: Trips,
-    title: 'Atlas Match | Trips',
+    title: 'AtlasMatch | Trips',
   },
   {
     path: 'community',
     component: Community,
-    title: 'Atlas Match | Community',
+    title: 'AtlasMatch | Community',
   },
   {
     path: 'login',
@@ -36,7 +36,7 @@ export const routes: Routes = [
       {
         path: '',
         component: Login,
-        title: 'Atlas Match | Login',
+        title: 'AtlasMatch | Login',
       },
     ],
   },
@@ -47,7 +47,7 @@ export const routes: Routes = [
       {
         path: '',
         component: Register,
-        title: 'Atlas Match | Register',
+        title: 'AtlasMatch | Register',
       },
     ],
   },
