@@ -1,0 +1,131 @@
+{
+  "pages": {
+    "notFound": {
+      "eyebrow": "Page not found",
+      "title": "404",
+      "description": "Sorry, we couldn't find the page you were looking for.",
+      "homeLink": "Back to home"
+    },
+    "error": {
+      "eyebrow": "Something went wrong",
+      "title": "Error",
+      "description": "An unexpected error occurred. Please try again later.",
+      "homeLink": "Back to home"
+    },
+    "home": {
+      "title": "AtlasMatch - Morocco 2030",
+      "description": "Follow the fixtures, find your city, and turn every match into a story worth travelling for."
+    },
+    "matches": {
+      "title": "Matches",
+      "description": "Explore the matches and find your favorite teams."
+    },
+    "cities": {
+      "title": "Cities",
+      "description": "Discover the cities hosting the matches and plan your trip."
+    },
+    "trip": {
+      "title": "Trip",
+      "description": "Plan your trip to Morocco and make the most of your experience."
+    }
+  },
+  "nav": {
+    "homeAria": "AtlasMatch home",
+    "primary": "Primary navigation",
+    "mobile": "Mobile navigation",
+    "toggleMenu": "Toggle navigation menu",
+    "changeLanguage": "Change language",
+    "signUp": "Sign up",
+    "theme": {
+      "toLight": "Switch to light theme",
+      "toDark": "Switch to dark theme"
+    },
+    "links": {
+      "matches": "Matches",
+      "cities": "Cities",
+      "trip": "Trip",
+      "community": "Community"
+    }
+  },
+  "footer": {
+    "homeAria": "AtlasMatch home",
+    "description": "Explore, connect, and plan your next experience.",
+    "copyright": "All rights reserved.",
+    "links": {
+      "github": "GitHub",
+      "privacyPolicy": "Privacy Policy",
+      "termsOfService": "Terms of Service"
+    }
+  },
+  "home": {
+    "hero": {
+      "visualAlt": "A football stadium glowing under the night sky in Morocco",
+      "eyebrow": "AtlasMatch / Morocco 2030",
+      "title": "Morocco 2030.",
+      "titleAccent": "More than a match.",
+      "description": "Follow the fixtures, find your city, and turn every match into a story worth travelling for.",
+      "exploreMatches": "Explore matches",
+      "discoverMorocco": "Discover Morocco"
+    },
+    "matches": {
+      "eyebrow": "On the pitch",
+      "title": "Featured matches"
+    },
+    "cities": {
+      "eyebrow": "Beyond the stadium",
+      "title": "Discover Morocco"
+    }
+  },
+  "auth": {
+    "layout": {
+      "accountAccess": "Account access",
+      "stadiumAside": "AtlasMatch stadium",
+      "stadiumAlt": "Stadium lights illuminating a football pitch",
+      "eyebrow": "Your matchday starts here",
+      "titleFirst": "Find your people.",
+      "titleSecond": "Follow the game.",
+      "description": "Connect with fans, discover cities, and make every fixture count."
+    },
+    "fields": {
+      "email": "Email address",
+      "username": "Username",
+      "usernamePlaceholder": "Your fan name",
+      "password": "Password",
+      "passwordPlaceholder": "Your password",
+      "passwordRegisterPlaceholder": "At least 8 characters"
+    },
+    "login": {
+      "eyebrow": "Welcome back",
+      "title": "Back to the match.",
+      "description": "Sign in to keep up with your community and the game.",
+      "submit": "Sign in",
+      "noAccount": "New to AtlasMatch?",
+      "createAccount": "Create an account"
+    },
+    "register": {
+      "eyebrow": "Create your account",
+      "title": "Join the match.",
+      "description": "Build your fan profile and start discovering your community.",
+      "agreePrefix": "I agree to the",
+      "terms": "Terms of Service",
+      "and": "and",
+      "privacy": "Privacy Policy",
+      "agreementEnd": ".",
+      "submit": "Create account",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "password": {
+        "minLength": "Password must be at least 8 characters long.",
+        "required": "Password is required.",
+        "uppercase": "Password must contain at least one uppercase letter.",
+        "lowercase": "Password must contain at least one lowercase letter.",
+        "number": "Password must contain at least one number."
+      },
+      "errors": {
+        "usernameTaken": "This username is already taken.",
+        "emailTaken": "This email is already registered.",
+        "termsAccepted": "You must accept the terms and privacy policy."
+      }
+    }
+  }
+}
