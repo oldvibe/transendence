@@ -1,0 +1,163 @@
+
+{
+  "uuid": "b5c6d7e8-f901-4234-8567-890123456789",
+  "lastMigration": 33,
+  "name": "AtlasMatch API",
+  "endpointPrefix": "api/v1",
+  "latency": 0,
+  "port": 8080,
+  "hostname": "0.0.0.0",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "c6d7e8f9-0123-4567-8901-234567890123",
+      "type": "http",
+      "documentation": "Health check",
+      "method": "get",
+      "endpoint": "health",
+      "responses": [
+        {
+          "uuid": "d7e8f90a-1234-4567-8901-234567890123",
+          "body": "{\"status\":\"ok\"}",
+          "statusCode": 200,
+          "label": "Success",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "filePath": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false
+        }
+      ],
+      "enabled": true,
+      "responseMode": "mock"
+    },
+  
+  {
+    "uuid": "e8f90123-4567-4890-abcd-123456789012",
+    "type": "http",
+    "documentation": "Login",
+    "method": "post",
+    "endpoint": "auth/login",
+    "responses": [
+      {
+        "uuid": "f9012345-6789-4012-abcd-123456789012",
+        "body": "{\"timestamp\":\"2026-10-28T12:00:00Z\",\"status\":401,\"code\":\"UNAUTHORIZED\",\"message\":\"Invalid email or password\",\"path\":\"/api/v1/auth/login\"}",
+        "statusCode": 401,
+        "label": "Login unauthorized (default)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      },
+      {
+        "uuid": "c2345678-9abc-4def-0123-456789012345",
+        "body": "{\"accessToken\":\"mock-access-token\",\"refreshToken\":\"mock-refresh-token\",\"expiresIn\":900}",
+        "statusCode": 200,
+        "label": "Login success (success@example.com)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [
+          {
+            "target": "body",
+            "modifier": "email",
+            "value": "success@example.com",
+            "operator": "equals",
+            "context": "all"
+          }
+        ],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      }
+    ],
+    "enabled": true,
+    "responseMode": "mock"
+  },
+  {
+    "uuid": "a0123456-789a-4bcd-9012-345678901234",
+    "type": "http",
+    "documentation": "Register",
+    "method": "post",
+    "endpoint": "auth/register",
+    "responses": [
+      {
+        "uuid": "b1234567-89ab-4cde-0123-456789012345",
+        "body": "{\"timestamp\":\"2026-10-28T12:00:00Z\",\"status\":409,\"code\":\"VALIDATION_ERROR\",\"message\":\"Email invalid\",\"path\":\"/api/v1/auth/register\"}",
+        "statusCode": 401,
+        "label": "Invalid email (default)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      },
+      {
+        "uuid": "d3456789-abcd-4ef0-1234-567890123456",
+        "body": "{\"userId\":\"mock-user-id\",\"email\":\"user@example.com\",\"displayName\":\"Mock User\"}",
+        "statusCode": 201,
+        "label": "Register success (success@example.com)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [
+          {
+            "target": "body",
+            "modifier": "email",
+            "value": "success@example.com",
+            "operator": "equals",
+            "context": "all"
+          }
+        ],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      }
+    ],
+    "enabled": true,
+    "responseMode": "mock"
+  }
+
+  ],
+  "rootChildren": [
+    {
+      "type": "route",
+      "uuid": "c6d7e8f9-0123-4567-8901-234567890123"
+    },
+    {
+      "type": "route",
+      "uuid": "e8f90123-4567-4890-abcd-123456789012"
+    },
+    {
+      "type": "route",
+      "uuid": "a0123456-789a-4bcd-9012-345678901234"
+    }
+  ]
+}

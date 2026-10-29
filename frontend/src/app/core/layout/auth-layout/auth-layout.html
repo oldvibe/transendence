@@ -1,0 +1,47 @@
+
+<main
+	*transloco="let t"
+	class="grid min-h-[calc(100vh-4rem)] grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)] bg-[var(--atlas-bg)] text-[var(--atlas-text)] max-md:block"
+>
+	<section
+		class="flex items-center justify-center bg-[var(--atlas-bg)] px-[clamp(1.5rem,6vw,6rem)] py-12 max-md:min-h-[calc(100vh-4rem)] max-md:px-6 max-md:py-8"
+		[attr.aria-label]="t('auth.layout.accountAccess')"
+	>
+		<div class="w-full max-w-md">
+			<a
+				class="mb-12 inline-block font-['Audiowide'] text-xl tracking-[0.02em] text-[var(--atlas-brand-green)] no-underline max-md:mb-10"
+				routerLink="/"
+				[attr.aria-label]="t('nav.homeAria')"
+			>
+				Atlas<span class="text-[var(--atlas-brand-red)]">Match</span>
+			</a>
+
+			<div class="w-full">
+				<router-outlet></router-outlet>
+			</div>
+		</div>
+	</section>
+
+	<aside
+		class="relative min-h-[34rem] overflow-hidden bg-[var(--atlas-accent)] max-md:hidden"
+		[attr.aria-label]="t('auth.layout.stadiumAside')"
+	>
+		<img
+			class="block h-full min-h-[34rem] w-full object-cover"
+			src="/assets/images/hero/stadium-molay-abdellah.jpg"
+			[attr.alt]="t('auth.layout.stadiumAlt')"
+		/>
+		<div class="absolute inset-0 bg-gradient-to-b from-[rgba(4,5,17,0.08)] to-[rgba(4,5,17,0.88)]"></div>
+		<div class="absolute inset-x-[clamp(1.5rem,5vw,5rem)] bottom-[clamp(2rem,8vw,7rem)] z-10 text-white">
+			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--primary)]">
+				{{ t('auth.layout.eyebrow') }}
+			</p>
+			<h1 class="m-0 font-[var(--atlas-display-font)] text-[clamp(2.5rem,4vw,4.5rem)] leading-[0.95]">
+				{{ t('auth.layout.titleFirst') }}<br />{{ t('auth.layout.titleSecond') }}
+			</h1>
+			<p class="mt-5 max-w-sm text-base leading-[1.6] text-white/80">
+				{{ t('auth.layout.description') }}
+			</p>
+		</div>
+	</aside>
+</main>
