@@ -1,7 +1,6 @@
 
 
-import { Injectable, signal, inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Injectable, signal } from '@angular/core';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -9,18 +8,29 @@ export interface Toast {
     id: number;
     type: ToastType;
     message: string;
-    duration?: number; // Duration in milliseconds
+    duration: number; // Duration in milliseconds
 }
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
 
-    private readonly snackBar: MatSnackBar = inject(MatSnackBar);
-    // readonly toasts = signal<Toast[]>([]);
-    // private nextId = 0;
+    private readonly toasts_ = signal<Toast[]>([]);
+    private nextId = 0;
+    readonly toasts = this.toasts_.asReadonly();
 
-    show(type: ToastType, message: string, duration = 5000) {
-        this.snackBar.open(message, 'Close', { duration, panelClass: ['toast-snackbar', type + '-snackbar'] });
+    private show(type: ToastType, message: string, duration = 5000) {
+        const newToast: Toast = {
+            id: this.nextId++,
+            type,
+            message,
+            duration
+        };
+        this.toasts_.update(toasts => [...toasts, newToast]);
+        setTimeout(() => this.dismiss(newToast.id), duration);
+    }
+
+    dismiss(id: number) {
+        this.toasts_.update(toasts => toasts.filter(toast => toast.id !== id));
     }
 
     success(message: string) {

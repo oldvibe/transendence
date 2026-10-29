@@ -1,16 +1,14 @@
 import { AuthService } from '@/core/auth/auth.service';
 import { RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
-
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Component, signal } from '@angular/core';
-
 import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-
 import { TranslocoDirective } from '@jsverse/transloco';
+import { NotificationService } from '@/core/services/notification.service';
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
@@ -48,6 +46,7 @@ export class Register {
     
     state: RegisterState = 'idle';
     private readonly authService = inject(AuthService);
+    private readonly notificationService = inject(NotificationService);
     private router = inject(Router);
 
     serverError = signal<{ code: string; message: string } | null>(null);
@@ -140,11 +139,13 @@ export class Register {
         const request = this.form.getRawValue() as RegisterRequest;
 
         this.authService.register(request).subscribe({
-            next: (response) => {
+            next: (_) => {
                 this.setFormBusy(false);
                 this.state = 'success';
-                console.log('Registration successful:', response);
-                this.router.navigate(['/login']);
+                this.router.navigate(['/login'],
+                    { state: { email: this.form.controls.email.value }}
+                );
+                this.notificationService.success('Registration successful! You can now log in to your account.');
             },
             error: (error: HttpErrorResponse) => {
                 this.setFormBusy(false);
