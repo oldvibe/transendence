@@ -2,7 +2,7 @@ import { AuthService } from '@/core/auth/auth.service';
 import { LoginRequest } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -21,7 +21,6 @@ export class Login {
   state: LoginState = 'idle';
   
   private readonly authService = inject(AuthService);
-  private readonly notificationService = inject(NotificationService);
 
   form = new FormGroup({
     email: new FormControl('', {
@@ -38,6 +37,15 @@ export class Login {
     email: null as string | null,
     password: null as string | null
   };
+
+  serverError = signal<{ code: string; message: string } | null>(null);
+  ngOnInit() {
+    const email = history['state']?.email;
+  
+    if (typeof email === 'string') {
+      this.form.controls.email.setValue(email);
+    }
+  }
 
   updateFieldErrors() {
     this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, {
@@ -64,10 +72,25 @@ export class Login {
     const request = this.form.getRawValue() as LoginRequest;
 
     this.authService.login(request).subscribe({
-      next: () => {
-        this.state = 'success';
+      next: (response) => {
+        console.log('Login successful:', response);
+        this.authService.setAccessToken(response.accessToken);
+        this.authService.setRefreshToken(response.refreshToken);        
+        this.authService.loadCurrentUser().subscribe({
+          next: (user) => {
+            console.log('Current user loaded:', user);
+            this.authService.setCurrentUser(user);
+            this.state = 'success';
+          },
+          error: (error) => {
+            console.error('Failed to load current user:', error);
+            this.state = 'error'; 
+            
+          }
+        });
       },
-      error: () => {
+      error: (error) => {
+        console.error('Login failed:', error);
         this.state = 'error';
       }
     });

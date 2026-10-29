@@ -6,20 +6,18 @@ import { LanguageService } from './core/services/language.service';
 import { NotificationService } from './core/services/notification.service';
 import { inject } from '@angular/core';
 import { Dir } from '@angular/cdk/bidi';
+import { ToastContainerComponent } from './shared/components/toast/toast';
+import { AuthService } from './core/auth/auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavbarComponent, FooterComponent, Dir],
+  imports: [RouterOutlet, NavbarComponent, FooterComponent, Dir, ToastContainerComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
 
 export class App {
-  protected readonly title = signal('frontend');
   protected readonly language = inject(LanguageService);
   protected readonly notificationService = inject(NotificationService);
-  
-  constructor() {
-    this.notificationService.success('Welcome to Transcendence, Wach bghiti ndir lik Lmi7lala?');
-  }
+  protected authService = inject(AuthService);
 }

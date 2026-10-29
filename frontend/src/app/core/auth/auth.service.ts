@@ -8,6 +8,9 @@ import { API_ENDPOINTS } from '../api/api.config';
 
 import { signal } from '@angular/core';
 
+
+type AuthState = 'initializing' | 'authenticated' | 'unauthenticated';
+
 @Injectable({
     providedIn: 'root'
 })
@@ -19,12 +22,38 @@ export class AuthService {
     readonly isAuthenticated = computed(() => this.currentUser() !== null);
     readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
 
+    state: AuthState = 'initializing';
+
     private accessToken: string | null = null;
 
     private http = inject(HttpClient);
 
     getAccessToken(): string | null {
+        if (this.accessToken === null) {
+            this.accessToken = localStorage.getItem('accessToken');
+        }
         return this.accessToken;
+    }
+
+    setAccessToken(token: string | null): void {
+        this.accessToken = token;
+        if (token) {
+            localStorage.setItem('accessToken', token);
+        } else {
+            localStorage.removeItem('accessToken');
+        }
+    }
+
+    setRefreshToken(token: string | null): void {
+        if (token) {
+            localStorage.setItem('refreshToken', token);
+        } else {
+            localStorage.removeItem('refreshToken');
+        }
+    }
+
+    setCurrentUser(user: User | null): void {
+        this._currentUser.set(user);
     }
 
     hasRole(role: string): boolean {
@@ -44,6 +73,33 @@ export class AuthService {
     }
 
     loadCurrentUser(): Observable<User> {
-        return this.http.get<User>(API_ENDPOINTS.USERS.ME);
+        return this.http.get<User>(API_ENDPOINTS.USERS.ME, {
+            headers: {
+                'Authorization': `Bearer ${this.accessToken}`
+            }
+        });
+    }
+    
+    private initialize(): void {
+        this.state = 'initializing';
+        this.accessToken = localStorage.getItem('accessToken');
+        if (this.accessToken) {
+            this.loadCurrentUser().subscribe({
+                next: (user) => {
+                    this.state = 'authenticated';
+                    this.setCurrentUser(user);
+                },
+                error: (error) => {
+                    this.state = 'unauthenticated';
+                    console.error('Failed to load current user:', error);
+                    this.setAccessToken(null);
+                    this.setCurrentUser(null);
+                }
+            });
+        }
+    }
+
+    constructor() {
+        this.initialize();
     }
 }
