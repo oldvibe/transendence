@@ -22,8 +22,15 @@ export class AuthService {
     readonly isAuthenticated = computed(() => this.currentUser() !== null);
     readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
 
-    state: AuthState = 'initializing';
+    private _state: AuthState = 'initializing';
+    
+    get state(): AuthState {
+        return this._state;
+    }
 
+    set state(newState: AuthState) {
+        this._state = newState;
+    }
     private accessToken: string | null = null;
 
     private http = inject(HttpClient);
@@ -43,6 +50,9 @@ export class AuthService {
             localStorage.removeItem('accessToken');
         }
     }
+
+
+    readonly getRefreshToken = (): string | null => localStorage.getItem('refreshToken');
 
     setRefreshToken(token: string | null): void {
         if (token) {
@@ -72,12 +82,12 @@ export class AuthService {
         return this.http.post<void>(API_ENDPOINTS.AUTH.LOGOUT, {});
     }
 
+    refresh(): Observable<TokenResponse> {
+        return this.http.post<TokenResponse>(API_ENDPOINTS.AUTH.REFRESH, {});
+    }
+
     loadCurrentUser(): Observable<User> {
-        return this.http.get<User>(API_ENDPOINTS.USERS.ME, {
-            headers: {
-                'Authorization': `Bearer ${this.accessToken}`
-            }
-        });
+        return this.http.get<User>(API_ENDPOINTS.USERS.ME);
     }
     
     private initialize(): void {
@@ -90,13 +100,18 @@ export class AuthService {
                     this.setCurrentUser(user);
                 },
                 error: (error) => {
-                    this.state = 'unauthenticated';
                     console.error('Failed to load current user:', error);
-                    this.setAccessToken(null);
-                    this.setCurrentUser(null);
+                    this.clearSession();
                 }
             });
         }
+    }
+
+    clearSession(): void {
+        this.state = 'unauthenticated';
+        this.setAccessToken(null);
+        this.setRefreshToken(null);
+        this.setCurrentUser(null);
     }
 
     constructor() {
