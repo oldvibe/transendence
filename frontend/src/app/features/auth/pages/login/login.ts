@@ -1,11 +1,11 @@
 import { AuthService } from '@/core/auth/auth.service';
 import { LoginRequest } from '@/core/auth/auth.models';
-import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
+import { getFormErrorMessage, notBlank, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-
+import { Router } from '@angular/router';
 import { NotificationService } from '@/core/services/notification.service';
 
 type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
@@ -21,7 +21,8 @@ export class Login {
   state: LoginState = 'idle';
   
   private readonly authService = inject(AuthService);
-
+  private readonly router = inject(Router);
+  private readonly notificationService = inject(NotificationService);
   form = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
@@ -79,22 +80,46 @@ export class Login {
         this.authService.loadCurrentUser().subscribe({
           next: (user) => {
             console.log('Current user loaded:', user);
+            this.authService.state = 'authenticated';
             this.authService.setCurrentUser(user);
+            this.router.navigate(['/dashboard']);
+            this.notificationService.success('Welcome back, ' + user.displayName + '!');
             this.state = 'success';
           },
           error: (error) => {
+            this.state = 'error';
             console.error('Failed to load current user:', error);
-            this.state = 'error'; 
-            
+            const backendError = readBackendError(error);
+            this.serverError.set(backendError);
           }
         });
       },
       error: (error) => {
-        console.error('Login failed:', error);
         this.state = 'error';
+        console.error('Login failed:', error);
+        const backendError = readBackendError(error);
+        if (backendError?.code == 'VALIDATION_ERROR' && backendError.fieldErrors) {
+          this.updateServerFieldErrors(backendError.fieldErrors);
+          return;  
+		    }
+        if (backendError?.code == 'UNAUTHORIZED') {
+          this.serverError.set({ code: backendError.code, message: backendError.message || 'Invalid email or password.' });
+          return;
+        }
+
+        this.serverError.set({ code: backendError?.code || 'UNKNOWN_ERROR', message: backendError?.message || 'An unknown error occurred.' });
       }
     });
   }
 
+  private updateServerFieldErrors(fieldErrors: Record<string, string>) {
+    for (const field in fieldErrors) {
+      if (field === 'email') {
+        this.fieldErrors.email = fieldErrors[field];
+      } else if (field === 'password') {
+        this.fieldErrors.password = fieldErrors[field];
+      }
+    }
+  }
 }
 
