@@ -9,7 +9,6 @@
         <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ serverError()?.message || 'An unknown error occurred.' }}</p>
     }
     
-
     <form class="space-y-5" [formGroup]="form" (ngSubmit)="register()">
         <div class="space-y-2">
             <label class="block text-sm font-bold text-[var(--atlas-text)]" for="email">{{ t('auth.fields.email') }}</label>
