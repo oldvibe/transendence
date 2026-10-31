@@ -3,15 +3,50 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 import { inject } from '@angular/core';
-import { API_ENDPOINTS } from '@/core/api/api.config';
+import { API_CONFIG } from '@/core/api/api.config';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NotificationService } from '../services/notification.service';
 import { catchError, throwError, switchMap } from 'rxjs';
 
+/*
+    error class
+    classes: {
+        external: {
+            token: no,
+            recover-401: no
+        },
+        public: {
+            token: no,
+            recover-401: no
+        },
+        crendentials: {
+            examples: [register, login]
+            token: no,
+            recover-401: no
+            reason: (401 means wrong crendentials, handled by form)
+        },
+        refresh: {
+            token: no,
+            why?: (token travels as payload)
+            recover-401: no
+        },
+        logout: {
+            token: yes,
+            recover-401: no
+        },
+        protected: {
+            examples: ['/users/me'],
+            token: yes,
+            recover-401: yes
+        }
+    }
+
+*/
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
     
-    if (!API_ENDPOINTS.isProtectedEndpoint(req.url)) {
+    if (API_CONFIG.isPublicEndpoint(req.url)) {
         return next(req);
     }
 
@@ -27,53 +62,79 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
 };
 
-const isAuthRequest = (url: string) => API_ENDPOINTS.isAuthEndpoint(url);
 const isUnauthorized = (error: unknown): error is HttpErrorResponse => error instanceof HttpErrorResponse && error.status === 401;
 
+const isApiRequest = (url: string) => API_CONFIG.isApiEndpoint(url);
+
+const isLogoutRequest = (url: string) => url === API_CONFIG.AUTH.LOGOUT;
+
+const isRefreshRequest = (url: string) => url === API_CONFIG.AUTH.REFRESH;
+
+const isProtectedEndpoint = (url: string, method: string) => {
+    const isPublic = API_CONFIG.isPublicEndpoint(url);
+    return !isPublic || (isPublic && method !== 'GET');
+}
+
 export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
-    const auth = inject(AuthService);
-    const router = inject(Router);
-    const notfifcation = inject(NotificationService);
+  const auth = inject(AuthService);
 
-    const endSession = () => {
+  return next(req).pipe(
+    catchError((error: unknown) => {
+
+      // [1] NOT OUR API (maps, fonts, CDN): never our business.
+      if (!isApiRequest(req.url)) {
+        return throwError(() => error);
+      }
+
+      // [2] NOT A 401 (400 validation, 403, 404, 409, 5xx, status 0 / offline):
+      //     the meaning depends on the caller, so it gets the error untouched.
+      if (!isUnauthorized(error)) {
+        return throwError(() => error);
+      }
+
+      // [3] REFRESH REJECTED (this runs for the refresh call itself, which
+      //     passes through this interceptor like any other request).
+      //     A 401 here proves the refresh token is invalid or expired:
+      //     the session is dead, so clear it. Any other refresh failure
+      //     (timeout, 5xx) never reaches this line, so the session is
+      //     left intact: "unknown" is not "dead".
+      if (isRefreshRequest(req.url)) {
         auth.clearSession();
-        if (!router.url.startsWith('/login')) {
-            notfifcation.error('Your session has expired. Please log in again.');
-            router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
-        }
-    }
+        return throwError(() => error);
+      }
 
-    return next(req).pipe(
-        catchError((error: unknown) => {
-            // request is not 401 so forward the error
-            if (!isUnauthorized(error)) {
-                return throwError(() => error);
-            }
-            // 401 but it's auth, auth service will handle it, forward the error
-            if (isAuthRequest(req.url)) {
-                return throwError(() => error);
-            }
+      // [4] LOGOUT: AuthService owns clearing the local session,
+      //     whatever the server answers. Recovering here makes no sense.
+      if (isLogoutRequest(req.url)) {
+        return throwError(() => error);
+      }
 
-            // No refresh token, end session
-            if (!auth.getRefreshToken()) {
-                endSession();
-                return throwError(() => error);
-            }
+      // [5] NO RECOVERY APPLIES: public GETs, register, login.
+      //     A 401 on login means wrong credentials: it belongs to the form.
+      if (!isProtectedEndpoint(req.url, req.method)) {
+        return throwError(() => error);
+      }
 
-            return auth.refresh().pipe(
-                catchError((refreshError: unknown) => {
-                    endSession();
-                    return throwError(() => refreshError);
-                }),
-                switchMap(() => next(req).pipe(
-                    catchError((error: unknown) => {
-                        if (isUnauthorized(error)) {
-                            endSession();
-                        }
-                        return throwError(() => error);
-                    }),
-                )),
-            );
-        }),
-    );
+      // [6] NO SESSION TO RECOVER (anonymous user reached a protected
+      //     endpoint). Nothing to refresh, and no state change because
+      //     no session ended. The caller gets the 401.
+      if (!auth.getRefreshToken()) {
+        return throwError(() => error);
+      }
+
+      // [7] RECOVER: refresh, then replay once.
+      return auth.refresh().pipe(
+        // [7a] Refresh failed: the caller gets the ORIGINAL 401 (the answer
+        //      to the request it made), not the refresh endpoint's error.
+        //      If the refresh was rejected, [3] already cleared the session.
+        catchError(() => throwError(() => error)),
+
+        // [7b] Refresh worked: replay through the chain, so authInterceptor
+        //      reads the NEW token. No catchError here: a failed replay is
+        //      forwarded as it is, and it can't loop back into this
+        //      interceptor, which guarantees at most one retry.
+        switchMap(() => next(req)),
+      );
+    }),
+  );
 };
