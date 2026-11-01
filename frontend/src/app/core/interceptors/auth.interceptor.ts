@@ -78,6 +78,9 @@ const isProtectedEndpoint = (url: string, method: string) => {
 export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
 
+  // save old access token to compare with ....
+  const oldAccessToken = auth.getAccessToken();
+
   return next(req).pipe(
     catchError((error: unknown) => {
 
@@ -90,6 +93,12 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
       //     the meaning depends on the caller, so it gets the error untouched.
       if (!isUnauthorized(error)) {
         return throwError(() => error);
+      }
+
+      // [2a] TOKEN CHANGED (another request refreshed the token while this
+      // request was in flight). The caller gets the 401, because it was made
+      if (auth.getAccessToken() !== oldAccessToken) {
+        return next(req);
       }
 
       // [3] REFRESH REJECTED (this runs for the refresh call itself, which
