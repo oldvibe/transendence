@@ -80,7 +80,6 @@ export class Login {
         this.authService.loadCurrentUser().subscribe({
           next: (user) => {
             console.log('Current user loaded:', user);
-            this.authService.state = 'authenticated';
             this.authService.setCurrentUser(user);
             this.router.navigate(['/dashboard']);
             this.notificationService.success('Welcome back, ' + user.displayName + '!');
