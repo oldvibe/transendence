@@ -48,6 +48,22 @@ cities ──< places
 | `transport` | id, city_id FK, mode (`TRAM`/`BUS`/`TRAIN`/`TAXI`/`WALK`), line_name, from_area, to_area, price, duration_min |
 | `places` | id, city_id FK, type (`ATTRACTION`/`FAN_ZONE`/`EVENT`/`STATION`), name, description, lat, lon |
 
+### V4 — catalog translations (owner: M3)
+
+| Table | Purpose |
+|---|---|
+| `catalog_translations` | Optional localized display fields by `resource_type`, `resource_id`, and language (`en`/`fr`/`ar`) |
+
+- The unique key `(resource_type, resource_id, language)` permits at most one
+  translation per requested locale and catalog record; the lookup index is
+  `(resource_type, language, resource_id)` for batched list-page reads.
+- Primary catalog tables continue to store English source values. The generic
+  resource key intentionally avoids a collection association on every catalog
+  entity; services load each endpoint's translations in batches and fall back
+  to primary values for absent rows/fields.
+- V5 contains manually curated translations for V3 demo content only. It does
+  not generate or overwrite translations for production data.
+
 ### V3 — seed demo data (owner: M3, idempotent)
 
 See seed strategy below.

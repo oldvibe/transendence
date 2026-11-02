@@ -5,8 +5,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -36,6 +38,13 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+	private final MessageSource messageSource;
+	private final ApiLanguageResolver apiLanguageResolver;
+
+	public GlobalExceptionHandler(MessageSource messageSource, ApiLanguageResolver apiLanguageResolver) {
+		this.messageSource = messageSource;
+		this.apiLanguageResolver = apiLanguageResolver;
+	}
 
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record ApiError(
@@ -50,7 +59,10 @@ public class GlobalExceptionHandler {
 	/** Unknown id/resource → 404 with the entity name in the stable message format. */
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
-		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), request, null);
+		String message = ex.getResource() == null
+				? ex.getMessage()
+				: localized("error.not-found", request, ex.getResource(), ex.getResourceId());
+		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", message, request, null);
 	}
 
 	@ExceptionHandler(ConflictException.class)
@@ -90,7 +102,8 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
 	public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
 			HttpServletRequest request) {
-		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", ex.getName() + ": invalid value", request, null);
+		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+				localized("error.invalid-value", request, ex.getName()), request, null);
 	}
 
 	/** Bean validation → 400 with {@code fieldErrors} keyed by request field name. */
@@ -109,14 +122,32 @@ public class GlobalExceptionHandler {
 	/** Unknown URL inside the app → 404 (the catch-all below must not turn this into a 500). */
 	@ExceptionHandler(NoResourceFoundException.class)
 	public ResponseEntity<ApiError> handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
-		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", "No route for " + request.getRequestURI(), request, null);
+		return build(HttpStatus.NOT_FOUND, "NOT_FOUND",
+				localized("error.no-route", request, request.getRequestURI()), request, null);
 	}
 
 	/** Anything uncaught → 500 INTERNAL_ERROR; details go to the log, never to the client. */
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
 		log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);
-		return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Internal error", request, null);
+		return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
+				localized("error.internal", request), request, null);
+	}
+
+	private String localized(String code, HttpServletRequest request, Object... arguments) {
+		return messageSource.getMessage(code, arguments, fallbackMessage(code, arguments),
+				java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request)));
+	}
+
+	/** Keeps the canonical English error contract available in narrow MVC slices. */
+	private static String fallbackMessage(String code, Object... arguments) {
+		return switch (code) {
+			case "error.not-found" -> arguments[0] + " not found: " + arguments[1];
+			case "error.invalid-value" -> arguments[0] + ": invalid value";
+			case "error.no-route" -> "No route for " + arguments[0];
+			case "error.internal" -> "Internal error";
+			default -> code;
+		};
 	}
 
 	private ResponseEntity<ApiError> build(HttpStatus status, String code, String message,

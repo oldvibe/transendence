@@ -42,6 +42,25 @@
 | Ids | UUID v4, lowercase; `cityId`/`cityName` are flattened into every catalog/match DTO (no nested objects) |
 | Numbers | Decimals keep their frozen scales: price `(12,2)`, rating `(3,2)`, distance `(7,2)`, coords `(9,6)` |
 | Timestamps | ISO-8601 UTC, e.g. `2030-06-15T18:00:00Z` |
+| Display language | `?lang=en|fr|ar` takes precedence over `Accept-Language`; `fr-MA`/`ar-MA` use their base language; missing/unsupported headers fall back to English |
+
+### Language examples and fallback
+
+Every M3 GET route accepts the optional `lang` parameter. It affects display
+text only, so the existing response DTO keys and all filters, pagination,
+sorting, IDs, enum values, prices, coordinates, and URLs remain unchanged.
+
+```http
+GET /api/v1/restaurants?lang=ar&page=0&size=20
+GET /api/v1/hotels
+Accept-Language: fr-MA
+```
+
+When a requested record/field does not have a curated translation, it returns
+its original English value. This is expected during translation rollout; do not
+infer the selected locale from a single value. An empty or unsupported explicit
+`lang` returns `400 VALIDATION_ERROR` (`lang: must not be blank` or
+`lang: supported languages are en, fr, ar`).
 
 ### Sort key style — one asymmetry to know
 
