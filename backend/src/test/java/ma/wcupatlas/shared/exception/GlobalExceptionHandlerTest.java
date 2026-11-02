@@ -12,9 +12,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.UUID;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSourceResolvable;
+import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -38,11 +40,16 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 class GlobalExceptionHandlerTest {
 
 	private MockMvc mockMvc;
+	private GlobalExceptionHandler handler;
 
 	@BeforeEach
 	void setUp() {
+		ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
+		messageSource.setBasename("i18n/messages");
+		messageSource.setDefaultEncoding("UTF-8");
+		handler = new GlobalExceptionHandler(messageSource, new ApiLanguageResolver());
 		mockMvc = MockMvcBuilders.standaloneSetup(new TestController())
-				.setControllerAdvice(new GlobalExceptionHandler())
+				.setControllerAdvice(handler)
 				.build();
 	}
 
@@ -73,7 +80,7 @@ class GlobalExceptionHandlerTest {
 		when(result.getParameterValidationResults()).thenReturn(List.of(parameter));
 		when(result.getCrossParameterValidationResults()).thenReturn(List.of());
 
-		ResponseEntity<ApiError> response = new GlobalExceptionHandler().handleMethodValidation(
+		ResponseEntity<ApiError> response = handler.handleMethodValidation(
 				new HandlerMethodValidationException(result),
 				new MockHttpServletRequest("GET", "/test/param-validation"));
 
@@ -144,7 +151,7 @@ class GlobalExceptionHandlerTest {
 				.andExpect(status().isInternalServerError())
 				.andExpect(jsonPath("$.status").value(500))
 				.andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
-				.andExpect(jsonPath("$.message").value("An unexpected error occurred"));
+				.andExpect(jsonPath("$.message").value("Internal error"));
 	}
 
 	record SampleRequest(@NotBlank(message = "must not be blank") String name) {
