@@ -1,15 +1,18 @@
+# Local development profile — active by default (SPRING_PROFILES_ACTIVE=dev).
+# Every value has a working local default so a fresh checkout runs with no .env,
+# while the environment (docker-compose.yml, .env) can still override it.
 spring:
   datasource:
+    # Host default; inside Compose, SPRING_DATASOURCE_URL points at `db:5432`.
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/atlas}
     username: ${SPRING_DATASOURCE_USERNAME:atlas}
     password: ${SPRING_DATASOURCE_PASSWORD:atlas}
   jpa:
-    hibernate:
-      ddl-auto: validate
-    show-sql: true
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
+    show-sql: true                 # development-only SQL logging
 logging:
   level:
     ma.wcupatlas: DEBUG
+app:
+  # Development-only fallbacks — production (application-prod.yml) has none.
+  jwt.secret: ${APP_JWT_SECRET:dev-only-change-me-256-bit-secret}
+  cors.origin: ${APP_CORS_ORIGIN:http://localhost:4200}
