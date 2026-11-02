@@ -1,0 +1,33 @@
+<div class="toast-container" aria-live="polite">
+    @for (toast of toasts(); track toast.id) {
+        <div
+            [class]="toast.type + '-toast toast'"
+            [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
+            (click)="$event.stopPropagation()"
+            animate.enter="toast-enter"
+            animate.leave="toast-leave"
+        >
+            <span class="toast-icon">
+
+                @if (toast.type === 'success') {
+                    <mat-icon aria-hidden="true">check_circle</mat-icon>
+                } @else if (toast.type === 'error') {
+                    <mat-icon aria-hidden="true">error</mat-icon>
+                } @else if (toast.type === 'warning') {
+                    <mat-icon aria-hidden="true">warning</mat-icon>
+                } @else if (toast.type === 'info') {
+                    <mat-icon aria-hidden="true">info</mat-icon>
+                }
+            </span>
+            <span class="toast-message">{{ toast.message }}</span>
+            <button
+                type="button"
+                class="toast-close"
+                aria-label="Close notification"
+                (click)="dismiss(toast.id)"
+            >
+                <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+        </div>
+    }
+</div>

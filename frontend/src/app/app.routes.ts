@@ -7,27 +7,30 @@ import { Trips } from './features/trips/pages/trips/trips';
 import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
-
+import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
 export const routes: Routes = [
   {
     path: '',
     component: Home,
-    title: 'Atlas Match',
+    title: 'AtlasMatch',
   },
   {
     path: 'cities',
     component: Cities,
-    title: 'Atlas Match | Cities',
+    title: 'AtlasMatch | Cities',
+    // canActivate: [authGuard],
   },
   {
     path: 'trip',
     component: Trips,
-    title: 'Atlas Match | Trips',
+    title: 'AtlasMatch | Trips',
+    // canActivate: [authGuard],
   },
   {
     path: 'community',
     component: Community,
-    title: 'Atlas Match | Community',
+    title: 'AtlasMatch | Community',
   },
   {
     path: 'login',
@@ -36,7 +39,7 @@ export const routes: Routes = [
       {
         path: '',
         component: Login,
-        title: 'Atlas Match | Login',
+        title: 'AtlasMatch | Login',
       },
     ],
   },
@@ -47,7 +50,7 @@ export const routes: Routes = [
       {
         path: '',
         component: Register,
-        title: 'Atlas Match | Register',
+        title: 'AtlasMatch | Register',
       },
     ],
   },

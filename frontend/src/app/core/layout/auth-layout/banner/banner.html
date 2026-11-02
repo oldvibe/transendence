@@ -1,0 +1,15 @@
+@if (authState() === 'unverified') {
+	<aside
+		class="flex items-center justify-center gap-4 bg-[var(--atlas-accent)]/50 px-6 py-3 text-center text-[var(--atlas-accent-on)]"
+		role="alert"
+	>
+		<p class="m-0 font-semibold">We couldn't verify your current session.</p>
+		<button
+			type="button"
+			class="rounded-md border border-current px-4 py-1.5 font-semibold transition-opacity hover:opacity-80"
+			(click)="retry()"
+		>
+			Retry
+		</button>
+	</aside>
+}
