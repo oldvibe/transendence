@@ -10,15 +10,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 import ma.wcupatlas.modules.TestData;
+import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.matches.entity.Match;
 import ma.wcupatlas.modules.matches.entity.MatchStage;
 import ma.wcupatlas.modules.matches.repository.MatchRepository;
 import ma.wcupatlas.modules.matches.service.MatchService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -37,7 +41,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @WebMvcTest(controllers = MatchController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(MatchService.class)
+@Import({MatchService.class, ApiLanguageResolver.class})
 class MatchControllerTest {
 
 	@Autowired
@@ -47,6 +51,13 @@ class MatchControllerTest {
 	private MatchRepository matchRepository;
 	@MockitoBean
 	private CityRepository cityRepository;
+	@MockitoBean
+	private CatalogLocalizationService catalogLocalizationService;
+
+	@BeforeEach
+	void defaultTranslationsToEmpty() {
+		when(catalogLocalizationService.forResources(any(), any(), any())).thenReturn(Collections.emptyMap());
+	}
 
 	@Test
 	void listReturnsFrozenPaginationShape() throws Exception {

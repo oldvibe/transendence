@@ -3,6 +3,7 @@ package ma.wcupatlas.modules.cities.mapper;
 import ma.wcupatlas.modules.cities.dto.CityDetailDto;
 import ma.wcupatlas.modules.cities.dto.CityDto;
 import ma.wcupatlas.modules.cities.entity.City;
+import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
 
 /**
  * City entity → DTO. Called inside the service transaction so the lazy
@@ -13,13 +14,25 @@ public final class CityMapper {
 	private CityMapper() {
 	}
 
-	public static CityDto toDto(City city) {
-		return new CityDto(city.getId(), city.getName(), city.getSlug(), city.getStadiumName(),
+	public static CityDto toDto(City city, CatalogTranslation translation) {
+		return new CityDto(city.getId(), name(translation, city.getName()), city.getSlug(), stadiumName(translation, city.getStadiumName()),
 				city.getStadiumCapacity(), city.getLat(), city.getLon());
 	}
 
-	public static CityDetailDto toDetailDto(City city) {
-		return new CityDetailDto(city.getId(), city.getName(), city.getSlug(), city.getStadiumName(),
-				city.getStadiumCapacity(), city.getLat(), city.getLon(), city.getDescription());
+	public static CityDetailDto toDetailDto(City city, CatalogTranslation translation) {
+		return new CityDetailDto(city.getId(), name(translation, city.getName()), city.getSlug(), stadiumName(translation, city.getStadiumName()),
+				city.getStadiumCapacity(), city.getLat(), city.getLon(), description(translation, city.getDescription()));
+	}
+
+	private static String name(CatalogTranslation translation, String fallback) {
+		return translation == null ? fallback : translation.nameOr(fallback);
+	}
+
+	private static String stadiumName(CatalogTranslation translation, String fallback) {
+		return translation == null ? fallback : translation.stadiumNameOr(fallback);
+	}
+
+	private static String description(CatalogTranslation translation, String fallback) {
+		return translation == null ? fallback : translation.descriptionOr(fallback);
 	}
 }

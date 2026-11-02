@@ -15,6 +15,38 @@
 - List endpoints are paginated by default (shape below). Transport and places
   are explicitly unpaginated exceptions in the endpoint catalog.
 
+## Catalog language selection
+
+All M3 catalog reads (`cities`, `matches`, `hotels`, `restaurants`, `transport`,
+and `places`) accept localized display content without changing their JSON field
+names or pagination/filter/sort behaviour.
+
+- Supported languages: `en` (default), `fr`, and `ar`.
+- Selection priority: `?lang=` query parameter, then `Accept-Language`, then
+  English. Regional forms select their base language: `fr-MA` → `fr`, `ar-MA`
+  → `ar`.
+- `?lang=fr` therefore takes precedence over `Accept-Language: ar`. A blank or
+  unsupported explicit language is `400 VALIDATION_ERROR`; unsupported/missing
+  request headers fall back to English.
+- Localized fields are catalog display text only: city name/stadium/description;
+  hotel, restaurant and place name/description (plus restaurant cuisine);
+  transport name/description/line/from/to; and flattened `cityName` in catalog
+  and match DTOs. IDs, slugs, enum/technical keys, numeric values, URLs, and
+  stable JSON property names are never translated.
+- A translation row or field may be absent. That field falls back to its English
+  primary-table value; no synthetic production translations are generated.
+- Selected standard 404/type-mismatch/internal error messages are localized as
+  well. The response `code`, `status`, `path`, and field names remain stable;
+  clients must continue to branch on `code`, never on translated `message`.
+
+Examples:
+
+```http
+GET /api/v1/restaurants?lang=ar
+GET /api/v1/cities/00000000-0000-4000-8000-101000100000
+Accept-Language: fr-MA
+```
+
 ## Authentication
 
 - Header on protected routes: `Authorization: Bearer <accessToken>`.
