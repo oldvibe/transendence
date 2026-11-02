@@ -8,26 +8,40 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 /**
- * Shared-kernel helper for the frozen list contract (docs/api-conventions.md):
- * page defaults 0, size defaults 20 with max 100 (silently clamped),
- * sort limited to a per-endpoint whitelist → unknown field = 400
- * VALIDATION_ERROR via {@link UnknownSortFieldException}.
+ * Canonical pagination helper for every paginated AtlasMatch list endpoint
+ * (docs/api-conventions.md "Pagination shape"): page defaults 0, size defaults
+ * 20 and is capped at 100 (silently clamped), sorting is limited to a per-endpoint
+ * whitelist so an unknown field becomes a 400 VALIDATION_ERROR via
+ * {@link UnknownSortFieldException} instead of a silent empty result.
  *
- * <p>Canonical since the 2026-10-03 kernel swap — previously M3-local under
- * {@code modules/pagination} (same class, mechanical package rename).
+ * <p>Reusable across modules (cities, matches, hotels, restaurants, …): it only
+ * builds a Spring Data {@link Pageable}, so repository paging stays Spring Data's
+ * job — no custom slicing/counting. Invalid pages and sort directions use the
+ * standard {@link BusinessException} validation response.
  */
 public final class WebPageables {
 
+	/** Contract: default size when the client omits {@code size}. */
+	public static final int DEFAULT_SIZE = 20;
+
 	/** Contract: max size = 100, silently clamped (api-conventions.md). */
 	public static final int MAX_SIZE = 100;
+
+	/** Smallest page size a request can resolve to. */
+	private static final int MIN_SIZE = 1;
 
 	private WebPageables() {
 	}
 
 	/**
+	 * Builds a pageable from the raw request params using contract sort names.
+	 *
+	 * @param page         zero-based page index; must be &gt;= 0
+	 * @param size         requested page size, clamped to {@code [1, 100]}
 	 * @param sort         raw {@code field,asc|desc} param (optional)
 	 * @param allowedSorts property whitelist — names must match DTO properties
 	 *                     that the endpoint's DTO mapping actually sorts on
+	 * @throws UnknownSortFieldException when a non-blank sort field is not whitelisted
 	 */
 	public static Pageable of(int page, int size, String sort, String... allowedSorts) {
 		validatePage(page);
