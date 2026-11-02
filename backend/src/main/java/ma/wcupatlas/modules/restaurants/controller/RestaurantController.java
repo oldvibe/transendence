@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.shared.pagination.WebPageables;
 import ma.wcupatlas.modules.restaurants.dto.RestaurantDetailDto;
 import ma.wcupatlas.modules.restaurants.dto.RestaurantDto;
@@ -37,9 +38,11 @@ public class RestaurantController {
 			"distance_km", "distanceKm");
 
 	private final RestaurantService restaurantService;
+	private final ApiLanguageResolver apiLanguageResolver;
 
-	public RestaurantController(RestaurantService restaurantService) {
+	public RestaurantController(RestaurantService restaurantService, ApiLanguageResolver apiLanguageResolver) {
 		this.restaurantService = restaurantService;
+		this.apiLanguageResolver = apiLanguageResolver;
 	}
 
 	/**
@@ -61,17 +64,18 @@ public class RestaurantController {
 			@Parameter(description = "Optional 0–5, inclusive") @RequestParam(required = false) BigDecimal minRating,
 			@Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") int page,
 			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
-			@Parameter(description = "Frozen snake_case keys: rating_avg, distance_km (no price key)") @RequestParam(required = false) String sort) {
+			@Parameter(description = "Frozen snake_case keys: rating_avg, distance_km (no price key)") @RequestParam(required = false) String sort,
+			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
 		RestaurantQuery query = RestaurantQuery.of(cityId, cuisine,
 				RestaurantQuery.PriceRangeParam.of(priceRange), minRating);
-		return restaurantService.list(query, WebPageables.ofAliased(page, size, sort, SORT_ALIASES));
+		return restaurantService.list(query, WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));
 	}
 
 	/** GET /api/v1/restaurants/{restaurantId} → 200 RestaurantDetailDto · 404 unknown id */
 	@Operation(summary = "Restaurant detail",
 			description = "404 NOT_FOUND in the standard error shape when the id is unknown.")
 	@GetMapping("/{restaurantId}")
-	public RestaurantDetailDto get(@PathVariable UUID restaurantId) {
-		return restaurantService.get(restaurantId);
+	public RestaurantDetailDto get(@PathVariable UUID restaurantId, @RequestParam(required = false) String lang) {
+		return restaurantService.get(restaurantId, apiLanguageResolver.resolve(lang));
 	}
 }

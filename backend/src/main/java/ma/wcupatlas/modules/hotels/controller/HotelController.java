@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.hotels.dto.HotelDetailDto;
 import ma.wcupatlas.modules.hotels.dto.HotelDto;
 import ma.wcupatlas.modules.hotels.dto.HotelQuery;
@@ -38,9 +39,11 @@ public class HotelController {
 			"distance_km", "distanceKm");
 
 	private final HotelService hotelService;
+	private final ApiLanguageResolver apiLanguageResolver;
 
-	public HotelController(HotelService hotelService) {
+	public HotelController(HotelService hotelService, ApiLanguageResolver apiLanguageResolver) {
 		this.hotelService = hotelService;
+		this.apiLanguageResolver = apiLanguageResolver;
 	}
 
 	/**
@@ -62,16 +65,17 @@ public class HotelController {
 			@Parameter(description = "Optional straight-line km to the city's primary stadium, inclusive") @RequestParam(required = false) BigDecimal maxDistanceKm,
 			@Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") int page,
 			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
-			@Parameter(description = "Frozen snake_case keys: price, rating_avg, distance_km — e.g. sort=rating_avg,desc") @RequestParam(required = false) String sort) {
+			@Parameter(description = "Frozen snake_case keys: price, rating_avg, distance_km — e.g. sort=rating_avg,desc") @RequestParam(required = false) String sort,
+			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
 		HotelQuery query = HotelQuery.of(cityId, minPrice, maxPrice, minStars, minRating, maxDistanceKm);
-		return hotelService.list(query, WebPageables.ofAliased(page, size, sort, SORT_ALIASES));
+		return hotelService.list(query, WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));
 	}
 
 	/** GET /api/v1/hotels/{hotelId} → 200 HotelDetailDto · 404 unknown id */
 	@Operation(summary = "Hotel detail",
 			description = "404 NOT_FOUND in the standard error shape when the id is unknown.")
 	@GetMapping("/{hotelId}")
-	public HotelDetailDto get(@PathVariable UUID hotelId) {
-		return hotelService.get(hotelId);
+	public HotelDetailDto get(@PathVariable UUID hotelId, @RequestParam(required = false) String lang) {
+		return hotelService.get(hotelId, apiLanguageResolver.resolve(lang));
 	}
 }
