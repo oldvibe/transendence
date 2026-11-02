@@ -24,6 +24,7 @@ export class Login {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly notificationService = inject(NotificationService);
+  
   form = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
@@ -45,10 +46,12 @@ export class Login {
     const email = history['state']?.email;
     const logoutReason = this.authService.readLogoutReason();
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    console.log(history['state']);
+    console.log('Login page initialized with email:', email, 'logoutReason:', logoutReason, 'returnUrl:', returnUrl);
     if (typeof email === 'string') {
       this.form.controls.email.setValue(email);
     }
-    // session expired, refresh failed
+    // session expired or refresh failed
     if (logoutReason && returnUrl) {
       this.notificationService.info(logoutReason);
     } else if (returnUrl) {
