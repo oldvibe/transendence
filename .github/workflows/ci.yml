@@ -2,7 +2,15 @@ name: CI
 
 on:
   push:
+    # Skip the whole workflow when every changed file is documentation only,
+    # so docs-only pushes/PRs don't consume CI runners (or report checks).
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
 
 permissions:
   contents: read

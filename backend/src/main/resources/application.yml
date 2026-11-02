@@ -1,30 +1,37 @@
 spring:
-  # Local development default. `dev` keeps the datasource/flyway overrides in
-  # application-dev.yml active; set SPRING_PROFILES_ACTIVE=prod in production.
+  application:
+    name: atlas-api
+  # Shared base configuration, loaded for every profile.
+  # `dev` (local development) is the default; a production deployment sets
+  # SPRING_PROFILES_ACTIVE=prod. Everything environment-specific — datasource,
+  # logging, secrets — lives in application-dev.yml / application-prod.yml.
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
-  # Every value is overridable from the environment so the same artifact runs
-  # unchanged in Docker Compose (where docker-compose.yml points it at the `db`
-  # service) and on a developer machine (where it defaults to localhost).
-  datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/atlas}
-    username: ${SPRING_DATASOURCE_USERNAME:atlas}
-    password: ${SPRING_DATASOURCE_PASSWORD:atlas}
   jpa:
     hibernate.ddl-auto: validate   # Flyway owns the schema; Hibernate only validates it
   flyway:
     enabled: true                  # migrations run automatically on startup
     locations: classpath:db/migration
-# Docker's healthcheck and `make verify` hit /actuator/health. `show-details`
-# is off (no internals leaked); the DB health indicator still drives the status.
+server:
+  port: ${SERVER_PORT:8080}
+# Swagger UI + /v3/api-docs. Scans feature modules only, so actuator internals
+# are never published in the API contract.
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  packages-to-scan: ma.wcupatlas.modules
+# Docker's healthcheck and `make verify` hit /actuator/health; Prometheus scrapes
+# /actuator/prometheus. Only these two are exposed — never `*`. `show-details` is
+# off (no internals leaked); the DB health indicator still drives the status.
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
   endpoint:
     health:
       show-details: never
-app:
-  jwt.secret: ${APP_JWT_SECRET:change-me-256-bits}
-  cors.origin: ${APP_CORS_ORIGIN:http://localhost:4200}
