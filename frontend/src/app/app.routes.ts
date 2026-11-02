@@ -19,13 +19,13 @@ export const routes: Routes = [
     path: 'cities',
     component: Cities,
     title: 'AtlasMatch | Cities',
-    canActivate: [authGuard],
+    // canActivate: [authGuard],
   },
   {
     path: 'trip',
     component: Trips,
     title: 'AtlasMatch | Trips',
-    canActivate: [authGuard],
+    // canActivate: [authGuard],
   },
   {
     path: 'community',
