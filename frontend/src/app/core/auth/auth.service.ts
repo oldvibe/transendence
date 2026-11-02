@@ -1,14 +1,14 @@
 /* something about authentication is happening here */
 
 import { Injectable, inject, computed } from '@angular/core';
-import { catchError, Observable, tap, throwError, map, BehaviorSubject } from 'rxjs';
-import { finalize, shareReplay } from 'rxjs/operators';
+import { catchError, Observable, tap, throwError, map, BehaviorSubject, timer } from 'rxjs';
+import { finalize, shareReplay, filter, take } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 import { LoginRequest, RegisterRequest, RegisterResponse, TokenResponse, User } from './auth.models';
 import { API_CONFIG } from '../api/api.config';
 
 import { signal } from '@angular/core';
-import { NotificationService } from '../services/notification.service';
+// import { NotificationService } from '@/core/services/notification.service';
 
 
 /*
@@ -21,22 +21,20 @@ import { NotificationService } from '../services/notification.service';
 
 */
 
-type AuthState = 'initializing' | 'authenticated' | 'unauthenticated';
+export type AuthState = 'initializing' | 'authenticated' | 'unauthenticated' | 'unverified';
 
 const ACCESS_TOKEN_KEY = 'accessToken';
 const REFRESH_TOKEN_KEY = 'refreshToken';
+
 @Injectable({
     providedIn: 'root'
 })
-
 export class AuthService {
     
-
     private readonly _currentUser = signal<User | null>(null);
     readonly currentUser = this._currentUser.asReadonly();
     readonly isAuthenticated = computed(() => this.currentUser() !== null);
     readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
-
 
     private refreshState: Observable<string> | null = null;
     /*
@@ -50,16 +48,23 @@ export class AuthService {
     
     private readonly stateSubject = new BehaviorSubject<AuthState>('initializing');
     readonly authState$ = this.stateSubject.asObservable();
-
     private accessToken: string | null = null;
-
     private http = inject(HttpClient);
+
+    logoutReason: string | null = null;
+    
+    /* read-and-clear */
+    readLogoutReason() {
+        const tmp = this.logoutReason;
+        this.logoutReason = null;
+        return tmp;
+    }
 
     private updateTokens(accessToken: string, refreshToken: string): void {
         this.setAccessToken(accessToken);
         this.setRefreshToken(refreshToken);
     }
-    
+
     getAccessToken(): string | null {
         if (this.accessToken === null) {
             this.accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
@@ -76,7 +81,7 @@ export class AuthService {
         }
     }
 
-    readonly getRefreshToken = (): string | null => localStorage.getItem(REFRESH_TOKEN_KEY);
+    getRefreshToken(): string | null { return localStorage.getItem(REFRESH_TOKEN_KEY); };
 
     setRefreshToken(token: string | null): void {
         if (token) {
@@ -84,10 +89,17 @@ export class AuthService {
         } else {
             localStorage.removeItem(REFRESH_TOKEN_KEY);
         }
+    };
+
+    setAuthState(state: AuthState, logoutReason: string | null = null): void {
+        this.stateSubject.next(state);
+        if (state === 'unauthenticated') {
+            this.logoutReason = logoutReason;
+        }
     }
 
     setCurrentUser(user: User | null): void {
-        this.stateSubject.next(user ? 'authenticated' : 'unauthenticated');
+        this.setAuthState(user ? 'authenticated' : 'unauthenticated');        
         this._currentUser.set(user);
     }
 
@@ -113,7 +125,7 @@ export class AuthService {
             refreshToken: this.getRefreshToken()
         }).pipe(
             tap(() => {
-                this.clearSession();
+                this.clearSession('You have been logged out');
             }),
             catchError((error) => {
                 this.clearSession();
@@ -150,45 +162,58 @@ export class AuthService {
         return this.refreshState;
     }
 
-    loadCurrentUser(): Observable<User> {
+    getUser(): Observable<User> {
         return this.http.get<User>(API_CONFIG.USERS.ME);
     }
     
-    private initialize(): void {
-        this.accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
-        this.stateSubject.next(this.accessToken ? 'initializing' : 'unauthenticated');
+    loadCurrentUser(): void {
+    
         if (this.stateSubject.value !== 'initializing') {
             return;
         }
-        if (this.accessToken) {
-            this.loadCurrentUser().subscribe({
-                next: (user) => {
-                    this.stateSubject.next('authenticated');
-                    this.setCurrentUser(user);
-                },
-                error: (error) => {
-                    if (error.status === 401 && error.code === 'UNAUTHORIZED') {
-                        this.clearSession();
-                        return;
-                    }
-                    // The only case the user is not authenitcated is when the tokens are invalid
-                    // Other cases like a network error shouldn't log the user out.
+
+        const timeout = timer(5000).subscribe(() => {
+            if (this.stateSubject.value === 'initializing') {
+                this.stateSubject.next('unverified');
+            }
+        });
+
+        this.getUser().pipe(
+            finalize(() => {
+                timeout.unsubscribe();
+            })
+        ).subscribe({
+            next: (user) => this.setCurrentUser(user),
+            error: (error) => {
+                if (error.status === 401) {
+                    this.clearSession('Your session has expired');
+                    return;
                 }
-            });
-        }
+            },
+        });
     }
 
-    clearSession(): void {
-        if (this.stateSubject.value === 'unauthenticated') {
-            return;
-        }
-        this.stateSubject.next('unauthenticated');
+    clearSession(logoutReason: string | null = null) {
+        this.setAuthState('unauthenticated', logoutReason);
         this.setAccessToken(null);
         this.setRefreshToken(null);
         this.setCurrentUser(null);
     }
 
-    constructor() {
-        this.initialize();
+    init(): void {
+        this.accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
+        this.setAuthState(this.accessToken ? 'initializing' : 'unauthenticated');
+        this.loadCurrentUser();
+    }
+
+    readonly ready$ = this.authState$.pipe(
+        filter((state: AuthState) => state !== 'initializing'),
+        take(1),
+    );
+
+    // TEST ONLY, REMOVE BEFORE PRODUCTION
+
+    debugSetState(state: AuthState): void {
+        this.setAuthState(state);
     }
 }
