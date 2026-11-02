@@ -7,6 +7,7 @@ import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { LanguageService } from './core/services/language.service';
 import { authErrorInterceptor, authInterceptor } from './core/interceptors/auth.interceptor';
+import { AuthService } from './core/auth/auth.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -26,6 +27,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       const transloco = inject<TranslocoService>(TranslocoService);
       const language = inject(LanguageService);
+      inject(AuthService).init();
       return firstValueFrom(transloco.load(language.locale()));
   }),
   ],
