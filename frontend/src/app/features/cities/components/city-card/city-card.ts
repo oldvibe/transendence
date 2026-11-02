@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   templateUrl: './city-card.html',
   styleUrl: './city-card.scss',
+  standalone: true
 })
 
 export class CityCard {

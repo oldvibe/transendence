@@ -1,4 +1,7 @@
+import { ErrorResponse } from '@/core/auth/auth.models';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+
+
 
 export const notBlank: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
@@ -20,4 +23,19 @@ export function getFormErrorMessage(
 
     const errorName = Object.keys(messages).find((name) => control.hasError(name));
     return errorName ? messages[errorName] : null;
+}
+
+export function readBackendError(error: any): ErrorResponse | null {
+    if (error && error.error && typeof error.error === 'object') {
+        const backendError = error.error;
+        return {
+            timestamp: backendError.timestamp,
+            status: backendError.status,
+            code: backendError.code,
+            message: backendError.message,
+            path: backendError.path,
+            fieldErrors: backendError.fieldErrors || null,
+        };
+    }
+    return null;
 }
