@@ -98,28 +98,12 @@
     "method": "post",
     "endpoint": "auth/register",
     "responses": [
-      {
-        "uuid": "b1234567-89ab-4cde-0123-456789012345",
-        "body": "{\"timestamp\":\"2026-10-28T12:00:00Z\",\"status\":409,\"code\":\"VALIDATION_ERROR\",\"message\":\"Email invalid\",\"path\":\"/api/v1/auth/register\"}",
-        "statusCode": 401,
-        "label": "Invalid email (default)",
-        "headers": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "filePath": "",
-        "sendFileAsBody": false,
-        "rules": [],
-        "rulesOperator": "OR",
-        "disableTemplating": false
-      },
+
       {
         "uuid": "d3456789-abcd-4ef0-1234-567890123456",
-        "body": "{\"userId\":\"mock-user-id\",\"email\":\"user@example.com\",\"displayName\":\"Mock User\"}",
-        "statusCode": 201,
-        "label": "Register success (success@example.com)",
+        "body": "{\"timestamp\":\"2026-10-28T12:00:00Z\",\"status\":409,\"code\":\"CONFLICT\",\"message\":\"User already exists\",\"path\":\"/api/v1/auth/register\"}",
+        "statusCode": 409,
+        "label": "Register conflict (user already exists)",
         "headers": [
           {
             "key": "Content-Type",

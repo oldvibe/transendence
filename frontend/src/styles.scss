@@ -209,6 +209,16 @@ html {
   --atlas-border: var(--atlas-accent);
   --atlas-input-bg: var(--atlas-bg);
   --atlas-input-border: var(--atlas-border);
+  --atlas-toast-success-bg: var(--atlas-bg);
+  --atlas-toast-success-border: #1096ad70;
+  --atlas-toast-error-bg: var(--atlas-bg);
+  --atlas-toast-error-border: #dc2626;
+  --atlas-toast-warning-bg: yellow;
+  --atlas-toast-warning-border: var(--atlas-accent);
+  --atlas-toast-info-bg: blue;
+  --atlas-toast-info-border: var(--atlas-accent);
+  --atlast-toast-text: var(--atlas-text);
+  --atlas-error: #69e2d2; // visiblity matters more than the error color itself, so we use a light cyan for contrast
 }
 
 :root[data-theme='light'] {
@@ -229,6 +239,15 @@ html {
   --atlas-border: #0ccfcf8e;
   --atlas-input-bg: var(--atlas-bg);
   --atlas-input-border: #0b6880f5;
+  --atlas-toast-success-border: #03050570;
+  --atlas-toast-error-bg: var(--atlas-bg);
+  --atlas-toast-error-border: #dc2626;
+  --atlas-toast-warning-bg: yellow;
+  --atlas-toast-warning-border: var(--atlas-accent);
+  --atlas-toast-info-bg: blue;
+  --atlas-toast-info-border: var(--atlas-accent);
+  --atlast-toast-text: var(--atlas-text);
+  --atlas-error: #c71919;
 }
 
 body {
@@ -276,21 +295,14 @@ a {
 /* toast notifications */
 
 .toast-snackbar {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 1000;
-  border-radius: 4px;
-  padding: 16px;
-  font-size: 14px;
-  font-weight: 500;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
   background-color: var(--atlas-bg);
 }
 
 .success-snackbar {
-  background-color: var(--atlas-brand-green);
+  background-color: red;
+
   color: var(--atlas-button-text);
+  color: green;
 }
 
 .error-snackbar {

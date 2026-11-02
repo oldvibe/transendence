@@ -1,16 +1,14 @@
 import { AuthService } from '@/core/auth/auth.service';
 import { RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
-
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Component, signal } from '@angular/core';
-
 import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-
 import { TranslocoDirective } from '@jsverse/transloco';
+import { NotificationService } from '@/core/services/notification.service';
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
@@ -45,9 +43,10 @@ const passwordRules = [
 })
 
 export class Register {
-    
+
     state: RegisterState = 'idle';
     private readonly authService = inject(AuthService);
+    private readonly notificationService = inject(NotificationService);
     private router = inject(Router);
 
     serverError = signal<{ code: string; message: string } | null>(null);
@@ -89,13 +88,13 @@ export class Register {
             required: 'Email is required.',
             email: 'Enter a valid email address.'
         });
-        
+
         this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, {
             required: 'Password is required.',
             minlength: 'Password must be at least 8 characters.',
             notBlank: 'Password cannot be blank.'
         });
-        
+
         this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, {
             required: 'You must accept the terms and conditions.'
         });
@@ -116,14 +115,12 @@ export class Register {
     }
 
     clearServerFeedback(field: 'username' | 'email' | 'password' | 'termsAccepted') {
-        // A new value means the previous backend response no longer describes the current input.
         this.serverError.set(null);
         this.fieldErrors[field] = null;
     }
 
     register() {
-       
-        // Client validation runs before the request; these values clear stale server feedback.
+        this.state = 'submitting';
         this.serverError.set(null);
         this.clearServerFieldErrors();
         if (this.form.invalid) {
@@ -133,44 +130,49 @@ export class Register {
             return;
         }
 
-        this.state = 'submitting';
- 
         this.setFormBusy(true);
-        
-        const request = this.form.getRawValue() as RegisterRequest;
 
+        const request = this.form.getRawValue() as RegisterRequest;
         this.authService.register(request).subscribe({
-            next: (response) => {
+            next: (_) => {
                 this.setFormBusy(false);
                 this.state = 'success';
-                console.log('Registration successful:', response);
-                this.router.navigate(['/login']);
+                this.router.navigate(['/login'],
+                    { state: { email: this.form.controls.email.value }}
+                );
+                this.notificationService.success('Registration successful! You can now log in to your account.');
             },
             error: (error: HttpErrorResponse) => {
                 this.setFormBusy(false);
                 this.state = 'error';
-                // console.log('Registration failed:', error);
-                // Angular stores the backend envelope in HttpErrorResponse.error, not on the wrapper.
+
                 const backendError = this.readBackendError(error);
-            console.log('Backend error:', backendError);
+
+                console.log('Backend error:', backendError);
+
                 // GlobalExceptionHandler uses fieldErrors for bean validation, so map backend names to UI names.
                 if (backendError?.code === 'VALIDATION_ERROR' && backendError.fieldErrors) {
                     this.updateServerFieldErrors(backendError.fieldErrors);
                     return;
                 }
-                if (backendError?.code == 'VALIDATION_ERROR' && backendError.message) {
+                if (backendError?.status == 401 && backendError?.code === 'UNAUTHORIZED') {
                     this.serverError.set({
                         code: backendError.code,
-                        message: backendError.message
+                        message: backendError.message || 'Unauthorized access. Please check your credentials.'
                     });
-                    console.log('Validation error:', this.serverError());
+                    console.log('Unauthorized error:', this.serverError());
                     return;
                 }
                 // AuthService maps duplicate emails to HTTP 409 with the stable CONFLICT code.
                 if (backendError?.code === 'CONFLICT' || error.status === 409) {
-                    this.updateServerFieldErrors({ email: backendError?.message || 'Email already registered.' });
+                    this.serverError.set({
+                        code: backendError?.code || 'CONFLICT',
+                        message: backendError?.message || 'Email already exists. Please use a different email.'
+                    });
+                    console.log('Conflict error:', this.serverError());
                     return;
                 }
+
                 // Security failures can currently bypass the canonical envelope, so keep a safe fallback.
                 this.serverError.set({
                     code: backendError?.code || 'UNKNOWN_ERROR',
