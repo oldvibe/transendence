@@ -9,9 +9,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 import ma.wcupatlas.modules.TestData;
+import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.restaurants.entity.PriceRange;
@@ -19,6 +22,7 @@ import ma.wcupatlas.modules.restaurants.entity.Restaurant;
 import ma.wcupatlas.modules.restaurants.repository.RestaurantRepository;
 import ma.wcupatlas.modules.restaurants.service.RestaurantService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -37,7 +41,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @WebMvcTest(controllers = RestaurantController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(RestaurantService.class)
+@Import({RestaurantService.class, ApiLanguageResolver.class})
 class RestaurantControllerTest {
 
 	@Autowired
@@ -47,6 +51,13 @@ class RestaurantControllerTest {
 	private RestaurantRepository restaurantRepository;
 	@MockitoBean
 	private CityRepository cityRepository;
+	@MockitoBean
+	private CatalogLocalizationService catalogLocalizationService;
+
+	@BeforeEach
+	void defaultTranslationsToEmpty() {
+		when(catalogLocalizationService.forResources(any(), any(), any())).thenReturn(Collections.emptyMap());
+	}
 
 	@Test
 	void listReturnsFrozenPaginationShape() throws Exception {

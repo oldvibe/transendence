@@ -3,6 +3,7 @@ package ma.wcupatlas.modules.hotels.mapper;
 import ma.wcupatlas.modules.hotels.dto.HotelDetailDto;
 import ma.wcupatlas.modules.hotels.dto.HotelDto;
 import ma.wcupatlas.modules.hotels.entity.Hotel;
+import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
 
 /**
  * Hotel entity → DTO. Runs inside the service transaction: city is a LAZY
@@ -14,16 +15,24 @@ public final class HotelMapper {
 	private HotelMapper() {
 	}
 
-	public static HotelDto toDto(Hotel hotel) {
-		return new HotelDto(hotel.getId(), hotel.getName(), hotel.getType().name(), hotel.getStars(),
+	public static HotelDto toDto(Hotel hotel, CatalogTranslation translation, CatalogTranslation cityTranslation) {
+		return new HotelDto(hotel.getId(), name(translation, hotel.getName()), hotel.getType().name(), hotel.getStars(),
 				hotel.getPricePerNight(), hotel.getRatingAvg(), hotel.getDistanceKm(),
-				hotel.getLatitude(), hotel.getLongitude(), hotel.getCity().getId(), hotel.getCity().getName());
+				hotel.getLatitude(), hotel.getLongitude(), hotel.getCity().getId(), name(cityTranslation, hotel.getCity().getName()));
 	}
 
-	public static HotelDetailDto toDetailDto(Hotel hotel) {
-		return new HotelDetailDto(hotel.getId(), hotel.getName(), hotel.getDescription(), hotel.getImageUrl(),
+	public static HotelDetailDto toDetailDto(Hotel hotel, CatalogTranslation translation, CatalogTranslation cityTranslation) {
+		return new HotelDetailDto(hotel.getId(), name(translation, hotel.getName()), description(translation, hotel.getDescription()), hotel.getImageUrl(),
 				hotel.getType().name(), hotel.getStars(), hotel.getPricePerNight(), hotel.getRatingAvg(),
 				hotel.getDistanceKm(), hotel.getLatitude(), hotel.getLongitude(),
-				hotel.getCity().getId(), hotel.getCity().getName());
+				hotel.getCity().getId(), name(cityTranslation, hotel.getCity().getName()));
+	}
+
+	private static String name(CatalogTranslation translation, String fallback) {
+		return translation == null ? fallback : translation.nameOr(fallback);
+	}
+
+	private static String description(CatalogTranslation translation, String fallback) {
+		return translation == null ? fallback : translation.descriptionOr(fallback);
 	}
 }

@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.UUID;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.matches.dto.MatchDetailDto;
 import ma.wcupatlas.modules.matches.dto.MatchDto;
 import ma.wcupatlas.modules.matches.service.MatchService;
@@ -28,9 +29,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class MatchController {
 
 	private final MatchService matchService;
+	private final ApiLanguageResolver apiLanguageResolver;
 
-	public MatchController(MatchService matchService) {
+	public MatchController(MatchService matchService, ApiLanguageResolver apiLanguageResolver) {
 		this.matchService = matchService;
+		this.apiLanguageResolver = apiLanguageResolver;
 	}
 
 	/**
@@ -48,19 +51,20 @@ public class MatchController {
 			@Parameter(description = "Optional ISO-8601 instant filter, inclusive — e.g. 2026-07-19T20:00:00Z. Unparseable → 400.") @RequestParam(required = false) String dateTo,
 			@Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") int page,
 			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
-			@Parameter(description = "Whitelisted: kickoffAt, matchCode") @RequestParam(required = false) String sort) {
+			@Parameter(description = "Whitelisted: kickoffAt, matchCode") @RequestParam(required = false) String sort,
+			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
 		Instant from = parseDate(dateFrom, "dateFrom");
 		Instant to = parseDate(dateTo, "dateTo");
 		return matchService.list(cityId, from, to,
-				WebPageables.of(page, size, sort, "kickoffAt", "matchCode"));
+				WebPageables.of(page, size, sort, "kickoffAt", "matchCode"), apiLanguageResolver.resolve(lang));
 	}
 
 	/** GET /api/v1/matches/{matchId} → 200 MatchDetailDto · 404 unknown id */
 	@Operation(summary = "Match detail",
 			description = "404 NOT_FOUND in the standard error shape when the id is unknown.")
 	@GetMapping("/{matchId}")
-	public MatchDetailDto get(@PathVariable UUID matchId) {
-		return matchService.get(matchId);
+	public MatchDetailDto get(@PathVariable UUID matchId, @RequestParam(required = false) String lang) {
+		return matchService.get(matchId, apiLanguageResolver.resolve(lang));
 	}
 
 	private static Instant parseDate(String value, String field) {

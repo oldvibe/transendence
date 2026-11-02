@@ -9,8 +9,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import java.util.Collections;
 import java.util.UUID;
 import ma.wcupatlas.modules.TestData;
+import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.transport.entity.TransportMode;
@@ -18,6 +21,7 @@ import ma.wcupatlas.modules.transport.entity.TransportOption;
 import ma.wcupatlas.modules.transport.repository.TransportOptionRepository;
 import ma.wcupatlas.modules.transport.service.TransportOptionService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -34,7 +38,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @WebMvcTest(controllers = TransportController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(TransportOptionService.class)
+@Import({TransportOptionService.class, ApiLanguageResolver.class})
 class TransportControllerTest {
 
 	@Autowired
@@ -44,6 +48,13 @@ class TransportControllerTest {
 	private TransportOptionRepository transportRepository;
 	@MockitoBean
 	private CityRepository cityRepository;
+	@MockitoBean
+	private CatalogLocalizationService catalogLocalizationService;
+
+	@BeforeEach
+	void defaultTranslationsToEmpty() {
+		when(catalogLocalizationService.forResources(any(), any(), any())).thenReturn(Collections.emptyMap());
+	}
 
 	@Test
 	void listReturnsPlainJsonArray() throws Exception {
