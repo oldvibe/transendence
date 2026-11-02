@@ -3,7 +3,7 @@ import { LoginRequest } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import { NotificationService } from '@/core/services/notification.service';
@@ -22,6 +22,7 @@ export class Login {
   
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly notificationService = inject(NotificationService);
   form = new FormGroup({
     email: new FormControl('', {
@@ -42,9 +43,17 @@ export class Login {
   serverError = signal<{ code: string; message: string } | null>(null);
   ngOnInit() {
     const email = history['state']?.email;
-  
+    const logoutReason = this.authService.readLogoutReason();
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
     if (typeof email === 'string') {
       this.form.controls.email.setValue(email);
+    }
+    // session expired, refresh failed
+    if (logoutReason && returnUrl) {
+      this.notificationService.info(logoutReason);
+    } else if (returnUrl) {
+      // user was redirected to login page by auth guard
+      this.notificationService.info('You must sign in to view this page.');
     }
   }
 
@@ -77,7 +86,7 @@ export class Login {
         console.log('Login successful:', response);
         this.authService.setAccessToken(response.accessToken);
         this.authService.setRefreshToken(response.refreshToken);        
-        this.authService.loadCurrentUser().subscribe({
+        this.authService.getUser().subscribe({
           next: (user) => {
             console.log('Current user loaded:', user);
             this.authService.setCurrentUser(user);
