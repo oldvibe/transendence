@@ -36,6 +36,8 @@
     "toggleMenu": "Toggle navigation menu",
     "changeLanguage": "Change language",
     "signUp": "Sign up",
+    "signIn": "Sign in",
+    "profile": "Profile",
     "theme": {
       "toLight": "Switch to light theme",
       "toDark": "Switch to dark theme"

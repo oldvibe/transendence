@@ -67,9 +67,22 @@
       </button>
       <a
         class="btn hidden rounded-md px-4 py-2 text-sm font-bold transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:inline-flex"
-        routerLink="/register"
+        routerLink="{{ to() }}"
         (click)="closeMenu()"
-      >{{ t('nav.signUp') }}</a>
+      >
+        @switch (authState()) {
+          @case ('authenticated') {
+            <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person</mat-icon>
+            <span>{{ t('nav.profile') }}</span>
+          }
+          @case ('unauthenticated') {
+            <span>{{ t('nav.signUp') }}</span>
+          }
+          @default {
+            <span>Unverified</span>
+          }
+        }
+      </a>
       <button
         mat-icon-button
         type="button"
@@ -102,11 +115,24 @@
         }
         <a
           class="flex btn items-center gap-3 rounded-md bg-[var(--atlas-accent)] px-3 py-3 text-sm font-bold text-[var(--atlas-link)] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:hidden"
-          routerLink="/register"
+          routerLink="{{ to() }}"
           (click)="closeMenu()"
         >
-          <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person_add</mat-icon>
-          <span>{{ t('nav.signUp') }}</span>
+          @switch (authState()) {
+            @case ('authenticated') {
+              <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person</mat-icon>
+              <span>{{ t('nav.profile') }}</span>
+            }
+            @case ('unauthenticated') {
+              <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person_add</mat-icon>
+              <span>{{ t('nav.signUp') }}</span>
+            }
+            @default {
+              <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person</mat-icon>
+              <span>Unverified</span>
+            }
+          }
+
         </a>
       </div>
     </nav>

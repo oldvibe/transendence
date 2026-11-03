@@ -3,6 +3,7 @@
 import { Injectable, inject, computed } from '@angular/core';
 import { catchError, Observable, tap, throwError, map, BehaviorSubject, timer } from 'rxjs';
 import { finalize, shareReplay, filter, take } from 'rxjs/operators';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { LoginRequest, RegisterRequest, RegisterResponse, TokenResponse, User } from './auth.models';
 import { API_CONFIG } from '../api/api.config';
@@ -48,16 +49,15 @@ export class AuthService {
     
     private readonly stateSubject = new BehaviorSubject<AuthState>('initializing');
     readonly authState$ = this.stateSubject.asObservable();
+    readonly authState = toSignal(this.authState$, { requireSync: true });
+
     private accessToken: string | null = null;
     private http = inject(HttpClient);
 
     logoutReason: string | null = null;
     
-    /* read-and-clear */
     readLogoutReason() {
-        const tmp = this.logoutReason;
-        this.logoutReason = null;
-        return tmp;
+        return this.logoutReason;
     }
 
     private updateTokens(accessToken: string, refreshToken: string): void {
@@ -93,14 +93,15 @@ export class AuthService {
 
     setAuthState(state: AuthState, logoutReason: string | null = null): void {
         this.stateSubject.next(state);
-        if (state === 'unauthenticated') {
+        if (state === 'unauthenticated' && logoutReason) {
+    
             this.logoutReason = logoutReason;
         }
     }
 
     setCurrentUser(user: User | null): void {
-        this.setAuthState(user ? 'authenticated' : 'unauthenticated');        
         this._currentUser.set(user);
+        this.setAuthState(user ? 'authenticated' : 'unauthenticated');        
     }
 
     hasRole(role: string): boolean {
@@ -167,7 +168,6 @@ export class AuthService {
     }
     
     loadCurrentUser(): void {
-    
         if (this.stateSubject.value !== 'initializing') {
             return;
         }
@@ -186,14 +186,16 @@ export class AuthService {
             next: (user) => this.setCurrentUser(user),
             error: (error) => {
                 if (error.status === 401) {
-                    this.clearSession('Your session has expired');
+                    this.clearSession('session-expired');
                     return;
                 }
+                this.setAuthState('unverified');
             },
         });
     }
 
     clearSession(logoutReason: string | null = null) {
+        console.log('Clearing session, reason:', logoutReason);
         this.setAuthState('unauthenticated', logoutReason);
         this.setAccessToken(null);
         this.setRefreshToken(null);
@@ -211,9 +213,10 @@ export class AuthService {
         take(1),
     );
 
-    // TEST ONLY, REMOVE BEFORE PRODUCTION
-
-    debugSetState(state: AuthState): void {
-        this.setAuthState(state);
+    retryLoad(): void {
+        if (this.stateSubject.value === 'unverified') {
+            this.setAuthState('initializing');
+            this.loadCurrentUser();
+        }
     }
 }

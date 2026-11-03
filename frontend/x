@@ -1,0 +1,64 @@
+❯ Building...
+✔ Building...
+Initial chunk files                          | Names                                     |  Raw size
+styles.css                                   | styles                                    |  54.13 kB | 
+spec-app-core-auth-auth.service.js           | spec-app-core-auth-auth.service           |  19.33 kB | 
+chunk-CGZBV6BD.js                            | -                                         |   4.07 kB | 
+init-testbed.js                              | init-testbed                              |   1.21 kB | 
+vitest-mock-patch.js                         | vitest-mock-patch                         | 974 bytes | 
+spec-app-errors-pages-not-found-not-found.js | spec-app-errors-pages-not-found-not-found |  70 bytes | 
+spec-app-features-home-pages-home-home.js    | spec-app-features-home-pages-home-home    |  67 bytes | 
+spec-app-app.js                              | spec-app-app                              |  41 bytes | 
+
+                                             | Initial total                             |  79.90 kB
+
+Application bundle generation complete. [0.794 seconds] - 2026-11-03T06:43:16.440Z
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/app[39m
+
+ [31m❯[39m [30m[43m frontend [49m[39m src/app/app.spec.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[43m frontend [49m[39m src/app/features/home/pages/home/home.spec.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[43m frontend [49m[39m src/app/errors/pages/not-found/not-found.spec.ts [2m([22m[2m0 test[22m[2m)[22m
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2m401 on load, refresh ok: load replayed with the new token, authenticated
+[22m[39mTrying to recover from 401 by refreshing the token and replaying the request
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2m401 on load, refresh rejected: unauthenticated, session ended, tokens cleared
+[22m[39mTrying to recover from 401 by refreshing the token and replaying the request
+Clearing session, reason: session-expired
+Refresh failed, returning original 401 error to caller
+Clearing session, reason: session-expired
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2mrefresh rejected: all callers fail together, one refresh, no loop
+[22m[39mTrying to recover from 401 by refreshing the token and replaying the request
+Trying to recover from 401 by refreshing the token and replaying the request
+Trying to recover from 401 by refreshing the token and replaying the request
+Clearing session, reason: session-expired
+Refresh failed, returning original 401 error to caller
+Refresh failed, returning original 401 error to caller
+Refresh failed, returning original 401 error to caller
+
+ [31m❯[39m [30m[43m frontend [49m[39m src/app/core/auth/auth.service.spec.ts [2m([22m[2m16 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[32m 55[2mms[22m[39m
+     [32m✓[39m no token: unauthenticated and sends nothing[32m 12[2mms[22m[39m
+     [32m✓[39m token + 200: authenticated with the user loaded[32m 4[2mms[22m[39m
+     [32m✓[39m 500 on load: unverified right away, never unauthenticated[32m 2[2mms[22m[39m
+     [32m✓[39m slow load: unverified at the timeout, then authenticated when it succeeds[32m 3[2mms[22m[39m
+     [32m✓[39m three concurrent 401s trigger exactly one refresh[32m 0[2mms[22m[39m
+     [32m✓[39m 401 on load, refresh ok: load replayed with the new token, authenticated[32m 9[2mms[22m[39m
+     [32m✓[39m 401 on load, refresh rejected: unauthenticated, session ended, tokens cleared[32m 4[2mms[22m[39m
+     [32m✓[39m refresh rejected: all callers fail together, one refresh, no loop[32m 4[2mms[22m[39m
+[31m     [31m×[31m replayed request that fails again goes to the caller, no second refresh[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m late 401 with a stale token: replayed with the current token, no new refresh[39m[32m 2[2mms[22m[39m
+     [32m✓[39m a failed refresh clears the in-flight field: the next refresh sends a new request[32m 2[2mms[22m[39m
+     [32m✓[39m load settles before the timeout: the timer is cancelled[32m 1[2mms[22m[39m
+[31m     [31m×[31m retry while a load is already in flight does nothing[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m login success: the user is set before the state flips to authenticated[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m login failure: stays unauthenticated with no readLogoutReason[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m logout: clears tokens, user and state together, with no readLogoutReason[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (16)[39m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 06:43:16
+[2m   Duration [22m 659ms[2m (transform 77ms, setup 618ms, import 80ms, tests 55ms, environment 1.27s)[22m
+

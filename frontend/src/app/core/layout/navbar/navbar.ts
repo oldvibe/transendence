@@ -1,6 +1,7 @@
+import { AuthService } from '@/core/auth/auth.service';
 import { LanguageService } from '@/core/services/language.service';
 import { DOCUMENT } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, computed } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -17,6 +18,13 @@ import { TranslocoDirective } from '@jsverse/transloco';
 export class NavbarComponent {
     readonly language = inject<LanguageService>(LanguageService);
     private readonly document = inject(DOCUMENT);
+    private readonly auth = inject(AuthService);
+    readonly authState = this.auth.authState;
+
+    readonly to = computed(() => {
+        return this.authState() === 'authenticated'
+            ? (this.auth.isAdmin() ? '/admin' : '/profile') : '/register';
+    });
 
     isCollapsed = true;
     isDarkTheme = localStorage.getItem('transendence-theme') !== 'light';
