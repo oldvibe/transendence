@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '@/core/auth/auth.service';
 
 
@@ -10,7 +9,7 @@ import { AuthService } from '@/core/auth/auth.service';
 })
 export class AuthBannerComponent {
   private readonly auth = inject(AuthService);
-  readonly authState = toSignal(this.auth.authState$, { requireSync: true });
+  readonly authState = this.auth.authState;
 
   retry(): void {
     this.auth.init();

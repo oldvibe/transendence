@@ -84,6 +84,7 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: unknown) => {
 
+      console.log(req.url, req.method, 'intercepted error', error);
       // [1] NOT OUR API (maps, fonts, CDN): never our business.
       if (!isApiRequest(req.url)) {
         return throwError(() => error);
@@ -108,7 +109,8 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
       //     (timeout, 5xx) never reaches this line, so the session is
       //     left intact: "unknown" is not "dead".
       if (isRefreshRequest(req.url)) {
-        auth.clearSession();
+        
+        auth.clearSession('session-expired');
         return throwError(() => error);
       }
 
@@ -124,6 +126,7 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
+      console.log("Ledo lole lole lole");
       // [6] NO SESSION TO RECOVER (anonymous user reached a protected
       //     endpoint). Nothing to refresh, and no state change because
       //     no session ended. The caller gets the 401.
@@ -132,11 +135,15 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       // [7] RECOVER: refresh, then replay once.
+      console.log('Trying to recover from 401 by refreshing the token and replaying the request');
       return auth.refresh().pipe(
         // [7a] Refresh failed: the caller gets the ORIGINAL 401 (the answer
         //      to the request it made), not the refresh endpoint's error.
         //      If the refresh was rejected, [3] already cleared the session.
-        catchError(() => throwError(() => error)),
+        catchError(() => throwError(() => {
+          console.log('Refresh failed, returning original 401 error to caller');
+          return error;
+        })),
 
         // [7b] Refresh worked: replay through the chain, so authInterceptor
         //      reads the NEW token. No catchError here: a failed replay is
