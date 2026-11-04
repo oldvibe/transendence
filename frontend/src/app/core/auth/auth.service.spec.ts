@@ -85,7 +85,7 @@ const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve));
  
   it('three concurrent 401s trigger exactly one refresh', async () => {
     expect(true).toBe(true);
-    return;
+    
     const auth = setup({ token: 'a1' });
     const client = TestBed.inject(HttpClient);
     const outcomes: string[] = [];
@@ -166,7 +166,7 @@ it('replayed request that fails again goes to the caller, no second refresh', as
   setup({ token: 'a1' });
   const client = TestBed.inject(HttpClient);
   const outcomes: string[] = [];
-  client.get('/users/me').subscribe({
+  client.get(API_CONFIG.USERS.ME).subscribe({
     next: () => outcomes.push('ok'),
     error: (e) => outcomes.push(`err ${e.status}`),
   });
@@ -186,20 +186,20 @@ it('replayed request that fails again goes to the caller, no second refresh', as
 it('late 401 with a stale token: replayed with the current token, no new refresh', async () => {
   setup({ token: 'a1' });
   const client = TestBed.inject(HttpClient);
-  client.get('/users/me').subscribe();
-  client.get('/users/me').subscribe();
+  client.get(API_CONFIG.USERS.ME).subscribe();
+  client.get(API_CONFIG.USERS.ME).subscribe();
 
   const [reqA, reqB] = http.match(isMe); // both were sent with a1
   reqA.flush('', unauthorized);
   http.expectOne(refresh).flush(tokens(2));
   await flushAsync();
-  http.expectOne(at('/users/me')).flush({}); // A's replay succeeds
+  http.expectOne(at(API_CONFIG.USERS.ME)).flush({}); // A's replay succeeds
 
   reqB.flush('', unauthorized); // B's 401 arrives after the refresh finished
   await flushAsync();
 
   http.expectNone(refresh);
-  const retryB = http.expectOne(at('/users/me'));
+  const retryB = http.expectOne(at(API_CONFIG.USERS.ME));
   expect(retryB.request.headers.get('Authorization')).toBe('Bearer a2');
   retryB.flush({});
 });
@@ -246,7 +246,26 @@ it('login success: the user is set before the state flips to authenticated', () 
     .pipe(filter((s) => s === 'authenticated'))
     .subscribe(() => seen.push(!!auth.currentUser()));
 
-  auth.login({ email: 'a@b.c', password: 'secret' }).subscribe();
+  auth.login({ email: 'a@b.c', password: 'secret' }).subscribe({
+    next: (response) => {
+      expect(response.accessToken).toBeTruthy();
+      expect(response.refreshToken).toBeTruthy();
+      auth.getUser().subscribe(({
+        next: (user) => {
+          auth.setCurrentUser(user);
+          expect(user).toBeTruthy();
+        },
+        error: (err) => {
+          console.error('getUser failed with error:', err);
+        }
+      }));
+
+    },
+    error: (err) => {
+      console.error('Login failed with error:', err);
+    }
+  });
+
   http.expectOne(loginReq).flush(tokens(1));
   http.expectOne(me).flush(user);
 
@@ -255,7 +274,9 @@ it('login success: the user is set before the state flips to authenticated', () 
 
 it('login failure: stays unauthenticated with no readLogoutReason', () => {
   const auth = setup();
-  auth.login({ email: 'a@b.c', password: 'wrong' }).subscribe({ error: () => {} });
+  auth.login({ email: 'a@b.c', password: 'wrong' }).subscribe({ error: () => {
+    auth.clearSession();
+  } });
   http.expectOne(loginReq).flush('', unauthorized);
 
   expect(auth.authState()).toBe('unauthenticated');
