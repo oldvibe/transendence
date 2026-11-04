@@ -39,6 +39,42 @@
     },
   
   {
+    "uuid": "01234567-89ab-4cde-0123-456789012345",
+    "type": "http",
+    "documentation": "Login success",
+    "method": "post",
+    "endpoint": "auth/login",
+    "responses": [
+      {
+        "uuid": "12345678-9abc-4def-0123-456789012345",
+        "body": "{\"userId\":\"1\",\"accessToken\":\"mock-access-token\",\"refreshToken\":\"mock-refresh-token\",\"expiresIn\":900}",
+        "statusCode": 200,
+        "label": "Login success (success@example.com)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [
+          {
+            "target": "body",
+            "modifier": "email",
+            "value": "success@example.com",
+            "operator": "equals",
+            "context": "all"
+          }
+        ],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      }
+    ],
+    "enabled": true,
+    "responseMode": "mock"
+  },
+  {
     "uuid": "e8f90123-4567-4890-abcd-123456789012",
     "type": "http",
     "documentation": "Login",
@@ -190,6 +226,10 @@
     {
       "type": "route",
       "uuid": "c6d7e8f9-0123-4567-8901-234567890123"
+    },
+    {
+      "type": "route",
+      "uuid": "01234567-89ab-4cde-0123-456789012345"
     },
     {
       "type": "route",

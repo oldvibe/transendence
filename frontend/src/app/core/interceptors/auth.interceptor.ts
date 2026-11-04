@@ -87,20 +87,25 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
       console.log(req.url, req.method, 'intercepted error', error);
       // [1] NOT OUR API (maps, fonts, CDN): never our business.
       if (!isApiRequest(req.url)) {
+        console.log('Least unexpected case');
         return throwError(() => error);
       }
+      console.log('is an api request');
 
       // [2] NOT A 401 (400 validation, 403, 404, 409, 5xx, status 0 / offline):
       //     the meaning depends on the caller, so it gets the error untouched.
       if (!isUnauthorized(error)) {
         return throwError(() => error);
       }
+      console.log('is a 401 error');
 
       // [2a] TOKEN CHANGED (another request refreshed the token while this
       // request was in flight). The caller gets the 401, because it was made
       if (auth.getAccessToken() !== oldAccessToken) {
         return next(req);
       }
+
+      console.log('token has not changed, trying to recover from 401');
 
       // [3] REFRESH REJECTED (this runs for the refresh call itself, which
       //     passes through this interceptor like any other request).
@@ -113,6 +118,7 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
         auth.clearSession('session-expired');
         return throwError(() => error);
       }
+      console.log('is not a refresh request, session is still alive');
 
       // [4] LOGOUT: AuthService owns clearing the local session,
       //     whatever the server answers. Recovering here makes no sense.
@@ -120,22 +126,23 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
+      console.log('is not a logout request, session is still alive');
       // [5] NO RECOVERY APPLIES: public GETs, register, login.
       //     A 401 on login means wrong credentials: it belongs to the form.
       if (!isProtectedEndpoint(req.url, req.method)) {
         return throwError(() => error);
       }
 
-      console.log("Ledo lole lole lole");
+      console.log('Not a public endpoint, protected endpoint, trying to recover from 401');
       // [6] NO SESSION TO RECOVER (anonymous user reached a protected
       //     endpoint). Nothing to refresh, and no state change because
       //     no session ended. The caller gets the 401.
       if (!auth.getRefreshToken()) {
         return throwError(() => error);
       }
-
+    
+      console.log('Session is alive, trying to recover from 401 by refreshing the token');
       // [7] RECOVER: refresh, then replay once.
-      console.log('Trying to recover from 401 by refreshing the token and replaying the request');
       return auth.refresh().pipe(
         // [7a] Refresh failed: the caller gets the ORIGINAL 401 (the answer
         //      to the request it made), not the refresh endpoint's error.
