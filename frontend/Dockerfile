@@ -15,6 +15,8 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --no-audit --no-fund
 
+RUN export PATH=$PATH:./node_modules/.bin
+
 ENV NG_CLI_ANALYTICS=false
 ENV CI=true
 
@@ -24,4 +26,4 @@ COPY . .
 
 EXPOSE 4200
 
-CMD ["npm", "start", "--", "--host", "0.0.0.0", "--poll", "1000"]
+CMD ["./init.sh"]
