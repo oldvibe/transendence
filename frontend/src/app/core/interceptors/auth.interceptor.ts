@@ -44,24 +44,6 @@ import { catchError, throwError, switchMap } from 'rxjs';
 
 */
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
-    
-    if (API_CONFIG.isPublicEndpoint(req.url)) {
-        return next(req);
-    }
-
-    const accessToken = inject(AuthService).getAccessToken();
-    if (accessToken) {
-        const authReq = req.clone({
-            setHeaders: {
-                Authorization: `Bearer ${accessToken}`,
-            },
-        });
-        return next(authReq);
-    }
-    return next(req);
-};
-
 const isUnauthorized = (error: unknown): error is HttpErrorResponse => error instanceof HttpErrorResponse && error.status === 401;
 
 const isApiRequest = (url: string) => API_CONFIG.isApiEndpoint(url);
@@ -74,6 +56,25 @@ const isProtectedEndpoint = (url: string, method: string) => {
     const isPublic = API_CONFIG.isPublicEndpoint(url);
     return !isPublic || (isPublic && method !== 'GET');
 }
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+    
+  if (API_CONFIG.isPublicEndpoint(req.url) || !isApiRequest(req.url)) {
+    return next(req);
+  }
+
+  const accessToken = inject(AuthService).getAccessToken();
+  if (accessToken) {
+    const authReq = req.clone({
+        setHeaders: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+    });
+    return next(authReq);
+  }
+
+  return next(req);
+};
 
 export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);

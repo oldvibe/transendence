@@ -51,10 +51,11 @@ export class AuthService {
     private readonly stateSubject = new BehaviorSubject<AuthState>('initializing');
     readonly authState$ = this.stateSubject.asObservable();
     readonly authState = toSignal(this.authState$, { requireSync: true });
-    private accessToken: string | null = null;
     private http = inject(HttpClient);
     private logoutReason: string | null = null;
     private loading = false;
+    // 
+    private loadingSub: Subscription | null = null;
 
     readLogoutReason() {
         return this.logoutReason;
@@ -66,29 +67,31 @@ export class AuthService {
     }
 
     getAccessToken(): string | null {
-        if (this.accessToken === null) {
-            this.accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
+        try {
+            return localStorage.getItem(ACCESS_TOKEN_KEY);
+        } catch (_) {
+            return null;
         }
-        return this.accessToken;
     }
 
     setAccessToken(token: string | null): void {
-        this.accessToken = token;
-        if (token) {
-            localStorage.setItem(ACCESS_TOKEN_KEY, token);
-        } else {
-            localStorage.removeItem(ACCESS_TOKEN_KEY);
-        }
+        try {
+            localStorage.setItem(ACCESS_TOKEN_KEY, token ?? '');
+        } catch (_) {}
     }
 
-    getRefreshToken(): string | null { return localStorage.getItem(REFRESH_TOKEN_KEY); };
+    getRefreshToken(): string | null {
+        try {
+            return localStorage.getItem(REFRESH_TOKEN_KEY);
+        } catch (_) {
+            return null;
+        }
+    }  
 
     setRefreshToken(token: string | null): void {
-        if (token) {
-            localStorage.setItem(REFRESH_TOKEN_KEY, token);
-        } else {
-            localStorage.removeItem(REFRESH_TOKEN_KEY);
-        }
+       try {
+            localStorage.setItem(REFRESH_TOKEN_KEY, token ?? '');
+        } catch (_) {}
     }
 
     setAuthState(state: AuthState, logoutReason: string | null = null): void {
@@ -113,6 +116,8 @@ export class AuthService {
     }
 
     login(request: LoginRequest): Observable<TokenResponse> {
+        
+        this.cancelInFlightRequests();
         return this.http.post<TokenResponse>(API_CONFIG.AUTH.LOGIN, request)
         .pipe(
             tap((response: TokenResponse) => {
@@ -132,11 +137,10 @@ export class AuthService {
                 }
             });
         }
-        
+
         this.clearSession();
     }
 
-    // TODO: fail the request if getRefreshToken() returns null.
     refresh(): Observable<string> {
         if (this.refreshState) {
             return this.refreshState;
@@ -146,16 +150,21 @@ export class AuthService {
             return throwError(() => new Error('No refresh token available'));
         }
 
+        const usedRefreshToken = this.getRefreshToken();
         this.refreshState = this.http
         .post<TokenResponse>(API_CONFIG.AUTH.REFRESH, {
             refreshToken: this.getRefreshToken(),
         })
         .pipe(
-            tap((response) =>
-            this.updateTokens(response.accessToken, response.refreshToken)
+            tap((response) => {
+                if (usedRefreshToken !== this.getRefreshToken()) {
+                    throw new Error('Refresh token changed during refresh process');
+                }
+                this.updateTokens(response.accessToken, response.refreshToken)
+            }
         ),
-            map((response) => response.accessToken),
-            finalize(() => {
+        map((response) => response.accessToken),
+        finalize(() => {
             this.refreshState = null;
         }),
         shareReplay(1)
@@ -176,7 +185,7 @@ export class AuthService {
         }
         
         this.loading = true;
-        return this.getUser()
+        this.loadingSub = this.getUser()
         .pipe(finalize(() => { this.loading = false; }))
         .subscribe({
             next: (user) => this.setCurrentUser(user),
@@ -188,10 +197,12 @@ export class AuthService {
                 this.setAuthState('unverified');
             },
         });
+        return this.loadingSub;
     }
 
     clearSession(logoutReason: string | null = null) {
         console.log('Clearing session, reason:', logoutReason);
+        this.cancelInFlightRequests();
         this.setAuthState('unauthenticated', logoutReason);
         this.setAccessToken(null);
         this.setRefreshToken(null);
@@ -199,8 +210,7 @@ export class AuthService {
     }
 
     init(): void {
-        this.accessToken = localStorage.getItem(ACCESS_TOKEN_KEY);
-        this.setAuthState(this.accessToken ? 'initializing' : 'unauthenticated');
+        this.setAuthState(this.getAccessToken() ? 'initializing' : 'unauthenticated');
         if (this.stateSubject.value !== 'initializing') {
             return;
         }
@@ -225,6 +235,11 @@ export class AuthService {
         }
 
         this.startupLoad();
+    }
+
+    private cancelInFlightRequests(): void {
+        this.loadingSub?.unsubscribe();
+        this.loadingSub = null;
     }
    
 }
