@@ -42,6 +42,9 @@ class AuthFlowIntegrationTest {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
             .apply(SecurityMockMvcConfigurers.springSecurity())
             .build();
+        // Test schemas use Hibernate create-drop with Flyway disabled, so seed
+        // the canonical production role explicitly for this registration flow.
+        roleRepository.saveAndFlush(new Role("USER"));
     }
 
     @Test
@@ -61,7 +64,7 @@ class AuthFlowIntegrationTest {
 
         Assertions.assertThat(roleRepository.findAll())
             .extracting(Role::getName)
-            .containsExactlyInAnyOrder("USER", "ADMIN");
+            .containsExactly("USER");
 
         Map<String, String> login = Map.of(
             "email", "alice@example.com",
