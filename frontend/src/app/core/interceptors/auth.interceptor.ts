@@ -4,10 +4,9 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { AuthService } from '../auth/auth.service';
 import { inject } from '@angular/core';
 import { API_CONFIG } from '@/core/api/api.config';
-import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { NotificationService } from '../services/notification.service';
 import { catchError, throwError, switchMap } from 'rxjs';
+import { TokenStorage } from '../services/token-storage.service';
 
 /*
     error class
@@ -63,7 +62,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  const accessToken = inject(AuthService).getAccessToken();
+  const accessToken = inject(TokenStorage).getAccessToken();
   if (accessToken) {
     const authReq = req.clone({
         setHeaders: {
@@ -78,9 +77,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
 export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
+  const tokenStorage = inject(TokenStorage);
 
   // save old access token to compare with ....
-  const oldAccessToken = auth.getAccessToken();
+  const oldAccessToken = tokenStorage.getAccessToken();
 
   return next(req).pipe(
     catchError((error: unknown) => {
@@ -102,7 +102,8 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
 
       // [2a] TOKEN CHANGED (another request refreshed the token while this
       // request was in flight). The caller gets the 401, because it was made
-      if (auth.getAccessToken() !== oldAccessToken) {
+      // with the old token.
+      if (tokenStorage.getAccessToken() !== oldAccessToken) {
         return next(req);
       }
 
@@ -138,7 +139,7 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
       // [6] NO SESSION TO RECOVER (anonymous user reached a protected
       //     endpoint). Nothing to refresh, and no state change because
       //     no session ended. The caller gets the 401.
-      if (!auth.getRefreshToken()) {
+      if (!tokenStorage.getRefreshToken()) {
         return throwError(() => error);
       }
     
