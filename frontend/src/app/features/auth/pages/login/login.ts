@@ -83,12 +83,9 @@ export class Login {
     }
 
     const request = this.form.getRawValue() as LoginRequest;
-
     this.authService.login(request).subscribe({
       next: (response) => {
         console.log('Login successful:', response);
-        this.authService.setAccessToken(response.accessToken);
-        this.authService.setRefreshToken(response.refreshToken);        
         this.authService.getUser().subscribe({
           next: (user) => {
             console.log('Current user loaded:', user);
