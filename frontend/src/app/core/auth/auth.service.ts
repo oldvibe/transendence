@@ -1,6 +1,6 @@
 /* something about authentication is happening here */
 
-import { Injectable, inject, computed } from '@angular/core';
+import { Injectable, inject, computed, DestroyRef } from '@angular/core';
 import { catchError, Observable, tap, throwError, map, BehaviorSubject, timer } from 'rxjs';
 import { finalize, shareReplay, filter, take } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
@@ -9,6 +9,7 @@ import { HttpClient } from '@angular/common/http';
 import { LoginRequest, RegisterRequest, RegisterResponse, TokenResponse, User } from './auth.models';
 import { API_CONFIG } from '../api/api.config';
 import { signal } from '@angular/core';
+import { TokenStorage } from '../services/token-storage.service';
 
 // import { NotificationService } from '@/core/services/notification.service';
 
@@ -25,8 +26,6 @@ import { signal } from '@angular/core';
 
 export type AuthState = 'initializing' | 'authenticated' | 'unauthenticated' | 'unverified';
 
-const ACCESS_TOKEN_KEY = 'accessToken';
-const REFRESH_TOKEN_KEY = 'refreshToken';
 
 @Injectable({
     providedIn: 'root'
@@ -38,6 +37,7 @@ export class AuthService {
     readonly isAuthenticated = computed(() => this.currentUser() !== null);
     readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
     private refreshState: Observable<string> | null = null;
+    private tokenStorage = inject(TokenStorage);
 
     /*
     The refreshState observable is used to track the state of the token refresh process.
@@ -54,44 +54,15 @@ export class AuthService {
     private http = inject(HttpClient);
     private logoutReason: string | null = null;
     private loading = false;
-    // 
     private loadingSub: Subscription | null = null;
+    private destroyRef = inject(DestroyRef);
 
     readLogoutReason() {
         return this.logoutReason;
     }
 
     private updateTokens(accessToken: string, refreshToken: string): void {
-        this.setAccessToken(accessToken);
-        this.setRefreshToken(refreshToken);
-    }
-
-    getAccessToken(): string | null {
-        try {
-            return localStorage.getItem(ACCESS_TOKEN_KEY);
-        } catch (_) {
-            return null;
-        }
-    }
-
-    setAccessToken(token: string | null): void {
-        try {
-            localStorage.setItem(ACCESS_TOKEN_KEY, token ?? '');
-        } catch (_) {}
-    }
-
-    getRefreshToken(): string | null {
-        try {
-            return localStorage.getItem(REFRESH_TOKEN_KEY);
-        } catch (_) {
-            return null;
-        }
-    }  
-
-    setRefreshToken(token: string | null): void {
-       try {
-            localStorage.setItem(REFRESH_TOKEN_KEY, token ?? '');
-        } catch (_) {}
+        this.tokenStorage.set(accessToken, refreshToken);
     }
 
     setAuthState(state: AuthState, logoutReason: string | null = null): void {
@@ -128,16 +99,11 @@ export class AuthService {
 
     // logout to the user always succeeds
     logout(): void {
-        const refreshToken = this.getRefreshToken();
+        const refreshToken = this.tokenStorage.getRefreshToken();
         if (refreshToken) {
-            this.http.post(API_CONFIG.AUTH.LOGOUT, { refreshToken }).subscribe({
-               
-                error: (error) => {
-                    console.error('Logout failed', error);
-                }
-            });
+            this.http.post(API_CONFIG.AUTH.LOGOUT, { refreshToken }).subscribe({      
+                error: (error) => console.error('Logout failed', error) });
         }
-
         this.clearSession();
     }
 
@@ -146,18 +112,18 @@ export class AuthService {
             return this.refreshState;
         }
 
-        if (!this.getRefreshToken()) {
+        if (!this.tokenStorage.getRefreshToken()) {
             return throwError(() => new Error('No refresh token available'));
         }
 
-        const usedRefreshToken = this.getRefreshToken();
+        const usedRefreshToken = this.tokenStorage.getRefreshToken();
         this.refreshState = this.http
         .post<TokenResponse>(API_CONFIG.AUTH.REFRESH, {
-            refreshToken: this.getRefreshToken(),
+            refreshToken: this.tokenStorage.getRefreshToken(),
         })
         .pipe(
             tap((response) => {
-                if (usedRefreshToken !== this.getRefreshToken()) {
+                if (usedRefreshToken !== this.tokenStorage.getRefreshToken()) {
                     throw new Error('Refresh token changed during refresh process');
                 }
                 this.updateTokens(response.accessToken, response.refreshToken)
@@ -204,13 +170,15 @@ export class AuthService {
         console.log('Clearing session, reason:', logoutReason);
         this.cancelInFlightRequests();
         this.setAuthState('unauthenticated', logoutReason);
-        this.setAccessToken(null);
-        this.setRefreshToken(null);
+        this.tokenStorage.set('', '');
         this.setCurrentUser(null);
     }
 
     init(): void {
-        this.setAuthState(this.getAccessToken() ? 'initializing' : 'unauthenticated');
+        this.watch();
+
+        this.setAuthState(this.tokenStorage.getAccessToken()
+            ? 'initializing' : 'unauthenticated');
         if (this.stateSubject.value !== 'initializing') {
             return;
         }
@@ -240,6 +208,24 @@ export class AuthService {
     private cancelInFlightRequests(): void {
         this.loadingSub?.unsubscribe();
         this.loadingSub = null;
+    }
+
+    private watch(): void {
+        this.tokenStorage.changes$.subscribe((change) => {
+            const state = this.stateSubject.value;
+            if (state === 'initializing') {
+                return;
+            }
+
+            if (change === 'cleared' && state !== 'unauthenticated') {
+                this.clearSession();
+                return;
+            }
+
+            if (state === 'unauthenticated' || state === 'unverified') {
+                this.startupLoad();
+            }
+        });
     }
    
 }
