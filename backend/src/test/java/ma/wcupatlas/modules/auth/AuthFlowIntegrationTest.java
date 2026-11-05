@@ -10,6 +10,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import ma.wcupatlas.modules.PostgresProperties;
+import ma.wcupatlas.modules.user.entity.Role;
+import ma.wcupatlas.modules.user.repository.RoleRepository;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +30,9 @@ class AuthFlowIntegrationTest {
 
     @Autowired
     private WebApplicationContext webApplicationContext;
+
+    @Autowired
+    private RoleRepository roleRepository;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private MockMvc mockMvc;
@@ -52,6 +58,10 @@ class AuthFlowIntegrationTest {
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.email").value("alice@example.com"))
             .andExpect(jsonPath("$.displayName").value("Alice"));
+
+        Assertions.assertThat(roleRepository.findAll())
+            .extracting(Role::getName)
+            .containsExactlyInAnyOrder("USER", "ADMIN");
 
         Map<String, String> login = Map.of(
             "email", "alice@example.com",
