@@ -1,0 +1,452 @@
+❯ Building...
+✔ Building...
+Initial chunk files                          | Names                                     |  Raw size
+styles.css                                   | styles                                    |  54.13 kB | 
+spec-app-core-auth-auth.service.js           | spec-app-core-auth-auth.service           |  22.04 kB | 
+chunk-CGZBV6BD.js                            | -                                         |   4.07 kB | 
+init-testbed.js                              | init-testbed                              |   1.21 kB | 
+vitest-mock-patch.js                         | vitest-mock-patch                         | 974 bytes | 
+spec-app-errors-pages-not-found-not-found.js | spec-app-errors-pages-not-found-not-found |  70 bytes | 
+spec-app-features-home-pages-home-home.js    | spec-app-features-home-pages-home-home    |  67 bytes | 
+spec-app-app.js                              | spec-app-app                              |  41 bytes | 
+
+                                             | Initial total                             |  82.61 kB
+
+Application bundle generation complete. [0.727 seconds] - 2026-11-05T05:00:09.021Z
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/app[39m
+
+ [31m❯[39m [30m[43m frontend [49m[39m src/app/errors/pages/not-found/not-found.spec.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[43m frontend [49m[39m src/app/features/home/pages/home/home.spec.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[43m frontend [49m[39m src/app/app.spec.ts [2m([22m[2m0 test[22m[2m)[22m
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2m500 on load: unverified right away, never unauthenticated
+[22m[39m/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m500[39m,
+  statusText: [32m'Server Error'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 500 Server Error'[39m,
+  error: [1mnull[22m
+}
+is an api request
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2mthree concurrent 401s trigger exactly one refresh
+[22m[39m/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Session is alive, trying to recover from 401 by refreshing the token
+/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Session is alive, trying to recover from 401 by refreshing the token
+/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Session is alive, trying to recover from 401 by refreshing the token
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2mthree concurrent 401s trigger exactly one refresh
+[22m[39mretries: [ [32m'/api/v1/users/me'[39m, [32m'/api/v1/users/me'[39m, [32m'/api/v1/users/me'[39m ]
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2m401 on load, refresh ok: load replayed with the new token, authenticated
+[22m[39m/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Session is alive, trying to recover from 401 by refreshing the token
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2m401 on load, refresh rejected: unauthenticated, session ended, tokens cleared
+[22m[39m/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Session is alive, trying to recover from 401 by refreshing the token
+/api/v1/auth/refresh POST intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/auth/refresh'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/auth/refresh: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+Clearing session, reason: session-expired
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2mrefresh rejected: all callers fail together, one refresh, no loop
+[22m[39m/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Session is alive, trying to recover from 401 by refreshing the token
+/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Session is alive, trying to recover from 401 by refreshing the token
+/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Session is alive, trying to recover from 401 by refreshing the token
+/api/v1/auth/refresh POST intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/auth/refresh'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/auth/refresh: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+Clearing session, reason: session-expired
+Refresh failed, returning original 401 error to caller
+Refresh failed, returning original 401 error to caller
+Refresh failed, returning original 401 error to caller
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2mreplayed request that fails again goes to the caller, no second refresh
+[22m[39mTest: replayed request that fails again goes to the caller, no second refresh
+/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Session is alive, trying to recover from 401 by refreshing the token
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2mlate 401 with a stale token: replayed with the current token, no new refresh
+[22m[39m/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Session is alive, trying to recover from 401 by refreshing the token
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2mlate 401 with a stale token: replayed with the current token, no new refresh
+[22m[39m/api/v1/users/me GET intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/users/me'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/users/me: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2ma failed refresh clears the in-flight field: the next refresh sends a new request
+[22m[39m/api/v1/auth/refresh POST intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m500[39m,
+  statusText: [32m'Server Error'[39m,
+  url: [32m'/api/v1/auth/refresh'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/auth/refresh: 500 Server Error'[39m,
+  error: [1mnull[22m
+}
+is an api request
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2mlogin failure: stays unauthenticated with no readLogoutReason
+[22m[39m/api/v1/auth/login POST intercepted error HttpErrorResponse {
+  headers: HttpHeaders {
+    headers: Map(0) {},
+    normalizedNames: Map(0) {},
+    lazyInit: [90mundefined[39m,
+    lazyUpdate: [1mnull[22m
+  },
+  status: [33m401[39m,
+  statusText: [32m'Unauthorized'[39m,
+  url: [32m'/api/v1/auth/login'[39m,
+  ok: [33mfalse[39m,
+  type: [90mundefined[39m,
+  redirected: [90mundefined[39m,
+  responseType: [90mundefined[39m,
+  name: [32m'HttpErrorResponse'[39m,
+  message: [32m'Http failure response for /api/v1/auth/login: 401 Unauthorized'[39m,
+  error: [1mnull[22m
+}
+is an api request
+is a 401 error
+token has not changed, trying to recover from 401
+is not a refresh request, session is still alive
+is not a logout request, session is still alive
+Not a public endpoint, protected endpoint, trying to recover from 401
+Clearing session, reason: [1mnull[22m
+
+[90mstdout[2m | src/app/core/auth/auth.service.spec.ts[2m > [22m[2mAuthService[2m > [22m[2mlogout: clears tokens, user and state together, with no readLogoutReason
+[22m[39mClearing session, reason: [1mnull[22m
+
+ [31m❯[39m [30m[43m frontend [49m[39m src/app/core/auth/auth.service.spec.ts [2m([22m[2m16 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 49[2mms[22m[39m
+     [32m✓[39m no token: unauthenticated and sends nothing[32m 9[2mms[22m[39m
+     [32m✓[39m token + 200: authenticated with the user loaded[32m 3[2mms[22m[39m
+     [32m✓[39m 500 on load: unverified right away, never unauthenticated[32m 2[2mms[22m[39m
+     [32m✓[39m slow load: unverified at the timeout, then authenticated when it succeeds[32m 3[2mms[22m[39m
+     [32m✓[39m three concurrent 401s trigger exactly one refresh[32m 6[2mms[22m[39m
+     [32m✓[39m 401 on load, refresh ok: load replayed with the new token, authenticated[32m 3[2mms[22m[39m
+[31m     [31m×[31m 401 on load, refresh rejected: unauthenticated, session ended, tokens cleared[39m[32m 6[2mms[22m[39m
+     [32m✓[39m refresh rejected: all callers fail together, one refresh, no loop[32m 3[2mms[22m[39m
+     [32m✓[39m replayed request that fails again goes to the caller, no second refresh[32m 3[2mms[22m[39m
+     [32m✓[39m late 401 with a stale token: replayed with the current token, no new refresh[32m 3[2mms[22m[39m
+     [32m✓[39m a failed refresh clears the in-flight field: the next refresh sends a new request[32m 1[2mms[22m[39m
+     [32m✓[39m load settles before the timeout: the timer is cancelled[32m 1[2mms[22m[39m
+     [32m✓[39m retry while a load is already in flight does nothing[32m 1[2mms[22m[39m
+     [32m✓[39m login success: the user is set before the state flips to authenticated[32m 1[2mms[22m[39m
+     [32m✓[39m login failure: stays unauthenticated with no readLogoutReason[32m 1[2mms[22m[39m
+[31m     [31m×[31m logout: clears tokens, user and state together, with no readLogoutReason[39m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m14 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 05:00:09
+[2m   Duration [22m 537ms[2m (transform 70ms, setup 525ms, import 57ms, tests 49ms, environment 993ms)[22m
+
