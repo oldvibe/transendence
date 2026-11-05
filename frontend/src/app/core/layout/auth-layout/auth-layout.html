@@ -17,7 +17,9 @@
 			</a>
 
 			<div class="w-full">
-				<router-outlet></router-outlet>
+				<app-auth-gate>
+					<router-outlet></router-outlet>
+				</app-auth-gate>
 			</div>
 		</div>
 	</section>
