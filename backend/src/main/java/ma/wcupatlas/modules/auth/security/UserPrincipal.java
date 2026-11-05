@@ -13,9 +13,15 @@ public record UserPrincipal(UUID userId, String email, String password, Collecti
 
     public static UserPrincipal from(User user) {
         Collection<? extends GrantedAuthority> authorities = user.getRoles().stream()
-            .map(role -> new SimpleGrantedAuthority(role.getName()))
+            // Roles are stored as USER/ADMIN in PostgreSQL. `hasRole("ADMIN")`
+            // deliberately checks for the Spring authority ROLE_ADMIN.
+            .map(role -> new SimpleGrantedAuthority(toAuthority(role.getName())))
             .toList();
         return new UserPrincipal(user.getId(), user.getEmail(), user.getPasswordHash(), authorities);
+    }
+
+    private static String toAuthority(String roleName) {
+        return roleName.startsWith("ROLE_") ? roleName : "ROLE_" + roleName;
     }
 
     @Override

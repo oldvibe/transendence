@@ -59,8 +59,13 @@ public class AuthService {
             throw new ConflictException("Email already registered: " + normalizedEmail);
         }
 
-        Role userRole = roleRepository.findByName("ROLE_USER")
-            .orElseGet(() -> roleRepository.save(new Role("ROLE_USER")));
+        // Database role names are the stable, unprefixed values seeded by V3
+        // (`USER`, `ADMIN`). Spring's `ROLE_` prefix belongs solely at the
+        // Security GrantedAuthority boundary; persisting it here would create
+        // a duplicate role every time a fresh database receives its first
+        // registration.
+        Role userRole = roleRepository.findByName("USER")
+            .orElseGet(() -> roleRepository.save(new Role("USER")));
 
         User user = new User();
         user.setEmail(normalizedEmail.toLowerCase(Locale.ROOT));
