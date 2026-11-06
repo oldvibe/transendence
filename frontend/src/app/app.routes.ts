@@ -9,31 +9,35 @@ import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { SessionCheck } from './features/auth/pages/session-check/session-check';
+
+import { ROUTE_PATTERNS } from './app-routes';
+
 export const routes: Routes = [
   {
-    path: '',
+    path: ROUTE_PATTERNS.home,
     component: Home,
     title: 'AtlasMatch',
   },
   {
-    path: 'cities',
+    path: ROUTE_PATTERNS.cities,
     component: Cities,
     title: 'AtlasMatch | Cities',
     // canActivate: [authGuard],
   },
   {
-    path: 'trip',
+    path: ROUTE_PATTERNS.trips,
     component: Trips,
     title: 'AtlasMatch | Trips',
     // canActivate: [authGuard],
   },
   {
-    path: 'community',
+    path: ROUTE_PATTERNS.community,
     component: Community,
     title: 'AtlasMatch | Community',
   },
   {
-    path: 'login',
+    path: ROUTE_PATTERNS.login,
     component: AuthLayout,
     children: [
       {
@@ -44,7 +48,7 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'register',
+    path: ROUTE_PATTERNS.register,
     component: AuthLayout,
     children: [
       {
@@ -53,6 +57,11 @@ export const routes: Routes = [
         title: 'AtlasMatch | Register',
       },
     ],
+  },
+  {
+    path: ROUTE_PATTERNS.sessionCheck,
+    component: SessionCheck,
+    title: 'AtlasMatch | Session Check',
   },
   {
     path: '**',

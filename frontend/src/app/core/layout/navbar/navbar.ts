@@ -7,6 +7,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { NavigationService } from '@/core/services/navigation.service';
+import { APP_ROUTES } from '@/app-routes';
 
 @Component({
     selector: 'app-navbar',
@@ -20,6 +22,8 @@ export class NavbarComponent {
     private readonly document = inject(DOCUMENT);
     private readonly auth = inject(AuthService);
     readonly authState = this.auth.authState;
+    private readonly navigation = inject(NavigationService);
+    readonly homeUrl = this.navigation.to(APP_ROUTES.home);
 
     readonly to = computed(() => {
         return this.authState() === 'authenticated'
@@ -34,10 +38,10 @@ export class NavbarComponent {
     }
     
     links = [
-        { key: 'nav.links.matches', url: '/matches', icon: 'sports_soccer' },
-        { key: 'nav.links.cities', url: '/cities', icon: 'location_on' },
-        { key: 'nav.links.trip', url: '/trip', icon: 'train' },
-        { key: 'nav.links.community', url: '/community', icon: 'group' },
+        { key: 'nav.links.matches', url: this.navigation.to(APP_ROUTES.matches), icon: 'sports_soccer' },
+        { key: 'nav.links.cities', url: this.navigation.to(APP_ROUTES.cities), icon: 'location_on' },
+        { key: 'nav.links.trip', url: this.navigation.to(APP_ROUTES.trips), icon: 'train' },
+        { key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
     ];
 
     toggleMenu() {

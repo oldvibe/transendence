@@ -1,4 +1,4 @@
-<a class="group block rounded-lg border border-[var(--border)] bg-[var(--atlas-card)] p-5 text-[var(--atlas-text)] no-underline shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-1 hover:border-[var(--atlas-border)] hover:shadow-xl hover:shadow-black/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]" routerLink="/matches" [attr.aria-label]="homeTeam() + ' versus ' + awayTeam() + ' in ' + city()">
+<a class="group block rounded-lg border border-[var(--border)] bg-[var(--atlas-card)] p-5 text-[var(--atlas-text)] no-underline shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-1 hover:border-[var(--atlas-border)] hover:shadow-xl hover:shadow-black/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]" [routerLink]="matchesUrl" [attr.aria-label]="homeTeam() + ' versus ' + awayTeam() + ' in ' + city()">
 	<div class="flex items-center justify-between text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-muted)]">
 		<span>{{ matchDay() }}</span>
 		<span class="text-[var(--atlas-accent)]">{{ matchTime() }}</span>

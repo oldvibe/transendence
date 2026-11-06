@@ -5,8 +5,9 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Router } from '@angular/router';
 import { NotificationService } from '@/core/services/notification.service';
+import { NavigationService } from '@/core/services/navigation.service';
+import { APP_ROUTES } from '@/app-routes';
 
 type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
@@ -21,9 +22,11 @@ export class Login {
   state: LoginState = 'idle';
   
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
+  private readonly navigation = inject(NavigationService);
   private readonly route = inject(ActivatedRoute);
   private readonly notificationService = inject(NotificationService);
+
+  readonly registerUrl = this.navigation.to(APP_ROUTES.register);
   
   form = new FormGroup({
     email: new FormControl('', {
@@ -90,7 +93,7 @@ export class Login {
           next: (user) => {
             console.log('Current user loaded:', user);
             this.authService.setCurrentUser(user);
-            this.router.navigate(['/dashboard']);
+            this.navigation.goHome();
             this.notificationService.success('Welcome back, ' + user.displayName + '!');
             this.state = 'success';
           },

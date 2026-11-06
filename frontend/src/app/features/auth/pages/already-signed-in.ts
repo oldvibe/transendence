@@ -1,7 +1,8 @@
 import { Component, inject, computed } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '@/core/auth/auth.service';
-import { safeReturnUrl, RETURN_URL_PARAM } from '@/core/utils/url.utils';
+import { RETURN_URL_PARAM } from '@/core/utils/url.utils';
+import { NavigationService } from '@/core/services/navigation.service';
 
 @Component({
   selector: 'app-already-signed-in',
@@ -14,13 +15,13 @@ import { safeReturnUrl, RETURN_URL_PARAM } from '@/core/utils/url.utils';
 })
 export class AlreadySignedIn {
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
+  private readonly navigation = inject(NavigationService);
   private readonly route = inject(ActivatedRoute);
 
   protected readonly name = computed(() => this.auth.currentUser()?.displayName);
 
   protected continue(): void {
     const raw = this.route.snapshot.queryParamMap.get(RETURN_URL_PARAM);
-    this.router.navigateByUrl(safeReturnUrl(raw));
+    this.navigation.continueTo(raw ?? '/');
   }
 }
