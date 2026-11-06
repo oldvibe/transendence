@@ -1,22 +1,11 @@
 
-import { Router, UrlTree } from '@angular/router';
-
 export const RETURN_URL_PARAM = 'returnUrl';
 
-export function safeReturnUrl(returnUrl: string | null, router: Router): UrlTree {
+export function safeReturnUrl(returnUrl: string | null): string {
 
   if (!returnUrl || !returnUrl.startsWith('/') || returnUrl.startsWith('//')) {
-    return router.createUrlTree(['/']);
+    return '/'
   }
 
-  try {
-    const parsedUrl = new URL(returnUrl, window.location.origin);
-    if (parsedUrl.origin !== window.location.origin) {
-      return router.createUrlTree(['/']);
-    }
-
-    return router.parseUrl(returnUrl);
-  } catch {
-    return router.createUrlTree(['/']);
-  }
+  return returnUrl;
 }

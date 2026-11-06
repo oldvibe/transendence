@@ -106,6 +106,6 @@
 
     <p class="text-center text-sm text-[var(--atlas-muted)]">
         {{ t('auth.register.hasAccount') }}
-        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" routerLink="/login">{{ t('auth.register.signIn') }}</a>
+        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" [routerLink]="loginUrl">{{ t('auth.register.signIn') }}</a>
     </p>
 </div>

@@ -10,10 +10,11 @@ import { ToastContainerComponent } from './shared/components/toast/toast';
 import { AuthService } from './core/auth/auth.service';
 import { SplashComponent } from './core/layout/auth-layout/splash/splash';
 import { AuthBannerComponent } from './core/layout/auth-layout/banner/banner';
+import { NavigationBarComponent } from './core/layout/navigation-bar/navigation-bar';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavbarComponent, FooterComponent, Dir, ToastContainerComponent, SplashComponent, AuthBannerComponent],
+  imports: [RouterOutlet, NavbarComponent, FooterComponent, Dir, ToastContainerComponent, SplashComponent, AuthBannerComponent, NavigationBarComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

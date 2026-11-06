@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { AuthService } from '@/core/auth/auth.service';
+import { AuthRetryService } from '@/core/auth/auth-retry.service';
 
 
 @Component({
@@ -9,9 +10,6 @@ import { AuthService } from '@/core/auth/auth.service';
 })
 export class AuthBannerComponent {
   private readonly auth = inject(AuthService);
+  readonly authRetry = inject(AuthRetryService);
   readonly authState = this.auth.authState;
-
-  retry(): void {
-    this.auth.init();
-  }
 }

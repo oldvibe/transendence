@@ -40,7 +40,7 @@ export class TokenStorage {
 
   private read(key: string): string | null {
     try {
-      return localStorage.getItem(key);
+      return localStorage.getItem(key) || null;
     } catch {
       return null;   // storage unavailable: behave as "no token"
     }

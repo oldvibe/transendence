@@ -1,6 +1,8 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NavigationService } from '@/core/services/navigation.service';
+import { APP_ROUTES } from '@/app-routes';
 
 @Component({
   selector: 'app-match-card',
@@ -10,6 +12,8 @@ import { RouterLink } from '@angular/router';
 })
 
 export class MatchCard {
+  readonly matchesUrl = inject(NavigationService).to(APP_ROUTES.matches);
+
   homeTeam = input.required<string>();
   awayTeam = input.required<string>();
   homeImage = input.required<string>();
