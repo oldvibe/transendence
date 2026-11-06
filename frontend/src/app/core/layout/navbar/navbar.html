@@ -23,7 +23,7 @@
           class="group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
           [routerLink]="link.url"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: link.url === '/' }"
+          [routerLinkActiveOptions]="{ exact: false }"
         >
           <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
           <span>{{ t(link.key) }}</span>
@@ -106,7 +106,7 @@
             class="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
             [routerLink]="link.url"
             routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: link.url === '/' }"
+            [routerLinkActiveOptions]="{ exact: false }"
             (click)="closeMenu()"
           >
             <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
