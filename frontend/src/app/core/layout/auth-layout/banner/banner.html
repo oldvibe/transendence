@@ -7,9 +7,11 @@
 		<button
 			type="button"
 			class="rounded-md border border-current px-4 py-1.5 font-semibold transition-opacity hover:opacity-80"
-			(click)="retry()"
+			[disabled]="authRetry.retrying()"
+			[attr.aria-busy]="authRetry.retrying()"
+			(click)="authRetry.retry()"
 		>
-			Retry
+			{{ authRetry.retrying() ? 'Retrying...' : 'Retry' }}
 		</button>
 	</aside>
 }
