@@ -19,6 +19,7 @@
 - Header on protected routes: `Authorization: Bearer <accessToken>`.
 - Access token TTL ~15 min; refresh token ~7 days (`POST /api/v1/auth/refresh`).
 - Token payload (unverified claims for reference): `sub` (userId), `role`, `iat`, `exp`.
+- Refresh tokens are single-use: refresh revokes the submitted token and returns a replacement; replay returns 401. Logout revokes its submitted refresh token. Clients should coalesce concurrent refresh attempts.
 
 ### Public (no token)
 
