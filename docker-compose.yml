@@ -99,6 +99,67 @@ services:
     stdin_open: true
     restart: unless-stopped
 
+  # --------------------------------------------------------- PostgreSQL exporter
+  # Exposes PostgreSQL's own statistics (connections, activity, database size,
+  # ...) in Prometheus format. It is an internal-only service: no host port is
+  # published, so it can be reached by Prometheus as `postgres-exporter:9187`
+  # and never from outside the Compose network. That keeps the database
+  # credentials it needs off the host.
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.20.1
+    container_name: atlas-postgres-exporter
+    environment:
+      # Built from the SAME POSTGRES_* variables as the `db` and `api` services
+      # above, so the exporter can never drift from the database credentials.
+      # `db` is the Compose service name — never `localhost` between containers.
+      # The value is only ever read from the environment; it is never printed.
+      DATA_SOURCE_NAME: "postgresql://${POSTGRES_USER:-atlas}:${POSTGRES_PASSWORD:-atlas}@db:5432/${POSTGRES_DB:-atlas}?sslmode=disable"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # The exporter's own /metrics endpoint proves it is up AND authenticated:
+      # it only answers after a successful database connection. wget ships in
+      # the image (there is no curl); --spider issues a HEAD-like request.
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9187/metrics"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- Prometheus
+  # Scrapes the Atlas API's Micrometer endpoint and the PostgreSQL exporter, and
+  # stores the time series.
+  # What gets scraped — the interval and the target(s) — lives in
+  # monitoring/prometheus/prometheus.yml, which is mounted read-only below, so
+  # the scrape configuration is versioned with the code, not baked into an image.
+  # Prometheus starts after the API is healthy, so `atlas-api` is UP immediately.
+  prometheus:
+    image: prom/prometheus:v3.15.0
+    container_name: atlas-prometheus
+    volumes:
+      # Read-only: Prometheus must never write back into the repository.
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      # UI + query API on the host; inside the Compose network Grafana will later
+      # reach it as `prometheus:9090`.
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres-exporter:
+        condition: service_healthy
+    healthcheck:
+      # Prometheus ships a self-check endpoint; busybox wget (present in the image)
+      # proves the HTTP server answers without pulling in curl.
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090/-/healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
 volumes:
   # Persists the database across `make down` / `make up`.
   # `make db-reset` removes it and recreates the schema from V1.

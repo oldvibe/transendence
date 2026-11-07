@@ -107,7 +107,7 @@ a structured suggested itinerary from platform data.
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 21, Spring Boot 3.4.x, Spring Web, Spring Data JPA, Spring Security (JWT), Spring WebSocket (STOMP), Validation, Lombok |
+| Backend | Java 17, Spring Boot 4.1.1, Spring Web MVC, Spring Data JPA, Spring Security (JWT), Spring WebSocket (STOMP), Validation, Lombok |
 | Database | PostgreSQL 17, Flyway migrations |
 | Frontend | Angular (standalone components, signals), TypeScript, SCSS, `@stomp/stompjs` |
 | DevOps | Docker + docker-compose, GitHub Actions CI |
@@ -194,7 +194,7 @@ Rules:
 
 ## 7. Getting started
 
-**Prerequisites:** Java 21, Node 22+, Docker Desktop, Git.
+**Prerequisites:** Java 17, Node 22+, Docker Desktop, Git.
 
 ```bash
 # 1. Clone

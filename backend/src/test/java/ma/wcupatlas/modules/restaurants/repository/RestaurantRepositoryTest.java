@@ -67,6 +67,20 @@ class RestaurantRepositoryTest extends CatalogDataJpaTest {
 	}
 
 	@Test
+	void cuisineContainsTreatsSqlLikeWildcardsAndEscapeCharacterAsLiteralText() {
+		persist(restaurantRepository, TestData.restaurant(casablanca, "Percent Kitchen", "100% fresh",
+				PriceRange.MID, "4.20", "1.00"));
+		persist(restaurantRepository, TestData.restaurant(casablanca, "Underscore Kitchen", "farm_to_table",
+				PriceRange.MID, "4.20", "1.00"));
+		persist(restaurantRepository, TestData.restaurant(casablanca, "Backslash Kitchen", "east\\west",
+				PriceRange.MID, "4.20", "1.00"));
+
+		assertThat(names(RestaurantQuery.of(null, "%", null, null))).containsExactly("Percent Kitchen");
+		assertThat(names(RestaurantQuery.of(null, "_", null, null))).containsExactly("Underscore Kitchen");
+		assertThat(names(RestaurantQuery.of(null, "\\", null, null))).containsExactly("Backslash Kitchen");
+	}
+
+	@Test
 	void priceRangeAlone() {
 		var budget = names(RestaurantQuery.of(null, null, PriceRangeParam.of("BUDGET"), null));
 		assertThat(budget).containsExactly("Pasta Corner", "Rabat Tagine");

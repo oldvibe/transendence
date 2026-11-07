@@ -98,7 +98,7 @@ src/app/
   `ng serve --proxy-config proxy.conf.json`.
 
 ### Phase: single-server (first demo)
-- `docker compose` gains `api` (multi-stage Dockerfile on Java 21) and `web`
+- `docker compose` gains `api` (multi-stage Dockerfile on Java 17) and `web`
   (Angular build served by nginx; nginx proxies `/api` and `/ws` to `api`).
 - One Postgres instance + named volume; Flyway migrates on api startup.
 - Profile `prod`: all config from env vars (`SPRING_DATASOURCE_*`, `APP_JWT_SECRET`,

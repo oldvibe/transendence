@@ -1,0 +1,22 @@
+# Production profile — activate with SPRING_PROFILES_ACTIVE=prod.
+# No development defaults: every connection value and secret MUST come from the
+# environment (see .env.example), so a missing value fails startup instead of
+# silently falling back to a development default. No dev-only settings here:
+# no SQL logging, no DEBUG level, devtools restart disabled.
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  jpa:
+    show-sql: false
+  devtools:
+    restart:
+      enabled: false
+logging:
+  level:
+    root: WARN
+    ma.wcupatlas: INFO
+app:
+  jwt.secret: ${APP_JWT_SECRET}
+  cors.origin: ${APP_CORS_ORIGIN}

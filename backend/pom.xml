@@ -67,16 +67,22 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
-		<!-- OpenAPI 3 + Swagger UI (T8.1). 3.x is the Spring Boot 4-compatible
-		     line (springdoc.org FAQ); 2.x targets Boot 3.x. -->
+		<!-- Prometheus registry: without it the /actuator/prometheus endpoint is not
+		     registered and nothing is scraped. Version is managed by the Boot parent. -->
 		<dependency>
-			<groupId>org.springdoc</groupId>
-			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-			<version>3.1.1</version>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-websocket</artifactId>
+		</dependency>
+		<!-- Swagger UI + /v3/api-docs. Version 3.x is the line that supports
+		     Spring Boot 4 (Boot's parent does not manage springdoc versions). -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>3.1.1</version>
 		</dependency>
 		<dependency>
 			<groupId>org.flywaydb</groupId>
