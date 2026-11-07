@@ -2,23 +2,28 @@
 import { Injectable } from '@angular/core';
 import { distinctUntilChanged, filter, fromEvent, map } from 'rxjs';
 
-const ACCESS_KEY = 'accessToken';     // use your real key names
-const REFRESH_KEY = 'refreshToken';
+const TOKEN_STORAGE_KEY = 'tokenStorage';
+
+// The shape stored under TOKEN_STORAGE_KEY. Its property names ARE the field names.
+interface StoredTokens {
+  accessToken: string;
+  refreshToken: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TokenStorage {
   getAccessToken(): string | null {
-    return this.read(ACCESS_KEY);
+    return this.readTokens()?.accessToken ?? null;
   }
 
   getRefreshToken(): string | null {
-    return this.read(REFRESH_KEY);
+    return this.readTokens()?.refreshToken ?? null;
   }
 
   set(accessToken: string, refreshToken: string): void {
+    const tokens: StoredTokens = { accessToken, refreshToken };
     try {
-      localStorage.setItem(ACCESS_KEY, accessToken);
-      localStorage.setItem(REFRESH_KEY, refreshToken);
+      localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(tokens));
     } catch {
       // storage blocked or full: the session simply won't persist
     }
@@ -26,23 +31,32 @@ export class TokenStorage {
 
   clear(): void {
     try {
-      localStorage.removeItem(ACCESS_KEY);
-      localStorage.removeItem(REFRESH_KEY);
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
     } catch {}
   }
 
   // fires only for changes made by OTHER tabs
   readonly changes$ = fromEvent<StorageEvent>(window, 'storage').pipe(
-    filter((e) => e.key === null || e.key === ACCESS_KEY || e.key === REFRESH_KEY),
+    filter((e) => e.key === null || e.key === TOKEN_STORAGE_KEY),
     map(() => (this.getRefreshToken() ? 'set' : 'cleared') as 'set' | 'cleared'),
     distinctUntilChanged()
   );
 
-  private read(key: string): string | null {
+  private readTokens(): StoredTokens | null {
     try {
-      return localStorage.getItem(key) || null;
+      const raw = localStorage.getItem(TOKEN_STORAGE_KEY);
+      if (!raw) return null;
+
+      const parsed: Partial<StoredTokens> | null = JSON.parse(raw);
+      if (
+        typeof parsed?.accessToken === 'string' && parsed.accessToken &&
+        typeof parsed?.refreshToken === 'string' && parsed.refreshToken
+      ) {
+        return { accessToken: parsed.accessToken, refreshToken: parsed.refreshToken };
+      }
+      return null; // missing or malformed fields: behave as "no token"
     } catch {
-      return null;   // storage unavailable: behave as "no token"
+      return null; // storage unavailable or invalid JSON: behave as "no token"
     }
   }
 }

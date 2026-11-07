@@ -8,9 +8,9 @@ import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
 import { authGuard } from './core/guards/auth.guard';
-import { guestGuard } from './core/guards/guest.guard';
+// import { guestGuard } from './core/guards/guest.guard';
 import { SessionCheck } from './features/auth/pages/session-check/session-check';
-
+import { Profile } from './features/profile/profile';
 import { ROUTE_PATTERNS } from './app-routes';
 
 export const routes: Routes = [
@@ -35,6 +35,12 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.community,
     component: Community,
     title: 'AtlasMatch | Community',
+  },
+  {
+    path: ROUTE_PATTERNS.profile,
+    component: Profile,
+    title: 'AtlasMatch | Profile',
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.login,

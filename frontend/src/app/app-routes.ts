@@ -1,5 +1,7 @@
 // core/routing/app-routes.ts
 
+import { Routes } from "@angular/router";
+
 // Patterns: the form the route configuration uses (no leading slash)
 export const ROUTE_PATTERNS = {
   home: '',
@@ -11,6 +13,7 @@ export const ROUTE_PATTERNS = {
   community: 'community',
   cityDetail: 'cities/:cityId',
   matches: 'matches',
+  profile: 'profile',
 } as const;
 
 // Absolute URLs: what navigation and redirects use
@@ -22,6 +25,7 @@ export const APP_ROUTES = {
   cities: `/${ROUTE_PATTERNS.cities}`,
   trips: `/${ROUTE_PATTERNS.trips}`,
   community: `/${ROUTE_PATTERNS.community}`,
+  profile: `/${ROUTE_PATTERNS.profile}`,
 
   cityDetail: (cityId: string) =>
     `/${ROUTE_PATTERNS.cityDetail.replace(':cityId', encodeURIComponent(cityId))}`,
