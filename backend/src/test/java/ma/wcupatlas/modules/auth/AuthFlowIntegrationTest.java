@@ -2,13 +2,20 @@ package ma.wcupatlas.modules.auth;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import ma.wcupatlas.modules.PostgresProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,8 +47,9 @@ class AuthFlowIntegrationTest {
 
     @Test
     void registerLoginRefreshAndMeFlowWorks() throws Exception {
+        String email = "alice-" + java.util.UUID.randomUUID() + "@example.com";
         Map<String, String> register = Map.of(
-            "email", "alice@example.com",
+            "email", email,
             "password", "StrongPass123!",
             "displayName", "Alice"
         );
@@ -50,11 +58,11 @@ class AuthFlowIntegrationTest {
                 .contentType(APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(register)))
             .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.email").value("alice@example.com"))
+            .andExpect(jsonPath("$.email").value(email))
             .andExpect(jsonPath("$.displayName").value("Alice"));
 
         Map<String, String> login = Map.of(
-            "email", "alice@example.com",
+            "email", email,
             "password", "StrongPass123!"
         );
 
@@ -71,16 +79,100 @@ class AuthFlowIntegrationTest {
         String accessToken = loginJson.get("accessToken").asText();
         String refreshToken = loginJson.get("refreshToken").asText();
 
-        mockMvc.perform(post("/api/v1/auth/refresh")
+        MvcResult refreshResult = mockMvc.perform(post("/api/v1/auth/refresh")
                 .contentType(APPLICATION_JSON)
                 .content("{\"refreshToken\":\"" + refreshToken + "\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.accessToken").exists())
-            .andExpect(jsonPath("$.refreshToken").exists());
+            .andExpect(jsonPath("$.refreshToken").exists())
+            .andReturn();
+
+        String rotatedRefreshToken = objectMapper.readTree(refreshResult.getResponse().getContentAsString())
+            .get("refreshToken")
+            .asText();
 
         mockMvc.perform(get("/api/v1/users/me")
                 .header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.email").value("alice@example.com"));
+            .andExpect(jsonPath("$.email").value(email));
+
+        mockMvc.perform(patch("/api/v1/users/me")
+                .header("Authorization", "Bearer " + accessToken)
+                .contentType(APPLICATION_JSON)
+                .content("{\"displayName\":\"Alice Updated\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.displayName").value("Alice Updated"));
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                .contentType(APPLICATION_JSON)
+                .content("{\"refreshToken\":\"" + refreshToken + "\"}"))
+            .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/v1/auth/logout")
+                .contentType(APPLICATION_JSON)
+                .content("{\"refreshToken\":\"" + rotatedRefreshToken + "\"}"))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                .contentType(APPLICATION_JSON)
+                .content("{\"refreshToken\":\"" + rotatedRefreshToken + "\"}"))
+            .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/v1/users/me"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void concurrentRefreshRequestsConsumeTokenOnlyOnce() throws Exception {
+        String email = "race-" + java.util.UUID.randomUUID() + "@example.com";
+        Map<String, String> register = Map.of(
+            "email", email,
+            "password", "StrongPass123!",
+            "displayName", "Race Test"
+        );
+        mockMvc.perform(post("/api/v1/auth/register")
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(register)))
+            .andExpect(status().isCreated());
+
+        MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "email", email,
+                    "password", "StrongPass123!"))))
+            .andExpect(status().isOk())
+            .andReturn();
+        String refreshToken = objectMapper.readTree(loginResult.getResponse().getContentAsString())
+            .get("refreshToken")
+            .asText();
+
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            Future<Integer> first = executor.submit(() -> refreshAtSameTime(refreshToken, ready, start));
+            Future<Integer> second = executor.submit(() -> refreshAtSameTime(refreshToken, ready, start));
+            assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+
+            assertThat(first.get(10, TimeUnit.SECONDS)).isIn(200, 401);
+            assertThat(second.get(10, TimeUnit.SECONDS)).isIn(200, 401);
+            assertThat(java.util.List.of(first.get(), second.get())).containsExactlyInAnyOrder(200, 401);
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    private int refreshAtSameTime(String refreshToken, CountDownLatch ready, CountDownLatch start) throws Exception {
+        ready.countDown();
+        if (!start.await(5, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("Timed out waiting to start refresh request");
+        }
+        return mockMvc.perform(post("/api/v1/auth/refresh")
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("refreshToken", refreshToken))))
+            .andReturn()
+            .getResponse()
+            .getStatus();
     }
 }
