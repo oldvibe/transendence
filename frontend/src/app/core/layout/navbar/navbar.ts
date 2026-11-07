@@ -31,7 +31,7 @@ export class NavbarComponent {
     });
 
     isCollapsed = true;
-    isDarkTheme = localStorage.getItem('transendence-theme') !== 'light';
+    isDarkTheme = localStorage.getItem('atlasmatch-theme') !== 'light';
 
     constructor() {
         this.applyTheme();
@@ -49,12 +49,13 @@ export class NavbarComponent {
     }
 
     closeMenu() {
+
         this.isCollapsed = true;
     }
 
     toggleTheme() {
         this.isDarkTheme = !this.isDarkTheme;
-        localStorage.setItem('transendence-theme', this.isDarkTheme ? 'dark' : 'light');
+        localStorage.setItem('atlasmatch-theme', this.isDarkTheme ? 'dark' : 'light');
         this.applyTheme();
     }
 
