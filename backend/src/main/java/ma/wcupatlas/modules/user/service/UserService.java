@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules.user.service;
 
 import java.util.UUID;
+import java.util.Locale;
 import ma.wcupatlas.modules.user.dto.UserDto;
 import ma.wcupatlas.modules.user.dto.UserUpdateRequest;
 import ma.wcupatlas.modules.user.entity.User;
@@ -32,7 +33,7 @@ public class UserService {
         }
 
         if (request.email() != null && !request.email().isBlank()) {
-            String email = request.email().trim();
+            String email = request.email().trim().toLowerCase(Locale.ROOT);
             if (!email.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
                 throw new ConflictException("Email already registered: " + email);
             }

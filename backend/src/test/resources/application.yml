@@ -1,11 +1,13 @@
-# Test config (M3, T7) — tests do NOT use Flyway: V1 is still a placeholder, so
-# migrations cannot run on any DB. Hibernate creates the schema (create-drop);
-# boot parity (ddl-auto: validate over real Flyway) is verified separately once
-# M1's V1 lands. The datasource URL/credentials are injected per-context by the
-# shared Testcontainers singleton (ma.wcupatlas.modules.TestPostgres).
+# Shared test config — most DB-backed tests use Hibernate-created schemas
+# (create-drop). AuthFlowIntegrationTest is also run separately with Flyway on
+# and ddl-auto: validate to verify the real migration chain. Testcontainers
+# injects the datasource URL and credentials per context.
 spring:
   flyway:
     enabled: false
   jpa:
     hibernate:
       ddl-auto: create-drop
+app:
+  jwt:
+    secret: test-signing-secret-with-at-least-256-bits

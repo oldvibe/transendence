@@ -299,6 +299,7 @@ GET    /api/v1/places/{placeId}
 | `V1__create_core_schema.sql` | M1 | users, roles, user_roles, cities, matches |
 | `V2__create_catalog_schema.sql` | M3 | hotels, restaurants, transport, places |
 | `V3__seed_demo_data.sql` | M3 | 6 host cities + demo data (idempotent) |
+| `V4__create_auth_refresh_tokens.sql` | M2 | persisted refresh-token ids, expirations and revocations |
 
 - Indexes on every `city_id` FK, plus `city_id + rating_avg` for filtered lists.
 - Seed data uses `ON CONFLICT DO NOTHING`.

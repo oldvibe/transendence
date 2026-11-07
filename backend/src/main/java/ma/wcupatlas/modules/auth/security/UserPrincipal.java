@@ -1,7 +1,6 @@
 package ma.wcupatlas.modules.auth.security;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.UUID;
 import ma.wcupatlas.modules.user.entity.User;
 import org.springframework.security.core.GrantedAuthority;
@@ -13,9 +12,13 @@ public record UserPrincipal(UUID userId, String email, String password, Collecti
 
     public static UserPrincipal from(User user) {
         Collection<? extends GrantedAuthority> authorities = user.getRoles().stream()
-            .map(role -> new SimpleGrantedAuthority(role.getName()))
+            .map(role -> new SimpleGrantedAuthority(authorityName(role.getName())))
             .toList();
         return new UserPrincipal(user.getId(), user.getEmail(), user.getPasswordHash(), authorities);
+    }
+
+    public static String authorityName(String roleName) {
+        return roleName.startsWith("ROLE_") ? roleName : "ROLE_" + roleName;
     }
 
     @Override
