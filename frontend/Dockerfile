@@ -25,5 +25,3 @@ ENV CI=true
 COPY . .
 
 EXPOSE 4200
-
-CMD ["./init.sh"]

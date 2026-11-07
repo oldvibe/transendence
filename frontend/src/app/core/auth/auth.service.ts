@@ -1,7 +1,7 @@
 /* something about authentication is happening here */
 
 import { Injectable, inject, computed, DestroyRef } from '@angular/core';
-import { catchError, Observable, tap, throwError, map, BehaviorSubject, timer } from 'rxjs';
+import { Observable, tap, throwError, map, BehaviorSubject, timer } from 'rxjs';
 import { finalize, shareReplay, filter, take } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
