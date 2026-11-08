@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './core/layout/navbar/navbar';
 import { FooterComponent } from './core/layout/footer/footer';
@@ -12,6 +12,8 @@ import { SplashComponent } from './core/layout/auth-layout/splash/splash';
 import { AuthBannerComponent } from './core/layout/auth-layout/banner/banner';
 import { NavigationBarComponent } from './core/layout/navigation-bar/navigation-bar';
 
+@HostListener('document:keydown.escape')
+
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, NavbarComponent, FooterComponent, Dir, ToastContainerComponent, SplashComponent, AuthBannerComponent, NavigationBarComponent],
@@ -19,8 +21,16 @@ import { NavigationBarComponent } from './core/layout/navigation-bar/navigation-
   styleUrl: './app.scss'
 })
 
+
 export class App {
   protected readonly language = inject(LanguageService);
   protected readonly notificationService = inject(NotificationService);
   protected authService = inject(AuthService);
+
+  onEscape(): void {
+
+    if (this.notificationService.toasts().length > 0) {
+      this.notificationService.dismiss(this.notificationService.toasts()[0].id);
+    }
+  }
 }

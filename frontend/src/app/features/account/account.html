@@ -1,0 +1,69 @@
+<div class="mx-auto w-full px-6 py-10 md:w-[80%] lg:max-w-2xl lg:px-0">
+    <div class="space-y-8">
+    <header class="space-y-2">
+        <p class="text-sm font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">Account</p>
+        <h1 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">{{ welcome() }}</h1>
+        <p class="text-sm leading-6 text-[var(--atlas-muted)]">Update your account details.</p>
+    </header>
+
+    @if (serverError()) {
+        <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ serverError() }}</p>
+    }
+
+    <form class="space-y-5" [formGroup]="form" (ngSubmit)="updateAccount()">
+        <div class="space-y-2">
+            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="displayName">Display name</label>
+            <input
+                class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
+                id="displayName"
+                name="displayName"
+                type="text"
+                autocomplete="username"
+                formControlName="displayName"
+                (input)="clearFeedback()"
+                (blur)="updateFieldErrors()"
+                required
+            />
+            @if (fieldErrors.displayName) {
+                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.displayName }}</p>
+            }
+        </div>
+
+        <div class="space-y-2">
+            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="email">Email</label>
+            <input
+                class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                formControlName="email"
+                (input)="clearFeedback()"
+                (blur)="updateFieldErrors()"
+                required
+            />
+            @if (fieldErrors.email) {
+                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.email }}</p>
+            }
+        </div>
+
+        <button
+            class="w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
+            type="submit"
+            [disabled]="form.invalid || !hasChanges() || state === 'submitting'"
+            [attr.aria-busy]="state === 'submitting'"
+        >
+            @if (state === 'submitting') {
+                <span class="flex items-center justify-center gap-2">
+                    <span class="h-4 w-4 animate-spin rounded-full border-[3px] border-[var(--atlas-accent)] border-t-transparent"></span>
+                    Updating...
+                </span>
+            } @else {
+                Save changes
+            }
+        </button>
+    </form>
+    </div>
+</div>
+

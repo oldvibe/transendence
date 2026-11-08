@@ -66,20 +66,20 @@
         <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
       </button>
       <a
-        class="btn hidden rounded-md px-4 py-2 text-sm font-bold transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:inline-flex"
+        class="flex btn items-center gap-1 hidden rounded-md px-4 py-2 text-sm font-bold transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:inline-flex"
         routerLink="{{ to() }}"
         (click)="closeMenu()"
       >
         @switch (authState()) {
           @case ('authenticated') {
             <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person</mat-icon>
-            <span>{{ t('nav.profile') }}</span>
+            <span>{{ t('nav.account.account') }}</span>
           }
           @case ('unauthenticated') {
             <span>{{ t('nav.signUp') }}</span>
           }
-          @default {
-            <span>Unverified</span>
+          @case ('unverified') {
+            <span>{{ t('nav.account.unverified') }}</span>
           }
         }
       </a>
@@ -95,7 +95,7 @@
       </button>
     </div>
   </div>
-
+<!-- Mobile menu -->
   @if (!isCollapsed) {
     <nav
       class="border-t border-white/10 bg-[var(--atlas-bg)]/85 px-4 py-3 sm:px-6 lg:hidden"
@@ -114,14 +114,14 @@
           </a>
         }
         <a
-          class="flex btn items-center gap-3 rounded-md bg-[var(--atlas-accent)] px-3 py-3 text-sm font-bold text-[var(--atlas-link)] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:hidden"
+          class="flex btn items-center gap-1 rounded-md bg-[var(--atlas-accent)] px-3 py-3 text-sm font-bold text-[var(--atlas-link)] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:hidden"
           routerLink="{{ to() }}"
           (click)="closeMenu()"
         >
           @switch (authState()) {
             @case ('authenticated') {
               <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person</mat-icon>
-              <span>{{ t('nav.profile') }}</span>
+              <span>{{ t('nav.account.account') }}</span>
             }
             @case ('unauthenticated') {
               <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person_add</mat-icon>
