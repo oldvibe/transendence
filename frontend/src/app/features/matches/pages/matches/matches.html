@@ -1,0 +1,8 @@
+<div>
+    <h1>Matches</h1>
+    <p>Welcome to the Matches page!</p>
+
+    @for (match of matches(); track match) {
+       <app-match-card [match]="match" />
+    }
+</div>

@@ -93,6 +93,7 @@ export class Login {
           next: (user) => {
             console.log('Current user loaded:', user);
             this.authService.setCurrentUser(user);
+            console.log('Current user set in AuthService:', this.authService.currentUser());
             this.navigation.goHome();
             this.notificationService.success('Welcome back, ' + user.displayName + '!');
             this.state = 'success';

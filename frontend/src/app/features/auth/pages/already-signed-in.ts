@@ -7,9 +7,15 @@ import { NavigationService } from '@/core/services/navigation.service';
 @Component({
   selector: 'app-already-signed-in',
   template: `
-    <section role="status" aria-live="polite">
-      <p>You're already signed in{{ name() ? ' as ' + name() : '' }}.</p>
-      <button (click)="continue()">Continue</button>
+    <section class="text-left max-lg:text-center" role="status" aria-live="polite">
+      <h1 class="font-[var(--atlas-display-font)] text-3xl leading-tight text-[var(--atlas-text)] sm:text-4xl">{{ name() ? 'You are already signed in as ' + name() + '.' : 'You are already signed in.' }}</h1>
+      <button
+        class="mt-8 inline-flex min-h-12 min-w-32 items-center justify-center rounded-md bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] transition hover:-translate-y-0.5 hover:brightness-105 max-lg:mx-auto"
+        type="button"
+        (click)="continue()"
+      >
+        Continue
+      </button>
     </section>
   `,
 })

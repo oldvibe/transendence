@@ -37,6 +37,12 @@
     "changeLanguage": "Change language",
     "signUp": "Sign up",
     "signIn": "Sign in",
+    "account": {
+      "account": "My account",
+      "settings": "Settings",
+      "updateInfo": "Update your account information",
+      "unverified": "Unverified account"
+    },
     "profile": "Profile",
     "theme": {
       "toLight": "Switch to light theme",
