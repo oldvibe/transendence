@@ -144,6 +144,20 @@ export class AuthService {
         return this.http.get<User>(API_CONFIG.USERS.ME);
     }
     
+    patchUser(request: Pick<User, 'displayName' | 'email'>): Observable<User> {
+        return this.http.patch<User>(API_CONFIG.USERS.ME, request);
+    }
+
+    loadCurrentUser(): Observable<User> {
+        return this.getUser().pipe(
+            tap((user) => this.setCurrentUser(user)),
+        );
+    }
+
+    updateCurrentUser(request: Pick<User, 'displayName' | 'email'>): Observable<User> {
+        return this.http.patch<User>(API_CONFIG.USERS.ME, request);
+    }
+    
     // runs at startup
     private startupLoad(): Subscription | null {
         if (this.loading) {

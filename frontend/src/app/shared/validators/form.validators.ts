@@ -23,6 +23,16 @@ export const oneWord: ValidatorFn = (control: AbstractControl): ValidationErrors
     return null;
 }
 
+export const notWhitespace: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (typeof value === 'string' && value.trim() === '') {
+        return { notWhitespace: true };
+    }
+
+    return null;
+}
+
 export function getFormErrorMessage(
     control: AbstractControl,
     messages: Record<string, string>

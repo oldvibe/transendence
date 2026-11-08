@@ -10,14 +10,21 @@ import { NotFound } from  './errors/pages/not-found/not-found';
 import { authGuard } from './core/guards/auth.guard';
 // import { guestGuard } from './core/guards/guest.guard';
 import { SessionCheck } from './features/auth/pages/session-check/session-check';
-import { Profile } from './features/profile/profile';
+import { Account } from './features/account/account';
 import { ROUTE_PATTERNS } from './app-routes';
+import { Matches } from './features/matches/pages/matches/matches';
 
 export const routes: Routes = [
   {
     path: ROUTE_PATTERNS.home,
     component: Home,
     title: 'AtlasMatch',
+  },
+  {
+    path: ROUTE_PATTERNS.matches,
+    component: Matches,
+    title: 'AtlasMatch | Matches',
+    // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.cities,
@@ -37,9 +44,9 @@ export const routes: Routes = [
     title: 'AtlasMatch | Community',
   },
   {
-    path: ROUTE_PATTERNS.profile,
-    component: Profile,
-    title: 'AtlasMatch | Profile',
+    path: ROUTE_PATTERNS.account,
+    component: Account,
+    title: 'AtlasMatch | Account',
     canActivate: [authGuard],
   },
   {

@@ -27,7 +27,7 @@ export class NavbarComponent {
 
     readonly to = computed(() => {
         return this.authState() === 'authenticated'
-            ? (this.auth.isAdmin() ? '/admin' : '/profile') : '/register';
+            ? (this.auth.isAdmin() ? APP_ROUTES.admin : APP_ROUTES.account) : APP_ROUTES.register;
     });
 
     isCollapsed = true;

@@ -34,20 +34,21 @@ export interface MatchScore {
 }
 
 export interface MatchLocation {
-    stadiumId: number;
-    cityId: number;
+    stadium: string;
+    city: string;
 }
 
 export interface Match {
     id: number;
     homeTeamId: number;
     awayTeamId: number;
-    date: string;
+    time: string; // ISO 8601 format
+    date: string; // ISO 8601 format
     location: MatchLocation;
     status: MatchStatus;
     score: MatchScore | null;
     round: Round;
-    group?: string;
+    group: string | null; // 'A' to 'H' for group stages, null for knockout rounds
 }
 
 export interface Goal {
