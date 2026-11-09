@@ -1,42 +1,40 @@
-# M3 Catalog — Personal Roadmap (branch: `feature/catalog-core`)
+# M3 Catalog — Completed Delivery Record
 
-> My scope and only my scope: `modules/{cities,matches,hotels,restaurants,transport,places}`,
-> `V2__create_catalog_schema.sql`, `V3__seed_demo_data.sql`.
-> Everything else = "dependency — coordinate, don't build."
-> Team guides live in `docs/team/`; my role doc is `docs/team/03-backend-catalog.md`.
+> Scope: `modules/{cities,matches,hotels,restaurants,transport,places}` plus
+> `V2__create_catalog_schema.sql` and `V3__seed_demo_data.sql`. This document is
+> retained as the completion record for `feature/catalog-core`, which was merged
+> into `main` on 2026-10-03.
 
 ---
 
-## 0. Where I am right now
+## 0. Completion status
 
 | Item | Status |
 |---|---|
-| Branch `feature/catalog-core` created from `main` (`ffb7a85`) and pushed | ✅ |
-| T0.1 Shared kernel verified — **all missing**; 5 marked stubs committed (`bfeb5d2`) | ✅ |
-| T0.3 DB up (`atlas-db`, port 5432) + app boots + Flyway validates 3 migrations | ✅ |
-| T0.2 V1 columns for cities/matches | ⛔ Blocked — V1 is a placeholder on main |
-| T1.1 Enums | ⏭️ Next — the ONLY task not blocked by V1 coordination |
+| Catalog entities, DTOs, mappers, repositories, services, filters, and read endpoints | ✅ Complete |
+| V2 catalog schema, indexes, and idempotent V3 demo seed | ✅ Complete |
+| Repository, web-slice, and PostgreSQL-backed catalog journey tests | ✅ Complete |
+| OpenAPI annotations, public catalog reads, and M5 API handoff | ✅ Complete |
+| Branch merged to `main` | ✅ Complete |
 
-## 1. Environment facts I must remember
+## 1. Runtime baseline
 
-- **Scaffold is Spring Boot 4.1.1**, not the 3.4.x written in the project brief (Hibernate 7.4, Boot-4 starter names like `spring-boot-starter-webmvc`). Team decision pending; my code targets whatever main uses — test annotations may differ from classic 3.x examples.
-- **Java 17** in `backend/pom.xml` (was downgraded from 21 by a team commit).
-- **No springdoc/OpenAPI dependency yet** → T8.1 Swagger annotations can't be verified until the team adds it (M1's call).
-- **SecurityConfig is empty** → app runs with Spring's generated password; all my GETs will 401 under default security until M1 lands the whitelist. Not my bug.
-- **Local DB:** docker compose service `db`, container `atlas-db`, `atlas/atlas@localhost:5432/atlas`. On this machine another project's postgres (`postgres_db`) normally occupies 5432 — it is currently STOPPED. Restart it when done with catalog work: `docker start postgres_db`.
-- **Flyway trap:** `flyway_schema_history` already recorded V1/V2/V3 (placeholder versions). When the V1 owner fills V1 with real SQL, my local DB will fail checksum validation → fix by dropping and recreating the DB (see §7). Never edit a merged migration.
-- `ddl-auto: validate` — entities and migrations must agree exactly, every time.
+- Java 17 and Spring Boot 4.1.1 are the project baseline; `pom.xml`, Docker,
+  CI, README, and project documentation agree.
+- Flyway V1–V3 own the schema and Hibernate validates the entity mappings.
+- OpenAPI/Swagger is available at `/v3/api-docs` and `/swagger-ui.html`.
+- Catalog/match GET endpoints are public; catalog write operations do not exist.
 
-## 2. What I consume but do NOT build (status)
+## 2. Integrated dependencies
 
-| Dependency | Owner | Status | My plan |
-|---|---|---|---|
-| `AuditableEntity`, `PageResponse`, exceptions, `GlobalExceptionHandler` | M1/M2 | Missing → my marked stubs in `shared/` (commit `bfeb5d2`) | Replace with canonical versions when they land |
-| V1 migration: `cities` + `matches` columns | M1 | Placeholder | **Blocker for T1.3, T2, T3, T4** — send my required columns now |
-| SecurityConfig whitelist (public GETs on my endpoints) | M1 | Empty file | Coordinate; don't build |
-| springdoc for Swagger UI | M1 | Absent | Coordinate; don't build |
+| Dependency | Owner | Final state |
+|---|---|---|
+| `AuditableEntity`, `PageResponse`, exceptions, `GlobalExceptionHandler` | M1/M2 | Canonical shared implementation on `main` |
+| V1 cities and matches schema | M1 | Landed and verified against M3 entities |
+| Public GET security whitelist | M1 | Landed for all catalog endpoints |
+| springdoc Swagger UI | M1 | Landed; M3 endpoint annotations are published |
 
-## 3. Phase plan (one mini-task at a time, one commit per task)
+## 3. Completed phase record
 
 ### Phase 1 — Enums and entities → commit prefix `feat(catalog): …`
 | Task | What | Blocked by | Acceptance |
@@ -96,19 +94,19 @@
 7. Seed is idempotent: fixed UUIDs + `ON CONFLICT (id) DO NOTHING`.
 8. Never touch: auth, user, trips, reviews, community, chat, admin, ai, bookings, favorites, SecurityConfig, CORS, Docker, CI, frontend, any migration but V2/V3.
 
-## 5. Coordination checklist — send BEFORE starting T1.3
+## 5. Coordination checklist — resolved
 
-- [ ] V1 owner (M1): exact `cities` + `matches` table/column names I must match (my blocker)
-- [ ] M1: keep my `shared/` stubs until the real kernel lands — who replaces them?
-- [ ] M1/team: Boot 4.1.1 vs project brief's 3.4.x — which is canonical?
-- [ ] M1: add springdoc dependency for Swagger (T8.1)
-- [ ] M1: SecurityConfig whitelist for public catalog GETs (my endpoints 401 until then)
-- [ ] M5: agree `rating_avg` decimal formatting (precision is mine: 2)
+- [x] V1 city and match table/column names aligned with M3 entities.
+- [x] M3 stubs replaced by the canonical shared kernel.
+- [x] Java 17 / Spring Boot 4.1.1 baseline documented consistently.
+- [x] springdoc dependency and Swagger UI landed.
+- [x] Public GET whitelist landed for catalog endpoints.
+- [x] `rating_avg` precision frozen at two decimal places.
 
-## 6. Status protocol
+## 6. Status
 
-Say **"status"** → I report: % phases complete, current task, blockers, next up.
-Order of work after unblock: T1.1 → (V1 unblocked?) → T1.2 → T1.3 → T1.4 → Phase 2 → …
+M3 catalog scope is complete. New catalog work should start from a new focused
+branch, with an announced API/migration contract change where applicable.
 
 ## 7. Command cheatsheet
 
@@ -117,9 +115,6 @@ docker compose up -d db                 # start atlas-db (needs port 5432 free)
 cd backend && ./mvnw spring-boot:run  # boot :8080
 ./mvnw test                             # Phase 7 gate
 
-# Flyway checksum trap after V1 changes:
-docker compose down -v && docker compose up -d db   # fresh DB, re-runs all migrations
-
-# restore this machine's other postgres when done for the day:
-docker stop atlas-db && docker start postgres_db
+# Fresh DB after a local migration experiment:
+make db-reset
 ```

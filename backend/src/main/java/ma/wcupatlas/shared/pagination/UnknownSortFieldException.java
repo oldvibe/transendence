@@ -1,4 +1,4 @@
-package ma.wcupatlas.modules.pagination;
+package ma.wcupatlas.shared.pagination;
 
 import ma.wcupatlas.shared.exception.BusinessException;
 

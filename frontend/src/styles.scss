@@ -1,1 +1,321 @@
-/* You can add global styles to this file, and also import other style files */
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+
+// You can add global styles to this file, and also import other style files
+
+@use '@angular/material' as mat;
+@use 'tailwindcss';
+
+// =============================================================================
+//  MOROCCO 2030 · FAN GUIDE — COLOR PALETTE
+//  Pitch green + Atlas red + medina sand. Light / Dark / High-contrast.
+//
+//  Copy this file into your project. Two ways to use it:
+//    1. SCSS variables & maps:  background: pal(dark, bg);
+//    2. CSS custom properties (emitted at the bottom):  background: var(--bg);
+//
+//  Theme is chosen with <html data-theme="light | dark | contrast">.
+//  Every ratio below is measured (WCAG), not estimated.
+// =============================================================================
+
+@use "sass:map";
+@use "sass:color";
+@use "sass:math";
+
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Cairo:wght@200..1000&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+// -----------------------------------------------------------------------------
+// 1. BRAND COLORS
+// -----------------------------------------------------------------------------
+$riad-ivory:        #FAF6EE; // light background  — warm plaster / riad wall
+$pitch-green:       #366b0b; // light primary     — buttons, links, active tabs
+$atlas-red:         #070e11; // light accent      — live, book, favourite
+$green-black:       #14201A; // light-mode text
+$surface-light:     #9be5d9ce;
+$border-light:      #E4DCCB;
+
+$stadium-night:     #040511; // dark background   — green-tinted black
+$floodlight-green:  #3DD68C; // dark primary
+$terracotta-glow:   #7adf36; // dark accent
+$ivory-text:        #F3EEE3; // dark-mode text
+$surface-dark:      #17211C;
+$border-dark:       #021a14;
+
+// Optional extras
+$majorelle-blue:        #1F4FB8; // maps, transport lines, info tags (light)
+$majorelle-blue-dark:   #7FA2FF; // maps, transport lines, info tags (dark)
+$zellige-opacity:       0.06;    // faint zellige pattern in primary green
+
+// -----------------------------------------------------------------------------
+// 2. MEASURED CONTRAST (WCAG 2.1)
+// -----------------------------------------------------------------------------
+//  light   text  #14201A on #FAF6EE   15.57:1  AAA
+//  light   primary #0B6B3A on #FAF6EE  6.13:1  AAA
+//  light   accent  #C1272D on #FAF6EE  5.42:1  AA
+//  light   white on primary 6.61:1 · white on accent 5.84:1
+//  dark    text  #F3EEE3 on #0E1512   16.00:1  AAA
+//  dark    primary #3DD68C on #0E1512  9.87:1  AAA
+//  dark    accent  #FF6B5E on #0E1512  6.62:1  AAA
+//  dark    night on primary 9.87:1 · night on accent 6.62:1
+//  contrast text 21.00:1 · primary 10.03:1 · accent 8.29:1
+//  majorelle 6.79:1 (light) · 7.50:1 (dark)
+//  muted text (derived below) 4.64:1 (light) · 6.69:1 (dark)
+//
+//  Rules of thumb:
+//    · Green carries navigation. Red is reserved for action moments
+//      (live, book, favourite) so it keeps its meaning.
+//    · Never signal state by colour alone — pair "live" with an icon or label.
+//    · Light mode: white text on green/red. Dark mode: stadium-night text.
+// -----------------------------------------------------------------------------
+
+// -----------------------------------------------------------------------------
+// 3. THEME MAPS
+//     text-muted is derived from text + bg so it always stays legible.
+// -----------------------------------------------------------------------------
+// Blend text into the background, then snap to a clean hex value.
+@function muted($text, $bg, $pct: 62%) {
+  $blend: color.mix($text, $bg, $pct);
+  @return rgb(
+    math.round(color.channel($blend, "red", $space: rgb)),
+    math.round(color.channel($blend, "green", $space: rgb)),
+    math.round(color.channel($blend, "blue", $space: rgb))
+  );
+}
+
+$theme-light: (
+  bg:              $riad-ivory,
+  surface:         $surface-light,
+  text:            $green-black,
+  text-muted:      muted($green-black, $riad-ivory),
+  primary:         $pitch-green,
+  primary-on:      #FFFFFF,
+  accent:          $atlas-red,
+  accent-on:       #FFFFFF,
+  info:            $majorelle-blue,
+  border:          $border-light,
+  border-width:    1px,
+  button-bg:       $atlas-red,
+  button-text:      #ffffffdc,
+  zellige:         color.change($pitch-green, $alpha: $zellige-opacity),
+);
+
+$theme-dark: (
+  bg:              $stadium-night,
+  surface:         $surface-dark,
+  text:            $ivory-text,
+  text-muted:      muted($ivory-text, $stadium-night),
+  primary:         $floodlight-green,
+  primary-on:      $stadium-night,
+  button-bg:       $terracotta-glow,
+  button-text:     $stadium-night,
+  accent:          $terracotta-glow,
+  accent-on:       $stadium-night,
+  info:            $majorelle-blue-dark,
+  border:          $border-dark,
+  border-width:    1px,
+  zellige:         color.change($floodlight-green, $alpha: $zellige-opacity),
+);
+
+$themes: (
+  light:    $theme-light,
+  dark:     $theme-dark,
+);
+
+// -----------------------------------------------------------------------------
+// 4. HELPERS
+// -----------------------------------------------------------------------------
+// pal(dark, primary) -> #3DD68C
+@function pal($role, $theme: light) {
+  $map: map.get($themes, $theme);
+  @if not $map {
+    @error "Unknown theme `#{$theme}`. Use light or dark.";
+  }
+  $value: map.get($map, $role);
+  @if not $value {
+    @error "Unknown palette role `#{$role}`.";
+  }
+  @return $value;
+}
+
+// Emit the whole theme as CSS custom properties.
+@mixin emit-vars($theme) {
+  $map: map.get($themes, $theme);
+  @each $role, $value in $map {
+    --#{$role}: #{$value};
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 5. OUTPUT — CSS custom properties per theme
+// -----------------------------------------------------------------------------
+:root,
+[data-theme="light"] {
+  @include emit-vars(light);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  @include emit-vars(dark);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include emit-vars(dark);
+    color-scheme: dark;
+  }
+}
+
+html {
+  height: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: (
+        plain-family: 'DM Sans',
+        brand-family: 'Barlow Condensed',
+      ),
+      density: 0,
+    )
+  );
+}
+
+:root {
+  --atlas-brand-green: #1ec21e;
+  --atlas-brand-red: #ff3030;
+  --atlas-bg: var(--bg);
+  --atlas-link: #0a0606;
+  --atlas-surface: var(--surface);
+  --atlas-text: var(--text);
+  --atlas-text-hover: color-mix(in srgb, var(--text) 80%, transparent);
+  --atlas-muted: var(--text-muted);
+  --atlas-accent: var(--accent);
+  --atlas-button-bg: var(--button-bg);
+  --atlas-button-text: var(--button-text);
+  --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
+  --atlas-nav-border: #ffffff;
+  --atlas-font: 'DM Sans', sans-serif;
+  --atlas-display-font: 'Barlow Condensed', sans-serif;
+  --atlas-focus-line: 2px solid var(--atlas-primary);
+  --atlas-card: var(--atlas-bg);
+  --atlas-border: var(--atlas-accent);
+  --atlas-input-bg: var(--atlas-bg);
+  --atlas-input-border: var(--atlas-border);
+  --atlas-toast-success-bg: var(--atlas-bg);
+  --atlas-toast-success-border: #1096ad70;
+  --atlas-toast-error-bg: var(--atlas-bg);
+  --atlas-toast-error-border: #dc2626;
+  --atlas-toast-warning-bg: yellow;
+  --atlas-toast-warning-border: var(--atlas-accent);
+  --atlas-toast-info-bg: blue;
+  --atlas-toast-info-border: var(--atlas-accent);
+  --atlast-toast-text: var(--atlas-text);
+  --atlas-error: #69e2d2; // visiblity matters more than the error color itself, so we use a light cyan for contrast
+}
+
+:root[data-theme='light'] {
+  --atlas-brand-green: #55a755;
+  --atlas-brand-red: #b82626;
+  --atlas-link: #c3eeec;
+  --atlas-bg: var(--bg);
+  --atlas-surface: var(--surface);
+  --atlas-text: var(--text);
+  --atlas-text-hover: color-mix(in srgb, var(--text) 80%, transparent);
+  --atlas-nav-border: #000000;
+  --atlas-muted: var(--text-muted);
+  --atlas-accent: var(--accent);
+  --atlas-button-bg: var(--button-bg);
+  --atlas-button-text: var(--button-text);
+  --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
+  --atlas-card: var(--atlas-bg);
+  --atlas-border: #0ccfcf8e;
+  --atlas-input-bg: var(--atlas-bg);
+  --atlas-input-border: #0b6880f5;
+  --atlas-toast-success-border: #03050570;
+  --atlas-toast-error-bg: var(--atlas-bg);
+  --atlas-toast-error-border: #dc2626;
+  --atlas-toast-warning-bg: yellow;
+  --atlas-toast-warning-border: var(--atlas-accent);
+  --atlas-toast-info-bg: blue;
+  --atlas-toast-info-border: var(--atlas-accent);
+  --atlast-toast-text: var(--atlas-text);
+  --atlas-error: #c71919;
+}
+
+body {
+  margin: 0;
+  background: var(--atlas-bg);
+  color: var(--atlas-text);
+  font-family: var(--atlas-font);
+}
+
+html:lang(ar) :not([translate="no"], [translate="no"] *) {
+  letter-spacing: 0;
+}
+
+html:lang(ar) h1 {
+  line-height: 1.05;
+}
+
+button, .btn {
+  background-color: var(--atlas-button-bg);
+  color: var(--atlas-button-text);
+  font: inherit;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+
+button:hover, .btn:hover {
+  background-color: var(--atlas-button-hover);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--atlas-display-font);
+}
+
+a {
+  cursor: pointer;
+}
+
+/* toast notifications */
+
+.toast-snackbar {
+  background-color: var(--atlas-bg);
+}
+
+.success-snackbar {
+  background-color: red;
+
+  color: var(--atlas-button-text);
+  color: green;
+}
+
+.error-snackbar {
+  background-color: var(--atlas-brand-red);
+  color: var(--atlas-button-text);
+}
+
+.info-snackbar {
+  background-color: var(--atlas-accent);
+  color: var(--atlas-button-text);
+}
+
+.warning-snackbar {
+  background-color: var(--atlas-accent);
+  color: var(--atlas-button-text);
+}

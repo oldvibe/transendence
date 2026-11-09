@@ -183,20 +183,46 @@ verify:
 	fi
 	@printf '\nTables\n'
 	@$(DC) exec -T db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -c "\dt"
+	@expected_tables='roles users user_roles cities matches hotels restaurants transport places'; \
+	  actual_tables="$$( $(DC) exec -T db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -tAc \
+	    "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename IN ('roles', 'users', 'user_roles', 'cities', 'matches', 'hotels', 'restaurants', 'transport', 'places')" | tr '\n' ' ' )"; \
+	  missing=0; \
+	  for table in $$expected_tables; do \
+	    case " $$actual_tables " in \
+	      *" $$table "*) : ;; \
+	      *) printf '   ✖ required table missing: %s\n' "$$table"; missing=1 ;; \
+	    esac; \
+	  done; \
+	  if [ "$$missing" -ne 0 ]; then exit 1; fi; \
+	  printf '   ✔ all required tables exist\n'
 	@printf '\nSeed data\n'
-	@$(DC) exec -T db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -c "SELECT 'roles' AS seed_table, count(*) FROM roles UNION ALL SELECT 'cities', count(*) FROM cities UNION ALL SELECT 'matches', count(*) FROM matches UNION ALL SELECT 'hotels', count(*) FROM hotels UNION ALL SELECT 'restaurants', count(*) FROM restaurants UNION ALL SELECT 'transport', count(*) FROM transport UNION ALL SELECT 'places', count(*) FROM places ORDER BY seed_table"
+	@for expected in roles:2 cities:6 matches:12 hotels:30 restaurants:30 transport:18 places:24; do \
+	  table=$${expected%%:*}; expected_count=$${expected##*:}; \
+	  actual_count=$$( $(DC) exec -T db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -tAc "SELECT count(*) FROM $$table" ); \
+	  if [ "$$actual_count" != "$$expected_count" ]; then \
+	    printf '   ✖ %s: expected %s rows, found %s\n' "$$table" "$$expected_count" "$$actual_count"; exit 1; \
+	  fi; \
+	  printf '   ✔ %s: %s rows\n' "$$table" "$$actual_count"; \
+	done
 	@printf '\nEndpoints\n'
 	@if command -v curl >/dev/null 2>&1; then \
 	  code=$$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://localhost:$(API_PORT)/actuator/health" 2>/dev/null || echo 000); \
-	  if [ "$$code" = "000" ]; then printf '   ✖ backend not reachable on :%s\n' "$(API_PORT)"; exit 1; fi; \
+	  if [ "$$code" != "200" ]; then printf '   ✖ backend health returned HTTP %s on :%s\n' "$$code" "$(API_PORT)"; exit 1; fi; \
 	  body=$$(curl -s --max-time 10 "http://localhost:$(API_PORT)/actuator/health" 2>/dev/null); \
 	  case "$$body" in *'"UP"'*) printf '   ✔ backend  :%s healthy — /actuator/health = UP\n' "$(API_PORT)";; \
 	    *) printf '   ✖ backend responded HTTP %s but health is not UP: %s\n' "$$code" "$$body"; exit 1;; esac; \
+	  for path in /api/v1/cities /api/v1/matches /api/v1/hotels /api/v1/restaurants /api/v1/transport /api/v1/places /v3/api-docs; do \
+	    endpoint_code=$$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://localhost:$(API_PORT)$$path" 2>/dev/null || echo 000); \
+	    if [ "$$endpoint_code" != "200" ]; then \
+	      printf '   ✖ %s returned HTTP %s\n' "$$path" "$$endpoint_code"; exit 1; \
+	    fi; \
+	    printf '   ✔ %s returned HTTP 200\n' "$$path"; \
+	  done; \
 	  wcode=$$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://localhost:$(WEB_PORT)/" 2>/dev/null || echo 000); \
-	  if [ "$$wcode" = "000" ]; then printf '   ✖ frontend not reachable on :%s\n' "$(WEB_PORT)"; exit 1; \
-	  else printf '   ✔ frontend :%s reachable (HTTP %s)\n' "$(WEB_PORT)" "$$wcode"; fi; \
+	  if [ "$$wcode" != "200" ]; then printf '   ✖ frontend returned HTTP %s on :%s\n' "$$wcode" "$(WEB_PORT)"; exit 1; \
+	  else printf '   ✔ frontend :%s reachable (HTTP 200)\n' "$(WEB_PORT)"; fi; \
 	else \
-	  printf '   (curl not found — skipped the HTTP checks)\n'; \
+	  printf '   ✖ curl is required for HTTP verification\n'; exit 1; \
 	fi
 	@printf '\n✔ Verification finished.\n\n'
 

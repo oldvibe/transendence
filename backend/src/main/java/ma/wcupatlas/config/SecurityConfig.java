@@ -3,50 +3,49 @@ package ma.wcupatlas.config;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import ma.wcupatlas.modules.auth.security.CustomUserDetailsService;
+import ma.wcupatlas.modules.auth.security.JwtAuthenticationFilter;
+import ma.wcupatlas.modules.auth.service.JwtService;
+import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.exception.ApiError;
 import ma.wcupatlas.shared.exception.ErrorCode;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Application security wiring — contract: docs/api-conventions.md
- * ("Authentication"). The chain is stateless and defers token validation to the
- * JWT filter owned by M2: the clearly marked hook point below is where that
- * filter is added. Until it lands, protected routes correctly answer 401.
- *
- * <p>Public routes (no token): {@code GET} on the catalog modules, the three
- * auth entry points, Swagger/OpenAPI, health and Prometheus. Everything else
- * requires authentication; {@code /api/v1/admin/**} requires {@code ROLE_ADMIN}.
- * Unauthenticated and forbidden requests use the same {@link ApiError} shape as
- * every other error.
+ * Stateless security for the catalog, account API, CORS preflight, API docs,
+ * health and Prometheus. Catalog reads are intentionally public; all writes
+ * outside the auth entry points remain protected.
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-	/** Frozen public GET contract: catalog is readable without a token. */
-	private static final String[] PUBLIC_GETS = {
-			"/api/v1/cities/**",
-			"/api/v1/matches/**",
-			"/api/v1/hotels/**",
-			"/api/v1/restaurants/**",
-			"/api/v1/transport/**",
-			"/api/v1/places/**"
-	};
-
-	private static final String[] PUBLIC_AUTH_POSTS = {
-			"/api/v1/auth/register",
-			"/api/v1/auth/login",
-			"/api/v1/auth/refresh"
+	/** Frozen contract: read-only catalog under /api/v1. */
+	private static final String[] PUBLIC_GET_CATALOG = {
+			"/api/v1/cities", "/api/v1/cities/**",
+			"/api/v1/matches", "/api/v1/matches/**",
+			"/api/v1/hotels", "/api/v1/hotels/**",
+			"/api/v1/restaurants", "/api/v1/restaurants/**",
+			"/api/v1/transport", "/api/v1/transport/**",
+			"/api/v1/places", "/api/v1/places/**"
 	};
 
 	private static final String[] PUBLIC_DOCS = {
@@ -63,6 +62,18 @@ public class SecurityConfig {
 			"/actuator/prometheus"
 	};
 
+	private final ObjectProvider<CustomUserDetailsService> customUserDetailsServiceProvider;
+	private final ObjectProvider<JwtService> jwtServiceProvider;
+	private final ObjectProvider<UserRepository> userRepositoryProvider;
+
+	public SecurityConfig(ObjectProvider<CustomUserDetailsService> customUserDetailsServiceProvider,
+			ObjectProvider<JwtService> jwtServiceProvider,
+			ObjectProvider<UserRepository> userRepositoryProvider) {
+		this.customUserDetailsServiceProvider = customUserDetailsServiceProvider;
+		this.jwtServiceProvider = jwtServiceProvider;
+		this.userRepositoryProvider = userRepositoryProvider;
+	}
+
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http, JsonMapper jsonMapper) throws Exception {
 		http
@@ -70,10 +81,9 @@ public class SecurityConfig {
 				.cors(Customizer.withDefaults())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(authorize -> authorize
-						// CORS preflight happens before authentication.
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-						.requestMatchers(HttpMethod.GET, PUBLIC_GETS).permitAll()
-						.requestMatchers(HttpMethod.POST, PUBLIC_AUTH_POSTS).permitAll()
+						.requestMatchers(HttpMethod.GET, PUBLIC_GET_CATALOG).permitAll()
+						.requestMatchers("/api/v1/auth/**").permitAll()
 						.requestMatchers(PUBLIC_DOCS).permitAll()
 						.requestMatchers(PUBLIC_OPS).permitAll()
 						.requestMatchers("/error").permitAll()
@@ -86,12 +96,34 @@ public class SecurityConfig {
 						.accessDeniedHandler((request, response, exception) -> writeError(
 								response, jsonMapper, ErrorCode.FORBIDDEN,
 								"Access denied", request.getRequestURI())))
-				// M2 hook point — register the JWT filter here when it lands:
-				// .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
 				.httpBasic(AbstractHttpConfigurer::disable)
 				.formLogin(AbstractHttpConfigurer::disable)
 				.logout(AbstractHttpConfigurer::disable);
+
+		customUserDetailsServiceProvider.ifAvailable(customUserDetailsService ->
+				http.authenticationProvider(authenticationProvider(customUserDetailsService)));
+		jwtServiceProvider.ifAvailable(jwtService ->
+				userRepositoryProvider.ifAvailable(userRepository ->
+						http.addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository),
+								UsernamePasswordAuthenticationFilter.class)));
 		return http.build();
+	}
+
+	@Bean
+	PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+
+	@Bean
+	AuthenticationProvider authenticationProvider(CustomUserDetailsService customUserDetailsService) {
+		DaoAuthenticationProvider provider = new DaoAuthenticationProvider(customUserDetailsService);
+		provider.setPasswordEncoder(passwordEncoder());
+		return provider;
+	}
+
+	@Bean
+	AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+		return configuration.getAuthenticationManager();
 	}
 
 	private static void writeError(HttpServletResponse response, JsonMapper jsonMapper, ErrorCode code,

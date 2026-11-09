@@ -4,7 +4,7 @@ package ma.wcupatlas.shared.exception;
  * Business-rule violation surfaced as a standard API error by
  * {@link GlobalExceptionHandler}. Defaults to {@link ErrorCode#VALIDATION_ERROR}
  * (the catalog's invalid filters/sort fields); pass a different code for
- * conflict or other domain errors.
+ * conflict or other domain errors. Message strings remain contract-stable.
  */
 public class BusinessException extends RuntimeException {
 

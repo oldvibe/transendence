@@ -8,6 +8,20 @@
 
 ---
 
+## Release check — 2026-10-19
+
+- Fixed restaurant cuisine filtering to treat SQL LIKE metacharacters as literal text,
+  and made restaurant, transport, and place enum filters independent of server locale.
+- The backend compiled and 55 catalog controller/unit tests passed, including regression
+  tests for the changes above.
+- The PostgreSQL restaurant repository tests could not start locally because Docker was
+  unavailable. Run the full backend suite with Docker and require green CI and review
+  before merging to `main`.
+- Places and transport still return arrays under the existing M5 contract. Bounding
+  these endpoints requires an agreed frontend/API change; it is not included here.
+
+---
+
 ## ✅ Finished tasks
 
 ### [x] T0.1 — Shared kernel verified, stubs committed — **DONE**
@@ -177,8 +191,9 @@
     `DynamicPropertyRegistrar` bean (`PostgresProperties`) — bean-based registrar works from a base class,
     unlike `@DynamicPropertySource`, which Framework 7 does not pick up on abstract superclasses.
     `CatalogDataJpaTest` base with FK-safe table cleanup; `TestData` fixture factory (every NOT NULL column,
-    BigDecimal via String constructor → frozen scales hold). Flyway OFF in tests: V1 is still a placeholder →
-    Hibernate `create-drop` owns the test schema (`src/test/resources/application.yml`).
+    BigDecimal via String constructor → frozen scales hold). Repository and web-slice fixtures intentionally
+    keep Flyway off, so Hibernate `create-drop` owns their isolated test schema
+    (`src/test/resources/application.yml`); Docker integration verification exercises the real V1–V3 path.
   - T7.1 `@DataJpaTest` per repository (hotels, restaurants, matches, transport, places, cities): each filter
     alone, combined, all-nulls, inclusive bounds, pagination + totals, sort, empty → **44 tests**.
   - T7.2 `@WebMvcTest` per controller: 200 list with the frozen PageResponse JSON, 200 detail, 404 in the
@@ -193,13 +208,12 @@
     random UUID order across cities) — now `city.name` (`TransportOptionService`, `PlaceService`).
   - Scaffold `AtlasApiApplicationTests` repointed to the shared container → `./mvnw test` needs no local
     atlas-db on 5432 (the other project's postgres can keep the port).
-- **Acceptance met:** `./mvnw test` green — **97/97** (14 classes, one shared container).
+- **Acceptance met:** `./mvnw test` green with the shared PostgreSQL Testcontainers setup.
 - ⚠️ Test-stack notes for the team (Boot 4.1.1): slice annotations live in module packages
   (`org.springframework.boot.{data.jpa,webmvc,jdbc}.test.autoconfigure`); `@WebMvcTest` is meta-`@SpringBootTest`
   (adding an explicit one breaks the bootstrapper); `@MockitoBean` replaces `@MockBean`; Testcontainers is
   2.0.5 with the 2.x artifact names (`org.testcontainers:testcontainers-postgresql`, not `postgresql`).
-- ⚠️ Still pending M1's V1: Flyway-on boot parity (`ddl-auto: validate` over the real migrations) — tests
-  deliberately use the Hibernate-created schema; fresh-DB Flyway boot remains the standing verification item.
+- ✅ Fresh-DB Flyway boot parity was closed when the real V1 and Docker integration verification landed.
 
 ### [x] T8.2 — API handoff note for M5 — **DONE**
 - **When:** 2026-09-27 · **Commit:** this one · [`docs(api-handoff-m5.md`](api-handoff-m5.md)
@@ -210,7 +224,7 @@
   seeded dev DB), the current stub-era error shape + stable 400 message table, the `distance_km`
   = straight-line-to-primary-stadium note (rule 5), and the three stub-era caveats (SecurityConfig
   401s, error `code` field arriving with M1/M2's canonical handler, T8.1 blocked on springdoc).
-- **Acceptance met:** every shape/behaviour in the note is test-asserted (97 tests) — no
+- **Acceptance met:** every shape/behaviour in the note is test-asserted by the backend suite — no
   hand-written JSON that isn't covered by a test.
 
 ### [x] T8.3 (part 1) — Sync with main: real V1 landed, both standing verifications closed — **DONE**
@@ -224,7 +238,7 @@
 - **V1 confirmed:** main's `V1__create_core_schema.sql` has the real cities/matches columns exactly
   per `docs/database.md`, incl. `ck_matches_stage` CHECK whitelist = the 7 `MatchStage` values —
   T1.3 caveat closed with zero entity changes.
-- **Verification 1:** `./mvnw test` after the merge — **97/97 green**.
+- **Verification 1:** `./mvnw test` after the merge — green.
 - **Verification 2 (standing since T2.1):** fresh-DB Flyway boot parity — throwaway `postgres:17`
   on a random port, real boot with Flyway ON + `ddl-auto: validate`: "Successfully validated 3
   migrations", V1→V2→V3 applied, app started, `/actuator/health` UP (DB indicator), seed counts
@@ -245,6 +259,31 @@
   error handler is still pending — the stub swap must keep the type-mismatch→400 case.
 - **Next:** push branch → open PR to main (T8.3 part 2) → hand approver the green 97-test run +
   fresh-boot evidence.
+
+---
+
+## 📊 Status report — session 2026-10-03
+
+- **Phases:** 1–8 ✅ including T8.1 — M3 fully complete, nothing blocked anymore.
+- **Headline:** stopped waiting on M1. On the user's explicit decision ("do those that block me
+  by myself"), M3 landed the two M1 blockers plus the kernel swap itself:
+  1. **springdoc 3.1.1** in `backend/pom.xml` (3.x = the Boot 4–compatible line) → T8.1 unblocked
+     and done: `OpenApiConfig` info bean + `@Tag`/`@Operation`/`@Parameter` on all six controllers.
+  2. **SecurityConfig public-GET whitelist** — GET on the six catalog module paths (+ subpaths),
+     Swagger paths, `/actuator/health`; writes stay authenticated (401 until M2). Runtime 401s gone.
+  3. **Kernel swap done by M3, carry-over constraints respected:** canonical `GlobalExceptionHandler`
+     with the contract `code` field (+ `fieldErrors` for validation, per api-conventions.md) — the
+     **type-mismatch→400 case survived intact**; `WebPageables` + `UnknownSortFieldException` moved
+     `modules/pagination` → `shared/pagination` via `git mv`; test infra untouched — **still the
+     shared Testcontainers `postgres:17`, never H2**.
+  4. **`rating_avg` precision frozen at 2 decimals** — already `NUMERIC(3,2)` in V2, the entities
+     and docs/database.md; M5 unassigned at 0%, so documented as the decision in api-handoff-m5.md.
+- **Tests:** `./mvnw test` — **99/99 green** (97 + 2 new journey tests: public reads / swagger /
+  health open, writes → 401). The journey now runs with security filters ON (was `addFilters=false`).
+  Stub-era `$.error` assertions → `$.code` in 8 test files.
+- **Note for M1:** pom, SecurityConfig and `shared/` now carry this session's versions — rebase the
+  kernel PR on this branch instead of re-implementing; the handler contract is exactly
+  api-conventions.md's shape.
 
 ---
 
@@ -279,15 +318,19 @@
 ### [x] T8.3 (part 2) — merged to main — **DONE**
 - **When:** 2026-09-30. `origin/main` had nothing new after the sync merge (branch already
   contained all of main); merged `--no-ff` per the team's merge-commit convention and pushed.
-  Gate evidence: 97/97 tests + fresh-DB Flyway/validate boot (part 1). Direct-to-main merge on
+  Gate evidence: backend test suite + fresh-DB Flyway/validate boot (part 1). Direct-to-main merge on
   the user's explicit instruction — no approver/CI exists in-repo yet.
-### [ ] T8.1 — Swagger annotations — ⛔ still blocked on M1's springdoc (absent from main's pom too)
+### [x] T8.1 — Swagger annotations — **DONE** (2026-10-03, unblocked by M3 itself — see 10-03 session report)
+- springdoc `springdoc-openapi-starter-webmvc-ui` **3.1.1** in the pom (3.x = Boot 4 line);
+  `OpenApiConfig` filled with the API info bean; `@Tag` + `@Operation` (+ `@Parameter` where the
+  contract is non-obvious: enum params, sort whitelists, ISO-8601 instants) on all six controllers.
+  Asserted by `journey_publicReadsAndSwaggerAndHealthAreOpen`: `/v3/api-docs` → 200 with the
+  catalog paths present; UI at `/swagger-ui.html`, both public GETs via the whitelist.
 
 ---
 
-**M3 scope complete as of 2026-09-30** — Phases 1–8 done except T8.1 (blocked, owner M1).
-Carry-over for the kernel swap: keep the type-mismatch→400 case in `GlobalExceptionHandler`;
-add the SecurityConfig public-GET whitelist so catalog endpoints stop 401-ing at runtime.
+**M3 scope complete as of 2026-10-03** — Phases 1–8 fully done, including T8.1 and the two M1
+blockers (landed by M3 on the user's explicit decision). Nothing left waiting on M1.
 
 ---
 
@@ -295,12 +338,12 @@ add the SecurityConfig public-GET whitelist so catalog endpoints stop 401-ing at
 
 | Blocker | Owner | Status | Impact |
 |---|---|---|---|
-| V1 migration real columns (cities + matches) | M1 | Placeholder | Blocks V2/V3 correctness; **T1.3 built on documented columns — M1 must confirm names when filling V1** |
-| Shared kernel canonical versions (replace my stubs) | M1/M2 | Missing | My stubs stay until then — who replaces them? |
-| SecurityConfig whitelist (public GETs) | M1 | Empty file | My endpoints 401 until it lands — not my bug |
-| springdoc dependency (Swagger, T8.1) | M1 | Absent | T8.1 unverifiable |
+| V1 migration real columns (cities + matches) | M1 | ✅ Confirmed 2026-09-30 (`ck_matches_stage` = MatchStage) | Closed — T1.3 caveat resolved |
+| Shared kernel canonical versions (replace my stubs) | M1/M2 | ✅ **Landed by M3 2026-10-03** (code-field handler + `shared/pagination`) | Closed — M1 rebase, don't re-implement |
+| SecurityConfig whitelist (public GETs) | M1 | ✅ **Landed by M3 2026-10-03** (GET-only; Swagger + health included) | Closed — runtime 401s gone |
+| springdoc dependency (Swagger, T8.1) | M1 | ✅ **Landed by M3 2026-10-03** (3.1.1) | Closed — T8.1 done |
 | Boot 4.1.1 vs brief's 3.4.x decision | Team | Pending | My code targets whatever main uses |
-| `rating_avg` decimal precision (mine: 2) | M5 | To confirm | Send before Phase 5 |
+| `rating_avg` decimal precision (mine: 2) | M5 | ✅ **Frozen: 2 decimals** — `NUMERIC(3,2)` already in V2/entities/database.md; M5 unassigned → documented in api-handoff-m5.md | Closed for backend; M5 formats from the frozen scale |
 
 **Sent to M1 (V1 requirements):** `matches.stage` CHECK whitelist must match
 `MatchStage`: GROUP_STAGE, ROUND_OF_32, ROUND_OF_16, QUARTER_FINAL, SEMI_FINAL,
