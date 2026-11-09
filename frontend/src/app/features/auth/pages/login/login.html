@@ -52,7 +52,6 @@
             @if (state === 'submitting' || state === 'loading') {
                 <span class="flex items-center justify-center gap-2">
                     <span class="h-4 w-4 animate-spin rounded-full border-[3px] border-[var(--atlas-accent)] border-t-transparent"></span>
-                    {{ t('auth.login.submitting') }}
                 </span>
             } @else {
                 {{ t('auth.login.submit') }}

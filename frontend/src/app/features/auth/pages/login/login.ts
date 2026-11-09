@@ -8,6 +8,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
+import { REASONS, RETURN_URL_PARAM, REASON_PARAM } from '@/core/utils/url.utils';
+
 
 type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
@@ -47,20 +49,24 @@ export class Login {
   serverError = signal<{ code: string; message: string } | null>(null);
   ngOnInit() {
     const email = history['state']?.email;
+    const reason = this.route.snapshot.queryParamMap.get(REASON_PARAM);
     const logoutReason = this.authService.readLogoutReason();
-    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    const returnUrl = this.route.snapshot.queryParamMap.get(RETURN_URL_PARAM);
+    console.log(returnUrl, reason);
     console.log(history['state']);
     console.log('Login page initialized with email:', email, 'logoutReason:', logoutReason, 'returnUrl:', returnUrl);
     if (typeof email === 'string') {
       this.form.controls.email.setValue(email);
     }
     // session expired or refresh failed
-    if (logoutReason && returnUrl) {
+    if (logoutReason && returnUrl && reason === REASONS.AUTH_REQUIRED) {
       this.notificationService.info(logoutReason);
-    } else if (returnUrl) {
+    } else if (returnUrl && reason === REASONS.AUTH_REQUIRED) {
       // user was redirected to login page by auth guard
       this.notificationService.info('You must sign in to view this page.');
+      // remove the returnUrl from the query params to avoid showing the message again on page refresh
     }
+    this.navigation.removeQureryParam(REASON_PARAM);
   }
 
   updateFieldErrors() {
@@ -94,7 +100,7 @@ export class Login {
             console.log('Current user loaded:', user);
             this.authService.setCurrentUser(user);
             console.log('Current user set in AuthService:', this.authService.currentUser());
-            this.navigation.goHome();
+            this.navigation.goto(this.navigation.readReturnUrl());
             this.notificationService.success('Welcome back, ' + user.displayName + '!');
             this.state = 'success';
           },
@@ -134,4 +140,5 @@ export class Login {
     }
   }
 }
+
 

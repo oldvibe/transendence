@@ -14,7 +14,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
       if (s === 'authenticated') {
         return true;
       } else if (s === 'unauthenticated') {
-        return navigation.toLogin(state.url);
+        return navigation.toLogin({ returnUrl: state.url, reason: 'AUTH_REQUIRED' });
       } else if (s === 'unverified') {
         return navigation.toSessionCheck(state.url);
       }

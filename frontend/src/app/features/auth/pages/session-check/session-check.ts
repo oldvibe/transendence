@@ -28,6 +28,6 @@ export class SessionCheck {
   }
 
   signIn(): void {
-    this.navigation.goToLogin(this.returnUrl());
+    this.navigation.goToLogin({ returnUrl: this.returnUrl(), reason: 'SESSION_CHECK' });
   }
 }
