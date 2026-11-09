@@ -101,9 +101,9 @@ cd backend
 
 The **Maven Wrapper** (`mvnw`, distribution 3.9.16 pinned in
 `backend/.mvn/wrapper/maven-wrapper.properties`) — no Maven preinstall needed. `verify`
-compiles the API, **runs the full backend test suite** (97 tests at the time of writing:
+compiles the API and **runs the full backend test suite**:
 `@DataJpaTest` repository tests, `@WebMvcTest` controller tests, and a full-stack
-`@SpringBootTest` journey test) and packages the Spring Boot jar.
+`@SpringBootTest` journey test, then packages the Spring Boot jar.
 
 The tests use **Testcontainers**: a real `postgres:17` container is started for the test
 run (Docker is preinstalled on `ubuntu-latest` and locally wherever Docker Desktop/Engine
@@ -203,7 +203,7 @@ cd backend
 ./mvnw -B verify        # Windows: mvnw.cmd -B verify
 ```
 
-Expected: `[INFO] BUILD SUCCESS` with `Tests run: 97, Failures: 0, Errors: 0`
+Expected: `[INFO] BUILD SUCCESS` with zero test failures or errors.
 (verified on 2026-09-30, ~49 s).
 
 ### Frontend checks
@@ -306,7 +306,7 @@ CI runs on GitHub's machines; the only way to exercise it for real is to push.
    `Build frontend (production bundle)` → `Frontend unit tests` →
    `Build Docker images` → `Start stack and run integration verification (make verify)`
    → `Cleanup Docker`. A successful run is green on all of them; in the backend step's
-   log you should see `BUILD SUCCESS` and `Tests run: 97, Failures: 0, Errors: 0`, in the
+   log you should see `BUILD SUCCESS` with no test failures or errors, in the
    frontend test step `Test Files  1 passed`, in the integration step
    `✔ Verification finished.`
 
@@ -333,7 +333,7 @@ Push / Pull Request
         ↓
 GitHub Actions
         ↓
-Backend build + tests ✓      (97 tests, Testcontainers Postgres)
+Backend build + tests ✓      (full suite, Testcontainers Postgres)
 Frontend checks ✓            (unit tests + production bundle)
 Docker Build ✓               (api + web images)
 Integration Verification ✓   (make up && make verify — migrations, seed, endpoints)

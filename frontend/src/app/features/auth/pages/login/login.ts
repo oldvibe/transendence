@@ -20,7 +20,7 @@ type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 export class Login {
 
   state: LoginState = 'idle';
-  
+
   private readonly authService = inject(AuthService);
   private readonly navigation = inject(NavigationService);
   private readonly route = inject(ActivatedRoute);
@@ -112,7 +112,7 @@ export class Login {
         const backendError = readBackendError(error);
         if (backendError?.code == 'VALIDATION_ERROR' && backendError.fieldErrors) {
           this.updateServerFieldErrors(backendError.fieldErrors);
-          return;  
+          return;
 		    }
         if (backendError?.code == 'UNAUTHORIZED') {
           this.serverError.set({ code: backendError.code, message: backendError.message || 'Invalid email or password.' });

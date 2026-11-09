@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.places.dto.PlaceDetailDto;
 import ma.wcupatlas.modules.places.dto.PlaceDto;
 import ma.wcupatlas.modules.places.dto.PlaceQuery;
@@ -27,9 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class PlaceController {
 
 	private final PlaceService placeService;
+	private final ApiLanguageResolver apiLanguageResolver;
 
-	public PlaceController(PlaceService placeService) {
+	public PlaceController(PlaceService placeService, ApiLanguageResolver apiLanguageResolver) {
 		this.placeService = placeService;
+		this.apiLanguageResolver = apiLanguageResolver;
 	}
 
 	/**
@@ -43,15 +46,16 @@ public class PlaceController {
 	@GetMapping
 	public List<PlaceDto> list(
 			@Parameter(description = "Optional — restrict to this city (UUID). Unknown cityId → 404.") @RequestParam(required = false) UUID cityId,
-			@Parameter(description = "Optional — one of ATTRACTION, FAN_ZONE, EVENT, STATION; anything else → 400") @RequestParam(required = false) String type) {
-		return placeService.list(new PlaceQuery(cityId, PlaceQuery.TypeParam.of(type)));
+			@Parameter(description = "Optional — one of ATTRACTION, FAN_ZONE, EVENT, STATION; anything else → 400") @RequestParam(required = false) String type,
+			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
+		return placeService.list(new PlaceQuery(cityId, PlaceQuery.TypeParam.of(type)), apiLanguageResolver.resolve(lang));
 	}
 
 	/** GET /api/v1/places/{placeId} → 200 PlaceDetailDto · 404 unknown id */
 	@Operation(summary = "Place detail",
 			description = "404 NOT_FOUND in the standard error shape when the id is unknown.")
 	@GetMapping("/{placeId}")
-	public PlaceDetailDto get(@PathVariable UUID placeId) {
-		return placeService.get(placeId);
+	public PlaceDetailDto get(@PathVariable UUID placeId, @RequestParam(required = false) String lang) {
+		return placeService.get(placeId, apiLanguageResolver.resolve(lang));
 	}
 }

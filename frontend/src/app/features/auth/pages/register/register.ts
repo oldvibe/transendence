@@ -44,7 +44,7 @@ const passwordRules = [
 })
 
 export class Register {
-    
+
     state: RegisterState = 'idle';
     private readonly authService = inject(AuthService);
     private readonly notificationService = inject(NotificationService);
@@ -91,13 +91,13 @@ export class Register {
             required: 'Email is required.',
             email: 'Enter a valid email address.'
         });
-        
+
         this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, {
             required: 'Password is required.',
             minlength: 'Password must be at least 8 characters.',
             notBlank: 'Password cannot be blank.'
         });
-        
+
         this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, {
             required: 'You must accept the terms and conditions.'
         });
@@ -134,7 +134,7 @@ export class Register {
         }
 
         this.setFormBusy(true);
-        
+
         const request = this.form.getRawValue() as RegisterRequest;
         this.authService.register(request).subscribe({
             next: (_) => {
@@ -148,7 +148,7 @@ export class Register {
                 this.state = 'error';
 
                 const backendError = this.readBackendError(error);
-                
+
                 console.log('Backend error:', backendError);
 
                 // GlobalExceptionHandler uses fieldErrors for bean validation, so map backend names to UI names.
