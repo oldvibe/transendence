@@ -1,0 +1,89 @@
+{
+  "nav": {
+    "homeAria": "الصفحة الرئيسية لـ AtlasMatch",
+    "primary": "التنقل الرئيسي",
+    "mobile": "التنقل على الجوال",
+    "toggleMenu": "تبديل قائمة التنقل",
+    "changeLanguage": "تغيير اللغة",
+    "signUp": "إنشاء حساب",
+    "theme": {
+      "toLight": "التبديل إلى المظهر الفاتح",
+      "toDark": "التبديل إلى المظهر الداكن"
+    },
+    "links": {
+      "matches": "المباريات",
+      "cities": "المدن",
+      "trip": "الرحلة",
+      "community": "المجتمع"
+    }
+  },
+  "footer": {
+    "homeAria": "الصفحة الرئيسية لـ AtlasMatch",
+    "description": "استكشف، تواصل، وخطط لتجربتك القادمة.",
+    "copyright": "جميع الحقوق محفوظة.",
+    "links": {
+      "github": "GitHub",
+      "privacyPolicy": "سياسة الخصوصية",
+      "termsOfService": "شروط الخدمة"
+    }
+  },
+  "home": {
+    "hero": {
+      "visualAlt": "ملعب كرة قدم متوهج تحت سماء الليل في المغرب",
+      "eyebrow": "AtlasMatch / المغرب 2030",
+      "title": "المغرب 2030.",
+      "titleAccent": "أكثر من مجرد مباراة.",
+      "description": "تابع المباريات، واعثر على مدينتك، وحوّل كل مباراة إلى قصة تستحق السفر من أجلها.",
+      "exploreMatches": "استكشف المباريات",
+      "discoverMorocco": "اكتشف المغرب"
+    },
+    "matches": {
+      "eyebrow": "على أرض الملعب",
+      "title": "المباريات المميزة"
+    },
+    "cities": {
+      "eyebrow": "ما وراء الملعب",
+      "title": "اكتشف المغرب"
+    }
+  },
+  "auth": {
+    "layout": {
+      "accountAccess": "الوصول إلى الحساب",
+      "stadiumAside": "ملعب أطلس ماتش",
+      "stadiumAlt": "أضواء الملعب تنير أرضية كرة القدم",
+      "eyebrow": "تبدأ رحلة يوم المباراة من هنا",
+      "titleFirst": "اعثر على جمهورك.",
+      "titleSecond": "تابع المباراة.",
+      "description": "تواصل مع المشجعين، واكتشف المدن، واجعل كل مباراة تجربة لا تُنسى."
+    },
+    "fields": {
+      "email": "البريد الإلكتروني",
+      "username": "اسم المستخدم",
+      "usernamePlaceholder": "اسمك كمشجع",
+      "password": "كلمة المرور",
+      "passwordPlaceholder": "كلمة المرور الخاصة بك",
+      "passwordRegisterPlaceholder": "8 أحرف على الأقل"
+    },
+    "login": {
+      "eyebrow": "مرحبًا بعودتك",
+      "title": "عد إلى أجواء المباراة.",
+      "description": "سجّل الدخول لمتابعة مجتمعك والمباراة.",
+      "submit": "تسجيل الدخول",
+      "noAccount": "جديد في أطلس ماتش؟",
+      "createAccount": "إنشاء حساب"
+    },
+    "register": {
+      "eyebrow": "أنشئ حسابك",
+      "title": "انضم إلى المباراة.",
+      "description": "أنشئ ملفك كمشجع وابدأ باكتشاف مجتمعك.",
+      "agreePrefix": "أوافق على",
+      "terms": "شروط الخدمة",
+      "and": "و",
+      "privacy": "سياسة الخصوصية",
+      "agreementEnd": ".",
+      "submit": "إنشاء حساب",
+      "hasAccount": "لديك حساب بالفعل؟",
+      "signIn": "تسجيل الدخول"
+    }
+  }
+}

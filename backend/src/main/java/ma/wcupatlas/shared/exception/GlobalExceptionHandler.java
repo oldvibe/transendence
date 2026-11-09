@@ -4,8 +4,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -45,16 +47,41 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+	private final MessageSource messageSource;
+	private final ApiLanguageResolver apiLanguageResolver;
+
+	public GlobalExceptionHandler(MessageSource messageSource, ApiLanguageResolver apiLanguageResolver) {
+		this.messageSource = messageSource;
+		this.apiLanguageResolver = apiLanguageResolver;
+	}
 
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
-		return build(ErrorCode.NOT_FOUND, ex.getMessage(), request, null);
+		String message = ex.getResource() == null
+				? ex.getMessage()
+				: localized("error.not-found", request, ex.getResource(), ex.getResourceId());
+		return build(ErrorCode.NOT_FOUND, message, request, null);
 	}
 
 	@ExceptionHandler(BusinessException.class)
 	public ResponseEntity<ApiError> handleBusiness(BusinessException ex, HttpServletRequest request) {
 		ErrorCode code = ex.getCode() == null ? ErrorCode.VALIDATION_ERROR : ex.getCode();
 		return build(code, ex.getMessage(), request, null);
+	}
+
+	@ExceptionHandler(ConflictException.class)
+	public ResponseEntity<ApiError> handleConflict(ConflictException ex, HttpServletRequest request) {
+		return build(ErrorCode.CONFLICT, ex.getMessage(), request, null);
+	}
+
+	@ExceptionHandler(UnauthorizedException.class)
+	public ResponseEntity<ApiError> handleUnauthorized(UnauthorizedException ex, HttpServletRequest request) {
+		return build(ErrorCode.UNAUTHORIZED, ex.getMessage(), request, null);
+	}
+
+	@ExceptionHandler(ForbiddenException.class)
+	public ResponseEntity<ApiError> handleForbidden(ForbiddenException ex, HttpServletRequest request) {
+		return build(ErrorCode.FORBIDDEN, ex.getMessage(), request, null);
 	}
 
 	/** {@code @Valid} request bodies inside controllers. */
@@ -103,7 +130,8 @@ public class GlobalExceptionHandler {
 			HttpServletRequest request) {
 		Map<String, String> fieldErrors = new LinkedHashMap<>();
 		fieldErrors.put(ex.getName(), "invalid value");
-		return build(ErrorCode.VALIDATION_ERROR, ex.getName() + ": invalid value", request, fieldErrors);
+		return build(ErrorCode.VALIDATION_ERROR,
+				localized("error.invalid-value", request, ex.getName()), request, fieldErrors);
 	}
 
 	@ExceptionHandler(MissingServletRequestParameterException.class)
@@ -122,7 +150,8 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(NoResourceFoundException.class)
 	public ResponseEntity<ApiError> handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
-		return build(ErrorCode.NOT_FOUND, "Resource not found", request, null);
+		return build(ErrorCode.NOT_FOUND,
+				localized("error.no-route", request, request.getRequestURI()), request, null);
 	}
 
 	@ExceptionHandler(AuthenticationException.class)
@@ -151,8 +180,24 @@ public class GlobalExceptionHandler {
 	/** Last resort: never leak exception details or stack traces to clients. */
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
-		log.error("Unhandled exception for {} {}", request.getMethod(), request.getRequestURI(), ex);
-		return build(ErrorCode.INTERNAL_ERROR, "An unexpected error occurred", request, null);
+		log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);
+		return build(ErrorCode.INTERNAL_ERROR, localized("error.internal", request), request, null);
+	}
+
+	private String localized(String code, HttpServletRequest request, Object... arguments) {
+		return messageSource.getMessage(code, arguments, fallbackMessage(code, arguments),
+				java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request)));
+	}
+
+	/** Keeps the canonical English error contract available in narrow MVC slices. */
+	private static String fallbackMessage(String code, Object... arguments) {
+		return switch (code) {
+			case "error.not-found" -> arguments[0] + " not found: " + arguments[1];
+			case "error.invalid-value" -> arguments[0] + ": invalid value";
+			case "error.no-route" -> "No route for " + arguments[0];
+			case "error.internal" -> "Internal error";
+			default -> code;
+		};
 	}
 
 	private ResponseEntity<ApiError> validationError(String message, BindingResult bindingResult,

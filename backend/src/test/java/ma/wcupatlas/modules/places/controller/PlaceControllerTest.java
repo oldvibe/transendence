@@ -7,9 +7,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 import ma.wcupatlas.modules.TestData;
+import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.places.entity.Place;
@@ -17,6 +20,7 @@ import ma.wcupatlas.modules.places.entity.PlaceType;
 import ma.wcupatlas.modules.places.repository.PlaceRepository;
 import ma.wcupatlas.modules.places.service.PlaceService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -32,7 +36,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @WebMvcTest(controllers = PlaceController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(PlaceService.class)
+@Import({PlaceService.class, ApiLanguageResolver.class})
 class PlaceControllerTest {
 
 	@Autowired
@@ -42,6 +46,13 @@ class PlaceControllerTest {
 	private PlaceRepository placeRepository;
 	@MockitoBean
 	private CityRepository cityRepository;
+	@MockitoBean
+	private CatalogLocalizationService catalogLocalizationService;
+
+	@BeforeEach
+	void defaultTranslationsToEmpty() {
+		when(catalogLocalizationService.forResources(any(), any(), any())).thenReturn(Collections.emptyMap());
+	}
 
 	@Test
 	void listReturnsPlainJsonArray() throws Exception {
