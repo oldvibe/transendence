@@ -15,6 +15,7 @@ export const ROUTE_PATTERNS = {
   matches: 'matches',
   account: 'account',
   admin: 'admin',
+  forbidden: 'forbidden'
 } as const;
 
 // Absolute URLs: what navigation and redirects use
@@ -24,12 +25,13 @@ export const APP_ROUTES = {
   register: `/${ROUTE_PATTERNS.register}`,
   sessionCheck: `/${ROUTE_PATTERNS.sessionCheck}`,
   cities: `/${ROUTE_PATTERNS.cities}`,
+  matches: `/${ROUTE_PATTERNS.matches}`,
   trips: `/${ROUTE_PATTERNS.trips}`,
   community: `/${ROUTE_PATTERNS.community}`,
   account: `/${ROUTE_PATTERNS.account}`,
   admin: `/${ROUTE_PATTERNS.admin}`,
-  matches: `/${ROUTE_PATTERNS.matches}`,
-  
+  forbidden: `/${ROUTE_PATTERNS.forbidden}`,
   cityDetail: (cityId: string) =>
     `/${ROUTE_PATTERNS.cityDetail.replace(':cityId', encodeURIComponent(cityId))}`,
 } as const;
+
