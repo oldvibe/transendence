@@ -42,23 +42,23 @@
 
 ### 04 — Docker / cAdvisor
 
-* [ ] Add cAdvisor
-* [ ] Configure cAdvisor in Docker Compose
-* [ ] Configure Prometheus to scrape cAdvisor
-* [ ] Monitor container CPU
-* [ ] Monitor container memory
-* [ ] Monitor container network
-* [ ] Monitor container status
+* [x] Add cAdvisor
+* [x] Configure cAdvisor in Docker Compose
+* [x] Configure Prometheus to scrape cAdvisor
+* [x] Monitor container CPU
+* [x] Monitor container memory
+* [x] Monitor container network
+* [x] Monitor container status
 
 ↓
 
 ### 05 — Grafana
 
-* [ ] Add Grafana to Docker Compose
-* [ ] Configure persistent Grafana storage
-* [ ] Start Grafana
-* [ ] Verify Grafana is reachable
-* [ ] Configure administrator credentials
+* [x] Add Grafana to Docker Compose
+* [x] Configure persistent Grafana storage
+* [x] Start Grafana
+* [x] Verify Grafana is reachable
+* [x] Configure administrator credentials
 
 ↓
 

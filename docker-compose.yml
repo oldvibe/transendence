@@ -1,4 +1,6 @@
-# AtlasMatch — full development stack: PostgreSQL + Spring Boot API + Angular dev server.
+# AtlasMatch — full development stack: PostgreSQL + Spring Boot API + Angular dev
+# server, plus the monitoring stack (Prometheus, cAdvisor, PostgreSQL exporter,
+# Grafana).
 #
 #   make            # or: make up
 #
@@ -142,13 +144,15 @@ services:
       # Read-only: Prometheus must never write back into the repository.
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
-      # UI + query API on the host; inside the Compose network Grafana will later
-      # reach it as `prometheus:9090`.
+      # UI + query API on the host; inside the Compose network Grafana reaches it
+      # as `prometheus:9090`.
       - "${PROMETHEUS_PORT:-9090}:9090"
     depends_on:
       api:
         condition: service_healthy
       postgres-exporter:
+        condition: service_healthy
+      cadvisor:
         condition: service_healthy
     healthcheck:
       # Prometheus ships a self-check endpoint; busybox wget (present in the image)
@@ -160,7 +164,83 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  # ---------------------------------------------------------------- cAdvisor
+  # Container metrics source: per-container CPU, memory, network and state,
+  # read from the host kernel/cgroups. Like postgres-exporter it is
+  # internal-only (no host port), so Prometheus reaches it as `cadvisor:8080`
+  # and the host's container inventory is not published to the network.
+  #
+  # The read-only mounts are what cAdvisor inspects: the host root filesystem,
+  # the Docker socket/state directory and the cgroup/sys trees. They are mounted
+  # `:ro` because cAdvisor only ever reads them.
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    container_name: atlas-cadvisor
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    devices:
+      # Kernel ring buffer: cAdvisor uses it to report OOM events per container.
+      - /dev/kmsg:/dev/kmsg
+    # cgroup v2 accounting is only fully readable with the host's privileges;
+    # without it CPU/memory metrics for containers are missing or zero.
+    privileged: true
+    healthcheck:
+      # /healthz answers as soon as the HTTP server and the host sources are up.
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------ Grafana
+  # Dashboards and alerting on top of Prometheus. Its SQLite database and
+  # provisioned state live in the `atlas_grafana_data` volume, so dashboards,
+  # users and settings survive `make down` / `make up` and container restarts.
+  #
+  # Admin credentials come from the environment ONLY (see .env.example) — no
+  # default password is baked into this file. Grafana is bound to localhost by
+  # default so a dev machine does not publish its dashboards to the LAN.
+  grafana:
+    image: grafana/grafana:13.3.0
+    container_name: atlas-grafana
+    environment:
+      # Compose refuses to start Grafana when GRAFANA_ADMIN_PASSWORD is unset,
+      # with the message below — better than silently running a known password.
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env (see .env.example), e.g. openssl rand -base64 24}
+      # No self-service accounts: only the administrator can create users.
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # Grafana itself is not a metrics source; keep its own telemetry local.
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - atlas_grafana_data:/var/lib/grafana
+    ports:
+      # GRAFANA_BIND defaults to loopback; set it to 0.0.0.0 in .env only if
+      # another machine really needs access to the dashboards.
+      - "${GRAFANA_BIND:-127.0.0.1}:${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      # Grafana's own health API proves the server AND its database are ready.
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
 volumes:
   # Persists the database across `make down` / `make up`.
   # `make db-reset` removes it and recreates the schema from V1.
   atlas_pgdata:
+  # Persists Grafana's database (dashboards, users, settings) across restarts and
+  # `make down` / `make up`. `make clean` keeps it; remove it deliberately with
+  # `docker volume rm atlasmatch_atlas_grafana_data` to reset Grafana.
+  atlas_grafana_data:
