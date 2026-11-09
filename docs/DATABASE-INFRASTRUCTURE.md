@@ -42,7 +42,7 @@
 ## 2. Starting PostgreSQL and the backend
 
 ### Prerequisites
-Java 21, Docker Desktop (or Docker Engine + Compose), Git.
+Java 17, Docker Desktop (or Docker Engine + Compose), Git.
 
 ### Steps
 

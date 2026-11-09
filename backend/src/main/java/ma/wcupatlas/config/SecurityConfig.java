@@ -1,50 +1,44 @@
 package ma.wcupatlas.config;
 
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import ma.wcupatlas.modules.auth.security.CustomUserDetailsService;
 import ma.wcupatlas.modules.auth.security.JwtAuthenticationFilter;
 import ma.wcupatlas.modules.auth.service.JwtService;
 import ma.wcupatlas.modules.user.repository.UserRepository;
+import ma.wcupatlas.shared.exception.ApiError;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Public reads, authenticated everything else (docs/api-conventions.md
- * "Authentication": catalog GETs are public, no token).
- *
- * <p>Whitelist scope — deliberately method-aware:
- * <ul>
- *   <li><b>Catalog reads</b>: GET on the six M3 module paths (+ subpaths for
- *       detail/nested routes). POST/PUT/DELETE stay authenticated so write
- *       endpoints (trips, reviews, …) never leak in through a path typo.</li>
- *   <li><b>Swagger</b>: {@code /swagger-ui.html}, {@code /swagger-ui/**},
- *       {@code /v3/api-docs/**} — open like the catalog reads (no auth module
- *       exists yet; revisit when M2's JWT filter lands).</li>
- *   <li><b>/actuator/health</b>: Docker healthcheck + {@code make verify}.</li>
- * </ul>
- *
- * <p>JWT filter hook point for M2: add the filter before
- * {@code UsernamePasswordAuthenticationFilter} here — the chain stays owned by
- * this config (docs/team/01-backend-lead.md).
+ * Stateless security for the catalog, account API, CORS preflight, API docs,
+ * health and Prometheus. Catalog reads are intentionally public; all writes
+ * outside the auth entry points remain protected.
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-	/** Frozen contract: read-only catalog under /api/v1 (docs/team/03-backend-catalog.md). */
+	/** Frozen contract: read-only catalog under /api/v1. */
 	private static final String[] PUBLIC_GET_CATALOG = {
 			"/api/v1/cities", "/api/v1/cities/**",
 			"/api/v1/matches", "/api/v1/matches/**",
@@ -54,9 +48,18 @@ public class SecurityConfig {
 			"/api/v1/places", "/api/v1/places/**"
 	};
 
-	/** OpenAPI JSON/YAML + Swagger UI (springdoc 3.x defaults). */
-	private static final String[] SWAGGER_PATHS = {
-			"/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"
+	private static final String[] PUBLIC_DOCS = {
+			"/swagger-ui.html",
+			"/swagger-ui/**",
+			"/v3/api-docs",
+			"/v3/api-docs/**",
+			"/v3/api-docs.yaml"
+	};
+
+	private static final String[] PUBLIC_OPS = {
+			"/actuator/health",
+			"/actuator/health/**",
+			"/actuator/prometheus"
 	};
 
 	private final ObjectProvider<CustomUserDetailsService> customUserDetailsServiceProvider;
@@ -72,28 +75,37 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, JsonMapper jsonMapper) throws Exception {
 		http
-			.csrf(csrf -> csrf.disable())
-			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-			.exceptionHandling(ex -> ex
-				.authenticationEntryPoint((request, response, authException) ->
-					response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
-				.accessDeniedHandler((request, response, accessDeniedException) ->
-					response.sendError(HttpServletResponse.SC_FORBIDDEN)))
-			.authorizeHttpRequests(authorize -> authorize
-				.requestMatchers(HttpMethod.GET, PUBLIC_GET_CATALOG).permitAll()
-				.requestMatchers(SWAGGER_PATHS).permitAll()
-				.requestMatchers("/actuator/health").permitAll()
-				.requestMatchers("/api/v1/auth/**").permitAll()
-				.anyRequest().authenticated());
+				.csrf(AbstractHttpConfigurer::disable)
+				.cors(Customizer.withDefaults())
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.authorizeHttpRequests(authorize -> authorize
+						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+						.requestMatchers(HttpMethod.GET, PUBLIC_GET_CATALOG).permitAll()
+						.requestMatchers("/api/v1/auth/**").permitAll()
+						.requestMatchers(PUBLIC_DOCS).permitAll()
+						.requestMatchers(PUBLIC_OPS).permitAll()
+						.requestMatchers("/error").permitAll()
+						.requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+						.anyRequest().authenticated())
+				.exceptionHandling(exceptions -> exceptions
+						.authenticationEntryPoint((request, response, exception) -> writeError(
+								response, jsonMapper, ErrorCode.UNAUTHORIZED,
+								"Authentication required", request.getRequestURI()))
+						.accessDeniedHandler((request, response, exception) -> writeError(
+								response, jsonMapper, ErrorCode.FORBIDDEN,
+								"Access denied", request.getRequestURI())))
+				.httpBasic(AbstractHttpConfigurer::disable)
+				.formLogin(AbstractHttpConfigurer::disable)
+				.logout(AbstractHttpConfigurer::disable);
 
 		customUserDetailsServiceProvider.ifAvailable(customUserDetailsService ->
-			http.authenticationProvider(authenticationProvider(customUserDetailsService)));
+				http.authenticationProvider(authenticationProvider(customUserDetailsService)));
 		jwtServiceProvider.ifAvailable(jwtService ->
-			userRepositoryProvider.ifAvailable(userRepository ->
-				http.addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository),
-					UsernamePasswordAuthenticationFilter.class)));
+				userRepositoryProvider.ifAvailable(userRepository ->
+						http.addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository),
+								UsernamePasswordAuthenticationFilter.class)));
 		return http.build();
 	}
 
@@ -112,5 +124,13 @@ public class SecurityConfig {
 	@Bean
 	AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
 		return configuration.getAuthenticationManager();
+	}
+
+	private static void writeError(HttpServletResponse response, JsonMapper jsonMapper, ErrorCode code,
+			String message, String path) throws IOException {
+		response.setStatus(code.status().value());
+		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+		response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+		jsonMapper.writeValue(response.getOutputStream(), ApiError.of(code, message, path));
 	}
 }

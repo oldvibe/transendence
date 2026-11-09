@@ -42,6 +42,25 @@
 | Ids | UUID v4, lowercase; `cityId`/`cityName` are flattened into every catalog/match DTO (no nested objects) |
 | Numbers | Decimals keep their frozen scales: price `(12,2)`, rating `(3,2)`, distance `(7,2)`, coords `(9,6)` |
 | Timestamps | ISO-8601 UTC, e.g. `2030-06-15T18:00:00Z` |
+| Display language | `?lang=en|fr|ar` takes precedence over `Accept-Language`; `fr-MA`/`ar-MA` use their base language; missing/unsupported headers fall back to English |
+
+### Language examples and fallback
+
+Every M3 GET route accepts the optional `lang` parameter. It affects display
+text only, so the existing response DTO keys and all filters, pagination,
+sorting, IDs, enum values, prices, coordinates, and URLs remain unchanged.
+
+```http
+GET /api/v1/restaurants?lang=ar&page=0&size=20
+GET /api/v1/hotels
+Accept-Language: fr-MA
+```
+
+When a requested record/field does not have a curated translation, it returns
+its original English value. This is expected during translation rollout; do not
+infer the selected locale from a single value. An empty or unsupported explicit
+`lang` returns `400 VALIDATION_ERROR` (`lang: must not be blank` or
+`lang: supported languages are en, fr, ar`).
 
 ### Sort key style — one asymmetry to know
 
@@ -241,7 +260,8 @@ Params: `cityId` · `minPrice`/`maxPrice` (MAD, inclusive) · `minStars` (1–5;
 ### `GET /api/v1/restaurants`
 
 Params: `cityId` · `cuisine` (**case-insensitive contains** — `cuisine=moroccan` matches
-"Moroccan"; blank = no filter) · `priceRange=BUDGET|MID|PREMIUM` · `minRating` (inclusive) ·
+"Moroccan"; `%`, `_`, and `\` are literal characters; blank = no filter) ·
+`priceRange=BUDGET|MID|PREMIUM` · `minRating` (inclusive) ·
 `page` · `size` · `sort=rating_avg|distance_km` (**no `price` key**).
 
 ```json
@@ -346,12 +366,12 @@ contract). Ordered by city **name**, then option name. **No detail route.** WALK
   don't rely on `response.size` echoing your request.
 - **Empty results are legitimate** for *valid* filters (e.g. `?type=EVENT` in a city without
   events) — only *invalid* filters/values produce 400, only *unknown ids* produce 404.
-- **All catalog/match GETs are public** in the final state (whitelist pending, §0.1) — no token
+- **All catalog/match GETs are public** in the final state — no token
   handling needed for this module.
 
 ## 10. Where to verify
 
 - Tests: `backend/src/test/java/ma/wcupatlas/modules/**` — every behaviour in this note is
-  asserted there (97 tests, `./mvnw test`).
+  asserted there (`./mvnw test`).
 - Local run: `docker compose up -d db && cd backend && ./mvnw spring-boot:run` →
-  `http://localhost:8080/api/v1/...` (401s until §0.1 lands).
+  `http://localhost:8080/api/v1/...`.

@@ -31,7 +31,7 @@ export type AuthState = 'initializing' | 'authenticated' | 'unauthenticated' | '
     providedIn: 'root'
 })
 export class AuthService {
-    
+
     private readonly _currentUser = signal<User | null>(null);
     readonly currentUser = this._currentUser.asReadonly();
     readonly isAuthenticated = computed(() => this.currentUser() !== null);
@@ -47,7 +47,7 @@ export class AuthService {
     null: no refresh in progress
     Observable<string>: a refresh is in progress, and the observable will emit the new access token when the refresh completes successfully.
     */
-    
+
     private readonly stateSubject = new BehaviorSubject<AuthState>('initializing');
     readonly authState$ = this.stateSubject.asObservable();
     readonly authState = toSignal(this.authState$, { requireSync: true });
@@ -81,7 +81,7 @@ export class AuthService {
     hasRole(role: string): boolean {
         return this.currentUser()?.role === role;
     }
-    
+
     register(request: RegisterRequest): Observable<RegisterResponse> {
         return this.http.post<RegisterResponse>(API_CONFIG.AUTH.REGISTER, request);
     }

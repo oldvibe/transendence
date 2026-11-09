@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.transport.dto.TransportOptionDto;
 import ma.wcupatlas.modules.transport.dto.TransportQuery;
 import ma.wcupatlas.modules.transport.service.TransportOptionService;
@@ -25,9 +26,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class TransportController {
 
 	private final TransportOptionService transportOptionService;
+	private final ApiLanguageResolver apiLanguageResolver;
 
-	public TransportController(TransportOptionService transportOptionService) {
+	public TransportController(TransportOptionService transportOptionService, ApiLanguageResolver apiLanguageResolver) {
 		this.transportOptionService = transportOptionService;
+		this.apiLanguageResolver = apiLanguageResolver;
 	}
 
 	/**
@@ -42,7 +45,8 @@ public class TransportController {
 	@GetMapping
 	public List<TransportOptionDto> list(
 			@Parameter(description = "Optional — restrict to this city (UUID). Unknown cityId → 404.") @RequestParam(required = false) UUID cityId,
-			@Parameter(description = "Optional — one of TRAM, BUS, TRAIN, TAXI, WALK; anything else → 400") @RequestParam(required = false) String mode) {
-		return transportOptionService.list(new TransportQuery(cityId, TransportQuery.ModeParam.of(mode)));
+			@Parameter(description = "Optional — one of TRAM, BUS, TRAIN, TAXI, WALK; anything else → 400") @RequestParam(required = false) String mode,
+			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
+		return transportOptionService.list(new TransportQuery(cityId, TransportQuery.ModeParam.of(mode)), apiLanguageResolver.resolve(lang));
 	}
 }

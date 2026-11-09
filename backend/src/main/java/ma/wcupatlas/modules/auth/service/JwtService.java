@@ -80,7 +80,7 @@ public class JwtService {
         Instant now = Instant.now();
         return Jwts.builder()
             .subject(user.getId().toString())
-            .claim("role", user.getRoles().stream().findFirst().map(r -> r.getName()).orElse("ROLE_USER"))
+            .claim("role", user.getRoles().stream().findFirst().map(r -> r.getName()).orElse("USER"))
             .claim("tokenType", tokenType)
             .issuedAt(Date.from(now))
             .expiration(Date.from(now.plusMillis(expirationMs)))
