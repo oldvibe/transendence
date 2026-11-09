@@ -10,9 +10,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 import ma.wcupatlas.modules.TestData;
+import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.hotels.dto.HotelQuery;
@@ -21,6 +24,7 @@ import ma.wcupatlas.modules.hotels.entity.HotelType;
 import ma.wcupatlas.modules.hotels.repository.HotelRepository;
 import ma.wcupatlas.modules.hotels.service.HotelService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -39,7 +43,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @WebMvcTest(controllers = HotelController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(HotelService.class)
+@Import({HotelService.class, ApiLanguageResolver.class})
 class HotelControllerTest {
 
 	@Autowired
@@ -49,6 +53,13 @@ class HotelControllerTest {
 	private HotelRepository hotelRepository;
 	@MockitoBean
 	private CityRepository cityRepository;
+	@MockitoBean
+	private CatalogLocalizationService catalogLocalizationService;
+
+	@BeforeEach
+	void defaultTranslationsToEmpty() {
+		when(catalogLocalizationService.forResources(any(), any(), any())).thenReturn(Collections.emptyMap());
+	}
 
 	@Test
 	void listReturnsFrozenPaginationShapeWithScales() throws Exception {

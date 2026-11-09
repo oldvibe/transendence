@@ -10,6 +10,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import ma.wcupatlas.modules.PostgresProperties;
+import ma.wcupatlas.modules.user.entity.Role;
+import ma.wcupatlas.modules.user.repository.RoleRepository;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +31,9 @@ class AuthFlowIntegrationTest {
     @Autowired
     private WebApplicationContext webApplicationContext;
 
+    @Autowired
+    private RoleRepository roleRepository;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
     private MockMvc mockMvc;
 
@@ -36,6 +42,9 @@ class AuthFlowIntegrationTest {
         this.mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
             .apply(SecurityMockMvcConfigurers.springSecurity())
             .build();
+        // Test schemas use Hibernate create-drop with Flyway disabled, so seed
+        // the canonical production role explicitly for this registration flow.
+        roleRepository.saveAndFlush(new Role("USER"));
     }
 
     @Test
@@ -52,6 +61,10 @@ class AuthFlowIntegrationTest {
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.email").value("alice@example.com"))
             .andExpect(jsonPath("$.displayName").value("Alice"));
+
+        Assertions.assertThat(roleRepository.findAll())
+            .extracting(Role::getName)
+            .containsExactly("USER");
 
         Map<String, String> login = Map.of(
             "email", "alice@example.com",

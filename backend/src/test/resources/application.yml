@@ -1,8 +1,9 @@
-# Test config (M3, T7) — tests do NOT use Flyway: V1 is still a placeholder, so
-# migrations cannot run on any DB. Hibernate creates the schema (create-drop);
-# boot parity (ddl-auto: validate over real Flyway) is verified separately once
-# M1's V1 lands. The datasource URL/credentials are injected per-context by the
-# shared Testcontainers singleton (ma.wcupatlas.modules.TestPostgres).
+# Test config (M3, T7) — repository and web-slice fixtures use isolated,
+# Hibernate-created schemas. The production migration path is exercised by the
+# Docker integration verification (`make up && make verify`), which applies the
+# real V1–V3 Flyway migrations against PostgreSQL. The datasource URL and
+# credentials here are injected per context by the shared Testcontainers
+# singleton (ma.wcupatlas.modules.TestPostgres).
 spring:
   flyway:
     enabled: false
