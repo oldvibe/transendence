@@ -1,0 +1,114 @@
+
+.toast-container {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: clamp(25rem, 90%, 40rem);
+  pointer-events: none;
+}
+
+.toast {
+  width: fit-content;
+  box-sizing: border-box;
+  background-color: red;
+  color: var(--atlas-button-text);
+  padding: .75rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  pointer-events: auto;
+}
+
+.toast-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-overflow: break-word;
+  color: var(--atlas-text);
+}
+
+.toast-icon mat-icon {
+  font-size: 1.5rem;
+  background-color: transparent;
+  color: var(--atlas-brand-green);
+}
+
+.toast-close {
+  flex: 0 0 auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: currentColor;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  background: transparent;
+  opacity: 0.75;
+}
+
+.success-toast {
+  background-color: var(--atlas-toast-success-bg);
+  color: var(--atlas-text);
+  border: 1px solid var(--atlas-toast-success-border);
+}
+
+.error-toast {
+  background-color: var(--atlas-toast-error-bg);
+  color: var(--atlas-text);
+  border: 1px solid #dc2626;
+}
+
+.warning-toast {
+  background-color: var(--atlas-toast-warning-bg);
+  color: var(--atlas-toast-warning-text);
+  border: 1px solid var(--atlas-toast-warning-border);
+}
+
+.info-toast {
+  background-color: var(--atlas-toast-info-bg);
+  color: var(--atlas-text);
+  border: 1px solid var(--atlas-toast-info-border);
+}
+
+
+.toast-enter {
+  animation: toast-enter 180ms ease-out both;
+}
+
+.toast-leave {
+  animation: toast-leave 160ms ease-in both;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-leave {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.98);
+  }
+}

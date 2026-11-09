@@ -1,6 +1,8 @@
-package ma.wcupatlas.modules.pagination;
+package ma.wcupatlas.shared.pagination;
 
+import java.util.Locale;
 import java.util.Map;
+import ma.wcupatlas.shared.exception.BusinessException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -14,7 +16,8 @@ import org.springframework.data.domain.Sort;
  *
  * <p>Reusable across modules (cities, matches, hotels, restaurants, …): it only
  * builds a Spring Data {@link Pageable}, so repository paging stays Spring Data's
- * job — no custom slicing/counting.
+ * job — no custom slicing/counting. Invalid pages and sort directions use the
+ * standard {@link BusinessException} validation response.
  */
 public final class WebPageables {
 
@@ -41,9 +44,25 @@ public final class WebPageables {
 	 * @throws UnknownSortFieldException when a non-blank sort field is not whitelisted
 	 */
 	public static Pageable of(int page, int size, String sort, String... allowedSorts) {
-		requireValidPage(page);
+		validatePage(page);
+		int clampedSize = clampSize(size);
 		Sort springSort = toSort(sort, allowedSorts);
-		return PageRequest.of(page, clampSize(size), springSort);
+		return PageRequest.of(page, clampedSize, springSort);
+	}
+
+	/** Contract sort whitelist — unknown field → 400, never silently ignored. */
+	private static Sort toSort(String sort, String... allowedSorts) {
+		if (sort == null || sort.isBlank()) {
+			return Sort.unsorted();
+		}
+		String[] parts = sort.split(",", -1);
+		String field = parts[0].trim();
+		for (String allowed : allowedSorts) {
+			if (allowed.equalsIgnoreCase(field)) {
+				return Sort.by(parseDirection(parts), allowed);
+			}
+		}
+		throw new UnknownSortFieldException(sort);
 	}
 
 	/**
@@ -52,56 +71,46 @@ public final class WebPageables {
 	 * {@code rating_avg}, {@code distance_km} — snake_case; entities use
 	 * camelCase). Keys = contract names, values = entity properties the DTO
 	 * mapping actually reflects; unknown key → 400.
-	 *
-	 * @throws UnknownSortFieldException when a non-blank sort key is not whitelisted
 	 */
 	public static Pageable ofAliased(int page, int size, String sort, Map<String, String> allowedSorts) {
-		requireValidPage(page);
-		return PageRequest.of(page, clampSize(size), toAliasedSort(sort, allowedSorts));
-	}
-
-	private static void requireValidPage(int page) {
-		if (page < 0) {
-			throw new IllegalArgumentException("page must be >= 0");
-		}
-	}
-
-	/** Contract: max 100 / min 1, silently clamped (never rejected). */
-	private static int clampSize(int size) {
-		return Math.min(Math.max(size, MIN_SIZE), MAX_SIZE);
-	}
-
-	/** Contract sort whitelist — unknown field → 400, never silently ignored. */
-	private static Sort toSort(String sort, String... allowedSorts) {
-		if (sort == null || sort.isBlank()) {
-			return Sort.unsorted();
-		}
-		String[] parts = sort.split(",", 2);
-		String field = parts[0].trim();
-		for (String allowed : allowedSorts) {
-			if (allowed.equalsIgnoreCase(field)) {
-				return Sort.by(directionOf(parts), allowed);
-			}
-		}
-		throw new UnknownSortFieldException(sort);
+		validatePage(page);
+		int clampedSize = clampSize(size);
+		return PageRequest.of(page, clampedSize, toAliasedSort(sort, allowedSorts));
 	}
 
 	private static Sort toAliasedSort(String sort, Map<String, String> allowed) {
 		if (sort == null || sort.isBlank()) {
 			return Sort.unsorted();
 		}
-		String[] parts = sort.split(",", 2);
-		String property = allowed.get(parts[0].trim().toLowerCase());
+		String[] parts = sort.split(",", -1);
+		String property = allowed.get(parts[0].trim().toLowerCase(Locale.ROOT));
 		if (property == null) {
 			throw new UnknownSortFieldException(sort);
 		}
-		return Sort.by(directionOf(parts), property);
+		return Sort.by(parseDirection(parts), property);
 	}
 
-	/** Default direction is ascending; the second segment only takes {@code desc} literally. */
-	private static Sort.Direction directionOf(String[] sortParts) {
-		return (sortParts.length > 1 && "desc".equalsIgnoreCase(sortParts[1].trim()))
-				? Sort.Direction.DESC
-				: Sort.Direction.ASC;
+	private static void validatePage(int page) {
+		if (page < 0) {
+			throw new BusinessException("page: must be >= 0");
+		}
+	}
+
+	private static int clampSize(int size) {
+		return Math.min(Math.max(size, 1), MAX_SIZE);
+	}
+
+	private static Sort.Direction parseDirection(String[] parts) {
+		if (parts.length == 1) {
+			return Sort.Direction.ASC;
+		}
+		if (parts.length != 2) {
+			throw new BusinessException("sort: expected field,asc or field,desc");
+		}
+		return switch (parts[1].trim().toLowerCase(Locale.ROOT)) {
+			case "asc" -> Sort.Direction.ASC;
+			case "desc" -> Sort.Direction.DESC;
+			default -> throw new BusinessException("sort: direction must be asc or desc");
+		};
 	}
 }

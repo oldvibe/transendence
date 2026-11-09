@@ -4,25 +4,24 @@
 > Contract source of truth: [`api-conventions.md`](api-conventions.md) ("Cities & matches — M3",
 > "Catalog — M3"). This note adds what the frozen contract alone can't tell you: exact param
 > behaviour, per-endpoint sort whitelists, **working sample payloads** (values from the V3 seed —
-> reproducible against any seeded dev DB), and the current implementation caveats.
-> Status: Phase 7 complete — 97/97 tests green (`./mvnw test`).
+> reproducible against any seeded dev DB), and the launch caveats — **all resolved 2026-10-03**.
+> Status: complete — 99/99 tests green (`./mvnw test`), T8.1 + whitelist + canonical handler landed.
 
 ---
 
-## 0. Read this first — three caveats (all temporary, none are M5's problem)
+## 0. Read this first — the three launch caveats (all RESOLVED 2026-10-03)
 
-1. **The public-route whitelist has landed.** `SecurityConfig` opens public catalog GETs, the
-   three auth POSTs, Swagger and the ops endpoints; protected routes answer 401 and
-   `/api/v1/admin/**` answers 403 — both in the standard error shape. Protected routes still 401
-   for everyone until M2's JWT filter is plugged into the documented hook point.
-2. **Error bodies are canonical.** `GlobalExceptionHandler` now produces
-   `{ timestamp, status, code, message, path, fieldErrors }`; `code` is one of `VALIDATION_ERROR`,
-   `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `INTERNAL_ERROR`, and `fieldErrors` is
-   present only on validation errors. Switch on `code` (the old `error: "Not Found" | "Bad Request"`
-   field is gone).
-3. **Swagger UI is live.** springdoc is on the classpath and `/v3/api-docs` is test-verified
-   (`OpenApiEndpointTest`); `springdoc.packages-to-scan` publishes the feature modules only. The
-   JSON shapes below are test-asserted, not hand-written.
+1. **~~Everything 401s~~ → RESOLVED.** The SecurityConfig public-GET whitelist landed:
+   GET on all six catalog module paths (+ Swagger + `/actuator/health`) is public; everything
+   else (writes) stays authenticated until M2. Browse the API unauthenticated, exactly like a
+   logged-out user will.
+2. **~~Error bodies are stub-era~~ → RESOLVED.** The canonical `GlobalExceptionHandler` landed:
+   errors now carry the contract **`code`** field (`NOT_FOUND`, `VALIDATION_ERROR`, …) and
+   `fieldErrors` for validation failures — see §2. `UNAUTHORIZED`/`FORBIDDEN`/`CONFLICT` codes
+   arrive with M2's auth wiring; switch on `code` from day one.
+3. **~~Swagger UI not verifiable~~ → RESOLVED.** springdoc 3.1.1 is on the classpath (T8.1 done):
+   **`/swagger-ui.html`** is live and public, `/v3/api-docs` serves the OpenAPI 3 document.
+   Every param table below is browsable there.
 
 ---
 
@@ -43,6 +42,25 @@
 | Ids | UUID v4, lowercase; `cityId`/`cityName` are flattened into every catalog/match DTO (no nested objects) |
 | Numbers | Decimals keep their frozen scales: price `(12,2)`, rating `(3,2)`, distance `(7,2)`, coords `(9,6)` |
 | Timestamps | ISO-8601 UTC, e.g. `2030-06-15T18:00:00Z` |
+| Display language | `?lang=en|fr|ar` takes precedence over `Accept-Language`; `fr-MA`/`ar-MA` use their base language; missing/unsupported headers fall back to English |
+
+### Language examples and fallback
+
+Every M3 GET route accepts the optional `lang` parameter. It affects display
+text only, so the existing response DTO keys and all filters, pagination,
+sorting, IDs, enum values, prices, coordinates, and URLs remain unchanged.
+
+```http
+GET /api/v1/restaurants?lang=ar&page=0&size=20
+GET /api/v1/hotels
+Accept-Language: fr-MA
+```
+
+When a requested record/field does not have a curated translation, it returns
+its original English value. This is expected during translation rollout; do not
+infer the selected locale from a single value. An empty or unsupported explicit
+`lang` returns `400 VALIDATION_ERROR` (`lang: must not be blank` or
+`lang: supported languages are en, fr, ar`).
 
 ### Sort key style — one asymmetry to know
 
@@ -50,6 +68,13 @@
 - **Cities / matches** use **camelCase** (no keys were frozen for them, so they map directly to DTO properties):
   cities → `name`, `slug`, `stadiumName`; matches → `kickoffAt`, `matchCode`.
 - Restaurants deliberately have **no `price` key** (no numeric price field — decided 2026-09-26).
+
+### `rating_avg` formatting — decided 2026-10-03 (M5 was unassigned)
+
+Precision is frozen at **2 decimals**: `NUMERIC(3,2)` in V2, `precision=3, scale=2` on the
+entities, rating `(3,2)` in docs/database.md. JSON keeps the scale (e.g. `4.40`). In the UI,
+render `4.4/5` or `4.40/5` — your choice — but never display more precision than the API
+carries (no `4.433`).
 
 ### `distance_km` semantics (the M5 note from roadmap rule 5)
 
@@ -59,17 +84,22 @@ not "2 min drive").
 
 ---
 
-## 2. Error shape (canonical)
+## 2. Error shape (canonical since 2026-10-03)
 
 ```json
 {
-  "timestamp": "2026-09-27T15:04:05.123Z",
+  "timestamp": "2026-10-03T15:04:05.123Z",
   "status": 404,
   "code": "NOT_FOUND",
   "message": "City not found: 00000000-0000-4000-8000-999999999999",
   "path": "/api/v1/hotels?cityId=00000000-0000-4000-8000-999999999999"
 }
 ```
+
+- Stable codes today: `NOT_FOUND` (404) · `VALIDATION_ERROR` (400) · `INTERNAL_ERROR` (500);
+  `UNAUTHORIZED`/`FORBIDDEN`/`CONFLICT` come with M2. Switch on `code`, never on `message`.
+- `fieldErrors` (object, field name → reason) is present **only** for `VALIDATION_ERROR`
+  from bean validation; the 400s below carry their reason in `message`.
 
 400 examples (message strings are stable — asserted in tests):
 
@@ -230,7 +260,8 @@ Params: `cityId` · `minPrice`/`maxPrice` (MAD, inclusive) · `minStars` (1–5;
 ### `GET /api/v1/restaurants`
 
 Params: `cityId` · `cuisine` (**case-insensitive contains** — `cuisine=moroccan` matches
-"Moroccan"; blank = no filter) · `priceRange=BUDGET|MID|PREMIUM` · `minRating` (inclusive) ·
+"Moroccan"; `%`, `_`, and `\` are literal characters; blank = no filter) ·
+`priceRange=BUDGET|MID|PREMIUM` · `minRating` (inclusive) ·
 `page` · `size` · `sort=rating_avg|distance_km` (**no `price` key**).
 
 ```json
@@ -335,12 +366,12 @@ contract). Ordered by city **name**, then option name. **No detail route.** WALK
   don't rely on `response.size` echoing your request.
 - **Empty results are legitimate** for *valid* filters (e.g. `?type=EVENT` in a city without
   events) — only *invalid* filters/values produce 400, only *unknown ids* produce 404.
-- **All catalog/match GETs are public** in the final state (whitelist pending, §0.1) — no token
+- **All catalog/match GETs are public** in the final state — no token
   handling needed for this module.
 
 ## 10. Where to verify
 
 - Tests: `backend/src/test/java/ma/wcupatlas/modules/**` — every behaviour in this note is
-  asserted there (97 tests, `./mvnw test`).
+  asserted there (`./mvnw test`).
 - Local run: `docker compose up -d db && cd backend && ./mvnw spring-boot:run` →
-  `http://localhost:8080/api/v1/...` (401s until §0.1 lands).
+  `http://localhost:8080/api/v1/...`.

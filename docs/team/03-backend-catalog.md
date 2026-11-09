@@ -14,13 +14,13 @@
 
 ## Your phase-2 deliverables (days 3–5)
 
-- [ ] V2 + V3 migrations reviewed & applied by M1's pipeline; seed idempotent (`ON CONFLICT DO NOTHING`)
-- [ ] `GET /api/v1/cities`, `/cities/{cityId}`, `/cities/{cityId}/matches`
-- [ ] `GET /api/v1/matches`, `/matches/{matchId}`
-- [ ] `GET /api/v1/hotels` (+detail) with the full filter set
-- [ ] `GET /api/v1/restaurants` (+detail), `/transport`, `/places` (+detail)
-- [ ] Indexes on every `city_id` FK, plus `city_id + rating_avg`
-- [ ] `@DataJpaTest` per repository (filters + pagination), `@WebMvcTest` per controller
+- [x] V2 + V3 migrations reviewed and applied by the pipeline; seed is idempotent (`ON CONFLICT DO NOTHING`)
+- [x] `GET /api/v1/cities`, `/cities/{cityId}`, `/cities/{cityId}/matches`
+- [x] `GET /api/v1/matches`, `/matches/{matchId}`
+- [x] `GET /api/v1/hotels` (+detail) with the full filter set
+- [x] `GET /api/v1/restaurants` (+detail), `/transport`, `/places` (+detail)
+- [x] Indexes on every `city_id` FK, plus `city_id + rating_avg`
+- [x] `@DataJpaTest` per repository (filters + pagination), `@WebMvcTest` per controller
 
 ## Dependencies
 
@@ -38,7 +38,7 @@ GET    /api/v1/matches                GET /api/v1/matches/{matchId}
 GET    /api/v1/hotels                 ?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceKm=&page=&size=&sort=
 GET    /api/v1/hotels/{hotelId}
 
-GET    /api/v1/restaurants            ?cityId=&cuisine=&priceRange=&minRating=
+GET    /api/v1/restaurants            ?cityId=&cuisine=&priceRange=&minRating=&page=&size=&sort=
 GET    /api/v1/restaurants/{restaurantId}
 
 GET    /api/v1/transport              ?cityId=&mode=

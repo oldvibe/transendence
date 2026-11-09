@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules.restaurants.service;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.UUID;
 import ma.wcupatlas.modules.restaurants.dto.RestaurantQuery;
 import ma.wcupatlas.modules.restaurants.entity.Restaurant;
@@ -29,8 +30,17 @@ public final class RestaurantSpecifications {
 	}
 
 	private static Specification<Restaurant> cuisineContains(String cuisine) {
-		return (root, query, cb) -> cuisine == null ? null
-				: cb.like(cb.lower(root.get("cuisine")), "%" + cuisine.toLowerCase() + "%");
+		return (root, query, cb) -> {
+			if (cuisine == null) {
+				return null;
+			}
+			// Treat user input as literal text, not a SQL LIKE pattern.
+			String escaped = cuisine.toLowerCase(Locale.ROOT)
+					.replace("\\", "\\\\")
+					.replace("%", "\\%")
+					.replace("_", "\\_");
+			return cb.like(cb.lower(root.get("cuisine")), "%" + escaped + "%", '\\');
+		};
 	}
 
 	private static Specification<Restaurant> hasPriceRange(ma.wcupatlas.modules.restaurants.entity.PriceRange priceRange) {

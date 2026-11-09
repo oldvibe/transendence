@@ -10,9 +10,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 import ma.wcupatlas.modules.TestData;
+import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.cities.service.CityService;
@@ -21,6 +24,7 @@ import ma.wcupatlas.modules.matches.entity.MatchStage;
 import ma.wcupatlas.modules.matches.repository.MatchRepository;
 import ma.wcupatlas.modules.matches.service.MatchService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -36,12 +40,13 @@ import org.springframework.test.web.servlet.MockMvc;
  * T7.2 — city/match web slice: controllers + real services over mocked
  * repositories (real DTO mapping). Covers the contract quartet per endpoint:
  * 200 list with the frozen PageResponse JSON shape, 200 detail, 404 (shared
- * error shape), 400 (bad UUID / unknown sort). Security filters are off —
- * the whitelist itself is M1's open blocker, not mine.
+ * error shape, canonical code field), 400 (bad UUID / unknown sort). Security
+ * filters are off in the slice — chain/whitelist behaviour is covered by
+ * CatalogJourneyTest.
  */
 @WebMvcTest(controllers = CityController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import({CityService.class, MatchService.class})
+@Import({CityService.class, MatchService.class, ApiLanguageResolver.class})
 class CityControllerTest {
 
 	@Autowired
@@ -51,6 +56,13 @@ class CityControllerTest {
 	private CityRepository cityRepository;
 	@MockitoBean
 	private MatchRepository matchRepository;
+	@MockitoBean
+	private CatalogLocalizationService catalogLocalizationService;
+
+	@BeforeEach
+	void defaultTranslationsToEmpty() {
+		when(catalogLocalizationService.forResources(any(), any(), any())).thenReturn(Collections.emptyMap());
+	}
 
 	@Test
 	void listReturnsFrozenPaginationShape() throws Exception {
@@ -93,6 +105,22 @@ class CityControllerTest {
 		ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
 		verify(cityRepository).findAll(pageable.capture());
 		assertThat(pageable.getValue().getSort().getOrderFor("slug")).isNotNull();
+	}
+
+	@Test
+	void listRejectsNegativePageInStandardErrorShape() throws Exception {
+		mockMvc.perform(get("/api/v1/cities?page=-1"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+				.andExpect(jsonPath("$.message").value("page: must be >= 0"));
+	}
+
+	@Test
+	void listRejectsInvalidSortDirectionInStandardErrorShape() throws Exception {
+		mockMvc.perform(get("/api/v1/cities?sort=slug,sideways"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+				.andExpect(jsonPath("$.message").value("sort: direction must be asc or desc"));
 	}
 
 	@Test

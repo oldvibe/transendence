@@ -6,7 +6,7 @@ Choose a match or city → discover the city → plan your trip → connect with
 
 | Layer    | Tech                                                         |
 |----------|--------------------------------------------------------------|
-| Backend  | Java 21, Spring Boot, Spring Security (JWT), JPA, WebSocket   |
+| Backend  | Java 17, Spring Boot 4.1.1, Spring Security (JWT), JPA, WebSocket |
 | Frontend | Angular (standalone), TypeScript, Tailwdind CSS, spartan/ui   |
 | Database | PostgreSQL 17 with Flyway migrations                          |
 
@@ -78,7 +78,7 @@ make
 |------|-----|-------|
 | Frontend | http://localhost:4200 | Angular dev server, live reload |
 | Backend API | http://localhost:8080 | base path `/api` once the modules land |
-| Swagger UI | http://localhost:8080/swagger-ui.html | **not available yet** — see [Known gaps](#known-gaps) |
+| Swagger UI | http://localhost:8080/swagger-ui.html | OpenAPI document and interactive API reference |
 | Health check | http://localhost:8080/actuator/health | `make verify` checks it automatically |
 | PostgreSQL | `localhost:5432` | database `atlas`, user `atlas`, password `atlas` |
 
@@ -202,22 +202,18 @@ Full infrastructure reference: [`docs/DATABASE-INFRASTRUCTURE.md`](docs/DATABASE
 
 ### Known gaps
 
-Infrastructure is complete; some application code is still a scaffold. These are
-**not** available until the owning team member lands them:
+The read-only catalog is complete: Flyway V1–V3 create and seed the data model,
+all catalog `GET /api/v1/...` endpoints are public, and Swagger UI is published
+at `/swagger-ui.html`.
 
-* `backend/src/main/java/ma/wcupatlas/config/CorsConfig.java`, `OpenApiConfig.java` and
-  `WebSocketConfig.java` are still empty files, and `pom.xml` has no
-  `springdoc-openapi-starter-webmvc-ui`. Consequences:
-  * Swagger UI is not published;
-  * public `GET` catalog endpoints cannot be reached unauthenticated yet, because no
-    endpoints exist at all — the catalog/auth modules contain only `.gitkeep` files.
-  * `ddl-auto: validate` therefore validates an empty entity model. It will become a
-    real check as soon as the catalog entities are added (Flyway's schema is ready).
-* `config/SecurityConfig.java` is minimal on purpose: `/actuator/health` is public
-  (the Docker healthcheck and `make verify` need it) and every other request stays
-  authenticated until the auth module lands its filter chain.
-* `make verify` checks everything that exists today and labels these items
-  explicitly instead of reporting a false pass.
+The next application milestones remain owned by their respective teams:
+
+* Auth and users: registration, login, refresh/logout, JWT filter, profile
+  endpoints, and standard JSON 401/403 responses.
+* Frontend: routing, API services, auth state, feature pages, and user-facing
+  loading/empty/error states.
+* CORS and WebSocket/chat production wiring. Local development uses the Angular
+  proxy; direct browser calls need the pending CORS configuration.
 
 ### Optional: running the backend or frontend on the host
 
