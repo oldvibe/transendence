@@ -13,6 +13,9 @@ import { SessionCheck } from './features/auth/pages/session-check/session-check'
 import { Account } from './features/account/account';
 import { ROUTE_PATTERNS } from './app-routes';
 import { Matches } from './features/matches/pages/matches/matches';
+import { Admin } from './features/admin/pages/admin/admin';
+import { Forbidden } from './errors/pages/forbidden/forbidden';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -50,6 +53,12 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: ROUTE_PATTERNS.admin,
+    component: Admin,
+    title: 'AtlasMatch | Admin',
+    canActivate: [authGuard, roleGuard],
+  },
+  {
     path: ROUTE_PATTERNS.login,
     component: AuthLayout,
     children: [
@@ -75,6 +84,11 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.sessionCheck,
     component: SessionCheck,
     title: 'AtlasMatch | Session Check',
+  },
+  {
+    path: ROUTE_PATTERNS.forbidden,
+    component: Forbidden,
+    title: 'Access Denied',
   },
   {
     path: '**',

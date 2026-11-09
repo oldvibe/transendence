@@ -1,13 +1,16 @@
 import { Injectable, inject } from '@angular/core';
 import { Params, Router, UrlTree } from '@angular/router';
 import { APP_ROUTES } from '@/app-routes';
-import { RETURN_URL_PARAM, safeReturnUrl } from '@/core/utils/url.utils';
+import { RETURN_URL_PARAM, safeReturnUrl, REASON_PARAM } from '@/core/utils/url.utils';
 
 interface LoginRedirectParams {
-  [RETURN_URL_PARAM]: string;
+  [RETURN_URL_PARAM]?: string;
+  [REASON_PARAM]?: string;
+ 
 }
 
 @Injectable({ providedIn: 'root' })
+
 export class NavigationService {
   private readonly router = inject(Router);
 
@@ -15,13 +18,17 @@ export class NavigationService {
     return this.router.createUrlTree([route], { queryParams });
   }
 
-  toLogin(returnUrl?: string): UrlTree {
-    const queryParams: LoginRedirectParams | undefined = returnUrl ? { returnUrl } : undefined;
+  goto(route: string, queryParams?: Params): Promise<boolean> {
+    return this.router.navigateByUrl(this.to(route, queryParams));
+  }
+
+  toLogin(params: LoginRedirectParams = {}): UrlTree {
+    const queryParams: LoginRedirectParams | undefined = params.returnUrl ? { ...params } : undefined;
     return this.to(APP_ROUTES.login, queryParams);
   }
 
   toSessionCheck(returnUrl: string): UrlTree {
-    const queryParams: LoginRedirectParams = { returnUrl };
+    const queryParams: Params = { returnUrl };
     return this.to(APP_ROUTES.sessionCheck, queryParams);
   }
 
@@ -30,8 +37,8 @@ export class NavigationService {
   }
 
   // Moving the user from pages and components
-  goToLogin(returnUrl?: string): Promise<boolean> {
-    return this.router.navigateByUrl(this.toLogin(returnUrl));
+  goToLogin(params: LoginRedirectParams): Promise<boolean> {
+    return this.router.navigateByUrl(this.toLogin(params));
   }
 
   goHome(): Promise<boolean> {
@@ -43,7 +50,7 @@ export class NavigationService {
   }
 
   continueAfterAuth(): Promise<boolean> {
-    return this.router.navigateByUrl(this.toReturnUrl(this.readReturnUrl()), { replaceUrl: true });
+    return this.continueTo(this.readReturnUrl());
   }
 
   continueTo(returnUrl: string): Promise<boolean> {
@@ -55,4 +62,13 @@ export class NavigationService {
     const raw = this.router.parseUrl(this.router.url).queryParams[RETURN_URL_PARAM];
     return safeReturnUrl(typeof raw === 'string' ? raw : null);
   }
+
+  removeQureryParam(param: string): void {
+    this.router.navigate([], {
+      queryParams: { [param]: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 }
+
