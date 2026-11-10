@@ -219,6 +219,7 @@ html {
   --atlas-toast-info-border: var(--atlas-accent);
   --atlast-toast-text: var(--atlas-text);
   --atlas-error: #69e2d2; // visiblity matters more than the error color itself, so we use a light cyan for contrast
+  --atlas-input-error-border: red;
 }
 
 :root[data-theme='light'] {
@@ -248,6 +249,7 @@ html {
   --atlas-toast-info-border: var(--atlas-accent);
   --atlast-toast-text: var(--atlas-text);
   --atlas-error: #c71919;
+  --atlas-input-error-border: red;
 }
 
 body {

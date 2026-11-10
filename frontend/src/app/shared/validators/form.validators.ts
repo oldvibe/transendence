@@ -16,6 +16,10 @@ export const notBlank: ValidatorFn = (control: AbstractControl): ValidationError
 export const oneWord: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
 
+    if (!notWhitespace(control)) {
+        return null;
+    }
+    
     if (typeof value === 'string' && value.trim().split(/\s+/).length > 1) {
         return { oneWord: true };
     }
@@ -37,9 +41,6 @@ export function getFormErrorMessage(
     control: AbstractControl,
     messages: Record<string, string>
 ): string | null {
-    if (!control.touched) {
-        return null;
-    }
 
     const errorName = Object.keys(messages).find((name) => control.hasError(name));
     return errorName ? messages[errorName] : null;

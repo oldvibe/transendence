@@ -4,12 +4,27 @@ import { AuthService } from '@/core/auth/auth.service';
 import { getFormErrorMessage, notBlank, notWhitespace, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@/core/services/notification.service';
+import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
 
+const ACCOUNT_DISPLAY_NAME_ERROR_MESSAGES: Record<string, string> = {
+  required: 'Display name is required.',
+  notBlank: 'Display name cannot be blank.',
+  notWhitespace: 'Display name cannot contain only whitespace.',
+  minlength: 'Display name must be at least 3 characters.'
+};
+
+const ACCOUNT_EMAIL_ERROR_MESSAGES: Record<string, string> = {
+  required: 'Email is required.',
+  email: 'Enter a valid email address.',
+  notBlank: 'Email cannot be blank.',
+  notWhitespace: 'Email cannot contain only whitespace.'
+};
+
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TextFieldComponent],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
@@ -20,6 +35,8 @@ export class Account implements OnInit {
   
   state: AccountState = 'idle';
   serverError = signal<string | null>(null);
+  readonly displayNameErrorMessages = ACCOUNT_DISPLAY_NAME_ERROR_MESSAGES;
+  readonly emailErrorMessages = ACCOUNT_EMAIL_ERROR_MESSAGES;
 
   form = new FormGroup({
     displayName: new FormControl('', {
