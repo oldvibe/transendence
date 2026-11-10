@@ -11,43 +11,30 @@
     }
 
     <form class="space-y-5" [formGroup]="form" (ngSubmit)="updateAccount()">
-        <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="displayName">Display name</label>
-            <input
-                class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
-                id="displayName"
-                name="displayName"
-                type="text"
+        <app-text-field
+            class="space-y-2"
+                label="Display name"
+                [id]="'displayName'"
+                [errorMessages]="displayNameErrorMessages"
+                [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
                 autocomplete="username"
                 formControlName="displayName"
                 (input)="clearFeedback()"
                 (blur)="updateFieldErrors()"
-                required
-            />
-            @if (fieldErrors.displayName) {
-                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.displayName }}</p>
-            }
-        </div>
-
-        <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="email">Email</label>
-            <input
-                class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
-                id="email"
-                name="email"
-                type="email"
+        />
+        <app-text-field
+                class="space-y-2"
+                label="Email"
+                [type]="'email'"
+                [id]="'email'"
+                [placeholder]="'you@example.com'"
+                [errorMessages]="emailErrorMessages"
+                [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
                 autocomplete="email"
-                placeholder="you@example.com"
                 formControlName="email"
                 (input)="clearFeedback()"
                 (blur)="updateFieldErrors()"
-                required
-            />
-            @if (fieldErrors.email) {
-                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.email }}</p>
-            }
-        </div>
-
+        />
         <button
             class="w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
             type="submit"

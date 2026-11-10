@@ -9,13 +9,24 @@ import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { REASONS, RETURN_URL_PARAM, REASON_PARAM } from '@/core/utils/url.utils';
+import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 
 
 type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
+const LOGIN_EMAIL_ERROR_MESSAGES: Record<string, string> = {
+  required: 'Email is required.',
+  email: 'Enter a valid email address.'
+};
+
+const LOGIN_PASSWORD_ERROR_MESSAGES: Record<string, string> = {
+  required: 'Password is required.',
+  notBlank: 'Password cannot be blank.'
+};
+
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, TextFieldComponent],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -29,6 +40,8 @@ export class Login {
   private readonly notificationService = inject(NotificationService);
 
   readonly registerUrl = this.navigation.to(APP_ROUTES.register);
+  readonly emailErrorMessages = LOGIN_EMAIL_ERROR_MESSAGES;
+  readonly passwordErrorMessages = LOGIN_PASSWORD_ERROR_MESSAGES;
   
   form = new FormGroup({
     email: new FormControl('', {
