@@ -1,0 +1,35 @@
+# ============================================================================
+#  AtlasMatch — Grafana data source provisioning.
+#
+#  Grafana reads every *.yml in /etc/grafana/provisioning/datasources on start
+#  (this directory is mounted read-only by docker-compose.yml). Provisioning
+#  keeps the data source in version control and reproducible: no dashboard ever
+#  points at a hand-created data source that exists only in one Grafana volume.
+#
+#  The URL uses the Compose service name `prometheus` — never `localhost`, which
+#  inside the Grafana container would be Grafana itself. Grafana is attached to
+#  the same Compose network, so `http://prometheus:9090` resolves directly.
+#
+#  `uid` is fixed and referenced by every panel in the provisioned dashboard
+#  (monitoring/grafana/dashboards/atlasmatch-monitoring.json), so the dashboard
+#  keeps working even if the data source is recreated.
+# ============================================================================
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: atlas-prometheus
+    type: prometheus
+    access: proxy            # Grafana's server queries Prometheus; the browser never talks to it
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false          # the provisioned file is the source of truth
+    jsonData:
+      # Query Prometheus over POST: long PromQL expressions in dashboard panels
+      # would otherwise exceed the URL length limit of a GET request.
+      httpMethod: POST
+      # Matches global.scrape_interval in monitoring/prometheus/prometheus.yml.
+      # Grafana uses it to pick sane $__rate_interval windows for rate()/increase().
+      timeInterval: 15s
+      # Treat the scrape targets as the only source of truth for "is it up".
+      manageAlerts: true

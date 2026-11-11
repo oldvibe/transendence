@@ -64,26 +64,26 @@
 
 ### 06 — Grafana → Prometheus
 
-* [ ] Add Prometheus as a Grafana data source
-* [ ] Configure the Prometheus URL
-* [ ] Test the connection
-* [ ] Run a basic PromQL query
-* [ ] Verify Grafana receives Prometheus metrics
+* [x] Add Prometheus as a Grafana data source
+* [x] Configure the Prometheus URL
+* [x] Test the connection
+* [x] Run a basic PromQL query
+* [x] Verify Grafana receives Prometheus metrics
 
 ↓
 
 ### 07 — Custom Grafana Dashboards
 
-* [ ] Create AtlasMatch monitoring dashboard
-* [ ] Add API availability panel
-* [ ] Add HTTP requests/second panel
-* [ ] Add 4xx error panel
-* [ ] Add 5xx error panel
-* [ ] Add response latency panel
-* [ ] Add JVM memory panel
-* [ ] Add CPU usage panel
-* [ ] Add PostgreSQL panels
-* [ ] Add Docker/container panels
+* [x] Create AtlasMatch monitoring dashboard
+* [x] Add API availability panel
+* [x] Add HTTP requests/second panel
+* [x] Add 4xx error panel
+* [x] Add 5xx error panel
+* [x] Add response latency panel
+* [x] Add JVM memory panel
+* [x] Add CPU usage panel
+* [x] Add PostgreSQL panels
+* [x] Add Docker/container panels
 
 ↓
 
