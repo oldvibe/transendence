@@ -219,6 +219,15 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
     volumes:
+      # Provisioned data source (Prometheus) and dashboard provider. Read-only:
+      # Grafana must never write back into the repository. Both are versioned in
+      # monitoring/grafana/, so a fresh volume gets the same setup on `make`.
+      # Only these two sub-directories are mounted, so Grafana's own
+      # alerting/plugins/notifiers provisioning dirs stay in place.
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      # Dashboard JSON files, loaded by the provider above.
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - atlas_grafana_data:/var/lib/grafana
     ports:
       # GRAFANA_BIND defaults to loopback; set it to 0.0.0.0 in .env only if
