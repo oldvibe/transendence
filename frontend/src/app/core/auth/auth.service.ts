@@ -11,21 +11,17 @@ import { API_CONFIG } from '../api/api.config';
 import { signal } from '@angular/core';
 import { TokenStorage } from '../services/token-storage.service';
 
-// import { NotificationService } from '@/core/services/notification.service';
-
-
-/*
-// Deferred features to consider for future improvements:
-
-1. What the user sees when a session dies (the banner, the observer of session state, the marker on errors). This should wait for the first protected screen, so the design comes from real behavior.
-2. Concurrent refreshes. It only matters if refresh tokens rotate, so ask the backend. If they do, it becomes a required fix and not an optimization.
-3. Per-caller opt-out. Add it if startup or another screen turns out to need it.
-4. A distinct backend error code for expired versus invalid tokens. Optional contract improvement.
-
-*/
+const AUTH_ENDPOINTS = {
+    REGISTER: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REGISTER}`,
+    LOGIN: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGIN}`,
+    LOGOUT: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGOUT}`,
+    REFRESH: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REFRESH}`,
+    USERS: {
+        ME: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.ME}`
+    }
+}   
 
 export type AuthState = 'initializing' | 'authenticated' | 'unauthenticated' | 'unverified';
-
 
 @Injectable({
     providedIn: 'root'
@@ -83,13 +79,13 @@ export class AuthService {
     }
 
     register(request: RegisterRequest): Observable<RegisterResponse> {
-        return this.http.post<RegisterResponse>(API_CONFIG.AUTH.REGISTER, request);
+        return this.http.post<RegisterResponse>(AUTH_ENDPOINTS.REGISTER, request);
     }
 
     login(request: LoginRequest): Observable<TokenResponse> {
         
         this.cancelInFlightRequests();
-        return this.http.post<TokenResponse>(API_CONFIG.AUTH.LOGIN, request)
+        return this.http.post<TokenResponse>(AUTH_ENDPOINTS.LOGIN, request)
         .pipe(
             tap((response: TokenResponse) => {
                 this.updateTokens(response.accessToken, response.refreshToken);
@@ -101,7 +97,7 @@ export class AuthService {
     logout(): void {
         const refreshToken = this.tokenStorage.getRefreshToken();
         if (refreshToken) {
-            this.http.post(API_CONFIG.AUTH.LOGOUT, { refreshToken }).subscribe({      
+            this.http.post(AUTH_ENDPOINTS.LOGOUT, { refreshToken }).subscribe({      
                 error: (error) => console.error('Logout failed', error) });
         }
         this.clearSession();
@@ -118,7 +114,7 @@ export class AuthService {
 
         const usedRefreshToken = this.tokenStorage.getRefreshToken();
         this.refreshState = this.http
-        .post<TokenResponse>(API_CONFIG.AUTH.REFRESH, {
+        .post<TokenResponse>(AUTH_ENDPOINTS.REFRESH, {
             refreshToken: this.tokenStorage.getRefreshToken(),
         })
         .pipe(
@@ -141,11 +137,11 @@ export class AuthService {
 
     // public api
     getUser(): Observable<User> {
-        return this.http.get<User>(API_CONFIG.USERS.ME);
+        return this.http.get<User>(AUTH_ENDPOINTS.USERS.ME);
     }
     
     patchUser(request: Pick<User, 'displayName' | 'email'>): Observable<User> {
-        return this.http.patch<User>(API_CONFIG.USERS.ME, request);
+        return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
     }
 
     loadCurrentUser(): Observable<User> {
@@ -155,7 +151,7 @@ export class AuthService {
     }
 
     updateCurrentUser(request: Pick<User, 'displayName' | 'email'>): Observable<User> {
-        return this.http.patch<User>(API_CONFIG.USERS.ME, request);
+        return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
     }
     
     // runs at startup
