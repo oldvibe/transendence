@@ -22,8 +22,8 @@ import ma.wcupatlas.modules.user.repository.RoleRepository;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.InvalidTokenException;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
-import ma.wcupatlas.shared.exception.UnauthorizedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -162,7 +162,7 @@ class AuthServiceTest {
         when(refreshTokenRepository.revokeIfActive(eq(OLD_TOKEN_ID), any(Instant.class))).thenReturn(0);
 
         assertThatThrownBy(() -> authService.refresh(new RefreshTokenRequest("old-refresh")))
-            .isInstanceOf(UnauthorizedException.class);
+            .isInstanceOf(InvalidTokenException.class);
         verify(userRepository, never()).findById(any());
     }
 
@@ -172,7 +172,7 @@ class AuthServiceTest {
         when(jwtService.extractTokenType("access-token")).thenReturn("ACCESS");
 
         assertThatThrownBy(() -> authService.refresh(new RefreshTokenRequest("access-token")))
-            .isInstanceOf(UnauthorizedException.class);
+            .isInstanceOf(InvalidTokenException.class);
         verify(refreshTokenRepository, never()).revokeIfActive(any(), any());
     }
 
@@ -201,7 +201,7 @@ class AuthServiceTest {
         authService.logout(new RefreshTokenRequest("refresh-token"));
 
         assertThatThrownBy(() -> authService.logout(new RefreshTokenRequest("refresh-token")))
-            .isInstanceOf(UnauthorizedException.class);
+            .isInstanceOf(InvalidTokenException.class);
     }
 
     @Test
@@ -209,7 +209,7 @@ class AuthServiceTest {
         when(jwtService.validateToken("invalid-token")).thenReturn(false);
 
         assertThatThrownBy(() -> authService.logout(new RefreshTokenRequest("invalid-token")))
-            .isInstanceOf(UnauthorizedException.class);
+            .isInstanceOf(InvalidTokenException.class);
         verify(refreshTokenRepository, never()).revokeIfActive(any(), any());
     }
 
@@ -219,7 +219,7 @@ class AuthServiceTest {
         when(jwtService.extractTokenType("access-token")).thenReturn("ACCESS");
 
         assertThatThrownBy(() -> authService.logout(new RefreshTokenRequest("access-token")))
-            .isInstanceOf(UnauthorizedException.class);
+            .isInstanceOf(InvalidTokenException.class);
         verify(refreshTokenRepository, never()).revokeIfActive(any(), any());
     }
 

@@ -9,10 +9,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.UUID;
+import ma.wcupatlas.config.LocaleConfig;
 import ma.wcupatlas.modules.auth.dto.RegisterResponse;
 import ma.wcupatlas.modules.auth.dto.TokenResponse;
 import ma.wcupatlas.modules.auth.service.AuthService;
 import ma.wcupatlas.shared.exception.GlobalExceptionHandler;
+import ma.wcupatlas.shared.exception.InvalidTokenException;
 import ma.wcupatlas.shared.exception.UnauthorizedException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(AuthController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, LocaleConfig.class})
 class AuthControllerTest {
 
     @Autowired
@@ -57,6 +59,19 @@ class AuthControllerTest {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
             .andExpect(jsonPath("$.fieldErrors.email").exists());
+    }
+
+    @Test
+    void registerLocalizesValidationErrorsInFrench() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                .header("Accept-Language", "fr")
+                .contentType(APPLICATION_JSON)
+                .content("""
+                    {"email":"","password":"StrongPass123!","displayName":"Alice"}
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("email : ne doit pas être vide"))
+            .andExpect(jsonPath("$.fieldErrors.email").value("ne doit pas être vide"));
     }
 
     @Test
@@ -106,6 +121,19 @@ class AuthControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.fieldErrors.refreshToken").exists());
+            }
+
+            @Test
+            void refreshReturnsSpecificInvalidTokenError() throws Exception {
+                when(authService.refresh(any())).thenThrow(new InvalidTokenException("Invalid or expired refresh token"));
+
+                mockMvc.perform(post("/api/v1/auth/refresh")
+                    .header("Accept-Language", "ar")
+                    .contentType(APPLICATION_JSON)
+                    .content("{\"refreshToken\":\"expired-token\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_TOKEN"))
+                .andExpect(jsonPath("$.message").value("رمز التحديث غير صالح أو منتهي الصلاحية"));
             }
 
     @Test

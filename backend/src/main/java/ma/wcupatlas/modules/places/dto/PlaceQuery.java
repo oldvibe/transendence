@@ -2,6 +2,7 @@ package ma.wcupatlas.modules.places.dto;
 
 import java.util.UUID;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.LocalizedMessage;
 
 /**
  * Place list filters — T6.3. Contract: GET /api/v1/places
@@ -30,7 +31,8 @@ public record PlaceQuery(UUID cityId, TypeParam type) {
 				return ma.wcupatlas.modules.places.entity.PlaceType.valueOf(value.trim().toUpperCase());
 			}
 			catch (IllegalArgumentException ex) {
-				throw new BusinessException("type: must be one of ATTRACTION, FAN_ZONE, EVENT, STATION");
+				throw new BusinessException(LocalizedMessage.of("error.validation.allowedValues",
+						"type", "ATTRACTION, FAN_ZONE, EVENT, STATION"));
 			}
 		}
 	}
