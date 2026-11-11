@@ -2,6 +2,7 @@ package ma.wcupatlas.modules.transport.dto;
 
 import java.util.UUID;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.LocalizedMessage;
 
 /**
  * Transport list filters — T6.2. Contract: GET /api/v1/transport
@@ -30,7 +31,8 @@ public record TransportQuery(UUID cityId, ModeParam mode) {
 				return ma.wcupatlas.modules.transport.entity.TransportMode.valueOf(value.trim().toUpperCase());
 			}
 			catch (IllegalArgumentException ex) {
-				throw new BusinessException("mode: must be one of TRAM, BUS, TRAIN, TAXI, WALK");
+				throw new BusinessException(LocalizedMessage.of("error.validation.allowedValues",
+						"mode", "TRAM, BUS, TRAIN, TAXI, WALK"));
 			}
 		}
 	}

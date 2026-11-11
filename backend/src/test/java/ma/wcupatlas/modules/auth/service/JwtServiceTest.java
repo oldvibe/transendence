@@ -59,6 +59,15 @@ class JwtServiceTest {
     }
 
     @Test
+    void expiredAccessTokenDoesNotValidate() {
+        ReflectionTestUtils.setField(jwtService, "accessExpirationMs", -1_000L);
+
+        String token = jwtService.generateAccessToken(userWithRoles(new Role("USER")));
+
+        assertThat(jwtService.validateToken(token)).isFalse();
+    }
+
+    @Test
     void rejectsSigningSecretShorterThan256Bits() {
         JwtService weakService = new JwtService();
         ReflectionTestUtils.setField(weakService, "secret", "short-secret");

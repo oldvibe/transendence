@@ -4,9 +4,11 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -36,6 +38,11 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+	private final MessageSource messageSource;
+
+	public GlobalExceptionHandler(MessageSource messageSource) {
+		this.messageSource = messageSource;
+	}
 
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record ApiError(
@@ -50,27 +57,32 @@ public class GlobalExceptionHandler {
 	/** Unknown id/resource → 404 with the entity name in the stable message format. */
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
-		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), request, null);
+		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", resolve(ex, request), request, null);
 	}
 
 	@ExceptionHandler(ConflictException.class)
 	public ResponseEntity<ApiError> handleConflict(ConflictException ex, HttpServletRequest request) {
-		return build(HttpStatus.CONFLICT, "CONFLICT", ex.getMessage(), request, null);
+		return build(HttpStatus.CONFLICT, "CONFLICT", resolve(ex, request), request, null);
 	}
 
 	@ExceptionHandler(UnauthorizedException.class)
 	public ResponseEntity<ApiError> handleUnauthorized(UnauthorizedException ex, HttpServletRequest request) {
-		return build(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", ex.getMessage(), request, null);
+		return build(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", message("error.auth.invalidCredentials", request), request, null);
+	}
+
+	@ExceptionHandler(InvalidTokenException.class)
+	public ResponseEntity<ApiError> handleInvalidToken(InvalidTokenException ex, HttpServletRequest request) {
+		return build(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", message("error.auth.invalidToken", request), request, null);
 	}
 
 	@ExceptionHandler(AuthenticationException.class)
 	public ResponseEntity<ApiError> handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
-		return build(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", ex.getMessage(), request, null);
+		return build(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", message("error.auth.invalidCredentials", request), request, null);
 	}
 
 	@ExceptionHandler(AccessDeniedException.class)
 	public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
-		return build(HttpStatus.FORBIDDEN, "FORBIDDEN", ex.getMessage(), request, null);
+		return build(HttpStatus.FORBIDDEN, "FORBIDDEN", message("error.forbidden", request), request, null);
 	}
 
 	/**
@@ -79,7 +91,7 @@ public class GlobalExceptionHandler {
 	 */
 	@ExceptionHandler(BusinessException.class)
 	public ResponseEntity<ApiError> handleBusiness(BusinessException ex, HttpServletRequest request) {
-		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", ex.getMessage(), request, null);
+		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", resolve(ex, request), request, null);
 	}
 
 	/**
@@ -90,7 +102,8 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
 	public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
 			HttpServletRequest request) {
-		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", ex.getName() + ": invalid value", request, null);
+		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+				message("error.validation.invalidValue", request, ex.getName()), request, null);
 	}
 
 	/** Bean validation → 400 with {@code fieldErrors} keyed by request field name. */
@@ -101,22 +114,32 @@ public class GlobalExceptionHandler {
 				.forEach(fe -> fieldErrors.putIfAbsent(fe.getField(), fe.getDefaultMessage()));
 		String message = fieldErrors.entrySet().stream()
 				.findFirst()
-				.map(e -> e.getKey() + ": " + e.getValue())
-				.orElse("Validation failed");
+				.map(e -> message("error.validation.field", request, e.getKey(), e.getValue()))
+				.orElseGet(() -> message("error.validation.failed", request));
 		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message, request, fieldErrors);
 	}
 
 	/** Unknown URL inside the app → 404 (the catch-all below must not turn this into a 500). */
 	@ExceptionHandler(NoResourceFoundException.class)
 	public ResponseEntity<ApiError> handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
-		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", "No route for " + request.getRequestURI(), request, null);
+		return build(HttpStatus.NOT_FOUND, "NOT_FOUND",
+				message("error.notFound.route", request, request.getRequestURI()), request, null);
 	}
 
 	/** Anything uncaught → 500 INTERNAL_ERROR; details go to the log, never to the client. */
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
 		log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);
-		return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Internal error", request, null);
+		return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", message("error.internal", request), request, null);
+	}
+
+	private String resolve(LocalizedApiException ex, HttpServletRequest request) {
+		return ex.resolveMessage(messageSource, request.getLocale());
+	}
+
+	private String message(String key, HttpServletRequest request, Object... arguments) {
+		Locale locale = request.getLocale();
+		return messageSource.getMessage(key, arguments, key, locale);
 	}
 
 	private ResponseEntity<ApiError> build(HttpStatus status, String code, String message,
