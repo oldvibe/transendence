@@ -3,26 +3,27 @@
 const BASE_URL = '/api/v1';
 
 export const API_CONFIG = {
+    BASE_URL: BASE_URL,
     AUTH: {
-        REGISTER: `${BASE_URL}/auth/register` as const,
-        LOGIN: `${BASE_URL}/auth/login` as const,
-        LOGOUT: `${BASE_URL}/auth/logout` as const,
-        REFRESH: `${BASE_URL}/auth/refresh` as const,
+        REGISTER: '/auth/register' as const,
+        LOGIN: '/auth/login' as const,
+        LOGOUT: '/auth/logout' as const,
+        REFRESH: '/auth/refresh' as const,
     } as const,
     USERS: {
-        ME: `${BASE_URL}/users/me`,
+        ME: '/users/me',
     } as const,
-    CITIES: `${BASE_URL}/cities` as const,
-    MATCHES: `${BASE_URL}/matches` as const,
-    HOTELS: `${BASE_URL}/hotels` as const,
-    RESTAURANTS: `${BASE_URL}/restaurants` as const,
-    TRANSPORT: `${BASE_URL}/transport` as const,
-    PLACES: `${BASE_URL}/places` as const,
-    TRIPS: `${BASE_URL}/trips` as const,
-    REVIEWS: `${BASE_URL}/reviews` as const,
-    COMMUNITY: `${BASE_URL}/community` as const,
-    CHAT: `${BASE_URL}/chat` as const,
-    ADMIN: `${BASE_URL}/admin` as const,
+    CITIES: '/cities' as const,
+    MATCHES: '/matches' as const,
+    HOTELS: '/hotels' as const,
+    RESTAURANTS: '/restaurants' as const,
+    TRANSPORT: '/transport' as const,
+    PLACES: '/places' as const,
+    TRIPS: '/trips' as const,
+    REVIEWS: '/reviews' as const,
+    COMMUNITY: '/community' as const,
+    CHAT: '/chat' as const,
+    ADMIN: '/admin' as const,
     PUBLIC: [] as string[],
 
     isPublicEndpoint(endpoint: string): boolean {
@@ -34,10 +35,20 @@ export const API_CONFIG = {
             || endpoint.startsWith(API_CONFIG.AUTH.LOGOUT)
             || endpoint.startsWith(API_CONFIG.AUTH.REFRESH);
     },
+
     isApiEndpoint(endpoint: string): boolean {
         return endpoint.startsWith(BASE_URL);
-    }
+    },
 
+    joinPaths(...paths: string[]): string {
+        return paths.map((path, index) => {
+            if (index === 0) {
+                return path.replace(/\/+$/, ''); // Remove trailing slashes from the first path
+            } else {
+                return path.replace(/^\/+|\/+$/g, ''); // Remove leading and trailing slashes from subsequent paths
+            }
+        }).join('');
+    }
 };
 
 API_CONFIG.PUBLIC = [
