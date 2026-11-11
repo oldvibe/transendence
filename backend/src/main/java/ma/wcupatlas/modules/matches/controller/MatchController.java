@@ -11,6 +11,7 @@ import ma.wcupatlas.modules.matches.dto.MatchDto;
 import ma.wcupatlas.modules.matches.service.MatchService;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.pagination.WebPageables;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -71,7 +72,8 @@ public class MatchController {
 			return Instant.parse(value);
 		} catch (DateTimeParseException e) {
 			// Shared handler maps BusinessException to 400 — standard error shape only.
-			throw new BusinessException(field + ": invalid ISO-8601 instant (expected e.g. 2026-06-14T18:00:00Z)");
+			throw new BusinessException(LocalizedMessage.of(
+					"error.validation.invalidInstant", field, "2026-06-14T18:00:00Z"));
 		}
 	}
 }

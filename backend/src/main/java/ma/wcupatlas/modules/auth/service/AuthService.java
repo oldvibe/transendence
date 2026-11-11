@@ -17,8 +17,9 @@ import ma.wcupatlas.modules.user.repository.RoleRepository;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ConflictException;
+import ma.wcupatlas.shared.exception.InvalidTokenException;
+import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
-import ma.wcupatlas.shared.exception.UnauthorizedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -56,13 +57,13 @@ public class AuthService {
     public RegisterResponse register(RegisterRequest request) {
         String normalizedEmail = request.email().trim();
         if (normalizedEmail.isBlank()) {
-            throw new BusinessException("email: must not be blank");
+            throw new BusinessException(LocalizedMessage.of("error.validation.notBlank", "email"));
         }
         if (request.password() == null || request.password().length() < 8) {
-            throw new BusinessException("password: size must be between 8 and 128");
+            throw new BusinessException(LocalizedMessage.of("error.validation.passwordSize"));
         }
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            throw new ConflictException("Email already registered: " + normalizedEmail);
+            throw new ConflictException(LocalizedMessage.of("error.conflict.emailRegistered", normalizedEmail));
         }
 
         Role userRole = roleRepository.findByName("USER")
@@ -85,7 +86,7 @@ public class AuthService {
         );
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         User user = userRepository.findById(principal.userId())
-            .orElseThrow(() -> new ResourceNotFoundException("User not found: " + principal.userId()));
+            .orElseThrow(() -> new ResourceNotFoundException("User", principal.userId()));
 
         return createTokenResponse(user);
     }
@@ -94,17 +95,17 @@ public class AuthService {
     public TokenResponse refresh(RefreshTokenRequest request) {
         String refreshToken = request.refreshToken();
         if (!jwtService.validateToken(refreshToken) || !"REFRESH".equals(jwtService.extractTokenType(refreshToken))) {
-            throw new UnauthorizedException("Invalid refresh token");
+            throw new InvalidTokenException("Invalid or expired refresh token");
         }
 
         UUID tokenId = parseTokenId(refreshToken);
         UUID userId = parseUserId(refreshToken);
         Instant now = Instant.now();
         if (refreshTokenRepository.revokeIfActive(tokenId, now) != 1) {
-            throw new UnauthorizedException("Invalid refresh token");
+            throw new InvalidTokenException("Invalid or expired refresh token");
         }
         User user = userRepository.findById(userId)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
+            .orElseThrow(() -> new ResourceNotFoundException("User", userId));
 
         return createTokenResponse(user);
     }
@@ -113,10 +114,10 @@ public class AuthService {
     public void logout(RefreshTokenRequest request) {
         String refreshToken = request.refreshToken();
         if (!jwtService.validateToken(refreshToken) || !"REFRESH".equals(jwtService.extractTokenType(refreshToken))) {
-            throw new UnauthorizedException("Invalid refresh token");
+            throw new InvalidTokenException("Invalid or expired refresh token");
         }
         if (refreshTokenRepository.revokeIfActive(parseTokenId(refreshToken), Instant.now()) != 1) {
-            throw new UnauthorizedException("Invalid refresh token");
+            throw new InvalidTokenException("Invalid or expired refresh token");
         }
     }
 
@@ -132,7 +133,7 @@ public class AuthService {
         try {
             return UUID.fromString(jwtService.extractTokenId(token));
         } catch (IllegalArgumentException | NullPointerException exception) {
-            throw new UnauthorizedException("Invalid refresh token");
+            throw new InvalidTokenException("Invalid refresh token");
         }
     }
 
@@ -140,7 +141,7 @@ public class AuthService {
         try {
             return jwtService.extractUserId(token);
         } catch (IllegalArgumentException | NullPointerException exception) {
-            throw new UnauthorizedException("Invalid refresh token");
+            throw new InvalidTokenException("Invalid refresh token");
         }
     }
 }

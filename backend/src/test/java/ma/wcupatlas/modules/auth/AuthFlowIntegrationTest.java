@@ -90,6 +90,7 @@ class AuthFlowIntegrationTest {
         String rotatedRefreshToken = objectMapper.readTree(refreshResult.getResponse().getContentAsString())
             .get("refreshToken")
             .asText();
+        assertThat(rotatedRefreshToken).isNotEqualTo(refreshToken);
 
         mockMvc.perform(get("/api/v1/users/me")
                 .header("Authorization", "Bearer " + accessToken))
@@ -106,7 +107,8 @@ class AuthFlowIntegrationTest {
         mockMvc.perform(post("/api/v1/auth/refresh")
                 .contentType(APPLICATION_JSON)
                 .content("{\"refreshToken\":\"" + refreshToken + "\"}"))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
 
         mockMvc.perform(post("/api/v1/auth/logout")
                 .contentType(APPLICATION_JSON)
@@ -116,10 +118,34 @@ class AuthFlowIntegrationTest {
         mockMvc.perform(post("/api/v1/auth/refresh")
                 .contentType(APPLICATION_JSON)
                 .content("{\"refreshToken\":\"" + rotatedRefreshToken + "\"}"))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
 
-        mockMvc.perform(get("/api/v1/users/me"))
-            .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/users/me")
+                .header("Accept-Language", "fr"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
+            .andExpect(jsonPath("$.message").value("Authentification requise"));
+
+        mockMvc.perform(get("/api/v1/users/me")
+                .header("Authorization", "Bearer invalid-token"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+    }
+
+    @Test
+    void securityErrorsAreLocalizedFromAcceptLanguage() throws Exception {
+        mockMvc.perform(get("/api/v1/users/me")
+                .header("Accept-Language", "fr"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.message").value("Authentification requise"));
+
+        mockMvc.perform(get("/api/v1/users/me")
+                .header("Accept-Language", "ar")
+                .header("Authorization", "Bearer invalid"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("INVALID_TOKEN"))
+            .andExpect(jsonPath("$.message").value("رمز الوصول غير صالح أو منتهي الصلاحية"));
     }
 
     @Test

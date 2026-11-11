@@ -7,6 +7,7 @@ import ma.wcupatlas.modules.user.dto.UserUpdateRequest;
 import ma.wcupatlas.modules.user.entity.User;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.exception.ConflictException;
+import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +36,7 @@ public class UserService {
         if (request.email() != null && !request.email().isBlank()) {
             String email = request.email().trim().toLowerCase(Locale.ROOT);
             if (!email.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
-                throw new ConflictException("Email already registered: " + email);
+                throw new ConflictException(LocalizedMessage.of("error.conflict.emailRegistered", email));
             }
             user.setEmail(email);
         }
@@ -49,6 +50,6 @@ public class UserService {
 
     private User findById(UUID userId) {
         return userRepository.findById(userId)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userId));
+            .orElseThrow(() -> new ResourceNotFoundException("User", userId));
     }
 }

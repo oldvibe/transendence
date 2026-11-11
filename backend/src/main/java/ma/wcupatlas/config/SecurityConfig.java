@@ -1,14 +1,21 @@
 package ma.wcupatlas.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
+import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import ma.wcupatlas.modules.auth.security.CustomUserDetailsService;
 import ma.wcupatlas.modules.auth.security.JwtAuthenticationFilter;
 import ma.wcupatlas.modules.auth.service.JwtService;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -62,13 +69,17 @@ public class SecurityConfig {
 	private final ObjectProvider<CustomUserDetailsService> customUserDetailsServiceProvider;
 	private final ObjectProvider<JwtService> jwtServiceProvider;
 	private final ObjectProvider<UserRepository> userRepositoryProvider;
+	private final MessageSource messageSource;
+	private final ObjectMapper objectMapper = new ObjectMapper();
 
 	public SecurityConfig(ObjectProvider<CustomUserDetailsService> customUserDetailsServiceProvider,
 			ObjectProvider<JwtService> jwtServiceProvider,
-			ObjectProvider<UserRepository> userRepositoryProvider) {
+			ObjectProvider<UserRepository> userRepositoryProvider,
+			MessageSource messageSource) {
 		this.customUserDetailsServiceProvider = customUserDetailsServiceProvider;
 		this.jwtServiceProvider = jwtServiceProvider;
 		this.userRepositoryProvider = userRepositoryProvider;
+		this.messageSource = messageSource;
 	}
 
 	@Bean
@@ -77,10 +88,18 @@ public class SecurityConfig {
 			.csrf(csrf -> csrf.disable())
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.exceptionHandling(ex -> ex
-				.authenticationEntryPoint((request, response, authException) ->
-					response.sendError(HttpServletResponse.SC_UNAUTHORIZED))
+				.authenticationEntryPoint((request, response, authException) -> {
+					boolean invalidToken = Boolean.TRUE.equals(
+						request.getAttribute(JwtAuthenticationFilter.INVALID_TOKEN_ATTRIBUTE));
+					writeSecurityError(
+						request,
+						response,
+						HttpStatus.UNAUTHORIZED,
+						invalidToken ? "INVALID_TOKEN" : "UNAUTHORIZED",
+						invalidToken ? "error.auth.invalidAccessToken" : "error.auth.required");
+				})
 				.accessDeniedHandler((request, response, accessDeniedException) ->
-					response.sendError(HttpServletResponse.SC_FORBIDDEN)))
+					writeSecurityError(request, response, HttpStatus.FORBIDDEN, "FORBIDDEN", "error.forbidden")))
 			.authorizeHttpRequests(authorize -> authorize
 				.requestMatchers(HttpMethod.GET, PUBLIC_GET_CATALOG).permitAll()
 				.requestMatchers(SWAGGER_PATHS).permitAll()
@@ -95,6 +114,25 @@ public class SecurityConfig {
 				http.addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository),
 					UsernamePasswordAuthenticationFilter.class)));
 		return http.build();
+	}
+
+	private void writeSecurityError(
+		jakarta.servlet.http.HttpServletRequest request,
+		HttpServletResponse response,
+		HttpStatus status,
+		String code,
+		String messageKey
+	) throws java.io.IOException {
+		response.setStatus(status.value());
+		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+		String message = messageSource.getMessage(messageKey, null, messageKey, request.getLocale());
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("timestamp", OffsetDateTime.now().toString());
+		body.put("status", status.value());
+		body.put("code", code);
+		body.put("message", message);
+		body.put("path", request.getRequestURI());
+		objectMapper.writeValue(response.getOutputStream(), body);
 	}
 
 	@Bean
