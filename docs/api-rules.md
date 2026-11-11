@@ -57,6 +57,7 @@ All routes are public and accept the optional `lang` parameter.
 | `slug` | string | Stable short name, such as `casablanca` |
 | `stadiumName` | string | Translated. Single source for every stadium name shown elsewhere |
 | `stadiumCapacity` | number or null |  |
+| `matchCount` | number | Number of matches the city will host |
 | `lat`, `lon` | number |  |
 | `imageUrl` | string or null | Path starting with a slash to a photo served by the backend. The frontend uses it as received and shows a fallback look when null |
 
@@ -259,6 +260,7 @@ export interface City {
   slug: string;
   stadiumName: string;        // translated, single source for stadium names
   stadiumCapacity: number | null;
+  matchCount: number;         // number of matches the city will host
   lat: number;
   lon: number;
   imageUrl: string | null;    // path starting with a slash
