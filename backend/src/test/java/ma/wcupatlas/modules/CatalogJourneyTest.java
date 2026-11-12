@@ -98,6 +98,7 @@ class CatalogJourneyTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.totalElements").value(1))
 				.andExpect(jsonPath("$.content[0].name").value("Casablanca"))
+				.andExpect(jsonPath("$.content[0].matchCount").value(2))
 				.andExpect(jsonPath("$.content[0].slug").value("casablanca"));
 
 		// 2. GET /api/v1/cities/{id}/matches — the city's fixtures, frozen shape.

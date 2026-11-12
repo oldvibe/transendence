@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import ma.wcupatlas.modules.CatalogDataJpaTest;
 import ma.wcupatlas.modules.TestData;
 import ma.wcupatlas.modules.cities.entity.City;
@@ -109,5 +110,14 @@ class MatchRepositoryTest extends CatalogDataJpaTest {
 		List<Match> byCode = matchRepository.findAll(
 				MatchSpecifications.of(null, null, null), Sort.by(Sort.Direction.ASC, "matchCode"));
 		assertThat(byCode).extracting(Match::getMatchCode).containsExactly("WC30-M01", "WC30-M02", "WC30-M03");
+	}
+
+	@Test
+	void countByCityIdInReturnsGroupedMatchTotals() {
+		Map<java.util.UUID, Long> counts = matchRepository.countByCityIdIn(List.of(casablanca.getId(), rabat.getId())).stream()
+				.collect(java.util.stream.Collectors.toMap(MatchRepository.CityMatchCount::getCityId,
+						MatchRepository.CityMatchCount::getMatchCount));
+
+		assertThat(counts).containsEntry(casablanca.getId(), 2L).containsEntry(rabat.getId(), 1L);
 	}
 }
