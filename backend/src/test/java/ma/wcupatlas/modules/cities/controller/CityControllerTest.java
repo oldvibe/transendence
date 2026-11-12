@@ -69,12 +69,14 @@ class CityControllerTest {
 		City casablanca = TestData.city("Casablanca", "casablanca");
 		when(cityRepository.findAll(any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(casablanca), PageRequest.of(0, 20), 1));
+		when(matchRepository.countByCityIdIn(any())).thenReturn(List.of(matchCount(casablanca.getId(), 2)));
 
 		mockMvc.perform(get("/api/v1/cities"))
 				.andExpect(status().isOk())
 				// Frozen PageResponse contract: exactly these five keys.
 				.andExpect(jsonPath("$.content[0].name").value("Casablanca"))
 				.andExpect(jsonPath("$.content[0].slug").value("casablanca"))
+				.andExpect(jsonPath("$.content[0].matchCount").value(2))
 				.andExpect(jsonPath("$.page").value(0))
 				.andExpect(jsonPath("$.size").value(20))
 				.andExpect(jsonPath("$.totalElements").value(1))
@@ -127,11 +129,13 @@ class CityControllerTest {
 	void detailReturnsCityWithDescription() throws Exception {
 		City casablanca = TestData.withId(TestData.city("Casablanca", "casablanca"), UUID.randomUUID());
 		when(cityRepository.findById(casablanca.getId())).thenReturn(Optional.of(casablanca));
+		when(matchRepository.countByCityIdIn(any())).thenReturn(List.of(matchCount(casablanca.getId(), 2)));
 
 		mockMvc.perform(get("/api/v1/cities/{id}", casablanca.getId()))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(casablanca.getId().toString()))
 				.andExpect(jsonPath("$.stadiumName").value("Stadium Casablanca"))
+				.andExpect(jsonPath("$.matchCount").value(2))
 				.andExpect(jsonPath("$.description").value("City Casablanca"));
 	}
 
@@ -179,5 +183,19 @@ class CityControllerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.status").value(400))
 				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+	}
+
+	private static MatchRepository.CityMatchCount matchCount(UUID cityId, long value) {
+		return new MatchRepository.CityMatchCount() {
+			@Override
+			public UUID getCityId() {
+				return cityId;
+			}
+
+			@Override
+			public long getMatchCount() {
+				return value;
+			}
+		};
 	}
 }

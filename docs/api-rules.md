@@ -1,5 +1,13 @@
 # AtlasMatch API Contract: Catalog (Cities and Matches)
 
+> **Proposal only — not the implemented API contract.** This document contains
+> future changes that have not been approved or implemented (for example city
+> images, richer match data, `Content-Language`, and pagination changes). The
+> live M3 contract is [`api-conventions.md`](api-conventions.md), with frontend
+> integration types in [`frontend-api-handoff.md`](frontend-api-handoff.md).
+> Promote a proposal only after the endpoint change is announced, implemented,
+> tested, and documented in those source-of-truth files.
+
 Draft for sign-off by the catalog owner. Section 1 holds the global rules and applies to every module; sections 2 to 4 are the cities and matches contract; sections 7 to 9 add the endpoints that stay as they are, the hotels, restaurants, transport and places contract, and every DTO in code; section 6 says how the other modules adopt the rules. Once agreed, this is the content of `docs/api-conventions.md`. Changes after sign-off are announced in the team channel before merging.
 
 ## 1. Global rules for every module
