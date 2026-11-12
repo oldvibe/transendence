@@ -8,42 +8,27 @@
         <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ serverError()?.message || 'An unknown error occurred.' }}</p>
     }
     <form class="space-y-5" [formGroup]="form" (ngSubmit)="login()">
-        <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="email">{{ t('auth.fields.email') }}</label>
-            <input
-                class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
-                id="email"
-                name="email"
-                type="email"
-                autocomplete="email"
-                placeholder="you@example.com"
-                formControlName="email"
-                (blur)="updateFieldErrors()"
-                required
-            />
-            @if (fieldErrors.email) {
-                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.email }}</p>
-            }
-        </div>
-
-        <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="password">{{ t('auth.fields.password') }}</label>
-            <input
-                class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
-                id="password"
-                name="password"
-                type="password"
-                autocomplete="current-password"
-                [placeholder]="t('auth.fields.passwordPlaceholder')"
-                formControlName="password"
-                (blur)="updateFieldErrors()"
-                required
-            />
-            @if (fieldErrors.password) {
-                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.password }}</p>
-            }
-        </div>
-
+        <app-text-field
+            class="space-y-2"
+            [label]="t('auth.fields.email')"
+            [type]="'email'"
+            [placeholder]="'john.doe@example.com'"
+            [errorMessages]="emailErrorMessages"
+            formControlName="email"
+            (blur)="updateFieldErrors()"
+            [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+            autocomplete="email"
+        />    
+        <app-text-field
+            class="space-y-2"
+            [label]="t('auth.fields.password')"
+            [type]="'password'"
+            [placeholder]="'********'"
+            [errorMessages]="passwordErrorMessages"
+            formControlName="password"
+            (blur)="updateFieldErrors()"
+            [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+        />
         <button
             class="w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
             type="submit"
@@ -52,16 +37,16 @@
             @if (state === 'submitting' || state === 'loading') {
                 <span class="flex items-center justify-center gap-2">
                     <span class="h-4 w-4 animate-spin rounded-full border-[3px] border-[var(--atlas-accent)] border-t-transparent"></span>
-                    {{ t('auth.login.submitting') }}
                 </span>
             } @else {
                 {{ t('auth.login.submit') }}
             }
         </button>
+
     </form>
 
     <p class="text-center text-sm text-[var(--atlas-muted)]">
         {{ t('auth.login.noAccount') }}
-        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" routerLink="/register">{{ t('auth.login.createAccount') }}</a>
+        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" [routerLink]="registerUrl">{{ t('auth.login.createAccount') }}</a>
     </p>
 </div>

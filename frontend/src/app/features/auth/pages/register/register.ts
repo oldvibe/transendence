@@ -3,14 +3,37 @@ import { RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Component, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NotificationService } from '@/core/services/notification.service';
+import { NavigationService } from '@/core/services/navigation.service';
+import { APP_ROUTES } from '@/app-routes';
+import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
+
+const REGISTER_EMAIL_ERROR_MESSAGES: Record<string, string> = {
+    required: 'Email is required.',
+    email: 'Enter a valid email address.'
+};
+
+const REGISTER_USERNAME_ERROR_MESSAGES: Record<string, string> = {
+    required: 'Username is required.',
+    notBlank: 'Username cannot be blank.',
+    minlength: 'Username must be at least 3 characters.'
+};
+
+const REGISTER_PASSWORD_ERROR_MESSAGES: Record<string, string> = {
+    required: 'Password is required.',
+    minlength: 'Password must be at least 8 characters.',
+    notBlank: 'Password cannot be blank.'
+};
+
+const REGISTER_TERMS_ERROR_MESSAGES: Record<string, string> = {
+    required: 'You must accept the terms and conditions.'
+};
 
 const passwordRules = [
     {
@@ -37,7 +60,7 @@ const passwordRules = [
 
 @Component({
     selector: 'app-register',
-    imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule],
+    imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule, TextFieldComponent],
     templateUrl: './register.html',
     styleUrl: './register.scss',
 })
@@ -47,7 +70,13 @@ export class Register {
     state: RegisterState = 'idle';
     private readonly authService = inject(AuthService);
     private readonly notificationService = inject(NotificationService);
-    private router = inject(Router);
+    private readonly navigation = inject(NavigationService);
+
+    readonly loginUrl = this.navigation.to(APP_ROUTES.login);
+    readonly emailErrorMessages = REGISTER_EMAIL_ERROR_MESSAGES;
+    readonly usernameErrorMessages = REGISTER_USERNAME_ERROR_MESSAGES;
+    readonly passwordErrorMessages = REGISTER_PASSWORD_ERROR_MESSAGES;
+    readonly termsErrorMessages = REGISTER_TERMS_ERROR_MESSAGES;
 
     serverError = signal<{ code: string; message: string } | null>(null);
 
@@ -137,9 +166,7 @@ export class Register {
             next: (_) => {
                 this.setFormBusy(false);
                 this.state = 'success';
-                this.router.navigate(['/login'],
-                    { state: { email: this.form.controls.email.value }}
-                );
+                this.navigation.goToLoginWithEmail(this.form.controls.email.value);
                 this.notificationService.success('Registration successful! You can now log in to your account.');
             },
             error: (error: HttpErrorResponse) => {

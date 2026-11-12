@@ -35,7 +35,15 @@
     "mobile": "Mobile navigation",
     "toggleMenu": "Toggle navigation menu",
     "changeLanguage": "Change language",
-    "signUp": "Sign up",
+    "signUp": "Register",
+    "signIn": "Login",
+    "account": {
+      "account": "My account",
+      "settings": "Settings",
+      "updateInfo": "Update your account information",
+      "unverified": "Unverified account"
+    },
+    "profile": "Profile",
     "theme": {
       "toLight": "Switch to light theme",
       "toDark": "Switch to dark theme"

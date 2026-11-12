@@ -13,6 +13,7 @@ public record CityDetailDto(
 		String slug,
 		String stadiumName,
 		Integer stadiumCapacity,
+		long matchCount,
 		BigDecimal lat,
 		BigDecimal lon,
 		String description) {

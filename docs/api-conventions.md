@@ -94,6 +94,34 @@ GET  /api/v1/matches                    ?cityId=&dateFrom=&dateTo=&page=&size= �
 GET  /api/v1/matches/{matchId}                                        → 200 MatchDetailDto
 ```
 
+#### Match v1 data model
+
+- `MatchDetailDto` intentionally has the same shape as `MatchDto`. The detail
+  route provides a stable deep-link; match-detail pages compose city/stadium and
+  nearby catalog data through the returned `cityId`.
+- `homeTeam` and `awayTeam` are resolved, non-empty display strings in v1.
+  There is no team entity, team identifier, code, flag, squad, lineup, score,
+  result, or live status endpoint yet. The frontend must not infer a match
+  status from `kickoffAt`.
+- `stage` is one of `GROUP_STAGE`, `ROUND_OF_32`, `ROUND_OF_16`,
+  `QUARTER_FINAL`, `SEMI_FINAL`, `THIRD_PLACE`, or `FINAL`.
+- A city has exactly one canonical primary stadium in v1 (`stadiumName` and
+  `stadiumCapacity`). A match belongs to a city and has no separate stadium
+  reference, so every match in that city uses its primary stadium.
+- City list and detail DTOs include `matchCount`, the non-negative number of
+  fixtures currently assigned to that city.
+- A future live-tournament/bracket feature must be announced before merge. It
+  will introduce typed team slots for unresolved fixtures (rather than `null`
+  or overloaded strings such as `TBD`), plus any team, lineup, result, and
+  status data it needs.
+
+#### Coordinate field names
+
+City DTOs use the frozen `lat`/`lon` keys. Catalog DTOs use
+`latitude`/`longitude`. Do not rename existing v1 JSON properties; frontend
+code may normalize them at its API boundary. A coordinated future API version
+can standardize the names.
+
 ### Catalog — M3
 ```
 GET  /api/v1/hotels                     ?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceKm=&page=&size=&sort=
@@ -107,10 +135,18 @@ GET  /api/v1/places/{placeId}
 
 Filter semantics agreed with M5:
 - `minPrice`/`maxPrice` in MAD; `maxDistanceKm` in km (straight-line, rounded to 1 decimal).
+- `HotelDto.pricePerNight` and `TransportOptionDto.price` are amounts in MAD.
+  Restaurants deliberately expose `priceRange`, not a numeric price.
 - Hotel sort whitelist: `rating_avg`, `price`, `distance_km`; restaurant sort
   whitelist: `rating_avg`, `distance_km` (append `,asc` or `,desc`).
 - Unknown filter values → `400 VALIDATION_ERROR`, not empty results.
 - `transport` and `places` intentionally return stable, unpaginated arrays.
+- Hotel `type` is one of `HOTEL`, `RIAD`, `APARTMENT`, `HOSTEL`; restaurant
+  `cuisine` is intentionally free text (the filter performs a case-insensitive
+  contains match), not an enum.
+- List DTOs intentionally omit `imageUrl`; detail DTOs include it. The current
+  seed image values are null, so frontend cards should use a placeholder until
+  real image assets and a thumbnail/list-image contract are added.
 
 ### Status codes
 

@@ -15,6 +15,8 @@ do not hard-code `http://localhost:8080` in application code.
   `Accept-Language: fr-MA`. The `lang` query parameter wins over the header.
 - Catalog `GET` requests need no token. Account requests need
   `Authorization: Bearer <accessToken>`.
+- `Hotel.pricePerNight` and `TransportOption.price` are Moroccan dirhams
+  (MAD). Restaurants expose a `priceRange`, not a numeric price.
 
 There are **18 implemented product endpoints**: 4 auth, 2 profile, 5
 city/match, and 7 catalog endpoints. Trips, reviews, community, chat, and
@@ -48,6 +50,17 @@ export interface ApiError {
   path: string;
   fieldErrors?: Record<string, string>;
 }
+
+export type MatchStage =
+  | 'GROUP_STAGE'
+  | 'ROUND_OF_32'
+  | 'ROUND_OF_16'
+  | 'QUARTER_FINAL'
+  | 'SEMI_FINAL'
+  | 'THIRD_PLACE'
+  | 'FINAL';
+
+export type HotelType = 'HOTEL' | 'RIAD' | 'APARTMENT' | 'HOSTEL';
 ```
 
 All paginated endpoints return `PageResponse<T>`. Defaults are `page=0` and
@@ -113,6 +126,7 @@ export interface City {
   slug: string;
   stadiumName: string;
   stadiumCapacity: number | null;
+  matchCount: number;
   lat: number;
   lon: number;
 }
@@ -127,11 +141,24 @@ export interface Match {
   homeTeam: string;
   awayTeam: string;
   kickoffAt: string;
-  stage: string; // UPPER_SNAKE_CASE
+  stage: MatchStage;
   cityId: string;
   cityName: string;
 }
 ```
+
+`GET /matches/{matchId}` deliberately returns this same `Match` shape in v1.
+Use `cityId` to load `GET /cities/{cityId}` and the nearby catalog data for a
+match-detail page. Every city has one canonical primary stadium; matches have
+no separate stadium reference, and hotel/restaurant `distanceKm` is the
+straight-line distance to that stadium. `City.matchCount` is the current number
+of fixtures assigned to that city.
+
+`homeTeam` and `awayTeam` are resolved display strings in v1. There are no
+team IDs/codes, unresolved bracket slots, lineups, scores, or live-status
+fields. Do not infer a match status from `kickoffAt`; those need a future,
+announced match-data contract. City coordinates keep the frozen `lat`/`lon`
+keys; catalog DTOs use `latitude`/`longitude`.
 
 `dateFrom` and `dateTo` are inclusive ISO-8601 instants (for example
 `2026-06-14T18:00:00Z`). Invalid UUIDs, dates, filter values, or sort keys are
@@ -156,7 +183,7 @@ All routes below are public and accept optional `lang=en|fr|ar`.
 export interface Hotel {
   id: string;
   name: string;
-  type: string;
+  type: HotelType;
   stars: number | null;
   pricePerNight: number;
   ratingAvg: number | null;
@@ -224,6 +251,10 @@ all price/distance values are non-negative, and `maxPrice >= minPrice`.
 Restaurant `cuisine` is a case-insensitive contains search and `minRating` is
 0–5. Unknown filter/enum/sort values are `400`, while an unknown `cityId` is
 `404`.
+
+List DTOs intentionally omit `imageUrl`; detail DTOs include it. Current seed
+image values are null, so use a frontend placeholder for cards until real image
+data and a thumbnail/list-image contract are added.
 
 ## Development and verification links
 

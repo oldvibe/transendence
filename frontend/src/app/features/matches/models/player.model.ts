@@ -1,3 +1,4 @@
+
 export enum Position {
     Forward = 'Forward',
     Midfielder = 'Midfielder',
@@ -22,4 +23,3 @@ export interface Player {
     teamId: number;
     stats: PlayerStats;
 }
-
