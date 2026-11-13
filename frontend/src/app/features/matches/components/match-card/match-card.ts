@@ -7,7 +7,7 @@ import { Match } from '@/features/matches/models/match.model';
 
 @Component({
   selector: 'app-match-card',
-  imports: [NgOptimizedImage, RouterLink],
+  imports: [RouterLink],
   templateUrl: './match-card.html',
   styleUrl: './match-card.scss',
 })

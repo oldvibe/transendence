@@ -1,4 +1,9 @@
 {
+  "errorMessage": {
+    "title": "Impossible de charger les villes",
+    "description": "Vérifiez votre connexion et réessayez",
+    "retry": "Réessayer"
+  },
   "nav": {
     "homeAria": "Accueil AtlasMatch",
     "primary": "Navigation principale",

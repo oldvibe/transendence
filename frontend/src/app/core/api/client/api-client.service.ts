@@ -28,16 +28,14 @@ export class ApiClient {
     }
 
     private buildUrl(endpoint: string, params?: QueryParams): string {
-        let url = `${this.baseUrl}${endpoint}`;
+        let url = endpoint;
         if (params) {
             const queryParams = new URLSearchParams();
             for (const key in params) {
-             
                 const value = params.hasOwnProperty(key) ? params[key] : undefined;
                 if (value === undefined || value === null) {
                     continue;
                 }
-
                 if (params.hasOwnProperty(key)) {
                     queryParams.append(key, String(params[key]));
                 }
