@@ -1,14 +1,14 @@
-<a class="group block min-h-[32rem] overflow-hidden rounded-lg bg-[var(--atlas-card)] text-[var(--atlas-text)] no-underline shadow-lg shadow-black/10" [routerLink]="citiesUrl" [attr.aria-label]="'Explore ' + cityName()">
+<a class="group block min-h-[32rem] overflow-hidden rounded-lg bg-[var(--atlas-card)] text-[var(--atlas-text)] no-underline shadow-lg shadow-black/10" [routerLink]="citiesUrl" [attr.aria-label]="'Explore ' + city().name">
 	<div class="relative h-[19rem] shrink-0 overflow-hidden bg-[var(--atlas-surface)]">
-		<img class="h-full min-h-64 w-full object-cover transition duration-500 group-hover:scale-105" [src]="cityImage()" [alt]="imagePlace() + ' in ' + cityName()" />
+		<img class="h-full min-h-64 w-full object-cover transition duration-500 group-hover:scale-105" [src]="city().imageUrl" [alt]="city().stadiumName + ' in ' + city().name" />
 	</div>
 
 	<div class="flex min-h-56 flex-col p-5">
-		<h3 class="text-2xl font-bold">{{ cityName() }}</h3>
-		<p class="mt-1 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ imagePlace() }}</p>
-		<p class="mt-3 flex-1 text-sm leading-6 text-[var(--atlas-muted)]">{{ description() }}</p>
+		<h3 class="text-2xl font-bold">{{ city().name }}</h3>
+		<p class="mt-1 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ city().stadiumName }}</p>
+		<!-- <p class="mt-3 flex-1 text-sm leading-6 text-[var(--atlas-muted)]">{{ city().description }}</p> -->
 		<p class="mt-5 border-t border-[var(--atlas-border)] pt-4 text-xs font-bold uppercase tracking-[0.12em] text-[var(--atlas-accent)]">
-			{{ isWorldCupHost() ? 'World Cup 2030 host city' : 'Explore beyond the host cities' }}
+			{{ city().isWorldCupHost ? 'World Cup 2030 host city' : 'Explore beyond the host cities' }}
 		</p>
 	</div>
 </a>
