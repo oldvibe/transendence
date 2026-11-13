@@ -24,11 +24,7 @@
         </div>
 
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            @for (featuredMatch of featuredMatches; track featuredMatch.homeTeam + featuredMatch.awayTeam) {
-                <app-match-card
-                    [match]="featuredMatch"
-                ></app-match-card>
-            }
+        
         </div>
     </section>
 
@@ -39,15 +35,7 @@
         </div>
 
         <div class="grid grid-cols-1 gap-6 gap-y-8 lg:grid-cols-2">
-            @for (city of cityCards; track city.name) {
-                <app-city-card
-                    [cityName]="city.name"
-                    [cityImage]="city.image"
-                    [imagePlace]="city.place"
-                    [description]="city.description"
-                    [isWorldCupHost]="city.host"
-                ></app-city-card>
-            }
+            
         </div>
     </section>
 

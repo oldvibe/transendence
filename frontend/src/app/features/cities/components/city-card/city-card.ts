@@ -2,6 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
+import { City } from '../../city.model';
 
 @Component({
   selector: 'app-city-card',
@@ -14,9 +15,5 @@ import { APP_ROUTES } from '@/app-routes';
 export class CityCard {
   readonly citiesUrl = inject(NavigationService).to(APP_ROUTES.cities);
 
-  cityName = input.required<string>();
-  cityImage = input.required<string>();
-  imagePlace = input.required<string>();
-  description = input.required<string>();
-  isWorldCupHost = input.required<boolean>();
+  city = input.required<City>();
 }

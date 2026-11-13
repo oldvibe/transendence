@@ -1,6 +1,8 @@
-<app-empty-message
-  [title]="'No cities found'"
-  [description]="'There are no cities available at the moment.'"
->
+<div class="w-full grid grid-cols-1 gap-5 gap-y-10 p-5 md:grid-cols-2 lg:grid-cols-3">
+  @for (city of cities; track city.name) {
+    <app-city-card
+      [city]="city"
+    ></app-city-card>
+  }
 
-</app-empty-message>
+</div>
