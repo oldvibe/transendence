@@ -5,15 +5,13 @@ import { Match } from '../../models/match.model';
 import { MatchCard } from '@/features/matches/components/match-card/match-card';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import {  FormControl, ReactiveFormsModule } from '@angular/forms';
-interface MatchPage {
-  content: Match[];
-}
+
 
 @Component({
   selector: 'app-matches',
   templateUrl: './matches.html',
   styleUrl: './matches.scss',
-  imports: [MatchCard, TextFieldComponent, ReactiveFormsModule],
+  imports: [TextFieldComponent, ReactiveFormsModule],
 })
 
 export class Matches {
