@@ -262,6 +262,7 @@ export interface City {
   lat: number;
   lon: number;
   imageUrl: string | null;    // path starting with a slash
+  isWorldCupHost: boolean;
 }
 
 export interface CityDetail extends City {
