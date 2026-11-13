@@ -1,4 +1,9 @@
 {
+  "errorMessage": {
+    "title": "تعذر تحميل المدن",
+    "description": "تحقق من اتصالك وحاول مرة أخرى",
+    "retry": "إعادة المحاولة"
+  },
   "nav": {
     "homeAria": "الصفحة الرئيسية لـ AtlasMatch",
     "primary": "التنقل الرئيسي",

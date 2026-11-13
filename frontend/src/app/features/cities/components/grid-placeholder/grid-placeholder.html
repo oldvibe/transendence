@@ -1,0 +1,14 @@
+<div class="w-full flex flex-col items-center justify-center">
+
+    <div class="grid w-[99%] grid-cols-1 gap-5 gap-y-10  p-5 md:grid-cols-2 lg:grid-cols-3">
+        @for (placeholder of placeholders; track $index) {
+            <div class="grid-placeholder__card flex flex-col gap-5 overflow-hidden rounded-lg">
+                <app-placeholder className="h-[19rem] rounded-t-lg bg-[var(--atlas-surface)]"></app-placeholder>
+                <div class="flex items-start gap-3 flex-col">
+                    <app-placeholder className="h-8 w-3/4 rounded"></app-placeholder>
+                    <app-placeholder className="mt-2 h-4 w-full rounded"></app-placeholder>
+                </div>
+            </div>
+        }
+    </div>
+</div>

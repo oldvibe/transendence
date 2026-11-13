@@ -1,4 +1,9 @@
 {
+  "errorMessage": {
+    "title": "We couldn’t load the cities",
+    "description": "Check your connection and try again",
+    "retry": "Retry"
+  },
   "pages": {
     "notFound": {
       "eyebrow": "Page not found",
