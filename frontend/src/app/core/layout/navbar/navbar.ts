@@ -1,14 +1,25 @@
 import { AuthService } from '@/core/auth/auth.service';
 import { LanguageService } from '@/core/services/language.service';
 import { DOCUMENT } from '@angular/common';
-import { Component, inject, computed } from '@angular/core';
+import { Component, inject, computed, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive, UrlTree } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
+
+
+type NavLinkType = 'link' | 'dropdown' | 'button';
+
+export interface NavLink  {
+    type: NavLinkType;
+    key: string;
+    url: UrlTree | null;
+    icon: string;
+    items?: NavLink[]; // For dropdowns, an array of sub-links
+}
 
 @Component({
     selector: 'app-navbar',
@@ -32,16 +43,24 @@ export class NavbarComponent {
 
     isCollapsed = true;
     isDarkTheme = localStorage.getItem('atlasmatch-theme') !== 'light';
+    isDropdownOpen = signal(false);
 
     constructor() {
         this.applyTheme();
     }
     
-    links = [
-        { key: 'nav.links.matches', url: this.navigation.to(APP_ROUTES.matches), icon: 'sports_soccer' },
-        { key: 'nav.links.cities', url: this.navigation.to(APP_ROUTES.cities), icon: 'location_on' },
-        { key: 'nav.links.trip', url: this.navigation.to(APP_ROUTES.trips), icon: 'train' },
-        { key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
+    links: NavLink[] = [
+        { type: 'link', key: 'nav.links.matches', url: this.navigation.to(APP_ROUTES.matches), icon: 'sports_soccer' },
+        { type: 'link', key: 'nav.links.cities', url: this.navigation.to(APP_ROUTES.cities), icon: 'location_on' },
+        { type: 'link', key: 'nav.links.trip', url: this.navigation.to(APP_ROUTES.trips), icon: 'train' },
+        { type: 'dropdown', key: 'nav.links.discover', url: null, icon: 'explore',
+        
+            items: [
+                { type: 'link', key: 'nav.links.places', url: this.navigation.to(APP_ROUTES.places), icon: 'place' },
+            ]
+        },
+
+        { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
     ];
 
     toggleMenu() {

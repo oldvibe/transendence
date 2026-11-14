@@ -57,7 +57,9 @@
       "matches": "Matches",
       "cities": "Cities",
       "trip": "Trip",
-      "community": "Community"
+      "community": "Community",
+      "discover": "Discover",
+      "places": "Places"
     }
   },
   "footer": {
