@@ -1,5 +1,13 @@
 # AtlasMatch API Contract: Catalog (Cities and Matches)
 
+> **Proposal only — not the implemented API contract.** This document contains
+> future changes that have not been approved or implemented (for example city
+> images, richer match data, `Content-Language`, and pagination changes). The
+> live M3 contract is [`api-conventions.md`](api-conventions.md), with frontend
+> integration types in [`frontend-api-handoff.md`](frontend-api-handoff.md).
+> Promote a proposal only after the endpoint change is announced, implemented,
+> tested, and documented in those source-of-truth files.
+
 Draft for sign-off by the catalog owner. Section 1 holds the global rules and applies to every module; sections 2 to 4 are the cities and matches contract; sections 7 to 9 add the endpoints that stay as they are, the hotels, restaurants, transport and places contract, and every DTO in code; section 6 says how the other modules adopt the rules. Once agreed, this is the content of `docs/api-conventions.md`. Changes after sign-off are announced in the team channel before merging.
 
 ## 1. Global rules for every module
@@ -57,6 +65,7 @@ All routes are public and accept the optional `lang` parameter.
 | `slug` | string | Stable short name, such as `casablanca` |
 | `stadiumName` | string | Translated. Single source for every stadium name shown elsewhere |
 | `stadiumCapacity` | number or null |  |
+| `matchCount` | number | Number of matches the city will host |
 | `lat`, `lon` | number |  |
 | `imageUrl` | string or null | Path starting with a slash to a photo served by the backend. The frontend uses it as received and shows a fallback look when null |
 
@@ -259,6 +268,7 @@ export interface City {
   slug: string;
   stadiumName: string;        // translated, single source for stadium names
   stadiumCapacity: number | null;
+  matchCount: number;         // number of matches the city will host
   lat: number;
   lon: number;
   imageUrl: string | null;    // path starting with a slash
