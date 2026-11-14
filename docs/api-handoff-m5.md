@@ -147,6 +147,7 @@ Seed totals per the V3 gate: 6 cities · 12 matches · 30 hotels · 30 restauran
       "slug": "casablanca",
       "stadiumName": "Grand Stade de Casablanca",
       "stadiumCapacity": 115000,
+      "matchCount": 2,
       "lat": 33.573100,
       "lon": -7.589800
     }
@@ -164,6 +165,7 @@ Seed totals per the V3 gate: 6 cities · 12 matches · 30 hotels · 30 restauran
   "slug": "casablanca",
   "stadiumName": "Grand Stade de Casablanca",
   "stadiumCapacity": 115000,
+  "matchCount": 2,
   "lat": 33.573100,
   "lon": -7.589800,
   "description": "Morocco's largest city and economic capital — Atlantic corniche, Art Deco centre and the tournament's biggest stadium."
