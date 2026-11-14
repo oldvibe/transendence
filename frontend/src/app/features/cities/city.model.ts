@@ -15,10 +15,19 @@ export interface CityDetail extends City {
   description: string | null; // translated
 }
 
+const IMAGE_URL = "http://localhost:5500/image";
 
+let id = 1;
 function generateRandomCity(): City {
   const randomId = Math.floor(Math.random() * 1000).toString();
 
+  if (id >= 50) {
+    id = 1;
+  }
+  
+  const image = `image-${id}.jpg`;
+  
+  id++;
   return {
     id: randomId,
     name: `City ${randomId}`,
@@ -27,7 +36,7 @@ function generateRandomCity(): City {
     stadiumCapacity: Math.floor(Math.random() * 50000),
     lat: parseFloat((Math.random() * 180 - 90).toFixed(6)),
     lon: parseFloat((Math.random() * 360 - 180).toFixed(6)),
-    imageUrl: 'https://via.placeholder.com/150',
+    imageUrl: IMAGE_URL+`/${image}`,
     isWorldCupHost: Math.random() < 0.5,
   };
 }

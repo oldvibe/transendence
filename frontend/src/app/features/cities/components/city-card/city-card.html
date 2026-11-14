@@ -1,4 +1,7 @@
-<a class="group block min-h-[32rem] overflow-hidden rounded-lg bg-[var(--atlas-card)] text-[var(--atlas-text)] no-underline shadow-lg shadow-black/10" [routerLink]="citiesUrl" [attr.aria-label]="'Explore ' + city().name">
+<a
+	class="city-card group block min-h-[32rem] overflow-hidden rounded-lg bg-[var(--atlas-card)] text-[var(--atlas-text)] no-underline"
+	[routerLink]="citiesUrl"
+	[attr.aria-label]="'Explore ' + city().name">
 	<div class="relative h-[19rem] shrink-0 overflow-hidden bg-[var(--atlas-surface)]">
 		<img class="h-full min-h-64 w-full object-cover transition duration-500 group-hover:scale-105" [src]="city().imageUrl" [alt]="city().stadiumName + ' in ' + city().name" />
 	</div>

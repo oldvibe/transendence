@@ -13,6 +13,7 @@ export const ROUTE_PATTERNS = {
   community: 'community',
   cityDetail: 'cities/:cityId',
   matches: 'matches',
+  places: 'places',
   account: 'account',
   admin: 'admin',
   forbidden: 'forbidden'
@@ -28,10 +29,10 @@ export const APP_ROUTES = {
   matches: `/${ROUTE_PATTERNS.matches}`,
   trips: `/${ROUTE_PATTERNS.trips}`,
   community: `/${ROUTE_PATTERNS.community}`,
+  places: `/${ROUTE_PATTERNS.places}`,
   account: `/${ROUTE_PATTERNS.account}`,
   admin: `/${ROUTE_PATTERNS.admin}`,
   forbidden: `/${ROUTE_PATTERNS.forbidden}`,
   cityDetail: (cityId: string) =>
     `/${ROUTE_PATTERNS.cityDetail.replace(':cityId', encodeURIComponent(cityId))}`,
 } as const;
-
