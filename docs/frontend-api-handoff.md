@@ -126,6 +126,7 @@ export interface City {
   slug: string;
   stadiumName: string;
   stadiumCapacity: number | null;
+  matchCount: number;
   lat: number;
   lon: number;
 }
@@ -150,7 +151,8 @@ export interface Match {
 Use `cityId` to load `GET /cities/{cityId}` and the nearby catalog data for a
 match-detail page. Every city has one canonical primary stadium; matches have
 no separate stadium reference, and hotel/restaurant `distanceKm` is the
-straight-line distance to that stadium.
+straight-line distance to that stadium. `City.matchCount` is the current number
+of fixtures assigned to that city.
 
 `homeTeam` and `awayTeam` are resolved display strings in v1. There are no
 team IDs/codes, unresolved bracket slots, lineups, scores, or live-status

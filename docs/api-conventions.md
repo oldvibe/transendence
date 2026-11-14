@@ -108,6 +108,8 @@ GET  /api/v1/matches/{matchId}                                        → 200 Ma
 - A city has exactly one canonical primary stadium in v1 (`stadiumName` and
   `stadiumCapacity`). A match belongs to a city and has no separate stadium
   reference, so every match in that city uses its primary stadium.
+- City list and detail DTOs include `matchCount`, the non-negative number of
+  fixtures currently assigned to that city.
 - A future live-tournament/bracket feature must be announced before merge. It
   will introduce typed team slots for unresolved fixtures (rather than `null`
   or overloaded strings such as `TBD`), plus any team, lineup, result, and
