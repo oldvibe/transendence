@@ -7,6 +7,7 @@ import { Trips } from './features/trips/pages/trips/trips';
 import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
+import { Places } from './features/discover/places/pages/places/places';
 import { authGuard } from './core/guards/auth.guard';
 // import { guestGuard } from './core/guards/guest.guard';
 import { SessionCheck } from './features/auth/pages/session-check/session-check';
@@ -45,6 +46,12 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.community,
     component: Community,
     title: 'AtlasMatch | Community',
+  },
+  {
+    path: ROUTE_PATTERNS.places,
+    component: Places,
+    title: 'AtlasMatch | Places',
+    // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.account,

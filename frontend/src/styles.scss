@@ -37,7 +37,8 @@ $green-black:       #14201A; // light-mode text
 $surface-light:     #9be5d9ce;
 $border-light:      #E4DCCB;
 
-$stadium-night:     #040511; // #06060c (maybe later); //#040511 //dark background   — green-tinted black
+$stadium-night:     #040511;
+$dark-night:        #06060c;// (maybe later);
 $floodlight-green:  #3DD68C; // dark primary
 $terracotta-glow:   #7adf36; // dark accent
 $ivory-text:        #F3EEE3; // dark-mode text
@@ -103,7 +104,7 @@ $theme-light: (
 );
 
 $theme-dark: (
-  bg:              $stadium-night,
+  bg:              $dark-night,
   surface:         $surface-dark,
   text:            $ivory-text,
   text-muted:      muted($ivory-text, $stadium-night),
@@ -205,7 +206,7 @@ html {
   --atlas-font: 'DM Sans', sans-serif;
   --atlas-display-font: 'Barlow Condensed', sans-serif;
   --atlas-focus-line: 2px solid var(--atlas-primary);
-  --atlas-card: var(--atlas-bg);
+  --atlas-card: $stadium-night;
   --atlas-border: var(--atlas-accent);
   --atlas-input-bg: var(--atlas-bg);
   --atlas-input-border: var(--atlas-border);
@@ -218,11 +219,20 @@ html {
   --atlas-toast-info-bg: blue;
   --atlas-toast-info-border: var(--atlas-accent);
   --atlast-toast-text: var(--atlas-text);
-  --atlas-error: #69e2d2; // visiblity matters more than the error color itself, so we use a light cyan for contrast
-  --atlas-border-success: #0d9740;
+  --atlas-error: #69e2d2;
 
-  --atlas-border-error: rgba(238, 27, 27, 0.856);
+  --atlas-border-success: #0d9740;
+  --atlas-border-error: rgba(255, 50, 50, 0.856);
   --atlas-input-error-border: var(--atlas-border-error);
+
+
+  --atlas-card-border: #ffffffd5;
+
+  --atlas-card-bg: color-mix(in srgb, var(--atlas-card) 100%, transparent);
+  --atlas-card-shadow:
+  0 2px 8px rgba(0, 0, 0, 0.3),
+  0 8px 24px rgba(255, 190, 100, 0.08),
+  0 0 1px rgba(255, 210, 140, 0.15);
 }
 
 :root[data-theme='light'] {
@@ -239,9 +249,8 @@ html {
   --atlas-button-bg: var(--button-bg);
   --atlas-button-text: var(--button-text);
   --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
-  --atlas-card: var(--atlas-bg);
   --atlas-border: #0ccfcf8e;
-  --atlas-input-bg: var(--atlas-bg);
+  --atlas-input-bg: rgba(24, 255, 197, 0.212);
   --atlas-input-border: #0b6880f5;
   --atlas-toast-success-border: #03050570;
   --atlas-toast-error-bg: var(--atlas-bg);
@@ -252,9 +261,13 @@ html {
   --atlas-toast-info-border: var(--atlas-accent);
   --atlast-toast-text: var(--atlas-text);
   --atlas-error: #c71919;
-  --atlas-border-success: #0d9740;
-  --atlas-border-error: rgba(238, 27, 27, 0.856);
+  
+  --atlas-border-success: #43ce20;
+  --atlas-border-error: rgba(245, 12, 12, 0.856);
   --atlas-input-error-border: var(--atlas-border-error);
+
+  --atlas-card-border: #083b44ef;
+  --atlas-card-shadow: 0 2px 6px rgba(35, 45, 55, 0.08), 0 8px 20px rgba(35, 45, 55, 0.10), 0 0 1px rgba(35, 45, 55, 0.12);
 }
 
 body {
