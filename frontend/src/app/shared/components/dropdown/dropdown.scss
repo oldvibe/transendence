@@ -1,0 +1,17 @@
+
+.dropdown {
+    position: relative;
+    margin: auto;
+    min-width: 300px;
+    width: max-content;
+}
+
+.dropdown-menu {
+    position: absolute;
+    border: 1px solid var(--atlas-accent)
+}
+
+.dropdown-toggle {
+    background-color: transparent;
+    color: var(--accent-color);
+}
