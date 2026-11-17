@@ -5,21 +5,11 @@ import { Component, inject, computed, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { RouterLink, RouterLinkActive, UrlTree } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { RouterLink, RouterLinkActive, UrlTree } from '@angular/router';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
-
-
-type NavLinkType = 'link' | 'dropdown' | 'button';
-
-export interface NavLink  {
-    type: NavLinkType;
-    key: string;
-    url: UrlTree | null;
-    icon: string;
-    items?: NavLink[]; // For dropdowns, an array of sub-links
-}
+import { NavLink } from '@/shared/models/nav.types';
 
 @Component({
     selector: 'app-navbar',
