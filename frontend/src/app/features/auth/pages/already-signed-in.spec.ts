@@ -48,7 +48,7 @@ describe('AlreadySignedIn', () => {
   });
 
   it('shows the signed-in user name', () => {
-    expect(fixture.nativeElement.textContent).toContain("You're already signed in as Sam.");
+    expect(fixture.nativeElement.textContent).toContain('You are already signed in as Sam.');
   });
 
   it('continues to the requested internal return URL', () => {
