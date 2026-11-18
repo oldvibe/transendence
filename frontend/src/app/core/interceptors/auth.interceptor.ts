@@ -47,9 +47,9 @@ const isUnauthorized = (error: unknown): error is HttpErrorResponse => error ins
 
 const isApiRequest = (url: string) => API_CONFIG.isApiEndpoint(url);
 
-const isLogoutRequest = (url: string) => url === API_CONFIG.AUTH.LOGOUT;
+const isLogoutRequest = (url: string) => API_CONFIG.matchesApiRoute(url, API_CONFIG.AUTH.LOGOUT);
 
-const isRefreshRequest = (url: string) => url === API_CONFIG.AUTH.REFRESH;
+const isRefreshRequest = (url: string) => API_CONFIG.matchesApiRoute(url, API_CONFIG.AUTH.REFRESH);
 
 const isProtectedEndpoint = (url: string, method: string) => {
     const isPublic = API_CONFIG.isPublicEndpoint(url);
