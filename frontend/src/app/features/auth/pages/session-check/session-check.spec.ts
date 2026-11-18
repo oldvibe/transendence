@@ -113,7 +113,7 @@ describe('SessionCheck', () => {
     fixture.nativeElement.querySelector('button').click();
 
     expect(createUrlTree).toHaveBeenCalledWith(['/login'], {
-      queryParams: { returnUrl: '/trip?from=session-check' },
+      queryParams: { returnUrl: '/trip?from=session-check', reason: 'SESSION_CHECK' },
     });
     expect(navigateByUrl).toHaveBeenCalledWith({ path: '/login' });
   });
