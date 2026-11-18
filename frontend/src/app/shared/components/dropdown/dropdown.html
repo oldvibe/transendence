@@ -1,15 +1,10 @@
-<div *transloco="let t" class="dropdown relative">
-  <button
-    type="button"
-    aria-label="Toggle Dropdown"
-    (click)="toggle()"
-    class="btn dropdown-toggle border-[red]"
-  >
-    <mat-icon inline class="!text-[36px] !p-0 !m-0">
-      {{ isOpen() ? 'expand_less' : 'expand_more' }}
-    </mat-icon>
-  </button>
-  
+<button
+  *transloco="let t"
+  class="dropdown relative"
+>
+  <span>
+    {{ label() }}
+  </span>
   @if (isOpen()) {
     <ul
       class="dropdown-menu flex flex-wrap justify-around items-center gap-5 \
@@ -30,4 +25,5 @@
         }
     </ul>
   }
-</div>
+</button>
+

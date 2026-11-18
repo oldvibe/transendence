@@ -1,4 +1,5 @@
 {
+  "language": "English",
   "errorMessage": {
     "title": "We couldn’t load the cities",
     "description": "Check your connection and try again",

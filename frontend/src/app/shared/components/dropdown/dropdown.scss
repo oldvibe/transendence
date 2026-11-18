@@ -2,13 +2,18 @@
 .dropdown {
     position: relative;
     margin: auto;
-    min-width: 300px;
-    width: max-content;
+    width: fit-content;
+    cursor: pointer;
 }
 
 .dropdown-menu {
+    min-width: 300px;
+    width: max-content;
     position: absolute;
-    border: 1px solid var(--atlas-accent)
+    border: 1px solid var(--atlas-accent);
+    top: 50px;
+    left: -11px;
+    background-color:red;
 }
 
 .dropdown-toggle {
