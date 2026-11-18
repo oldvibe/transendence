@@ -32,11 +32,21 @@
           </a>
         } @else if (link.type === 'dropdown') {
   
-          <app-dropdown
+          <button
             class="group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
-            [label]="t(link.key)"
+            (click)="dropdown()?.toggle()"
           >
-          </app-dropdown>
+            <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
+            <span> {{ t(link.key) }} </span>
+          </button>
+          @if (dropdown()?.isOpen()) {   
+            <app-dropdown
+              class="group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+              [label]="t(link.key)"
+              [links]="links"
+            >
+            </app-dropdown>
+          }
         }
       }
     </nav>
@@ -110,18 +120,27 @@
     <nav
       class="border-t border-white/10 bg-[var(--atlas-bg)]/85 px-4 py-3 sm:px-6 lg:hidden"
       [attr.aria-label]="t('nav.mobile')">
-      <div class="mx-auto grid max-w-7xl gap-1 sm:grid-cols-2">
+      <div class="mx-auto grid w-full gap-1 sm:grid-cols-2">
         @for (link of links; track link.url) {
-          <a
-            class="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
-            [routerLink]="link.url"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: false }"
-            (click)="closeMenu()"
-          >
-            <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
-            <span>{{ t(link.key) }}</span>
-          </a>
+          @if (link.type === 'link') {
+              <a
+              class="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+              [routerLink]="link.url"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: false }"
+              (click)="closeMenu()"
+              >
+              <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
+              <span>{{ t(link.key) }}</span>
+            </a>
+          } @else if (link.type === 'dropdown') {
+            <app-dropdown
+              class="flex items-center  text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+              [label]="t(link.key)"
+              [links]="links"
+            >
+            </app-dropdown>
+          }
         }
         <a
           class="flex btn items-center gap-1 rounded-md bg-[var(--atlas-accent)] px-3 py-3 text-sm font-bold text-[var(--atlas-link)] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:hidden"

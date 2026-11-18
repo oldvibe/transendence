@@ -1,22 +1,72 @@
+@use "tailwindcss";
 
 .dropdown {
+    background: transparent;
     position: relative;
-    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 1rem;
+    width: 100%;
+}
+
+.dropdown_menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin: 0;
+    padding: 0.5rem;
+    list-style: none;
+    background-color: var(--atlas-bg);
+}
+
+button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: fit-content;
-    cursor: pointer;
-}
-
-.dropdown-menu {
-    min-width: 300px;
-    width: max-content;
-    position: absolute;
-    border: 1px solid var(--atlas-accent);
-    top: 50px;
-    left: -11px;
-    background-color:red;
-}
-
-.dropdown-toggle {
+    gap: .4rem;
+    padding: .1rem;
+    border-radius: 0.375rem;
+    border: 1px solid;
     background-color: transparent;
-    color: var(--accent-color);
+    color: var(--atlas-muted);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 200ms, color 200ms;
+    outline: none;
 }
+
+.dropdown_menu a {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--atlas-muted);
+    text-decoration: none;
+}
+
+.dropdown_menu a:hover,
+.dropdown_menu a:focus-visible {
+    color: var(--atlas-text);
+    background-color: rgb(255 255 255 / 5%);
+}
+
+@media (min-width: 1024px) {
+    .dropdown {
+        width: auto;
+    }
+    
+    .dropdown_menu {
+        position: absolute;
+        top: 50px;
+        left: 50px;
+        width: max-content;
+        column-gap: 1rem;
+        row-gap: 1rem;
+        min-width: 100%;
+        transform: translateX(-50%);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
