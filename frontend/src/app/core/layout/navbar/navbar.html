@@ -28,9 +28,15 @@
           >
             <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
             <span>{{ t(link.key) }}</span>
+            
           </a>
         } @else if (link.type === 'dropdown') {
-          
+  
+          <app-dropdown
+            class="group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+            [label]="t(link.key)"
+          >
+          </app-dropdown>
         }
       }
     </nav>

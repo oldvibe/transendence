@@ -9,11 +9,20 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { RouterLink, RouterLinkActive, UrlTree } from '@angular/router';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
+import { DropdownComponent } from '@/shared/components/dropdown/dropdown';
 import { NavLink } from '@/shared/models/nav.types';
 
 @Component({
     selector: 'app-navbar',
-    imports: [MatButtonModule, MatIconModule, MatMenuModule, RouterLink, RouterLinkActive, TranslocoDirective],
+    imports: [
+        MatButtonModule,
+        MatIconModule,
+        MatMenuModule,
+        RouterLink,
+        RouterLinkActive,
+        TranslocoDirective,
+        DropdownComponent
+    ],
     templateUrl: './navbar.html',
     styleUrl: './navbar.scss'
 })
@@ -39,10 +48,11 @@ export class NavbarComponent {
         this.applyTheme();
     }
     
-    links: NavLink[] = [
+    readonly links: NavLink[] = [
         { type: 'link', key: 'nav.links.matches', url: this.navigation.to(APP_ROUTES.matches), icon: 'sports_soccer' },
         { type: 'link', key: 'nav.links.cities', url: this.navigation.to(APP_ROUTES.cities), icon: 'location_on' },
         { type: 'link', key: 'nav.links.trip', url: this.navigation.to(APP_ROUTES.trips), icon: 'train' },
+                { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
         { type: 'dropdown', key: 'nav.links.discover', url: null, icon: 'explore',
         
             items: [
@@ -50,7 +60,6 @@ export class NavbarComponent {
             ]
         },
 
-        { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
     ];
 
     toggleMenu() {
