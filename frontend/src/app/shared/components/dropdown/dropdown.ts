@@ -20,10 +20,10 @@ export class DropdownComponent {
     
     readonly links = input<NavLink[]>([]);
     readonly label = input<string>('');
-    protected readonly isOpen = signal(true);
+    readonly isOpen = signal(true);
 
     toggle(): void {
-        this.isOpen.set(!this.isOpen());
+      this.isOpen.set(!this.isOpen());
     }
 
 }
