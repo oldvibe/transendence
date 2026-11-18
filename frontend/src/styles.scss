@@ -285,7 +285,7 @@ html:lang(ar) h1 {
   line-height: 1.05;
 }
 
-button, .btn {
+.btn {
   background-color: var(--atlas-button-bg);
   color: var(--atlas-button-text);
   font: inherit;
@@ -295,7 +295,7 @@ button, .btn {
 }
 
 
-button:hover, .btn:hover {
+.btn:hover {
   background-color: var(--atlas-button-hover);
 }
 
