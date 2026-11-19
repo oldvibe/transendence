@@ -41,8 +41,29 @@ public class Match extends AuditableEntity {
 	@Column(name = "away_team", nullable = false)
 	private String awayTeam;
 
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "home_team_id")
+	private Team homeTeamReference;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "away_team_id")
+	private Team awayTeamReference;
+
 	@Column(name = "kickoff_at", nullable = false)
 	private Instant kickoffAt;
+
+	@Column(name = "group_code", length = 1)
+	private String groupCode;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private MatchStatus status = MatchStatus.SCHEDULED;
+
+	@Column(name = "home_score")
+	private Integer homeScore;
+
+	@Column(name = "away_score")
+	private Integer awayScore;
 
 	/** Rule 1: STRING, never ORDINAL. */
 	@Enumerated(EnumType.STRING)

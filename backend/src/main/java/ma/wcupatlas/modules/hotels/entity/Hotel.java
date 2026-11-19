@@ -35,10 +35,19 @@ public class Hotel extends CatalogItem {
 	@Column(name = "price_per_night", nullable = false, precision = 12, scale = 2)
 	private BigDecimal pricePerNight;
 
-	@Column(name = "rating_avg", nullable = false, precision = 3, scale = 2)
+	@Column(name = "rating_avg", precision = 3, scale = 2)
 	private BigDecimal ratingAvg;
 
 	/** Distance to the city's PRIMARY stadium, in km — document in handoff. */
 	@Column(name = "distance_km", nullable = false, precision = 7, scale = 2)
 	private BigDecimal distanceKm;
+
+	@Column(name = "distance_to_transport_km", precision = 7, scale = 2)
+	private BigDecimal distanceToTransportKm;
+
+	@Column(name = "rating_count", nullable = false)
+	private Integer ratingCount = 0;
+
+	@Column(nullable = false)
+	private String address = "";
 }

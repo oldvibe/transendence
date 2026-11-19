@@ -34,8 +34,9 @@ public class RestaurantController {
 
 	/** api-conventions.md sort whitelist → entity properties (T6.1). */
 	private static final Map<String, String> SORT_ALIASES = Map.of(
-			"rating_avg", "ratingAvg",
-			"distance_km", "distanceKm");
+			"name", "name",
+			"ratingAvg", "ratingAvg",
+			"distanceToStadiumKm", "distanceKm");
 
 	private final RestaurantService restaurantService;
 	private final ApiLanguageResolver apiLanguageResolver;
@@ -46,28 +47,29 @@ public class RestaurantController {
 	}
 
 	/**
-	 * GET /api/v1/restaurants?cityId=&cuisine=&priceRange=&minRating=&page=&size=&sort=
+	 * GET /api/v1/restaurants?cityId=&cuisine=&priceRange=&minRating=&maxDistanceToStadiumKm=&page=&size=&sort=
 	 * → 200 Page&lt;RestaurantDto&gt;. Unparseable numbers/UUID → 400 via shared
 	 * handler; unknown priceRange value → 400 VALIDATION_ERROR.
 	 */
 	@Operation(summary = "Search restaurants",
-			description = "Every filter is optional (omitted = no predicate). cuisine matches case-insensitively as a "
-					+ "contains; minRating 0–5 inclusive; priceRange must be one of BUDGET, MID, PREMIUM (unknown value "
+			description = "Every filter is optional (omitted = no predicate). cuisine and priceRange are stable enum codes; "
+					+ "minRating 0–5 inclusive; priceRange must be one of BUDGET, MODERATE, PREMIUM (unknown value "
 					+ "→ 400, never silently dropped). Paginated with the frozen PageResponse shape; unknown cityId → 404. "
 					+ "distance_km = straight-line km to the city's PRIMARY stadium. "
 					+ "Note: no price sort key — restaurants have no numeric price field.")
 	@GetMapping
 	public PageResponse<RestaurantDto> list(
 			@Parameter(description = "Optional — restrict to this city (UUID). Unknown cityId → 404.") @RequestParam(required = false) UUID cityId,
-			@Parameter(description = "Optional case-insensitive contains, e.g. moroccan") @RequestParam(required = false) String cuisine,
-			@Parameter(description = "Optional — one of BUDGET, MID, PREMIUM; anything else → 400") @RequestParam(required = false) String priceRange,
+			@Parameter(description = "Optional cuisine code, e.g. MOROCCAN") @RequestParam(required = false) String cuisine,
+			@Parameter(description = "Optional — one of BUDGET, MODERATE, PREMIUM; anything else → 400") @RequestParam(required = false) String priceRange,
 			@Parameter(description = "Optional 0–5, inclusive") @RequestParam(required = false) BigDecimal minRating,
+			@Parameter(description = "Optional straight-line km to the city's primary stadium, inclusive") @RequestParam(required = false) BigDecimal maxDistanceToStadiumKm,
 			@Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") int page,
 			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
-			@Parameter(description = "Frozen snake_case keys: rating_avg, distance_km (no price key)") @RequestParam(required = false) String sort,
+			@Parameter(description = "Allowed fields: name, ratingAvg, distanceToStadiumKm") @RequestParam(required = false) String sort,
 			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
-		RestaurantQuery query = RestaurantQuery.of(cityId, cuisine,
-				RestaurantQuery.PriceRangeParam.of(priceRange), minRating);
+		RestaurantQuery query = RestaurantQuery.of(cityId, RestaurantQuery.CuisineParam.of(cuisine),
+				RestaurantQuery.PriceRangeParam.of(priceRange), minRating, maxDistanceToStadiumKm);
 		return restaurantService.list(query, WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));
 	}
 

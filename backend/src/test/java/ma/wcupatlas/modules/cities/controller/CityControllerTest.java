@@ -164,7 +164,7 @@ class CityControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content[0].matchCode").value("WC30-M01"))
 				.andExpect(jsonPath("$.content[0].stage").value("GROUP_STAGE"))
-				.andExpect(jsonPath("$.content[0].cityName").value("Casablanca"))
+				.andExpect(jsonPath("$.content[0].location.cityName").value("Casablanca"))
 				.andExpect(jsonPath("$.totalElements").value(1));
 	}
 
