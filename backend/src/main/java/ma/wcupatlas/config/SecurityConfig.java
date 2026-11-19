@@ -40,6 +40,7 @@ public class SecurityConfig {
 
 	/** Frozen contract: read-only catalog under /api/v1. */
 	private static final String[] PUBLIC_GET_CATALOG = {
+			"/api/v1/media/**",
 			"/api/v1/cities", "/api/v1/cities/**",
 			"/api/v1/matches", "/api/v1/matches/**",
 			"/api/v1/hotels", "/api/v1/hotels/**",
