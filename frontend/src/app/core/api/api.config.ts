@@ -2,6 +2,13 @@
 
 const BASE_URL = '/api/v1';
 
+const withoutQueryOrFragment = (endpoint: string): string => endpoint.split(/[?#]/, 1)[0];
+
+const relativeApiPath = (endpoint: string): string => {
+    const path = withoutQueryOrFragment(endpoint);
+    return path.startsWith(BASE_URL) ? path.slice(BASE_URL.length) || '/' : path;
+};
+
 export const API_CONFIG = {
     BASE_URL: BASE_URL,
     AUTH: {
@@ -27,17 +34,22 @@ export const API_CONFIG = {
     PUBLIC: [] as string[],
 
     isPublicEndpoint(endpoint: string): boolean {
-        return API_CONFIG.PUBLIC.some((PUBLICEndpoint) => endpoint.startsWith(PUBLICEndpoint));
+        const path = relativeApiPath(endpoint);
+        return API_CONFIG.PUBLIC.some((publicEndpoint) =>
+            path === publicEndpoint || path.startsWith(`${publicEndpoint}/`));
     },
     isAuthEndpoint(endpoint: string): boolean {
-        return endpoint.startsWith(API_CONFIG.AUTH.REGISTER)
-            || endpoint.startsWith(API_CONFIG.AUTH.LOGIN)
-            || endpoint.startsWith(API_CONFIG.AUTH.LOGOUT)
-            || endpoint.startsWith(API_CONFIG.AUTH.REFRESH);
+        const path = relativeApiPath(endpoint);
+        return Object.values(API_CONFIG.AUTH).some((authEndpoint) => path === authEndpoint);
     },
 
     isApiEndpoint(endpoint: string): boolean {
-        return endpoint.startsWith(BASE_URL);
+        const path = withoutQueryOrFragment(endpoint);
+        return path === BASE_URL || path.startsWith(`${BASE_URL}/`);
+    },
+
+    matchesApiRoute(endpoint: string, route: string): boolean {
+        return relativeApiPath(endpoint) === route;
     },
 
     joinPaths(...paths: string[]): string {
