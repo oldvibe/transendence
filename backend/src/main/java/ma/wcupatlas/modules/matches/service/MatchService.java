@@ -39,12 +39,12 @@ public class MatchService {
 	 * All filters optional; cityId validated to return 404 (not empty page)
 	 * for an unknown city, matching the contract's "unknown id → 404".
 	 */
-	public PageResponse<MatchDto> list(UUID cityId, java.time.Instant dateFrom, java.time.Instant dateTo,
+	public PageResponse<MatchDto> list(UUID cityId, java.time.Instant dateFrom, java.time.Instant dateToExclusive,
 			Pageable pageable, String language) {
 		if (cityId != null && !cityRepository.existsById(cityId)) {
 			throw new ResourceNotFoundException("City", cityId);
 		}
-		Page<ma.wcupatlas.modules.matches.entity.Match> matches = matchRepository.findAll(MatchSpecifications.of(cityId, dateFrom, dateTo), pageable);
+		Page<ma.wcupatlas.modules.matches.entity.Match> matches = matchRepository.findAll(MatchSpecifications.of(cityId, dateFrom, dateToExclusive), pageable);
 		Page<MatchDto> page = localize(matches, language);
 		return PageResponse.from(page);
 	}
