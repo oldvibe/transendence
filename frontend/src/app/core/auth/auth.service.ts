@@ -177,10 +177,9 @@ export class AuthService {
     }
 
     clearSession(logoutReason: string | null = null) {
-        console.log('Clearing session, reason:', logoutReason);
         this.cancelInFlightRequests();
         this.setAuthState('unauthenticated', logoutReason);
-        this.tokenStorage.set('', '');
+        this.tokenStorage.clear();
         this.setCurrentUser(null);
     }
 
