@@ -16,12 +16,12 @@ public final class CityMapper {
 
 	public static CityDto toDto(City city, CatalogTranslation translation, long matchCount) {
 		return new CityDto(city.getId(), name(translation, city.getName()), city.getSlug(), stadiumName(translation, city.getStadiumName()),
-				city.getStadiumCapacity(), matchCount, city.getLat(), city.getLon());
+				city.getStadiumCapacity(), matchCount, city.getLat(), city.getLon(), city.getImageUrl());
 	}
 
 	public static CityDetailDto toDetailDto(City city, CatalogTranslation translation, long matchCount) {
 		return new CityDetailDto(city.getId(), name(translation, city.getName()), city.getSlug(), stadiumName(translation, city.getStadiumName()),
-				city.getStadiumCapacity(), matchCount, city.getLat(), city.getLon(), description(translation, city.getDescription()));
+				city.getStadiumCapacity(), matchCount, city.getLat(), city.getLon(), city.getImageUrl(), description(translation, city.getDescription()));
 	}
 
 	private static String name(CatalogTranslation translation, String fallback) {

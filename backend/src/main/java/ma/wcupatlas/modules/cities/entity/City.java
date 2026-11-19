@@ -44,4 +44,7 @@ public class City extends AuditableEntity {
 
 	@Column(columnDefinition = "text")
 	private String description;
+
+	@Column(name = "image_url")
+	private String imageUrl;
 }

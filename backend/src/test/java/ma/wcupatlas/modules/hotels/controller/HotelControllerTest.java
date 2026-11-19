@@ -63,7 +63,7 @@ class HotelControllerTest {
 
 	@Test
 	void listReturnsFrozenPaginationShapeWithScales() throws Exception {
-		City casablanca = TestData.city("Casablanca", "casablanca");
+		City casablanca = TestData.withId(TestData.city("Casablanca", "casablanca"), UUID.randomUUID());
 		Hotel hotel = TestData.hotel(casablanca, "Grand Atlas", HotelType.HOTEL, 5, "500.00", "4.50", "1.00");
 		when(hotelRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(hotel), PageRequest.of(0, 20), 1));
@@ -75,8 +75,8 @@ class HotelControllerTest {
 				// Frozen rule-2 scales over the wire.
 				.andExpect(jsonPath("$.content[0].pricePerNight").value(500.0))
 				.andExpect(jsonPath("$.content[0].ratingAvg").value(4.5))
-				.andExpect(jsonPath("$.content[0].distanceKm").value(1.0))
-				.andExpect(jsonPath("$.content[0].cityName").value("Casablanca"))
+				.andExpect(jsonPath("$.content[0].distanceToStadiumKm").value(1.0))
+				.andExpect(jsonPath("$.content[0].cityId").value(casablanca.getId().toString()))
 				.andExpect(jsonPath("$.page").value(0))
 				.andExpect(jsonPath("$.totalElements").value(1));
 	}
@@ -94,7 +94,9 @@ class HotelControllerTest {
 		mockMvc.perform(get("/api/v1/hotels").param("cityId", cityId.toString())
 						.param("minPrice", "300").param("maxPrice", "900")
 						.param("minStars", "4").param("minRating", "4.2")
-						.param("maxDistanceKm", "10"))
+						.param("maxDistanceToStadiumKm", "10")
+						.param("maxDistanceToTransportKm", "3")
+						.param("type", "HOTEL"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.totalElements").value(0));
 	}
@@ -113,9 +115,9 @@ class HotelControllerTest {
 
 	@Test
 	void unknownSortKeyIs400() throws Exception {
-		mockMvc.perform(get("/api/v1/hotels?sort=stars"))
+		mockMvc.perform(get("/api/v1/hotels?sort=unknown"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("Unknown sort field: stars"));
+				.andExpect(jsonPath("$.message").value("Unknown sort field: unknown"));
 	}
 
 	@Test

@@ -15,17 +15,17 @@ public final class HotelMapper {
 	private HotelMapper() {
 	}
 
-	public static HotelDto toDto(Hotel hotel, CatalogTranslation translation, CatalogTranslation cityTranslation) {
-		return new HotelDto(hotel.getId(), name(translation, hotel.getName()), hotel.getType().name(), hotel.getStars(),
-				hotel.getPricePerNight(), hotel.getRatingAvg(), hotel.getDistanceKm(),
-				hotel.getLatitude(), hotel.getLongitude(), hotel.getCity().getId(), name(cityTranslation, hotel.getCity().getName()));
+	public static HotelDto toDto(Hotel hotel, CatalogTranslation translation) {
+		return new HotelDto(hotel.getId(), hotel.getCity().getId(), name(translation, hotel.getName()), hotel.getType().name(),
+				hotel.getStars(), hotel.getPricePerNight(), hotel.getRatingAvg(), hotel.getRatingCount(), hotel.getAddress(),
+				hotel.getLatitude(), hotel.getLongitude(), hotel.getDistanceKm(), hotel.getDistanceToTransportKm(), hotel.getImageUrl());
 	}
 
-	public static HotelDetailDto toDetailDto(Hotel hotel, CatalogTranslation translation, CatalogTranslation cityTranslation) {
-		return new HotelDetailDto(hotel.getId(), name(translation, hotel.getName()), description(translation, hotel.getDescription()), hotel.getImageUrl(),
-				hotel.getType().name(), hotel.getStars(), hotel.getPricePerNight(), hotel.getRatingAvg(),
-				hotel.getDistanceKm(), hotel.getLatitude(), hotel.getLongitude(),
-				hotel.getCity().getId(), name(cityTranslation, hotel.getCity().getName()));
+	public static HotelDetailDto toDetailDto(Hotel hotel, CatalogTranslation translation) {
+		return new HotelDetailDto(hotel.getId(), hotel.getCity().getId(), name(translation, hotel.getName()), hotel.getType().name(),
+				hotel.getStars(), hotel.getPricePerNight(), hotel.getRatingAvg(), hotel.getRatingCount(), hotel.getAddress(),
+				hotel.getLatitude(), hotel.getLongitude(), hotel.getDistanceKm(), hotel.getDistanceToTransportKm(), hotel.getImageUrl(),
+				description(translation, hotel.getDescription()));
 	}
 
 	private static String name(CatalogTranslation translation, String fallback) {
