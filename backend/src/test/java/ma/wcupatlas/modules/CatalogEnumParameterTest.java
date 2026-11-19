@@ -20,7 +20,9 @@ class CatalogEnumParameterTest {
 		Locale previous = Locale.getDefault();
 		try {
 			Locale.setDefault(Locale.forLanguageTag("tr-TR"));
-			assertThat(RestaurantQuery.PriceRangeParam.of("mid").toEnum()).isEqualTo(PriceRange.MID);
+			assertThat(RestaurantQuery.PriceRangeParam.of("moderate").toEnum()).isEqualTo(PriceRange.MODERATE);
+			assertThat(RestaurantQuery.CuisineParam.of("moroccan").toEnum()).isEqualTo(
+					ma.wcupatlas.modules.restaurants.entity.Cuisine.MOROCCAN);
 			assertThat(TransportQuery.ModeParam.of("train").toEnum()).isEqualTo(TransportMode.TRAIN);
 			assertThat(PlaceQuery.TypeParam.of("station").toEnum()).isEqualTo(PlaceType.STATION);
 		}

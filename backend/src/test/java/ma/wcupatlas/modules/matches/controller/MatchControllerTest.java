@@ -70,7 +70,7 @@ class MatchControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content[0].matchCode").value("WC30-M01"))
 				.andExpect(jsonPath("$.content[0].stage").value("GROUP_STAGE"))
-				.andExpect(jsonPath("$.content[0].cityName").value("Casablanca"))
+				.andExpect(jsonPath("$.content[0].location.cityName").value("Casablanca"))
 				.andExpect(jsonPath("$.page").value(0))
 				.andExpect(jsonPath("$.size").value(20))
 				.andExpect(jsonPath("$.totalElements").value(1));
@@ -126,7 +126,7 @@ class MatchControllerTest {
 	}
 
 	@Test
-	void detailReturnsMatchWithFlattenedCity() throws Exception {
+	void detailReturnsApprovedMatchShape() throws Exception {
 		Match match = TestData.withId(
 				TestData.match(TestData.city("Rabat", "rabat"),
 						"WC30-M03", Instant.parse("2030-06-16T18:00:00Z"), MatchStage.QUARTER_FINAL),
@@ -135,9 +135,10 @@ class MatchControllerTest {
 
 		mockMvc.perform(get("/api/v1/matches/{id}", match.getId()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.homeTeam").value("Morocco"))
+				.andExpect(jsonPath("$.homeTeam.name").value("Morocco"))
 				.andExpect(jsonPath("$.kickoffAt").value("2030-06-16T18:00:00Z"))
-				.andExpect(jsonPath("$.cityName").value("Rabat"));
+				.andExpect(jsonPath("$.status").value("SCHEDULED"))
+				.andExpect(jsonPath("$.location.cityName").value("Rabat"));
 	}
 
 	@Test

@@ -15,18 +15,18 @@ public final class RestaurantMapper {
 	private RestaurantMapper() {
 	}
 
-	public static RestaurantDto toDto(Restaurant restaurant, CatalogTranslation translation, CatalogTranslation cityTranslation) {
-		return new RestaurantDto(restaurant.getId(), name(translation, restaurant.getName()), cuisine(translation, restaurant.getCuisine()),
-				restaurant.getPriceRange().name(), restaurant.getRatingAvg(), restaurant.getDistanceKm(),
-				restaurant.getLatitude(), restaurant.getLongitude(), restaurant.getCity().getId(),
-				name(cityTranslation, restaurant.getCity().getName()));
+	public static RestaurantDto toDto(Restaurant restaurant, CatalogTranslation translation) {
+		return new RestaurantDto(restaurant.getId(), restaurant.getCity().getId(), name(translation, restaurant.getName()),
+				restaurant.getCuisine().name(), restaurant.getPriceRange().name(), restaurant.getRatingAvg(),
+				restaurant.getRatingCount(), restaurant.getAddress(), restaurant.getLatitude(), restaurant.getLongitude(),
+				restaurant.getDistanceKm(), restaurant.getImageUrl());
 	}
 
-	public static RestaurantDetailDto toDetailDto(Restaurant restaurant, CatalogTranslation translation, CatalogTranslation cityTranslation) {
-		return new RestaurantDetailDto(restaurant.getId(), name(translation, restaurant.getName()), description(translation, restaurant.getDescription()),
-				restaurant.getImageUrl(), cuisine(translation, restaurant.getCuisine()), restaurant.getPriceRange().name(),
-				restaurant.getRatingAvg(), restaurant.getDistanceKm(), restaurant.getLatitude(),
-				restaurant.getLongitude(), restaurant.getCity().getId(), name(cityTranslation, restaurant.getCity().getName()));
+	public static RestaurantDetailDto toDetailDto(Restaurant restaurant, CatalogTranslation translation) {
+		return new RestaurantDetailDto(restaurant.getId(), restaurant.getCity().getId(), name(translation, restaurant.getName()),
+				restaurant.getCuisine().name(), restaurant.getPriceRange().name(), restaurant.getRatingAvg(),
+				restaurant.getRatingCount(), restaurant.getAddress(), restaurant.getLatitude(), restaurant.getLongitude(),
+				restaurant.getDistanceKm(), restaurant.getImageUrl(), description(translation, restaurant.getDescription()));
 	}
 
 	private static String name(CatalogTranslation translation, String fallback) {
@@ -37,7 +37,4 @@ public final class RestaurantMapper {
 		return translation == null ? fallback : translation.descriptionOr(fallback);
 	}
 
-	private static String cuisine(CatalogTranslation translation, String fallback) {
-		return translation == null ? fallback : translation.cuisineOr(fallback);
-	}
 }

@@ -3,18 +3,17 @@ package ma.wcupatlas.modules.places.dto;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/**
- * Place detail — GET /api/v1/places/{placeId}: adds description/imageUrl on
- * top of {@link PlaceDto} (coords already in the list shape).
- */
+/** Place detail; the long translated description is intentionally detail-only. */
 public record PlaceDetailDto(
 		UUID id,
-		String name,
-		String description,
-		String imageUrl,
-		String type,
-		BigDecimal latitude,
-		BigDecimal longitude,
 		UUID cityId,
-		String cityName) {
+		String name,
+		String type,
+		String address,
+		BigDecimal lat,
+		BigDecimal lon,
+		java.time.Instant startsAt,
+		java.time.Instant endsAt,
+		String imageUrl,
+		String description) {
 }

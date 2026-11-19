@@ -16,5 +16,6 @@ public record CityDetailDto(
 		long matchCount,
 		BigDecimal lat,
 		BigDecimal lon,
+		String imageUrl,
 		String description) {
 }
