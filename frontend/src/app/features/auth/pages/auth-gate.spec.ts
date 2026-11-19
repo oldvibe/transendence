@@ -56,6 +56,6 @@ describe('AuthGate', () => {
 
     expect(fixture.nativeElement.querySelector('app-already-signed-in')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('[data-testid="login-content"]')).toBeNull();
-    expect(fixture.nativeElement.textContent).toContain("You're already signed in as Sam.");
+    expect(fixture.nativeElement.textContent).toContain('You are already signed in as Sam.');
   });
 });

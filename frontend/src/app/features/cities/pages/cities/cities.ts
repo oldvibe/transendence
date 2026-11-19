@@ -1,5 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
-import { CityCard } from '@/features/cities/components/city-card/city-card';
+import { Component, inject } from '@angular/core';
 import { CitiesService } from '@/features/cities/cities.service';
 import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
 import { generateRandomCities } from '../../city.model';
@@ -7,7 +6,7 @@ import { generateRandomCities } from '../../city.model';
   selector: 'app-cities',
   templateUrl: './cities.html',
   styleUrl: './cities.scss',
-  imports: [CityCard, EmptyMessage],
+  imports: [EmptyMessage],
 })
 
 export class Cities {
