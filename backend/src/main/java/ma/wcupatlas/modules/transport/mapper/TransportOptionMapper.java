@@ -7,7 +7,7 @@ import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
 /**
  * TransportOption entity → DTO (T6.2). Runs inside the service transaction:
  * city is a LAZY ManyToOne (rule 3), flattened to id + name. mode goes over
- * the wire as its STRING name (TRAM/BUS/TRAIN/TAXI/WALK).
+ * the wire as its STRING name (TRAM/BUS/TRAIN/TAXI/WALKING).
  */
 public final class TransportOptionMapper {
 

@@ -7,8 +7,7 @@ import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
 
 /**
  * Restaurant entity → DTO. Runs inside the service transaction: city is a
- * LAZY ManyToOne (rule 3) and is flattened to id + name. Enum goes over the
- * wire as its STRING name (BUDGET/MID/PREMIUM).
+ * LAZY ManyToOne (rule 3). Enum values go over the wire as stable API codes.
  */
 public final class RestaurantMapper {
 

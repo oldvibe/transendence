@@ -35,8 +35,8 @@ public class RestaurantController {
 	/** api-conventions.md sort whitelist → entity properties (T6.1). */
 	private static final Map<String, String> SORT_ALIASES = Map.of(
 			"name", "name",
-			"ratingAvg", "ratingAvg",
-			"distanceToStadiumKm", "distanceKm");
+			"ratingavg", "ratingAvg",
+			"distancetostadiumkm", "distanceKm");
 
 	private final RestaurantService restaurantService;
 	private final ApiLanguageResolver apiLanguageResolver;

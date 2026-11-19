@@ -35,10 +35,12 @@ public class Match extends AuditableEntity {
 	@Column(name = "match_code", nullable = false, unique = true)
 	private String matchCode;
 
-	@Column(name = "home_team", nullable = false)
+	/** Legacy display text retained for migration audit and historical fallbacks. */
+	@Column(name = "home_team")
 	private String homeTeam;
 
-	@Column(name = "away_team", nullable = false)
+	/** Legacy display text retained for migration audit and historical fallbacks. */
+	@Column(name = "away_team")
 	private String awayTeam;
 
 	@ManyToOne(fetch = FetchType.LAZY)
