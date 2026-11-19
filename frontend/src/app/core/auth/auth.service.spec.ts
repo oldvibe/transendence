@@ -6,7 +6,7 @@ import { AuthService } from './auth.service';
 import { authInterceptor } from '../interceptors/auth.interceptor';
 import { authErrorInterceptor } from '@/core/interceptors/auth.interceptor';
 import { API_CONFIG } from '@/core/api/api.config';
-import { filter, finalize, map, switchMap, tap } from 'rxjs';
+import { filter } from 'rxjs';
 
 
 describe('AuthService', () => {
@@ -14,8 +14,7 @@ describe('AuthService', () => {
 function setup(opts: { token?: string } = {}) {
   localStorage.clear();
   if (opts.token) {
-    localStorage.setItem('accessToken', opts.token);
-    localStorage.setItem('refreshToken', 'r1'); // your real keys
+    localStorage.setItem('tokenStorage', JSON.stringify({ accessToken: opts.token, refreshToken: 'r1' }));
   }
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -34,6 +33,7 @@ const refresh = at('/auth/refresh');
 const loginReq = at('/auth/login');
 const logoutReq = at('/auth/logout');
 const isMe = (r: HttpRequest<unknown>) => r.url.includes('/users/me');
+const meUrl = `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.ME}`;
 
 const unauthorized = { status: 401, statusText: 'Unauthorized' };
 const serverError = { status: 500, statusText: 'Server Error' };
@@ -84,12 +84,9 @@ const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve));
 
  
   it('three concurrent 401s trigger exactly one refresh', async () => {
-    expect(true).toBe(true);
-    
     const auth = setup({ token: 'a1' });
     const client = TestBed.inject(HttpClient);
-    const outcomes: string[] = [];
-    const reqs = [API_CONFIG.USERS.ME, API_CONFIG.USERS.ME, API_CONFIG.USERS.ME];
+    const reqs = [meUrl, meUrl, meUrl];
 
     reqs.forEach((u) => client.get(u).subscribe());
 
@@ -100,8 +97,6 @@ const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve));
     http.expectOne(refresh).flush({ accessToken: 'a2', refreshToken: 'r2', expiresIn: 900 });
     await Promise.resolve(); // wait for the refresh to complete
     const retries = http.match(isXyz);
-    console.log('retries:', retries.map((r) => r.request.url));
-
     expect(retries.length).toBe(3);
 
     retries.forEach((req) =>
@@ -133,8 +128,7 @@ it('401 on load, refresh rejected: unauthenticated, session ended, tokens cleare
 
   expect(auth.authState()).toBe('unauthenticated');
   expect(auth.readLogoutReason()).toBe('session-expired');
-  expect(localStorage.getItem('accessToken')).toBeNull();
-  expect(localStorage.getItem('refreshToken')).toBeNull();
+  expect(localStorage.getItem('tokenStorage')).toBeNull();
 });
 
 // ── Refresh failure paths ─────────────────────────────────────────────
@@ -143,7 +137,7 @@ it('refresh rejected: all callers fail together, one refresh, no loop', async ()
   const auth = setup({ token: 'a1' });
   const client = TestBed.inject(HttpClient);
   const outcomes: string[] = [];
-  const endpoints = [API_CONFIG.USERS.ME, API_CONFIG.USERS.ME, API_CONFIG.USERS.ME];
+  const endpoints = [meUrl, meUrl, meUrl];
 
   endpoints.forEach((u) =>
     client.get(u).subscribe({
@@ -162,11 +156,10 @@ it('refresh rejected: all callers fail together, one refresh, no loop', async ()
 });
 
 it('replayed request that fails again goes to the caller, no second refresh', async () => {
-  console.log('Test: replayed request that fails again goes to the caller, no second refresh');
   setup({ token: 'a1' });
   const client = TestBed.inject(HttpClient);
   const outcomes: string[] = [];
-  client.get(API_CONFIG.USERS.ME).subscribe({
+  client.get(meUrl).subscribe({
     next: () => outcomes.push('ok'),
     error: (e) => outcomes.push(`err ${e.status}`),
   });
@@ -186,8 +179,8 @@ it('replayed request that fails again goes to the caller, no second refresh', as
 it('late 401 with a stale token: replayed with the current token, no new refresh', async () => {
   setup({ token: 'a1' });
   const client = TestBed.inject(HttpClient);
-  client.get(API_CONFIG.USERS.ME).subscribe();
-  client.get(API_CONFIG.USERS.ME).subscribe();
+  client.get(meUrl).subscribe();
+  client.get(meUrl).subscribe();
 
   const [reqA, reqB] = http.match(isMe); // both were sent with a1
   reqA.flush('', unauthorized);
@@ -293,8 +286,7 @@ it('logout: clears tokens, user and state together, with no readLogoutReason', (
 
   expect(auth.authState()).toBe('unauthenticated');
   expect(auth.currentUser()).toBeNull();
-  expect(localStorage.getItem('accessToken')).toBeNull();
-  expect(localStorage.getItem('refreshToken')).toBeNull();
+  expect(localStorage.getItem('tokenStorage')).toBeNull();
   expect(auth.readLogoutReason()).toBeFalsy();
 });
 });
