@@ -33,10 +33,10 @@ public class HotelController {
 
 	/** api-conventions.md sort whitelist → entity properties (T5.3). */
 	private static final Map<String, String> SORT_ALIASES = Map.of(
-			"pricePerNight", "pricePerNight",
-			"ratingAvg", "ratingAvg",
+			"pricepernight", "pricePerNight",
+			"ratingavg", "ratingAvg",
 			"stars", "stars",
-			"distanceToStadiumKm", "distanceKm",
+			"distancetostadiumkm", "distanceKm",
 			"name", "name");
 
 	private final HotelService hotelService;
