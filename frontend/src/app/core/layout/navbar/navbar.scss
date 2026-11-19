@@ -1,0 +1,11 @@
+
+.dropdown-trigger {
+    anchor-name: --discover-trigger;
+}
+
+.dropdown-target {
+    position: absolute;
+    position-anchor: --discover-trigger;
+    top: anchor(bottom);
+    left: anchor(left);
+}
