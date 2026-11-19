@@ -14,7 +14,7 @@
         Atlas<span class="text-[var(--atlas-brand-red)]">Match</span>
       </span>
     </a>
-
+    
     <nav
       class="hidden flex-1 items-center justify-center pt-2 pb-3 gap-10 lg:flex"
       [attr.aria-label]="t('nav.primary')">
@@ -33,20 +33,19 @@
         } @else if (link.type === 'dropdown') {
   
           <button
-            class="group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
-            (click)="dropdown()?.toggle()"
+            class="dropdown-trigger group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+            (click)="desktopDropdown.toggle()"
           >
             <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
             <span> {{ t(link.key) }} </span>
           </button>
-          @if (dropdown()?.isOpen()) {   
-            <app-dropdown
-              class="group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
-              [label]="t(link.key)"
-              [links]="links"
-            >
-            </app-dropdown>
-          }
+          <app-dropdown
+            #desktopDropdown
+            class="dropdown-target"
+            [label]="t(link.key)"
+            [links]="links"
+          >
+          </app-dropdown>
         }
       }
     </nav>
@@ -123,7 +122,7 @@
       <div class="mx-auto grid w-full gap-1 sm:grid-cols-2">
         @for (link of links; track link.url) {
           @if (link.type === 'link') {
-              <a
+            <a
               class="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
               [routerLink]="link.url"
               routerLinkActive="active"
@@ -134,8 +133,17 @@
               <span>{{ t(link.key) }}</span>
             </a>
           } @else if (link.type === 'dropdown') {
+            <button
+              class="dropdown-trigger group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+              (click)="mobileDropdown.toggle()"
+            >
+              <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
+              <span> {{ t(link.key) }} </span>
+            </button>
+
             <app-dropdown
-              class="flex items-center  text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+              #mobileDropdown
+              class="dropdown-target w-full"
               [label]="t(link.key)"
               [links]="links"
             >
