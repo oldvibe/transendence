@@ -178,9 +178,9 @@ verify:
 	fi
 	@printf '\nTables\n'
 	@$(DC) exec -T db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -c "\dt"
-	@expected_tables='roles users user_roles cities matches hotels restaurants transport places'; \
+	@expected_tables='roles users user_roles cities teams matches hotels restaurants transport places'; \
 	  actual_tables="$$( $(DC) exec -T db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -tAc \
-	    "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename IN ('roles', 'users', 'user_roles', 'cities', 'matches', 'hotels', 'restaurants', 'transport', 'places')" | tr '\n' ' ' )"; \
+	    "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename IN ('roles', 'users', 'user_roles', 'cities', 'teams', 'matches', 'hotels', 'restaurants', 'transport', 'places')" | tr '\n' ' ' )"; \
 	  missing=0; \
 	  for table in $$expected_tables; do \
 	    case " $$actual_tables " in \
@@ -191,7 +191,7 @@ verify:
 	  if [ "$$missing" -ne 0 ]; then exit 1; fi; \
 	  printf '   ✔ all required tables exist\n'
 	@printf '\nSeed data\n'
-	@for expected in roles:2 cities:6 matches:12 hotels:30 restaurants:30 transport:18 places:24; do \
+	@for expected in roles:2 cities:6 teams:17 matches:12 hotels:30 restaurants:30 transport:18 places:24; do \
 	  table=$${expected%%:*}; expected_count=$${expected##*:}; \
 	  actual_count=$$( $(DC) exec -T db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -tAc "SELECT count(*) FROM $$table" ); \
 	  if [ "$$actual_count" != "$$expected_count" ]; then \
