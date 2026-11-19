@@ -31,7 +31,7 @@ export class AuthService {
     private readonly _currentUser = signal<User | null>(null);
     readonly currentUser = this._currentUser.asReadonly();
     readonly isAuthenticated = computed(() => this.currentUser() !== null);
-    readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
+    readonly isAdmin = computed(() => this.currentUser()?.roles.includes('ADMIN') ?? false);
     private refreshState: Observable<string> | null = null;
     private tokenStorage = inject(TokenStorage);
 
@@ -75,7 +75,7 @@ export class AuthService {
     }
 
     hasRole(role: string): boolean {
-        return this.currentUser()?.role === role;
+        return this.currentUser()?.roles.includes(role as import('./auth.models').Role) ?? false;
     }
 
     register(request: RegisterRequest): Observable<RegisterResponse> {

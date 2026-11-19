@@ -84,8 +84,8 @@ class MatchControllerTest {
 		when(cityRepository.existsById(cityId)).thenReturn(true);
 
 		mockMvc.perform(get("/api/v1/matches").param("cityId", cityId.toString())
-						.param("dateFrom", "2030-06-01T00:00:00Z")
-						.param("dateTo", "2030-06-30T00:00:00Z"))
+						.param("dateFrom", "2030-06-01")
+						.param("dateTo", "2030-06-30"))
 				.andExpect(status().isOk());
 	}
 
@@ -94,7 +94,7 @@ class MatchControllerTest {
 		mockMvc.perform(get("/api/v1/matches").param("dateFrom", "15/06/2030"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.status").value(400))
-				.andExpect(jsonPath("$.message").value("dateFrom: invalid ISO-8601 instant (expected e.g. 2026-06-14T18:00:00Z)"));
+				.andExpect(jsonPath("$.message").value("dateFrom: invalid ISO-8601 date (expected e.g. 2030-06-14)"));
 	}
 
 	@Test

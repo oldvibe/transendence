@@ -46,6 +46,14 @@ GET /api/v1/cities/00000000-0000-4000-8000-101000100000
 Accept-Language: fr-MA
 ```
 
+## Media
+
+- Public backend-hosted media is available below `/api/v1/media/**`; no access
+  token is required.
+- Media fields contain a path beginning with `/`, not an environment-specific
+  host name. The client uses that value unchanged.
+- A missing image is represented as `null`; it is never omitted.
+
 ## Authentication
 
 - Header on protected routes: `Authorization: Bearer <accessToken>`.
@@ -72,7 +80,7 @@ Accept-Language: fr-MA
 
 ### Auth — M2
 ```
-POST /api/v1/auth/register    { email, password, displayName }        → 201 { userId, email, displayName }
+POST /api/v1/auth/register    { email, password, displayName }        → 201 { id, email, displayName }
 POST /api/v1/auth/login       { email, password }                     → 200 { accessToken, refreshToken, expiresIn }
 POST /api/v1/auth/refresh     { refreshToken }                        → 200 { accessToken, refreshToken, expiresIn }
 POST /api/v1/auth/logout      { refreshToken }                        → 204
@@ -83,6 +91,10 @@ POST /api/v1/auth/logout      { refreshToken }                        → 204
 GET   /api/v1/users/me                                                → 200 UserDto
 PATCH /api/v1/users/me          { displayName?, email?, ... }          → 200 UserDto
 ```
+
+`UserDto` contains `id`, `email`, `displayName`, nullable `image`,
+`anonymous`, and `roles` (uppercase role codes). `TokenResponse` contains
+only `accessToken`, `refreshToken`, and `expiresIn` (seconds).
 
 ### Cities & matches — M3
 ```
@@ -105,6 +117,8 @@ GET  /api/v1/matches/{matchId}                                        → 200 Ma
   team, squad, player and lineup routes remain a later phase.
 - A city has one canonical stadium, which is the source for match location and
   hotel/restaurant stadium distances.
+- `dateFrom` and `dateTo` are inclusive `yyyy-MM-dd` calendar dates interpreted
+  in `Africa/Casablanca`; fixture `kickoffAt` remains a UTC timestamp.
 
 #### Coordinate field names
 

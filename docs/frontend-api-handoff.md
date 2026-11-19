@@ -16,6 +16,19 @@
   and must be translated by the frontend.
 - Prices are MAD. `imageUrl` values are backend paths (or `null`), never a
   frontend-relative asset name.
+- Public backend-hosted media is served below `/api/v1/media/**`.
+
+## Auth and account
+
+```ts
+export interface RegisterResponse { id: string; email: string; displayName: string; }
+export interface TokenResponse { accessToken: string; refreshToken: string; expiresIn: number; }
+export type UserRole = 'USER' | 'ADMIN';
+export interface User {
+  id: string; email: string; displayName: string; image: string | null;
+  anonymous: boolean; roles: UserRole[];
+}
+```
 
 ```ts
 export interface PageResponse<T> {
@@ -34,7 +47,7 @@ export interface PageResponse<T> {
 | GET | `/api/v1/cities` | `page`, `size`, `sort=name|slug|stadiumName[,asc|desc]`, `lang` | `PageResponse<City>` |
 | GET | `/api/v1/cities/{cityId}` | `lang` | `CityDetail` |
 | GET | `/api/v1/cities/{cityId}/matches` | `page`, `size`, `lang` | `PageResponse<Match>` |
-| GET | `/api/v1/matches` | `cityId`, inclusive `dateFrom`, `dateTo`, `page`, `size`, `sort=kickoffAt|matchCode[,asc|desc]`, `lang` | `PageResponse<Match>` |
+| GET | `/api/v1/matches` | `cityId`, inclusive Morocco-calendar `dateFrom`, `dateTo` (`yyyy-MM-dd`), `page`, `size`, `sort=kickoffAt|matchCode[,asc|desc]`, `lang` | `PageResponse<Match>` |
 | GET | `/api/v1/matches/{matchId}` | `lang` | `Match` |
 
 ```ts
