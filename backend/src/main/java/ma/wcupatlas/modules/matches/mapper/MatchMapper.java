@@ -2,9 +2,12 @@ package ma.wcupatlas.modules.matches.mapper;
 
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
-import ma.wcupatlas.modules.matches.dto.MatchDetailDto;
 import ma.wcupatlas.modules.matches.dto.MatchDto;
+import ma.wcupatlas.modules.matches.dto.MatchLocationDto;
+import ma.wcupatlas.modules.matches.dto.MatchScoreDto;
+import ma.wcupatlas.modules.matches.dto.TeamSummaryDto;
 import ma.wcupatlas.modules.matches.entity.Match;
+import ma.wcupatlas.modules.matches.entity.Team;
 
 /**
  * Match entity → DTO. Must run inside the service transaction — city is a
@@ -16,15 +19,34 @@ public final class MatchMapper {
 	}
 
 	public static MatchDto toDto(Match match, CatalogTranslation cityTranslation) {
-		City city = match.getCity();
-		return new MatchDto(match.getId(), match.getMatchCode(), match.getHomeTeam(), match.getAwayTeam(),
-				match.getKickoffAt(), match.getStage().name(), city.getId(), name(cityTranslation, city.getName()));
+		return toDto(match, cityTranslation, java.util.Map.of());
 	}
 
-	public static MatchDetailDto toDetailDto(Match match, CatalogTranslation cityTranslation) {
+	public static MatchDto toDto(Match match, CatalogTranslation cityTranslation,
+			java.util.Map<java.util.UUID, CatalogTranslation> teamTranslations) {
 		City city = match.getCity();
-		return new MatchDetailDto(match.getId(), match.getMatchCode(), match.getHomeTeam(), match.getAwayTeam(),
-				match.getKickoffAt(), match.getStage().name(), city.getId(), name(cityTranslation, city.getName()));
+		return new MatchDto(match.getId(), match.getMatchCode(), match.getKickoffAt(), match.getStage().name(),
+				match.getGroupCode(), match.getStatus().name(), score(match),
+				team(match.getHomeTeamReference(), match.getHomeTeam(), teamTranslations),
+				team(match.getAwayTeamReference(), match.getAwayTeam(), teamTranslations), location(city, cityTranslation));
+	}
+
+	private static MatchLocationDto location(City city, CatalogTranslation translation) {
+		return new MatchLocationDto(city.getId(), name(translation, city.getName()),
+				translation == null ? city.getStadiumName() : translation.stadiumNameOr(city.getStadiumName()));
+	}
+
+	private static TeamSummaryDto team(Team team, String legacyName,
+			java.util.Map<java.util.UUID, CatalogTranslation> teamTranslations) {
+		if (team != null) {
+			return TeamMapper.toSummary(team, teamTranslations.get(team.getId()));
+		}
+		return legacyName == null ? null : new TeamSummaryDto(null, legacyName, null);
+	}
+
+	private static MatchScoreDto score(Match match) {
+		return match.getHomeScore() == null && match.getAwayScore() == null
+				? null : new MatchScoreDto(match.getHomeScore(), match.getAwayScore());
 	}
 
 	private static String name(CatalogTranslation translation, String fallback) {
