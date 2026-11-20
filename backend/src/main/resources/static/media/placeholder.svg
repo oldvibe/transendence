@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="AtlasMatch placeholder">
+  <rect width="800" height="450" fill="#0f3d2e"/>
+  <path d="M0 335 185 160l125 116 118-93 134 152 91-74 147 74v115H0z" fill="#16704d"/>
+  <circle cx="650" cy="105" r="47" fill="#d7ad46"/>
+  <text x="400" y="410" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="32">AtlasMatch</text>
+</svg>

@@ -3,18 +3,15 @@
 import { Player } from './player.model';
 
 export interface Squad {
+    teamId: string;
     players: Player[];
     manager: string;
-
-    // Ordered: first is captain, second is vice-captain, etc.
-    captainPlayerIds: number[];
 }
 
 export interface Team {
-    id: number;
-    nationOfficialName: string;
-    nationCommonName: string;
-    nickname: string;
-    flagUrl: string | null;
-    squad: Squad;
+    id: string;
+    name: string;
+    officialName: string;
+    nickname: string | null;
+    countryCode: string;
 }

@@ -49,6 +49,9 @@ public class CatalogTranslation extends AuditableEntity {
     @Column(name = "stadium_name", columnDefinition = "text")
     private String stadiumName;
 
+    @Column(name = "official_name", columnDefinition = "text")
+    private String officialName;
+
     @Column(columnDefinition = "text")
     private String cuisine;
 
@@ -71,6 +74,10 @@ public class CatalogTranslation extends AuditableEntity {
 
     public String stadiumNameOr(String fallback) {
         return valueOr(stadiumName, fallback);
+    }
+
+    public String officialNameOr(String fallback) {
+        return valueOr(officialName, fallback);
     }
 
     public String cuisineOr(String fallback) {
