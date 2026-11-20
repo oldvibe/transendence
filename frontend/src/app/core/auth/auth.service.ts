@@ -140,7 +140,7 @@ export class AuthService {
         return this.http.get<User>(AUTH_ENDPOINTS.USERS.ME);
     }
     
-    patchUser(request: Pick<User, 'displayName' | 'email'>): Observable<User> {
+    patchUser(request: Pick<User, 'displayName' | 'email' | 'image'>): Observable<User> {
         return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
     }
 
@@ -150,7 +150,7 @@ export class AuthService {
         );
     }
 
-    updateCurrentUser(request: Pick<User, 'displayName' | 'email'>): Observable<User> {
+    updateCurrentUser(request: Pick<User, 'displayName' | 'email' | 'image'>): Observable<User> {
         return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
     }
     

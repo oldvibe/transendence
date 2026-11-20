@@ -15,5 +15,7 @@ import { City } from '../../city.model';
 export class CityCard {
   readonly citiesUrl = inject(NavigationService).to(APP_ROUTES.cities);
 
-  city = input.required<City>();
+  readonly city = input.required<City>();
+
+  readonly isWorldcupHost = () => this.city().matchCount > 0;
 }

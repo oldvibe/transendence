@@ -275,6 +275,7 @@ body {
   background: var(--atlas-bg);
   color: var(--atlas-text);
   font-family: var(--atlas-font);
+  position: relative;
 }
 
 html:lang(ar) :not([translate="no"], [translate="no"] *) {
@@ -338,4 +339,29 @@ a {
 .warning-snackbar {
   background-color: var(--atlas-accent);
   color: var(--atlas-button-text);
+}
+
+
+button.primary,
+a.btn.primary {
+  background-color: var(--atlas-button-bg);
+  color: var(--atlas-button-text);
+}
+
+button.secondary,
+.secondary {
+  background-color: transparent;
+  color: var(--atlas-text);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+button.primary:hover,
+a.btn.primary:hover {
+  background-color: var(--atlas-button-hover);
+}
+
+button.secondary:hover,
+.secondary:hover {
+  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+  border-color: var(--primary);
 }

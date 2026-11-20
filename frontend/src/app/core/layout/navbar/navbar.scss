@@ -1,3 +1,4 @@
+@reference "tailwindcss";
 
 .dropdown-trigger {
     anchor-name: --discover-trigger;
@@ -8,4 +9,8 @@
     position-anchor: --discover-trigger;
     top: anchor(bottom);
     left: anchor(left);
+}
+
+.nav-link {
+    @apply flex items-center justify-center gap-2 px-3 py-2 text-[.885rem] rounded font-bold transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
 }
