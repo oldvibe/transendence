@@ -1,12 +1,10 @@
 import { Component } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-// import { CityCard } from '@/features/cities/components/city-card/city-card';
-// import { MatchCard } from '@/features/matches/components/match-card/match-card';
-// import { Match } from '@/features/matches/models/match.model';
+import { ConfirmDialogue } from '@/shared/components/confirm-dialogue/confirm-dialogue';
 
 @Component({
   selector: 'app-home',
-  imports: [/*CityCard, MatchCard,*/ TranslocoDirective],
+  imports: [/*CityCard, MatchCard,*/ TranslocoDirective, ConfirmDialogue],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
@@ -14,6 +12,14 @@ import { TranslocoDirective } from '@jsverse/transloco';
 export class Home {
   isLoading = true;
   theme = 'dark';
+  showConfirmDialogue = true;
+
+  confirmDialogue = (): void => {
+    this.showConfirmDialogue = false;
+  };
+
+  cancelDialogue = (): void => {
+    this.showConfirmDialogue = false;
+  };
 
 }
-
