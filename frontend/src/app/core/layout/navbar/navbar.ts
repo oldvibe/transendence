@@ -30,31 +30,26 @@ import { NavLink } from '@/shared/models/nav.types';
 
 export class NavbarComponent {
   readonly language = inject<LanguageService>(LanguageService);
+  private readonly navigation = inject(NavigationService);
   private readonly document = inject(DOCUMENT);
   private readonly auth = inject(AuthService);
   readonly authState = this.auth.authState;
-  private readonly navigation = inject(NavigationService);
+
+  readonly signInUrl = this.navigation.to(APP_ROUTES.login);
+  readonly signUpUrl = this.navigation.to(APP_ROUTES.register);
   readonly homeUrl = this.navigation.to(APP_ROUTES.home);
+  readonly accountUrl = this.navigation.to(APP_ROUTES.account);
+
   readonly desktopDropdown = viewChild<DropdownComponent>('desktopDropdown');
   readonly mobileDropdown = viewChild<DropdownComponent>('mobileDropdown');
-
-
-  toggle() {
-
-    console.log(this.desktopDropdown());
-    console.log(this.mobileDropdown());
-
-
-  }
-
 
   isCollapsed = true;
   isDarkTheme = localStorage.getItem('atlasmatch-theme') !== 'light';
   isDropdownOpen = signal(false);
 
   readonly to = computed(() => {
-      return this.authState() === 'authenticated'
-          ? (this.auth.isAdmin() ? APP_ROUTES.admin : APP_ROUTES.account) : APP_ROUTES.register;
+    return this.authState() === 'authenticated'
+      ? (this.auth.isAdmin() ? APP_ROUTES.admin : APP_ROUTES.account) : APP_ROUTES.register;
   });
 
   readonly links: NavLink[] = [

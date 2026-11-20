@@ -57,7 +57,7 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.account,
     component: Account,
     title: 'AtlasMatch | Account',
-    canActivate: [authGuard],
+    // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.admin,

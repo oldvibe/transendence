@@ -86,8 +86,13 @@
         </button>
     </form>
 
-    <p class="text-center text-sm text-[var(--atlas-muted)]">
-        {{ t('auth.register.hasAccount') }}
-        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" [routerLink]="loginUrl">{{ t('auth.register.signIn') }}</a>
-    </p>
+    <div class="space-y-3 border-t border-[var(--border)] pt-5 text-center">
+        <p class="text-sm text-[var(--atlas-muted)]">{{ t('auth.register.hasAccount') }}</p>
+        <a
+            class="btn secondary inline-flex w-full items-center justify-center rounded-md px-4 py-3 text-sm no-underline transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] focus-visible:ring-offset-2"
+            [routerLink]="loginUrl"
+        >
+            {{ t('auth.register.signIn') }}
+        </a>
+    </div>
 </div>

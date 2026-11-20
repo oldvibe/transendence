@@ -4,7 +4,9 @@ import { AuthService } from '@/core/auth/auth.service';
 import { getFormErrorMessage, notBlank, notWhitespace, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@/core/services/notification.service';
+import { NavigationService } from '@/core/services/navigation.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
+import { APP_ROUTES } from '@/app-routes';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -22,6 +24,10 @@ const ACCOUNT_EMAIL_ERROR_MESSAGES: Record<string, string> = {
   notWhitespace: 'Email cannot contain only whitespace.'
 };
 
+const ACCOUNT_IMAGE_ERROR_MESSAGES: Record<string, string> = {
+  maxlength: 'Image URL must be at most 1024 characters.'
+};
+
 @Component({
   selector: 'app-account',
   imports: [ReactiveFormsModule, TextFieldComponent],
@@ -32,11 +38,13 @@ const ACCOUNT_EMAIL_ERROR_MESSAGES: Record<string, string> = {
 export class Account implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
+  private readonly navigation = inject(NavigationService);
   
   state: AccountState = 'idle';
   serverError = signal<string | null>(null);
   readonly displayNameErrorMessages = ACCOUNT_DISPLAY_NAME_ERROR_MESSAGES;
   readonly emailErrorMessages = ACCOUNT_EMAIL_ERROR_MESSAGES;
+  readonly imageErrorMessages = ACCOUNT_IMAGE_ERROR_MESSAGES;
 
   form = new FormGroup({
     displayName: new FormControl('', {
@@ -46,18 +54,22 @@ export class Account implements OnInit {
     email: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email, notBlank, notWhitespace]
+    }),
+    image: new FormControl<string | null>(null, {
+      validators: [Validators.maxLength(1024)]
     })
   });
 
   fieldErrors = {
     displayName: null as string | null,
-    email: null as string | null
+    email: null as string | null,
+    image: null as string | null
   };
 
   ngOnInit() {
     const user = this.auth.currentUser();
     if (user) {
-      this.form.patchValue({ displayName: user.displayName, email: user.email });
+      this.form.patchValue({ displayName: user.displayName, email: user.email, image: user.image });
     }
   }
 
@@ -74,6 +86,9 @@ export class Account implements OnInit {
       notBlank: 'Email cannot be blank.',
       notWhitespace: 'Email cannot contain only whitespace.'
     });
+    this.fieldErrors.image = getFormErrorMessage(this.form.controls.image, {
+      maxlength: 'Image URL must be at most 1024 characters.'
+    });
   }
 
   clearFeedback() {
@@ -83,10 +98,13 @@ export class Account implements OnInit {
   hasChanges() {
     const user = this.auth.currentUser();
     const values = this.form.getRawValue();
+    const image = values.image?.trim() || '';
+    const currentImage = user?.image?.trim() || '';
 
     return !!user && (
       values.displayName.trim() !== user.displayName
       || values.email.trim() !== user.email
+      || image !== currentImage
     );
   }
 
@@ -102,7 +120,12 @@ export class Account implements OnInit {
     }
 
     this.form.disable({ emitEvent: false });
-    this.auth.patchUser(this.form.getRawValue()).subscribe({
+    const values = this.form.getRawValue();
+    this.auth.patchUser({
+      displayName: values.displayName,
+      email: values.email,
+      image: values.image?.trim() || ''
+    }).subscribe({
       next: () => {
         this.auth.loadCurrentUser().subscribe({
           next: () => {
@@ -128,5 +151,9 @@ export class Account implements OnInit {
   welcome() {
     return 'Welcome, ' + (this.auth.currentUser()?.displayName || 'User');
   }
-}
 
+  logout() {
+    this.auth.logout();
+    void this.navigation.goto(APP_ROUTES.login);
+  }
+}

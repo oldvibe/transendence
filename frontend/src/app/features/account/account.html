@@ -35,8 +35,21 @@
                 (input)="clearFeedback()"
                 (blur)="updateFieldErrors()"
         />
+        <app-text-field
+                class="space-y-2"
+                label="Image URL"
+                [type]="'url'"
+                [id]="'image'"
+                [placeholder]="'https://example.com/profile.jpg'"
+                [errorMessages]="imageErrorMessages"
+                [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+                autocomplete="url"
+                formControlName="image"
+                (input)="clearFeedback()"
+                (blur)="updateFieldErrors()"
+        />
         <button
-            class="w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
+            class="btn w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
             type="submit"
             [disabled]="form.invalid || !hasChanges() || state === 'submitting'"
             [attr.aria-busy]="state === 'submitting'"
@@ -51,6 +64,12 @@
             }
         </button>
     </form>
+    <button
+        class="w-full rounded-md border border-[var(--atlas-error)] px-4 py-3 text-[var(--atlas-error)] transition hover:-translate-y-0.5 hover:brightness-105"
+        type="button"
+        (click)="logout()"
+    >
+        Logout
+    </button>
     </div>
 </div>
-
