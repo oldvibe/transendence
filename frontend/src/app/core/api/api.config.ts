@@ -27,7 +27,6 @@ export const API_CONFIG = {
     TRANSPORT: '/transport' as const,
     PLACES: '/places' as const,
     TRIPS: '/trips' as const,
-    REVIEWS: '/reviews' as const,
     COMMUNITY: '/community' as const,
     CHAT: '/chat' as const,
     ADMIN: '/admin' as const,
@@ -73,6 +72,5 @@ API_CONFIG.PUBLIC = [
     API_CONFIG.RESTAURANTS,
     API_CONFIG.TRANSPORT,
     API_CONFIG.PLACES,
-    API_CONFIG.REVIEWS,
     API_CONFIG.COMMUNITY,
 ];
