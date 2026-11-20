@@ -20,6 +20,8 @@ import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.matches.entity.Match;
 import ma.wcupatlas.modules.matches.entity.MatchStage;
 import ma.wcupatlas.modules.matches.repository.MatchRepository;
+import ma.wcupatlas.modules.matches.repository.MatchGoalRepository;
+import ma.wcupatlas.modules.matches.repository.MatchLineupRepository;
 import ma.wcupatlas.modules.matches.service.MatchService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,6 +52,10 @@ class MatchControllerTest {
 	@MockitoBean
 	private MatchRepository matchRepository;
 	@MockitoBean
+	private MatchGoalRepository matchGoalRepository;
+	@MockitoBean
+	private MatchLineupRepository matchLineupRepository;
+	@MockitoBean
 	private CityRepository cityRepository;
 	@MockitoBean
 	private CatalogLocalizationService catalogLocalizationService;
@@ -57,6 +63,8 @@ class MatchControllerTest {
 	@BeforeEach
 	void defaultTranslationsToEmpty() {
 		when(catalogLocalizationService.forResources(any(), any(), any())).thenReturn(Collections.emptyMap());
+		when(matchGoalRepository.findByMatchIdOrderByMinuteAscAddedTimeAsc(any())).thenReturn(List.of());
+		when(matchLineupRepository.findByMatchIdOrderByTeamNameAsc(any())).thenReturn(List.of());
 	}
 
 	@Test
@@ -135,10 +143,12 @@ class MatchControllerTest {
 
 		mockMvc.perform(get("/api/v1/matches/{id}", match.getId()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.homeTeam.name").value("Morocco"))
-				.andExpect(jsonPath("$.kickoffAt").value("2030-06-16T18:00:00Z"))
-				.andExpect(jsonPath("$.status").value("SCHEDULED"))
-				.andExpect(jsonPath("$.location.cityName").value("Rabat"));
+				.andExpect(jsonPath("$.match.homeTeam.name").value("Morocco"))
+				.andExpect(jsonPath("$.match.kickoffAt").value("2030-06-16T18:00:00Z"))
+				.andExpect(jsonPath("$.match.status").value("SCHEDULED"))
+				.andExpect(jsonPath("$.match.location.cityName").value("Rabat"))
+				.andExpect(jsonPath("$.goals").isArray())
+				.andExpect(jsonPath("$.lineups").isArray());
 	}
 
 	@Test

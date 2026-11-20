@@ -1,12 +1,8 @@
 # AtlasMatch API Contract: Catalog (Cities and Matches)
 
-> **Proposal only — not the implemented API contract.** This document contains
-> future changes that have not been approved or implemented (for example city
-> images, richer match data, `Content-Language`, and pagination changes). The
-> live M3 contract is [`api-conventions.md`](api-conventions.md), with frontend
-> integration types in [`frontend-api-handoff.md`](frontend-api-handoff.md).
-> Promote a proposal only after the endpoint change is announced, implemented,
-> tested, and documented in those source-of-truth files.
+> Implemented catalog contract. The canonical endpoint reference is
+> [`api-conventions.md`](api-conventions.md), with frontend integration types
+> in [`frontend-api-handoff.md`](frontend-api-handoff.md).
 
 Draft for sign-off by the catalog owner. Section 1 holds the global rules and applies to every module; sections 2 to 4 are the cities and matches contract; sections 7 to 9 add the endpoints that stay as they are, the hotels, restaurants, transport and places contract, and every DTO in code; section 6 says how the other modules adopt the rules. Once agreed, this is the content of `docs/api-conventions.md`. Changes after sign-off are announced in the team channel before merging.
 
@@ -52,7 +48,9 @@ All routes are public and accept the optional `lang` parameter.
 | GET | `/api/v1/cities/{cityId}` |  | CityDetail |
 | GET | `/api/v1/cities/{cityId}/matches` | `page`, `size` | Page of Match |
 | GET | `/api/v1/matches` | `cityId`, `dateFrom`, `dateTo`, `page`, `size`, `sort` = `kickoffAt` or `matchCode` | Page of Match |
-| GET | `/api/v1/matches/{matchId}` |  | Match |
+| GET | `/api/v1/matches/{matchId}` |  | MatchDetails |
+| GET | `/api/v1/teams/{teamId}` | `lang` | Team |
+| GET | `/api/v1/teams/{teamId}/squad` |  | Squad |
 
 ## 3. Models
 
@@ -95,16 +93,16 @@ Everything in City, plus `description` (translated string or null).
 | `name` | string | Translated common name |
 | `countryCode` | string | FIFA three-letter code. The frontend maps it to a flag asset |
 
-## 4. Later phase (kept in mind, not part of the first delivery)
+## 4. Team and match details
 
-These are agreed in direction but are not implemented in the first slice.
+The catalog detail slice is implemented. Team and match lists remain compact.
 
 - Full **Team**: official name, nickname, and a `GET` endpoint for it.
 - **Player**: name, jersey number, position, team, and statistics. Position codes: `FORWARD`, `MIDFIELDER`, `DEFENDER`, `GOALKEEPER`.
 - **Squad**: players and manager. The captain is stored only in the match lineup, not on the squad.
 - **Goal**: scorer, scoring team, assist (nullable), minute, added time (nullable, always present), and type. Type codes: `NORMAL`, `PENALTY`, `OWN_GOAL`, `FREE_KICK`.
 - **Lineup**: team, players and captain for one match.
-- **MatchDetails**: the Match plus its goals and lineups, returned by the match detail endpoint once this phase exists.
+- **MatchDetails**: the Match plus its goals and lineups, returned by the match detail endpoint.
 
 Team lists must never embed squads, so list responses stay small.
 

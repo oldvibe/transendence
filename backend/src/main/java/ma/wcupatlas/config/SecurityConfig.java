@@ -43,6 +43,7 @@ public class SecurityConfig {
 			"/api/v1/media/**",
 			"/api/v1/cities", "/api/v1/cities/**",
 			"/api/v1/matches", "/api/v1/matches/**",
+			"/api/v1/teams", "/api/v1/teams/**",
 			"/api/v1/hotels", "/api/v1/hotels/**",
 			"/api/v1/restaurants", "/api/v1/restaurants/**",
 			"/api/v1/transport", "/api/v1/transport/**",

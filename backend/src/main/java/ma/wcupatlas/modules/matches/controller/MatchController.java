@@ -9,7 +9,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.UUID;
 import ma.wcupatlas.shared.localization.ApiLanguageResolver;
-import ma.wcupatlas.modules.matches.dto.MatchDetailDto;
+import ma.wcupatlas.modules.matches.dto.MatchDetailsDto;
 import ma.wcupatlas.modules.matches.dto.MatchDto;
 import ma.wcupatlas.modules.matches.service.MatchService;
 import ma.wcupatlas.shared.dto.PageResponse;
@@ -63,11 +63,11 @@ public class MatchController {
 				WebPageables.of(page, size, sort, "kickoffAt", "matchCode"), apiLanguageResolver.resolve(lang));
 	}
 
-	/** GET /api/v1/matches/{matchId} → 200 MatchDetailDto · 404 unknown id */
+	/** GET /api/v1/matches/{matchId} → 200 MatchDetailsDto · 404 unknown id */
 	@Operation(summary = "Match detail",
 			description = "404 NOT_FOUND in the standard error shape when the id is unknown.")
 	@GetMapping("/{matchId}")
-	public MatchDetailDto get(@PathVariable UUID matchId, @RequestParam(required = false) String lang) {
+	public MatchDetailsDto get(@PathVariable UUID matchId, @RequestParam(required = false) String lang) {
 		return matchService.get(matchId, apiLanguageResolver.resolve(lang));
 	}
 

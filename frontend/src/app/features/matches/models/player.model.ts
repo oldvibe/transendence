@@ -1,10 +1,5 @@
 
-export enum Position {
-    Forward = 'Forward',
-    Midfielder = 'Midfielder',
-    Defender = 'Defender',
-    Goalkeeper = 'Goalkeeper'
-}
+export type PlayerPosition = 'FORWARD' | 'MIDFIELDER' | 'DEFENDER' | 'GOALKEEPER';
 
 export interface PlayerStats {
     goals: number;
@@ -16,10 +11,10 @@ export interface PlayerStats {
 }
 
 export interface Player {
-    id: number;
+    id: string;
     name: string;
     jerseyNumber: number;
-    position: Position;
-    teamId: number;
+    position: PlayerPosition;
+    teamId: string;
     stats: PlayerStats;
 }

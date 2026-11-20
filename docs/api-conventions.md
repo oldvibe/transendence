@@ -102,7 +102,9 @@ GET  /api/v1/cities                     ?page=&size=&sort=            → 200 Pa
 GET  /api/v1/cities/{cityId}                                          → 200 CityDetailDto
 GET  /api/v1/cities/{cityId}/matches    ?page=&size=                  → 200 Page<MatchDto>
 GET  /api/v1/matches                    ?cityId=&dateFrom=&dateTo=&page=&size= → 200 Page<MatchDto>
-GET  /api/v1/matches/{matchId}                                        → 200 MatchDetailDto
+GET  /api/v1/matches/{matchId}                                        → 200 MatchDetailsDto
+GET  /api/v1/teams/{teamId}                                           → 200 TeamDto
+GET  /api/v1/teams/{teamId}/squad                                     → 200 SquadDto
 ```
 
 #### Match data model
@@ -113,8 +115,13 @@ GET  /api/v1/matches/{matchId}                                        → 200 Ma
 - Stages are `GROUP_STAGE`, `ROUND_OF_32`, `ROUND_OF_16`, `QUARTER_FINAL`,
   `SEMI_FINAL`, `THIRD_PLACE`, and `FINAL`. Statuses are `SCHEDULED`,
   `ONGOING`, `COMPLETED`, `POSTPONED`, and `CANCELLED`.
-- A still-undecided knockout side is `null`, not a placeholder string. Full
-  team, squad, player and lineup routes remain a later phase.
+- A still-undecided knockout side is `null`, not a placeholder string.
+- `GET /matches/{matchId}` returns `MatchDetailsDto`: `{ match, goals,
+  lineups }`. Goal and lineup arrays are empty until match data is published;
+  every nullable `assistId` and `addedTime` is present as `null`.
+- `GET /teams/{teamId}` returns full team metadata, while
+  `GET /teams/{teamId}/squad` returns the manager and players. Teams and match
+  lists never embed a squad.
 - A city has one canonical stadium, which is the source for match location and
   hotel/restaurant stadium distances.
 - `dateFrom` and `dateTo` are inclusive `yyyy-MM-dd` calendar dates interpreted

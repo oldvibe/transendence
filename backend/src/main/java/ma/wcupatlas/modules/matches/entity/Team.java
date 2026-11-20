@@ -19,6 +19,15 @@ public class Team extends AuditableEntity {
 	@Column(nullable = false)
 	private String name;
 
+	@Column(name = "official_name", nullable = false)
+	private String officialName;
+
+	@Column
+	private String nickname;
+
+	@Column(nullable = false)
+	private String manager;
+
 	@Column(name = "country_code", nullable = false, length = 3, unique = true)
 	private String countryCode;
 }

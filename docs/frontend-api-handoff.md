@@ -48,7 +48,9 @@ export interface PageResponse<T> {
 | GET | `/api/v1/cities/{cityId}` | `lang` | `CityDetail` |
 | GET | `/api/v1/cities/{cityId}/matches` | `page`, `size`, `lang` | `PageResponse<Match>` |
 | GET | `/api/v1/matches` | `cityId`, inclusive Morocco-calendar `dateFrom`, `dateTo` (`yyyy-MM-dd`), `page`, `size`, `sort=kickoffAt|matchCode[,asc|desc]`, `lang` | `PageResponse<Match>` |
-| GET | `/api/v1/matches/{matchId}` | `lang` | `Match` |
+| GET | `/api/v1/matches/{matchId}` | `lang` | `MatchDetails` |
+| GET | `/api/v1/teams/{teamId}` | `lang` | `Team` |
+| GET | `/api/v1/teams/{teamId}/squad` | — | `Squad` |
 
 ```ts
 export interface City {
@@ -81,7 +83,19 @@ export interface Match {
 `group` is `A`–`H` for group-stage fixtures and otherwise `null`. A knockout
 side not yet determined is `null`, not `TBD`. A city has one canonical stadium;
 `location.stadiumName`, city distances, and hotel/restaurant proximity all use
-that stadium. Team/player/squad/lineup endpoints remain a later phase.
+that stadium.
+
+```ts
+export type PlayerPosition = 'FORWARD' | 'MIDFIELDER' | 'DEFENDER' | 'GOALKEEPER';
+export type GoalType = 'NORMAL' | 'PENALTY' | 'OWN_GOAL' | 'FREE_KICK';
+export interface PlayerStats { goals: number; assists: number; yellowCards: number; redCards: number; starts: number; minutesPlayed: number; }
+export interface Player { id: string; name: string; jerseyNumber: number; position: PlayerPosition; teamId: string; stats: PlayerStats; }
+export interface Team { id: string; name: string; officialName: string; nickname: string | null; countryCode: string; }
+export interface Squad { teamId: string; manager: string; players: Player[]; }
+export interface Goal { scorerId: string; scoringTeamId: string; assistId: string | null; minute: number; addedTime: number | null; type: GoalType; }
+export interface MatchLineup { teamId: string; playerIds: string[]; captainId: string; }
+export interface MatchDetails { match: Match; goals: Goal[]; lineups: MatchLineup[]; }
+```
 
 ## Accommodation and discovery
 
