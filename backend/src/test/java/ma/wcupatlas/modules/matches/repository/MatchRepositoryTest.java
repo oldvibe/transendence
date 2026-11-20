@@ -21,7 +21,8 @@ import org.springframework.data.domain.Sort;
 
 /**
  * T7.1 — match filter specifications against real Postgres 17: cityId, the
- * dateFrom/dateTo kickoff window (inclusive bounds), combined, all-nulls,
+ * dateFrom kickoff lower bound and exclusive upper bound (the controller turns
+ * an inclusive Morocco calendar date into the next day), combined, all-nulls,
  * {@link MatchRepository#findByCityId}, pagination, sort.
  */
 class MatchRepositoryTest extends CatalogDataJpaTest {
@@ -62,8 +63,8 @@ class MatchRepositoryTest extends CatalogDataJpaTest {
 	}
 
 	@Test
-	void dateWindowAloneIsInclusive() {
-		assertThat(codes(null, JUNE_15, JUNE_20)).containsExactly("WC30-M01", "WC30-M03");
+	void dateWindowUsesExclusiveUpperBound() {
+		assertThat(codes(null, JUNE_15, JUNE_21)).containsExactly("WC30-M01", "WC30-M03");
 	}
 
 	@Test
@@ -73,12 +74,12 @@ class MatchRepositoryTest extends CatalogDataJpaTest {
 
 	@Test
 	void dateToAlone() {
-		assertThat(codes(null, null, JUNE_15)).containsExactly("WC30-M01");
+		assertThat(codes(null, null, JUNE_16)).containsExactly("WC30-M01");
 	}
 
 	@Test
 	void combinedCityAndWindow() {
-		assertThat(codes(casablanca.getId(), JUNE_16, JULY_14)).containsExactly("WC30-M02");
+		assertThat(codes(casablanca.getId(), JUNE_16, JULY_14.plusSeconds(24 * 60 * 60))).containsExactly("WC30-M02");
 	}
 
 	@Test

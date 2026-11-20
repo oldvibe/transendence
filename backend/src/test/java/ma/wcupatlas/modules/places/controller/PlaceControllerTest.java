@@ -25,7 +25,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -55,31 +57,32 @@ class PlaceControllerTest {
 	}
 
 	@Test
-	void listReturnsPlainJsonArray() throws Exception {
-		City casablanca = TestData.city("Casablanca", "casablanca");
+	void listReturnsPaginationShape() throws Exception {
+		City casablanca = TestData.withId(TestData.city("Casablanca", "casablanca"), UUID.randomUUID());
 		Place fanZone = TestData.place(casablanca, "Stade Fan Zone", PlaceType.FAN_ZONE);
 		Place station = TestData.place(casablanca, "Casa Voyageurs", PlaceType.STATION);
-		when(placeRepository.findAll(any(Specification.class), any(Sort.class)))
-				.thenReturn(List.of(fanZone, station));
+		when(placeRepository.findAll(any(Specification.class), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(fanZone, station), PageRequest.of(0, 20), 2));
 
 		mockMvc.perform(get("/api/v1/places"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].name").value("Stade Fan Zone"))
-				.andExpect(jsonPath("$[0].type").value("FAN_ZONE"))
-				.andExpect(jsonPath("$[1].type").value("STATION"))
-				.andExpect(jsonPath("$[0].cityName").value("Casablanca"));
+				.andExpect(jsonPath("$.content[0].name").value("Stade Fan Zone"))
+				.andExpect(jsonPath("$.content[0].type").value("FAN_ZONE"))
+				.andExpect(jsonPath("$.content[1].type").value("STATION"))
+				.andExpect(jsonPath("$.content[0].cityId").isNotEmpty());
 	}
 
 	@Test
 	void typeFilterIsAccepted() throws Exception {
-		when(placeRepository.findAll(any(Specification.class), any(Sort.class))).thenReturn(List.of());
+		when(placeRepository.findAll(any(Specification.class), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 		UUID cityId = UUID.randomUUID();
 		when(cityRepository.existsById(cityId)).thenReturn(true);
 
 		mockMvc.perform(get("/api/v1/places").param("cityId", cityId.toString()).param("type", "ATTRACTION"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$").isArray())
-				.andExpect(jsonPath("$.length()").value(0));
+				.andExpect(jsonPath("$.content").isArray())
+				.andExpect(jsonPath("$.totalElements").value(0));
 	}
 
 	@Test

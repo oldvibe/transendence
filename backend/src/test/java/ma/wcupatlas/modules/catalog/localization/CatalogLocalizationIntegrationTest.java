@@ -3,6 +3,7 @@ package ma.wcupatlas.modules.catalog.localization;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.UUID;
@@ -53,7 +54,7 @@ class CatalogLocalizationIntegrationTest {
     void seed() {
         casablanca = transactionTemplate.execute(status -> cityRepository.saveAndFlush(TestData.city("Casablanca", "casablanca")));
         translatedRestaurant = transactionTemplate.execute(status -> restaurantRepository.saveAndFlush(
-                TestData.restaurant(casablanca, "Dar Dada", "Moroccan", PriceRange.MID, "4.50", "1.00")));
+                TestData.restaurant(casablanca, "Dar Dada", "Moroccan", PriceRange.MODERATE, "4.50", "1.00")));
         untranslatedRestaurant = transactionTemplate.execute(status -> restaurantRepository.saveAndFlush(
                 TestData.restaurant(casablanca, "Fallback Cafe", "Moroccan", PriceRange.BUDGET, "3.50", "2.00")));
 
@@ -87,8 +88,8 @@ class CatalogLocalizationIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Maison Dada"))
                 .andExpect(jsonPath("$.description").value("Tagines marocains faits maison."))
-                .andExpect(jsonPath("$.cuisine").value("Marocaine"))
-                .andExpect(jsonPath("$.cityName").value("Casablanca française"));
+				.andExpect(jsonPath("$.cuisine").value("MOROCCAN"))
+				.andExpect(header().string("Content-Language", "fr"));
     }
 
     @Test
@@ -98,8 +99,8 @@ class CatalogLocalizationIntegrationTest {
                         .header("Accept-Language", "fr"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("دار دادا"))
-                .andExpect(jsonPath("$.description").value("طواجن مغربية منزلية."))
-                .andExpect(jsonPath("$.cityName").value("الدار البيضاء"));
+				.andExpect(jsonPath("$.description").value("طواجن مغربية منزلية."))
+				.andExpect(header().string("Content-Language", "ar"));
     }
 
     @Test
@@ -114,7 +115,7 @@ class CatalogLocalizationIntegrationTest {
                         .param("cuisine", "moroccan")
                         .param("page", "0")
                         .param("size", "1")
-                        .param("sort", "rating_avg,desc"))
+						.param("sort", "ratingAvg,desc"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.page").value(0))
                 .andExpect(jsonPath("$.size").value(1))
