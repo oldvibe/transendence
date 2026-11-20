@@ -8,10 +8,14 @@ import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
 import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
 import ma.wcupatlas.modules.catalog.localization.TranslatableResource;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
-import ma.wcupatlas.modules.matches.dto.MatchDetailDto;
+import ma.wcupatlas.modules.matches.dto.GoalDto;
+import ma.wcupatlas.modules.matches.dto.MatchDetailsDto;
+import ma.wcupatlas.modules.matches.dto.MatchLineupDto;
 import ma.wcupatlas.modules.matches.dto.MatchDto;
 import ma.wcupatlas.modules.matches.mapper.MatchMapper;
 import ma.wcupatlas.modules.matches.repository.MatchRepository;
+import ma.wcupatlas.modules.matches.repository.MatchGoalRepository;
+import ma.wcupatlas.modules.matches.repository.MatchLineupRepository;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
@@ -26,12 +30,17 @@ public class MatchService {
 	private final MatchRepository matchRepository;
 	private final CityRepository cityRepository;
 	private final CatalogLocalizationService catalogLocalizationService;
+	private final MatchGoalRepository matchGoalRepository;
+	private final MatchLineupRepository matchLineupRepository;
 
 	public MatchService(MatchRepository matchRepository, CityRepository cityRepository,
-			CatalogLocalizationService catalogLocalizationService) {
+			CatalogLocalizationService catalogLocalizationService, MatchGoalRepository matchGoalRepository,
+			MatchLineupRepository matchLineupRepository) {
 		this.matchRepository = matchRepository;
 		this.cityRepository = cityRepository;
 		this.catalogLocalizationService = catalogLocalizationService;
+		this.matchGoalRepository = matchGoalRepository;
+		this.matchLineupRepository = matchLineupRepository;
 	}
 
 	/**
@@ -59,16 +68,42 @@ public class MatchService {
 	}
 
 	/** GET /api/v1/matches/{matchId} — unknown id → 404 via shared handler. */
-	public MatchDetailDto get(UUID matchId, String language) {
+	public MatchDetailsDto get(UUID matchId, String language) {
 		return matchRepository.findById(matchId)
-				.map(match -> MatchMapper.toDetailDto(match, catalogLocalizationService.forResources(
-						TranslatableResource.CITY, Collections.singletonList(match.getCity().getId()), language).get(match.getCity().getId())))
+				.map(match -> details(match, language))
 				.orElseThrow(() -> new ResourceNotFoundException("Match", matchId));
+	}
+
+	private MatchDetailsDto details(ma.wcupatlas.modules.matches.entity.Match match, String language) {
+		Map<UUID, CatalogTranslation> cityTranslations = catalogLocalizationService.forResources(
+				TranslatableResource.CITY, Collections.singletonList(match.getCity().getId()), language);
+		Map<UUID, CatalogTranslation> teamTranslations = teamTranslations(List.of(match), language);
+		MatchDto dto = MatchMapper.toDto(match, cityTranslations.get(match.getCity().getId()), teamTranslations);
+		List<GoalDto> goals = matchGoalRepository.findByMatchIdOrderByMinuteAscAddedTimeAsc(match.getId()).stream()
+				.map(goal -> new GoalDto(goal.getScorer().getId(), goal.getScoringTeam().getId(),
+						goal.getAssist() == null ? null : goal.getAssist().getId(), goal.getMinute(),
+						goal.getAddedTime(), goal.getType().name()))
+				.toList();
+		List<MatchLineupDto> lineups = matchLineupRepository.findByMatchIdOrderByTeamNameAsc(match.getId()).stream()
+				.map(lineup -> new MatchLineupDto(lineup.getTeam().getId(),
+						lineup.getPlayers().stream().map(player -> player.getId()).sorted().toList(),
+						lineup.getCaptain().getId()))
+				.toList();
+		return new MatchDetailsDto(dto, goals, lineups);
 	}
 
 	private Page<MatchDto> localize(Page<ma.wcupatlas.modules.matches.entity.Match> matches, String language) {
 		Map<UUID, CatalogTranslation> cityTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.CITY, matches.getContent().stream().map(match -> match.getCity().getId()).toList(), language);
-		return matches.map(match -> MatchMapper.toDto(match, cityTranslations.get(match.getCity().getId())));
+		Map<UUID, CatalogTranslation> teamTranslations = teamTranslations(matches.getContent(), language);
+		return matches.map(match -> MatchMapper.toDto(match, cityTranslations.get(match.getCity().getId()), teamTranslations));
+	}
+
+	private Map<UUID, CatalogTranslation> teamTranslations(
+			List<ma.wcupatlas.modules.matches.entity.Match> matches, String language) {
+		List<UUID> ids = matches.stream().flatMap(match -> java.util.stream.Stream.of(
+				match.getHomeTeamReference(), match.getAwayTeamReference())).filter(java.util.Objects::nonNull)
+				.map(team -> team.getId()).distinct().toList();
+		return catalogLocalizationService.forResources(TranslatableResource.TEAM, ids, language);
 	}
 }

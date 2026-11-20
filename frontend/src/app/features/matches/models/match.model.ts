@@ -43,3 +43,26 @@ export interface Match {
   awayTeam: TeamSummary | null;
   location: MatchLocation;
 }
+
+export type GoalType = 'NORMAL' | 'PENALTY' | 'OWN_GOAL' | 'FREE_KICK';
+
+export interface Goal {
+  scorerId: string;
+  scoringTeamId: string;
+  assistId: string | null;
+  minute: number;
+  addedTime: number | null;
+  type: GoalType;
+}
+
+export interface MatchLineup {
+  teamId: string;
+  playerIds: string[];
+  captainId: string;
+}
+
+export interface MatchDetails {
+  match: Match;
+  goals: Goal[];
+  lineups: MatchLineup[];
+}
