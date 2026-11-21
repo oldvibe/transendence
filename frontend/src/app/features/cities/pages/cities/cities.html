@@ -1,0 +1,19 @@
+<main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <header class="mb-8">
+    <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">Morocco</p>
+    <h1 class="text-4xl font-bold text-[var(--atlas-text)]">Explore cities</h1>
+    <p class="mt-2 max-w-2xl text-[var(--atlas-muted)]">
+      Discover the host cities, stadiums, and experiences around every match.
+    </p>
+  </header>
+
+  @if (hasCities()) {
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      @for (city of cities(); track city.id) {
+        <app-city-card [city]="city" />
+      }
+    </div>
+  } @else {
+    <app-grid-placeholder />
+  }
+</main>

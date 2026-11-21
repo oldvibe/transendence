@@ -1,0 +1,21 @@
+<main class="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+  <a class="text-sm text-[var(--atlas-accent)]" routerLink="/cities">Back to cities</a>
+
+  @if (city(); as selectedCity) {
+    <article class="mt-8">
+      @if (selectedCity.imageUrl) {
+        <img class="mb-6 h-72 w-full rounded-lg object-cover" [src]="selectedCity.imageUrl" [alt]="selectedCity.stadiumName + ' in ' + selectedCity.name" />
+      }
+      <h1 class="text-4xl font-bold text-[var(--atlas-text)]">{{ selectedCity.name }}</h1>
+      <h2 class="mt-6 text-2xl font-semibold text-[var(--atlas-text)]">{{ selectedCity.stadiumName }}</h2>
+      @if (selectedCity.stadiumCapacity) {
+        <p class="mt-2 text-[var(--atlas-muted)]">Capacity: {{ selectedCity.stadiumCapacity | number }}</p>
+      }
+      @if (selectedCity.description) {
+        <p class="mt-6 leading-7 text-[var(--atlas-muted)]">{{ selectedCity.description }}</p>
+      }
+    </article>
+  } @else {
+    <p class="mt-8 text-[var(--atlas-muted)]">City details are unavailable.</p>
+  }
+</main>
