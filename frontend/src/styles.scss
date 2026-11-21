@@ -341,6 +341,10 @@ a {
   color: var(--atlas-button-text);
 }
 
+button {
+  cursor: pointer;
+}
+
 
 button.primary,
 a.btn.primary {
@@ -364,4 +368,12 @@ button.secondary:hover,
 .secondary:hover {
   background-color: color-mix(in srgb, var(--atlas-accent) 10%, transparent);
   border-color: var(--atlas-accent);
+}
+
+
+/* Breakpoints */
+
+@theme {
+  --breakpoint-nav-md: 960px;
+  --breakpoint-lg: 1286px;
 }

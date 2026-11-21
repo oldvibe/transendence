@@ -2,17 +2,6 @@
     position: absolute;
 }
 
-.dropdown {
-    background: transparent;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    justify-content: center;
-    gap: 1rem;
-    width: 100%;
-}
-
 .dropdown_menu {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
