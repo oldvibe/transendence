@@ -1,10 +1,10 @@
 @reference "tailwindcss";
 
-.dropdown-trigger {
+.nav-dropdown-trigger {
     anchor-name: --discover-trigger;
 }
 
-.dropdown-target {
+.nav-dropdown-target {
     position: absolute;
     position-anchor: --discover-trigger;
     top: anchor(bottom);
@@ -12,5 +12,21 @@
 }
 
 .nav-link {
-    @apply flex items-center justify-center gap-2 px-3 py-2 text-[.885rem] rounded font-bold transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+    @apply flex items-center justify-center gap-2 px-3 py-2 text-[.885rem]
+    rounded font-bold transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
+}
+
+
+.profile-dropdown-trigger {
+    anchor-name: --profile-trigger;
+}
+
+.profile-dropdown-target {
+    position: absolute;
+    position-anchor: --profile-trigger;
+    top: anchor(bottom);
+    left: anchor(left);
+    justify-self: center;
+    margin-block-start: .5rem;
+    padding: .5rem 0;
 }
