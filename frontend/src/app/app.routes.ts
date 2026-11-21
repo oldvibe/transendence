@@ -3,6 +3,7 @@ import { Home } from './features/home/pages/home/home';
 import { Login } from './features/auth/pages/login/login';
 import { Register } from './features/auth/pages/register/register';
 import { Cities } from './features/cities/pages/cities/cities';
+import { CityDetail } from './features/cities/pages/city-detail/city-detail';
 import { Trips } from './features/trips/pages/trips/trips';
 import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
@@ -29,6 +30,11 @@ export const routes: Routes = [
     component: Matches,
     title: 'AtlasMatch | Matches',
     // canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.cityDetail,
+    component: CityDetail,
+    title: 'AtlasMatch | City',
   },
   {
     path: ROUTE_PATTERNS.cities,
