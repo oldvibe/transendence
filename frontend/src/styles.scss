@@ -30,7 +30,7 @@
 // -----------------------------------------------------------------------------
 // 1. BRAND COLORS
 // -----------------------------------------------------------------------------
-$riad-ivory:        #FAF6EE; // light background  — warm plaster / riad wall
+$riad-ivory:        #fcfffeb5; // light background  — warm plaster / riad wall
 $pitch-green:       #366b0b; // light primary     — buttons, links, active tabs
 $atlas-red:         #070e11; // light accent      — live, book, favourite
 $green-black:       #14201A; // light-mode text
@@ -352,7 +352,7 @@ button.secondary,
 .secondary {
   background-color: transparent;
   color: var(--atlas-text);
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--atlas-text) 28%, transparent);
 }
 
 button.primary:hover,
@@ -362,6 +362,6 @@ a.btn.primary:hover {
 
 button.secondary:hover,
 .secondary:hover {
-  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
-  border-color: var(--primary);
+  background-color: color-mix(in srgb, var(--atlas-accent) 10%, transparent);
+  border-color: var(--atlas-accent);
 }
