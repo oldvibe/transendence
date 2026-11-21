@@ -1,41 +1,32 @@
-import { Directive, ElementRef, HostListener, output } from '@angular/core';
+import { Directive, inject, ElementRef, effect, input, output } from '@angular/core';
 
-export type DismissReason = 'outside-click' | 'escape';
+@Directive({
+  selector: '[appDismissible]',
+  standalone: true,
+})
+export class Dismissible {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-@Directive()
-export abstract class Dismissable {
-  readonly dismissed = output<DismissReason>();
+  readonly open = input(false);
+  readonly dismissed = output<'outside' | 'escape'>();
 
-  protected constructor(
-    private readonly elementRef: ElementRef<HTMLElement>,
-  ) {}
+  constructor() {
+    effect((onCleanup) => {
+      if (!this.open()) return;               // no listeners while closed
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    const target = event.target;
+      const onPointerDown = (e: PointerEvent) => {
+        if (!e.composedPath().includes(this.host.nativeElement)) this.dismissed.emit('outside');
+      };
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') this.dismissed.emit('escape');
+      };
 
-    if (target instanceof Node && !this.elementRef.nativeElement.contains(target)) {
-      this.dismiss('outside-click');
-    }
+      document.addEventListener('pointerdown', onPointerDown, true);
+      document.addEventListener('keydown', onKeyDown);
+      onCleanup(() => {
+        document.removeEventListener('pointerdown', onPointerDown, true);
+        document.removeEventListener('keydown', onKeyDown);
+      });
+    });
   }
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    this.dismiss('escape');
-  }
-
-  protected dismiss(reason: DismissReason): void {
-    if (!this.shouldDismiss(reason)) {
-      return;
-    }
-
-    this.onDismiss(reason);
-    this.dismissed.emit(reason);
-  }
-
-  protected shouldDismiss(_reason: DismissReason): boolean {
-    return true;
-  }
-
-  protected onDismiss(_reason: DismissReason): void {}
 }

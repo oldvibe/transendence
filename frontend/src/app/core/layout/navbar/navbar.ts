@@ -11,6 +11,7 @@ import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { DropdownComponent } from '@/shared/components/dropdown/dropdown';
 import { NavLink } from '@/shared/models/nav.types';
+import { Avatar } from '@/shared/components/avatar/avatar';
 
 @Component({
   selector: 'app-navbar',
@@ -22,6 +23,7 @@ import { NavLink } from '@/shared/models/nav.types';
     RouterLinkActive,
     TranslocoDirective,
     DropdownComponent,
+    Avatar
   ],
   
   templateUrl: './navbar.html',
@@ -32,7 +34,7 @@ export class NavbarComponent {
   readonly language = inject<LanguageService>(LanguageService);
   private readonly navigation = inject(NavigationService);
   private readonly document = inject(DOCUMENT);
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   readonly authState = this.auth.authState;
 
   readonly signInUrl = this.navigation.to(APP_ROUTES.login);
@@ -40,8 +42,12 @@ export class NavbarComponent {
   readonly homeUrl = this.navigation.to(APP_ROUTES.home);
   readonly accountUrl = this.navigation.to(APP_ROUTES.account);
 
+
   readonly desktopDropdown = viewChild<DropdownComponent>('desktopDropdown');
   readonly mobileDropdown = viewChild<DropdownComponent>('mobileDropdown');
+
+  readonly desktopProfileDropdown = viewChild<DropdownComponent>('desktopProfileDropdown');
+  readonly mobileProfileDropdown = viewChild<DropdownComponent>('mobileProfileDropdown');
 
   isCollapsed = true;
   isDarkTheme = localStorage.getItem('atlasmatch-theme') !== 'light';
@@ -53,27 +59,15 @@ export class NavbarComponent {
   });
 
   readonly links: NavLink[] = [
-      { type: 'link', key: 'nav.links.matches', url: this.navigation.to(APP_ROUTES.matches), icon: 'sports_soccer' },
-      { type: 'link', key: 'nav.links.cities', url: this.navigation.to(APP_ROUTES.cities), icon: 'location_on' },
-      { type: 'link', key: 'nav.links.trip', url: this.navigation.to(APP_ROUTES.trips), icon: 'train' },
-              { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
-      
-      {
-          type: 'dropdown', key: 'nav.links.discover', url: null, icon: 'explore', items: [
-      
-          
-  { type: 'link', key: 'all', url: '/matches' },
-  { type: 'link', key: 'upcoming', url: '/matches/upcoming' },
-  { type: 'link', key: 'past', url: '/matches/past' },
-  
-  { type: 'link', key: 'upcoming', url: '/matches/upcoming' },
-  { type: 'link', key: 'past', url: '/matches/past' },
-
-  { type: 'link', key: 'upcoming', url: '/matches/upcoming' },
-  { type: 'link', key: 'past', url: '/matches/past' },
-          ]
-      }
-
+    { type: 'link', key: 'nav.links.matches', url: this.navigation.to(APP_ROUTES.matches), icon: 'sports_soccer' },
+    { type: 'link', key: 'nav.links.cities', url: this.navigation.to(APP_ROUTES.cities), icon: 'location_on' },
+    { type: 'link', key: 'nav.links.trip', url: this.navigation.to(APP_ROUTES.trips), icon: 'train' },
+    { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
+    { type: 'dropdown', key: 'nav.links.discover', url: null, icon: 'explore',
+        items: [
+          { type: 'link', key: 'all', url: '/matches' },
+        ]
+    },
   ];
 
   readonly toggleMenu = () => this.isCollapsed = !this.isCollapsed;
