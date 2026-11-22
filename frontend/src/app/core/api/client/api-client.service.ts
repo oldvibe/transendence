@@ -12,9 +12,7 @@ export interface QueryParams {
 @Injectable({
   providedIn: 'root'
 })
-
 export class ApiClient {
-
     private readonly baseUrl = API_CONFIG.BASE_URL;
     private readonly http = inject(HttpClient);
     private readonly language = inject(LanguageService);    
