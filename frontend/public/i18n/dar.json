@@ -1,4 +1,9 @@
 {
-    "name": "dar",
-    "language": "Darija Azbi"
+  "name": "dar",
+  "language": "Darija Azbi",
+  "errorMessage": {
+    "matchesTitle": "Ma qdernach nchargiw l-matches",
+    "matchesDescription": "Chouf connexion dyalk w 3awd jreb",
+    "retry": "3awd jreb"
+  }
 }

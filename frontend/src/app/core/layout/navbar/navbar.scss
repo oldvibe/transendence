@@ -25,8 +25,13 @@
     position: absolute;
     position-anchor: --profile-trigger;
     top: anchor(bottom);
-    left: anchor(left);
+    right: anchor(right);
     justify-self: center;
     margin-block-start: .5rem;
-    padding: .5rem 0;
+}
+
+@media (min-width: 1024px) {
+    .profile-dropdown-target {
+        top: 60px;
+    }
 }

@@ -2,6 +2,8 @@
   "errorMessage": {
     "title": "تعذر تحميل المدن",
     "description": "تحقق من اتصالك وحاول مرة أخرى",
+    "matchesTitle": "تعذر تحميل المباريات",
+    "matchesDescription": "تحقق من اتصالك وحاول مرة أخرى",
     "retry": "إعادة المحاولة"
   },
   "nav": {

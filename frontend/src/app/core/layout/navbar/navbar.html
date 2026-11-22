@@ -39,6 +39,7 @@
             <span>{{ t(link.key) }}</span>
           </a>
         } @else if (link.type === 'dropdown') {
+          
           <button
             class="nav-dropdown-trigger group flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
             (click)="desktopDropdown.toggle()"
@@ -49,7 +50,7 @@
           <app-dropdown
             #desktopDropdown
             class="nav-dropdown-target"
-            [links]="links"
+            [links]="link.items || []"
           >
           </app-dropdown>
         }
@@ -100,7 +101,6 @@
       <div class="hidden items-center gap-3 md:flex">
         @switch (authState()) {
           @case ('authenticated') {
-            
             <button
               class="profile-dropdown-trigger"
               (click)="desktopProfileDropdown.toggle()"
@@ -116,27 +116,60 @@
               #desktopProfileDropdown
               class="profile-dropdown-target"
             >
-              <div class="flex flex-col gap-2 px-3 py-2">
-              <button
-                class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
-                (click)="auth.logout()"
+              <div class="dropdown-content flex flex-col gap-3 px-3 py-3">
+                <a
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)]   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  [routerLink]="accountUrl"
                 >
-                logout
-              </button>
-              <a
-                class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)]   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
-                [routerLink]="accountUrl"
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                    >
+                    person
+                  </mat-icon>
+                  <span>
+                    {{ t('nav.account.account') }}
+                  </span>
+                </a>
+                <a
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  [routerLink]="tripsUrl"
                 >
-                {{ t('nav.account.account') }}
-              </a>
-            </div>
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                    >
+                    travel_explore
+                  </mat-icon>
+                  <span>
+                    {{ t('nav.account.trips') }}
+                  </span>
+                </a>
+                  
+                <button
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  (click)="logout()"
+                  >
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                  >
+                    logout
+                  </mat-icon>
+
+                  <span>
+                    {{ t('nav.account.logout') }}
+                  </span>
+                </button>
+              </div>
+            
             </app-dropdown>
 
           }
 
           @case ('unauthenticated') {
             <a
-              class="btn primary nav-link nav-md:w-25 lg:whitespace-nowrap"
+              class="btn primary nav-link"
               routerLink="{{ signInUrl }}"
               (click)="closeMenu()"
             >
@@ -144,7 +177,7 @@
               <span>{{ t('nav.signIn') }}</span>
             </a>
             <a
-              class="nav-link secondary  nav-md:w-25 lg:whitespace-nowrap"
+              class="nav-link secondary"
               routerLink="{{ signUpUrl }}"
               (click)="closeMenu()"
             >
@@ -230,9 +263,56 @@
               <app-dropdown
                 #mobileProfileDropdown
                 class="profile-dropdown-target w-[96%]"
-              ></app-dropdown>
+              >
+                <div
+                  class="dropdown-content flex flex-col gap-3 px-5 py-3 w-[96%] m-auto"
+                >
+                    <a
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)]   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  [routerLink]="accountUrl"
+                >
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                    >
+                    person
+                  </mat-icon>
+                  <span>
+                    {{ t('nav.account.account') }}
+                  </span>
+                </a>
+                <a
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  [routerLink]="tripsUrl"
+                >
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                    >
+                    travel_explore
+                  </mat-icon>
+                  <span>
+                    {{ t('nav.account.trips') }}
+                  </span>
+                </a>
+                  
+                <button
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  (click)="logout()"
+                  >
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                  >
+                    logout
+                  </mat-icon>
 
-
+                  <span>
+                    {{ t('nav.account.logout') }}
+                  </span>
+                </button>
+                </div>
+              </app-dropdown>
 
               } @case ('unauthenticated') {
                 <a

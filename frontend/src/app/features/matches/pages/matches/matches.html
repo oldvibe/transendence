@@ -1,0 +1,25 @@
+<main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <header class="mb-8">
+    <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">Morocco</p>
+    <h1 class="text-4xl font-bold text-[var(--atlas-text)]">Explore matches</h1>
+    <p class="mt-2 max-w-2xl text-[var(--atlas-muted)]">
+      Discover every fixture, host city, stadium, and team in the AtlasMatch calendar.
+    </p>
+  </header>
+
+  @if (showLoadError()) {
+    <app-error-message
+      errorMessageTitle="errorMessage.matchesTitle"
+      errorMessageDescription="errorMessage.matchesDescription"
+      [retry]="true"
+      [retryFn]="retry.bind(this)" />
+  } @else if (hasMatches()) {
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      @for (match of matches(); track match.id) {
+        <app-match-card [match]="match" />
+      }
+    </div>
+  } @else {
+    <app-grid-placeholder />
+  }
+</main>

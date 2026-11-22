@@ -15,9 +15,9 @@ import { NavLink } from '@/shared/models/nav.types';
   standalone: true
 })
 
-export class DropdownComponent  {
+export class Dropdown  {
   readonly links = input<NavLink[]>([]);
-  protected readonly isOpen = signal(false);
+  readonly isOpen = signal(false);
 
   toggle(): void {
     console.log('toggle called');
@@ -32,3 +32,4 @@ export class DropdownComponent  {
     }
   } 
 }
+
