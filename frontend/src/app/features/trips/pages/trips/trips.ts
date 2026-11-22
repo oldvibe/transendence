@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { TripsService } from '../../trips.service';
 
 @Component({
     selector: 'app-trips',
@@ -8,6 +9,8 @@ import { Component } from '@angular/core';
 })
 
 export class Trips {
-    trips: string[] = ['Trip 1', 'Trip 2', 'Trip 3', 'Trip 4', 'Trip 5', 'Trip 6', 'Trip 7', 'Trip 8', 'Trip 9', 'Trip 10'];
-    
+
+  private readonly tripsService = inject(TripsService);
+
+  readonly trips = signal(this.tripsService.trips);
 }
