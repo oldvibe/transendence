@@ -2,6 +2,8 @@
   "errorMessage": {
     "title": "Impossible de charger les villes",
     "description": "Vérifiez votre connexion et réessayez",
+    "matchesTitle": "Impossible de charger les matchs",
+    "matchesDescription": "Vérifiez votre connexion et réessayez",
     "retry": "Réessayer"
   },
   "nav": {
@@ -11,6 +13,7 @@
     "toggleMenu": "Afficher ou masquer le menu de navigation",
     "changeLanguage": "Changer de langue",
     "signUp": "S’inscrire",
+    "signIn": "Se connecter",
     "theme": {
       "toLight": "Passer au thème clair",
       "toDark": "Passer au thème sombre"
@@ -90,7 +93,14 @@
       "agreementEnd": ".",
       "submit": "Créer un compte",
       "hasAccount": "Vous avez déjà un compte ?",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "account": {
+        "account": "Compte",
+        "profile": "Profil",
+        "settings": "Paramètres",
+        "logout": "Se déconnecter",
+        "unverified": "Non vérifié"
+      }
     }
   }
 }

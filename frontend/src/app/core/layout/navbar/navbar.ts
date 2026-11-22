@@ -9,7 +9,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { RouterLink, RouterLinkActive, UrlTree } from '@angular/router';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
-import { DropdownComponent } from '@/shared/components/dropdown/dropdown';
+import { Dropdown } from '@/shared/components/dropdown/dropdown';
 import { NavLink } from '@/shared/models/nav.types';
 import { Avatar } from '@/shared/components/avatar/avatar';
 
@@ -22,7 +22,7 @@ import { Avatar } from '@/shared/components/avatar/avatar';
     RouterLink,
     RouterLinkActive,
     TranslocoDirective,
-    DropdownComponent,
+    Dropdown,
     Avatar
   ],
   
@@ -41,13 +41,14 @@ export class NavbarComponent {
   readonly signUpUrl = this.navigation.to(APP_ROUTES.register);
   readonly homeUrl = this.navigation.to(APP_ROUTES.home);
   readonly accountUrl = this.navigation.to(APP_ROUTES.account);
+  readonly tripsUrl = this.navigation.to(APP_ROUTES.trips);
 
 
-  readonly desktopDropdown = viewChild<DropdownComponent>('desktopDropdown');
-  readonly mobileDropdown = viewChild<DropdownComponent>('mobileDropdown');
+  readonly desktopDropdown = viewChild<Dropdown>('desktopDropdown');
+  readonly mobileDropdown = viewChild<Dropdown>('mobileDropdown');
 
-  readonly desktopProfileDropdown = viewChild<DropdownComponent>('desktopProfileDropdown');
-  readonly mobileProfileDropdown = viewChild<DropdownComponent>('mobileProfileDropdown');
+  readonly desktopProfileDropdown = viewChild<Dropdown>('desktopProfileDropdown');
+  readonly mobileProfileDropdown = viewChild<Dropdown>('mobileProfileDropdown');
 
   isCollapsed = true;
   isDarkTheme = localStorage.getItem('atlasmatch-theme') !== 'light';
@@ -61,11 +62,10 @@ export class NavbarComponent {
   readonly links: NavLink[] = [
     { type: 'link', key: 'nav.links.matches', url: this.navigation.to(APP_ROUTES.matches), icon: 'sports_soccer' },
     { type: 'link', key: 'nav.links.cities', url: this.navigation.to(APP_ROUTES.cities), icon: 'location_on' },
-    { type: 'link', key: 'nav.links.trip', url: this.navigation.to(APP_ROUTES.trips), icon: 'train' },
     { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
     { type: 'dropdown', key: 'nav.links.discover', url: null, icon: 'explore',
         items: [
-          { type: 'link', key: 'all', url: '/matches' },
+          { type: 'link', key: 'nav.links.matches', url: '/matches', icon: 'sports_soccer' },
         ]
     },
   ];
@@ -85,9 +85,15 @@ export class NavbarComponent {
     } else {
       this.document.documentElement.setAttribute('data-theme', 'light');
     }
-}
+  }
+// debug only !!!!!!!!!!!!!!!!!!!!!!!1
+  logout() {
+    console.log('Logging out...');
+
+  }
   
   constructor() {
-      this.applyTheme();
+    this.applyTheme();
   }
+
 }
