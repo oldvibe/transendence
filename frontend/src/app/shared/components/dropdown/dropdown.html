@@ -1,29 +1,33 @@
 @if (isOpen()) {
-  @if (links().length) {
-    <ul
+  <app-backdrop (click)="close($event)">
+  <div class="dropdown-backdrop">
+    @if (links().length) {
+      <ul
+
       *transloco="let t"
       class="dropdown-content dropdown-menu flex flex-wrap justify-around items-center gap-5 \
       py-2 w-full">
-        @for (link of links(); track link.key) {
-          <li>
-            <a
+      @for (link of links(); track link.key) {
+        <li>
+          <a
               class="flex items-center gap-1 rounded-md p-2"
               [routerLink]="link.url"
               (click)="toggle()"
             >
-              @if (link.icon) {
-                <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
-              }
-              <p class="text-sm">{{ t(link.key) }}</p>
-            </a>
-          </li>
-        }
-      </ul> 
+            @if (link.icon) {
+              <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
+            }
+            <p class="text-sm">{{ t(link.key) }}</p>
+          </a>
+        </li>
+      }
+    </ul> 
     } @else {
       <div class="dropdown-content">
-
         <ng-content>
         </ng-content>
       </div>
     }
+  </div>
+  </app-backdrop>
 }
