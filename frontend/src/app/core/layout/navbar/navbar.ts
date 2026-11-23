@@ -12,6 +12,7 @@ import { APP_ROUTES } from '@/app-routes';
 import { Dropdown } from '@/shared/components/dropdown/dropdown';
 import { NavLink } from '@/shared/models/nav.types';
 import { Avatar } from '@/shared/components/avatar/avatar';
+import { Backdrop } from '@/shared/components/backdrop/backdrop';
 
 @Component({
   selector: 'app-navbar',
@@ -23,7 +24,8 @@ import { Avatar } from '@/shared/components/avatar/avatar';
     RouterLinkActive,
     TranslocoDirective,
     Dropdown,
-    Avatar
+    Avatar,
+    Backdrop
   ],
   
   templateUrl: './navbar.html',

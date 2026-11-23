@@ -1,8 +1,9 @@
-import { Component, Host, HostListener, input, signal } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NavLink } from '@/shared/models/nav.types';
+import { Backdrop } from '../backdrop/backdrop';
 
 @Component({
   host: {
@@ -11,7 +12,7 @@ import { NavLink } from '@/shared/models/nav.types';
   selector: 'app-dropdown',
   templateUrl: './dropdown.html',
   styleUrl: './dropdown.scss',
-  imports: [MatIconModule, RouterLink, TranslocoDirective],
+  imports: [MatIconModule, RouterLink, TranslocoDirective, Backdrop],
   standalone: true
 })
 
@@ -24,12 +25,10 @@ export class Dropdown  {
     this.isOpen.set(!this.isOpen());
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    const target = event.target as HTMLElement;
-    if (!target.closest('.dropdown-trigger') && !target.closest('.dropdown-target')) {
-      // this.isOpen.set(false);
-    }
-  } 
+  protected close(event: any): void {
+    console.log(event)
+    this.isOpen.set(false);
+  }
+ 
 }
 
