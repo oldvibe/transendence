@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules.auth;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -146,6 +147,38 @@ class AuthFlowIntegrationTest {
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("INVALID_TOKEN"))
             .andExpect(jsonPath("$.message").value("رمز الوصول غير صالح أو منتهي الصلاحية"));
+    }
+
+    @Test
+    void deletingCurrentUserRemovesAccountAndInvalidatesAccessToken() throws Exception {
+        String email = "delete-" + java.util.UUID.randomUUID() + "@example.com";
+        mockMvc.perform(post("/api/v1/auth/register")
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "email", email,
+                    "password", "StrongPass123!",
+                    "displayName", "Delete Test"))))
+            .andExpect(status().isCreated());
+
+        MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "email", email,
+                    "password", "StrongPass123!"))))
+            .andExpect(status().isOk())
+            .andReturn();
+        String accessToken = objectMapper.readTree(loginResult.getResponse().getContentAsString())
+            .get("accessToken")
+            .asText();
+
+        mockMvc.perform(delete("/api/v1/users/me")
+                .header("Authorization", "Bearer " + accessToken))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/users/me")
+                .header("Authorization", "Bearer " + accessToken))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
     }
 
     @Test
