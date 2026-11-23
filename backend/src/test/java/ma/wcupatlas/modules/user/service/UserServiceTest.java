@@ -59,6 +59,24 @@ class UserServiceTest {
     }
 
     @Test
+    void deleteCurrentUserDeletesExistingUser() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+
+        userService.deleteCurrentUser(USER_ID);
+
+        verify(userRepository).delete(user);
+    }
+
+    @Test
+    void deleteCurrentUserReturnsNotFoundForUnknownId() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userService.deleteCurrentUser(USER_ID))
+            .isInstanceOf(ResourceNotFoundException.class);
+        verify(userRepository, never()).delete(user);
+    }
+
+    @Test
     void updateCurrentUserReturnsNotFoundForUnknownId() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 

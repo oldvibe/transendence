@@ -51,6 +51,7 @@ POST /api/v1/auth/logout      { refreshToken }                        → 204
 ```
 GET   /api/v1/users/me                                                → 200 UserDto
 PATCH /api/v1/users/me          { displayName?, email?, ... }          → 200 UserDto
+DELETE /api/v1/users/me                                               → 204
 ```
 
 ### Cities & matches — M3

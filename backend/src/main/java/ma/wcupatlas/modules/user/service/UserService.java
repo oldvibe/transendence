@@ -48,6 +48,11 @@ public class UserService {
         return UserDto.from(userRepository.save(user));
     }
 
+    @Transactional
+    public void deleteCurrentUser(UUID userId) {
+        userRepository.delete(findById(userId));
+    }
+
     private User findById(UUID userId) {
         return userRepository.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));

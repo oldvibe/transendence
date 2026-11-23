@@ -1,7 +1,9 @@
 package ma.wcupatlas.modules.user.controller;
 
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -59,6 +61,15 @@ class UserControllerTest {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
             .andExpect(jsonPath("$.fieldErrors.email").exists());
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void deleteMeReturnsNoContent() throws Exception {
+        mockMvc.perform(delete("/api/v1/users/me"))
+            .andExpect(status().isNoContent());
+
+        verify(userService).deleteCurrentUser(USER_ID);
     }
 
     @TestConfiguration

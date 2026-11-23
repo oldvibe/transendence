@@ -251,6 +251,7 @@ POST   /api/v1/auth/register          POST /api/v1/auth/login
 POST   /api/v1/auth/refresh           POST /api/v1/auth/logout
 
 GET    /api/v1/users/me               PATCH /api/v1/users/me
+DELETE /api/v1/users/me
 
 GET    /api/v1/cities                 GET /api/v1/cities/{cityId}
 GET    /api/v1/cities/{cityId}/matches
