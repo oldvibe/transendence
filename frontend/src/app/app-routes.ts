@@ -7,15 +7,19 @@ export const ROUTE_PATTERNS = {
   home: '',
   login: 'login',
   register: 'register',
-  sessionCheck: 'session-check',
+  matches: 'matches',
+  matchDetail: 'matches/:matchId',
   cities: 'cities',
+  cityDetail: 'cities/:cityId',
   trips: 'trips',
   community: 'community',
-  cityDetail: 'cities/:cityId',
-  matches: 'matches',
-  places: 'places',
+  places: 'explore/places',
+  hotels: 'explore/hotels',
+  restaurants: 'explore/restaurants',
+  transport: 'explore/transport',
   account: 'account',
   admin: 'admin',
+  sessionCheck: 'session-check',
   forbidden: 'forbidden'
 } as const;
 
@@ -30,9 +34,14 @@ export const APP_ROUTES = {
   trips: `/${ROUTE_PATTERNS.trips}`,
   community: `/${ROUTE_PATTERNS.community}`,
   places: `/${ROUTE_PATTERNS.places}`,
+  hotels: `/${ROUTE_PATTERNS.hotels}`,
+  restaurants: `/${ROUTE_PATTERNS.restaurants}`,
+  transport: `/${ROUTE_PATTERNS.transport}`,
   account: `/${ROUTE_PATTERNS.account}`,
   admin: `/${ROUTE_PATTERNS.admin}`,
   forbidden: `/${ROUTE_PATTERNS.forbidden}`,
+  matchDetail: (matchId: string) =>
+    `/${ROUTE_PATTERNS.matches.replace(':matchId', encodeURIComponent(matchId))}`,
   cityDetail: (cityId: string) =>
     `/${ROUTE_PATTERNS.cityDetail.replace(':cityId', encodeURIComponent(cityId))}`,
 } as const;

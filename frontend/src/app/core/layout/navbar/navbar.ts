@@ -25,7 +25,6 @@ import { Backdrop } from '@/shared/components/backdrop/backdrop';
     TranslocoDirective,
     Dropdown,
     Avatar,
-    Backdrop
   ],
   
   templateUrl: './navbar.html',
@@ -67,7 +66,10 @@ export class NavbarComponent {
     { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
     { type: 'dropdown', key: 'nav.links.discover', url: null, icon: 'explore',
         items: [
-          { type: 'link', key: 'nav.links.matches', url: '/matches', icon: 'sports_soccer' },
+          { type: 'link', key: 'nav.links.places', url: this.navigation.to(APP_ROUTES.places), icon: 'place' },
+          { type: 'link', key: 'nav.links.hotels', url: this.navigation.to(APP_ROUTES.hotels), icon: 'hotel' },
+          { type: 'link', key: 'nav.links.restaurants', url: this.navigation.to(APP_ROUTES.restaurants), icon: 'restaurant' },
+          { type: 'link', key: 'nav.links.transport', url: this.navigation.to(APP_ROUTES.transport), icon: 'directions' },
         ]
     },
   ];

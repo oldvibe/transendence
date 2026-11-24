@@ -236,6 +236,13 @@ html {
   0 2px 4px rgb(0 0 0 / 35%),
   0 8px 24px rgb(0 0 0 / 45%),
   0 0 0 1px rgb(255 255 255 / 8%);
+
+  --z-index-default: 0; // default stacking context
+  --z-index-backdrop: 500; // backdrop, overlay, modal background
+  --z-index-dropdown: 1000; // dropdowns, modals, popovers
+  --z-index-modal: 2000; // modals, dialogs, overlays
+  --z-index-toast: 3000; // toast notifications
+
 }
 
 :root[data-theme='light'] {
