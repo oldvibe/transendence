@@ -51,7 +51,8 @@
       "updateInfo": "Update your account information",
       "unverified": "Unverified account",
       "logout": "Logout",
-      "trips": "My trips"
+      "trips": "My trips",
+      "admin": "Admin panel"
     },
     "profile": "Profile",
     "theme": {
@@ -64,7 +65,10 @@
       "trip": "Trip",
       "community": "Community",
       "discover": "Discover",
-      "places": "Places"
+      "places": "Places",
+      "transport": "Transport",
+      "hotels": "Hotels",
+      "restaurants": "Restaurants"
     }
   },
   "footer": {

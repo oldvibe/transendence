@@ -6,7 +6,7 @@ import { LanguageService } from './core/services/language.service';
 import { NotificationService } from './core/services/notification.service';
 import { inject } from '@angular/core';
 import { Dir } from '@angular/cdk/bidi';
-import { ToastContainerComponent } from './shared/components/toast/toast';
+import { ToastContainer } from './shared/components/toast/toast';
 import { AuthService } from './core/auth/auth.service';
 import { SplashComponent } from './core/layout/auth-layout/splash/splash';
 import { AuthBannerComponent } from './core/layout/auth-layout/banner/banner';
@@ -16,7 +16,7 @@ import { NavigationBarComponent } from './core/layout/navigation-bar/navigation-
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavbarComponent, FooterComponent, Dir, ToastContainerComponent, SplashComponent, AuthBannerComponent, NavigationBarComponent],
+  imports: [RouterOutlet, NavbarComponent, FooterComponent, Dir, ToastContainer, SplashComponent, AuthBannerComponent, NavigationBarComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -28,9 +28,12 @@ export class App {
   protected authService = inject(AuthService);
 
   onEscape(): void {
-
     if (this.notificationService.toasts().length > 0) {
       this.notificationService.dismiss(this.notificationService.toasts()[0].id);
     }
+  }
+
+  constructor() {
+    this.notificationService.success('Welcome to Transcendence!');
   }
 }

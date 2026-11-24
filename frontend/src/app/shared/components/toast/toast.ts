@@ -9,7 +9,7 @@ import { NotificationService } from '@/core/services/notification.service';
   templateUrl: './toast.html',
   styleUrl: './toast.scss'
 })
-export class ToastContainerComponent {
+export class ToastContainer {
   private readonly notifications = inject(NotificationService);
   readonly toasts = this.notifications.toasts;
 
