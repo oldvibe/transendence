@@ -83,7 +83,6 @@ export class AuthService {
     }
 
     login(request: LoginRequest): Observable<TokenResponse> {
-        
         this.cancelInFlightRequests();
         return this.http.post<TokenResponse>(AUTH_ENDPOINTS.LOGIN, request)
         .pipe(
