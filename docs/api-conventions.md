@@ -155,6 +155,62 @@ Filter semantics agreed with M5:
   `FAST_FOOD`, `CAFE`; price ranges are `BUDGET`, `MODERATE`, `PREMIUM`.
 - List items include `imageUrl` where the resource has media.
 
+### Trips — phase 4
+
+All trip routes require an access token and are strictly owner-scoped: another
+user's trip or item is returned as `404 NOT_FOUND`.
+
+```
+POST   /api/v1/trips                         { title, cityId, startDate, endDate } → 201 TripDetail
+GET    /api/v1/trips                         ?cityId=&page=&size=                 → Page<TripSummary>
+GET    /api/v1/trips/{tripId}                                                          → TripDetail
+PATCH  /api/v1/trips/{tripId}                { title?, startDate?, endDate? }       → TripDetail
+DELETE /api/v1/trips/{tripId}                                                          → 204
+POST   /api/v1/trips/{tripId}/items          { type, refId?, date, time?, note? }    → 201 TripItem
+PATCH  /api/v1/trips/{tripId}/items/{itemId} { date?, time?, note?, position? }      → TripItem
+DELETE /api/v1/trips/{tripId}/items/{itemId}                                           → 204
+```
+
+`type` is one of `MATCH`, `HOTEL`, `RESTAURANT`, `PLACE`, `NOTE`. `NOTE` has a
+null `refId`; every other type must reference an existing resource in the
+trip's city. The detail has every day in the inclusive date range, ordered
+items and resolved card display data. Moving dates or positions renumbers that
+day; changing a trip range that would exclude an item is rejected with 400.
+
+### Reviews — phase 4
+
+```
+POST   /api/v1/reviews                       { targetType, targetId, overallRating, locationRating?, valueRating?, transportRating?, comment? } → 201 Review
+GET    /api/v1/reviews                       ?targetType=&targetId=&page=&size=       → Page<Review>
+PATCH  /api/v1/reviews/{reviewId}            rating/comment fields                     → Review
+DELETE /api/v1/reviews/{reviewId}                                                      → 204
+```
+
+`targetType` is `CITY`, `MATCH`, `HOTEL`, `RESTAURANT`, `TRANSPORT`, or
+`PLACE`; all ratings are 1.0–5.0. A user may leave one review per target.
+
+### Community and chat — phase 4
+
+```
+POST   /api/v1/community/channels                              { name, description?, cityId? } → 201 Channel
+GET    /api/v1/community/channels                              ?page=&size=                     → Page<Channel>
+POST   /api/v1/community/channels/{channelId}/members                                            → 204
+DELETE /api/v1/community/channels/{channelId}/members/me                                         → 204
+POST   /api/v1/community/channels/{channelId}/discussions { title, body }                        → 201 Discussion
+GET    /api/v1/community/channels/{channelId}/discussions ?page=&size=                           → Page<Discussion>
+GET    /api/v1/community/discussions/{discussionId}                                               → DiscussionDetail
+POST   /api/v1/community/discussions/{discussionId}/replies { body }                              → 201 Reply
+GET    /api/v1/chat/channels/{channelId}/messages          ?page=&size=                           → Page<ChatMessage>
+POST   /api/v1/chat/channels/{channelId}/messages          { body }                               → 201 ChatMessage
+```
+
+Users are automatically joined when they create a channel; joining is required
+before reading/posting discussions or chat. Chat is also available through
+STOMP: connect to `/ws` with `Authorization: Bearer <accessToken>`, send to
+`/app/channels/{channelId}/messages`, and subscribe to
+`/topic/channels/{channelId}`. The server persists, authorizes, then broadcasts
+the same `ChatMessage` returned by REST.
+
 ### Status codes
 
 | Code | When |
