@@ -1,8 +1,6 @@
 import { ErrorResponse } from '@/core/auth/auth.models';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-
-
 export const notBlank: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
 
