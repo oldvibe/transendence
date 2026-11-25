@@ -1,0 +1,37 @@
+
+
+  @if (type() !== 'checkbox') {
+    <label [for]="inputId()" class="block text-sm font-bold text-[var(--atlas-text)]">{{ label() }}</label>
+    <input
+      [id]="inputId()"
+      [type]="type()"
+      [value]="value()"
+      [class]="className()"
+      [class.text-field--invalid]="hasInvalidValue()"
+      [class.text-field--valid]="hasValidValue()"
+      [disabled]="disabled()"
+      [attr.placeholder]="placeholder()"
+      [attr.autocomplete]="autocomplete()"
+      [attr.aria-invalid]="isInvalid()"
+      (input)="onInput($any($event.target).value)"
+      (blur)="onBlur()"
+    />
+  } @else {
+    <input
+      [id]="inputId()"
+      type="checkbox"
+      [checked]="value() === true"
+      [class]="className()"
+      [class.text-field--invalid]="hasInvalidValue()"
+      [class.text-field--valid]="hasValidValue()"
+      [disabled]="disabled()"
+      [attr.aria-invalid]="isInvalid()"
+      (change)="onCheckboxChange($any($event.target).checked)"
+      (blur)="onBlur()"
+    />
+  }
+
+  <ng-content></ng-content>
+  @if (isInvalid()) {
+    <span class="block mt-3 text-sm text-[var(--atlas-error)]"> {{ errorMessage() }}</span>
+  }

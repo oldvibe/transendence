@@ -1,80 +1,202 @@
-<header *transloco="let t" class="relative z-50 border-b border-[var(--atlas-nav-border)]/10 bg-[var(--atlas-bg)]/85 text-[var(--atlas-text)] backdrop-blur-md">
+<header *transloco="let t" class="py-2 relative z-50 border-b border-[var(--atlas-nav-border)]/10 bg-[var(--atlas-bg)]/85 text-[var(--atlas-text)] backdrop-blur-md">
 
-  <div class="mx-auto flex min-h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+  <!--
+    Breakpoints
+    < md        : logo | language + theme + burger
+    md → lg     : logo | language + theme + sign in / sign up + burger
+    lg and up   : logo | nav links | language + theme + sign in / sign up
+  -->
+  <div class="mx-auto flex min-h-16 w-full px-2 lg:justify-center lg:gap-10 xl:gap-20 items-center lg:gap-6 nav-md:gap-3 nav-md:px-3 lg:px-4 nav-md:px-10">
+    <!-- Logo -->
     <a
-      class="group flex shrink-0 items-center gap-2.5 rounded-md outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
-      routerLink="/"
+      class="group flex shrink-0 items-center justify-center gap-2.5 rounded-md outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
+      [routerLink]="homeUrl"
       [attr.aria-label]="t('nav.homeAria')"
       (click)="closeMenu()"
-    >      
+    >
       <span
         translate="no"
         dir="ltr"
-        class="font-['Audiowide'] text-base tracking-wide text-[var(--atlas-brand-green)] sm:text-lg">
+        class="font-['Audiowide'] tracking-wide text-[var(--atlas-brand-green)] text-[20px] xl:text-[22px]">
         Atlas<span class="text-[var(--atlas-brand-red)]">Match</span>
       </span>
     </a>
 
+    <!-- Desktop nav links (lg+) -->
+  
     <nav
-      class="hidden flex-1 items-center justify-center gap-10 lg:flex"
+      class="hidden min-w-0 items-center justify-center gap-2 px-3 xl:gap-7 lg:flex"
       [attr.aria-label]="t('nav.primary')">
       @for (link of links; track link.url) {
-        <a
-          class="group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
-          [routerLink]="link.url"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: link.url === '/' }"
-        >
-          <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
-          <span>{{ t(link.key) }}</span>
-        </a>
+        @if (link.type === 'link') {
+          <a
+            class="group flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+            [routerLink]="link.url"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: false }"
+          >
+            <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
+            <span>{{ t(link.key) }}</span>
+          </a>
+        } @else if (link.type === 'dropdown') {
+          
+          <button
+            class="nav-dropdown-trigger group flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+            (click)="desktopDropdown.toggle()"
+          >
+            <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
+            <span>{{ t(link.key) }}</span>
+          </button>
+          <app-dropdown
+            #desktopDropdown
+            class="nav-dropdown-target min-w-80"
+            [links]="link.items || []"
+          >
+          </app-dropdown>
+        }
       }
     </nav>
 
-    <div class="ms-auto flex items-center gap-1">
-      <button
-        mat-icon-button
-        type="button"
-        class="!text-[var(--atlas-text)] hover:!bg-white/10"
-        [aria-label]="t('nav.changeLanguage')"
-        [matMenuTriggerFor]="langMenu"
-      >
-        <mat-icon aria-hidden="true">language</mat-icon>
-    </button>
-    <mat-menu #langMenu="matMenu">
-      @for (lang of language.languages; track lang.code) {
-        <button
-          mat-menu-item
-          type="button"
-          [attr.lang]="lang.code"
-          [attr.dir]="lang.dir"
-          [attr.aria-current]="lang.code === language.locale() ? 'true' : null"
-          (click)="language.setLocale(lang.code)"
-        >
-          {{ lang.label }}
-        </button>
-      }
-    </mat-menu>
+    <!-- Right side: pushed to the end whenever the nav links are hidden -->
+    <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-4 lg:ml-0 lg:gap-5">
 
-      <button
-        mat-icon-button
-        type="button"
-        class="!text-[var(--atlas-text)] hover:!bg-white/10"
-        [attr.aria-label]="isDarkTheme ? t('nav.theme.toLight') : t('nav.theme.toDark')"
-        (click)="toggleTheme()"
-      >
-        <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
-      </button>
-      <a
-        class="btn hidden rounded-md px-4 py-2 text-sm font-bold transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:inline-flex"
-        routerLink="/register"
-        (click)="closeMenu()"
-      >{{ t('nav.signUp') }}</a>
+      <!-- Language + theme (all sizes) -->
+      <div class="flex items-center gap-1">
+        <button
+          mat-icon-button
+          type="button"
+          class="!text-[var(--atlas-text)] hover:!bg-white/10"
+          [attr.aria-label]="t('nav.changeLanguage')"
+          [matMenuTriggerFor]="langMenu"
+        >
+          <mat-icon aria-hidden="true">language</mat-icon>
+        </button>
+        <mat-menu #langMenu="matMenu">
+          @for (lang of language.languages; track lang.code) {
+            <button
+              mat-menu-item
+              type="button"
+              [attr.lang]="lang.code"
+              [attr.dir]="lang.dir"
+              [attr.aria-current]="lang.code === language.locale() ? 'true' : null"
+              (click)="language.setLocale(lang.code)"
+            >
+              {{ lang.label }}
+            </button>
+          }
+        </mat-menu>
+
+        <button
+          mat-icon-button
+          type="button"
+          class="!text-[var(--atlas-text)] hover:!bg-white/10"
+          [attr.aria-label]="isDarkTheme ? t('nav.theme.toLight') : t('nav.theme.toDark')"
+          (click)="toggleTheme()"
+        >
+          <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+      </div>
+
+      <!-- Auth buttons (md+) -->
+      <div class="hidden items-center gap-3 md:flex">
+        @switch (authState()) {
+          @case ('authenticated') {
+            <button
+              class="profile-dropdown-trigger"
+              (click)="desktopProfileDropdown.toggle()"
+            >
+              <app-avatar
+                [src]="'http://localhost:5500/image/image-1.jpg'"
+                [displayName]="'Med'"
+                [alt]="''"
+              />
+            </button>
+
+            <app-dropdown
+              #desktopProfileDropdown
+              class="profile-dropdown-target min-w-50"
+            >
+              <div class="flex flex-col gap-3 px-3 py-3">
+                <a
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-[var(--atlas-accent)]/5 hover:text-[var(--atlas-text)]   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  [routerLink]="accountUrl"
+                >
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                    >
+                    person
+                  </mat-icon>
+                  <span>
+                    {{ t('nav.account.account') }}
+                  </span>
+                </a>
+                <a
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  [routerLink]="tripsUrl"
+                >
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                    >
+                    travel_explore
+                  </mat-icon>
+                  <span>
+                    {{ t('nav.account.trips') }}
+                  </span>
+                </a>
+                  
+                <button
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  (click)="logout()"
+                  >
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                  >
+                    logout
+                  </mat-icon>
+
+                  <span>
+                    {{ t('nav.account.logout') }}
+                  </span>
+                </button>
+              </div>
+            
+            </app-dropdown>
+
+          }
+
+          @case ('unauthenticated') {
+            <a
+              class="btn primary nav-link"
+              routerLink="{{ signInUrl }}"
+              (click)="closeMenu()"
+            >
+              <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">login</mat-icon>
+              <span>{{ t('nav.signIn') }}</span>
+            </a>
+            <a
+              class="nav-link secondary"
+              routerLink="{{ signUpUrl }}"
+              (click)="closeMenu()"
+            >
+              <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person_add</mat-icon>
+              <span>{{ t('nav.signUp') }}</span>
+            </a>
+          }
+          @case ('unverified') {
+            <span class="btn whitespace-nowrap">{{ t('nav.account.unverified') }}</span>
+          }
+        }
+      </div>
+
+      <!-- Burger (below lg) -->
       <button
         mat-icon-button
         type="button"
         class="!text-[var(--atlas-text)] hover:!bg-white/10 lg:!hidden"
-        aria-label="Toggle navigation menu"
+        [attr.aria-label]="t('nav.toggleMenu')"
         [attr.aria-expanded]="!isCollapsed"
         (click)="toggleMenu()"
       >
@@ -83,31 +205,139 @@
     </div>
   </div>
 
+  <!-- Mobile / tablet menu (below lg) -->
   @if (!isCollapsed) {
     <nav
-      class="border-t border-white/10 bg-[var(--atlas-bg)]/85 px-4 py-3 sm:px-6 lg:hidden"
+      class="border-t border-white/10 bg-[var(--atlas-bg)]/85 px-4 py-3 sm:px-4 lg:hidden"
       [attr.aria-label]="t('nav.mobile')">
-      <div class="mx-auto grid max-w-7xl gap-1 sm:grid-cols-2">
+      <div class="mx-auto grid w-full gap-1 sm:grid-cols-2">
         @for (link of links; track link.url) {
-          <a
-            class="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
-            [routerLink]="link.url"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: link.url === '/' }"
-            (click)="closeMenu()"
-          >
-            <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
-            <span>{{ t(link.key) }}</span>
-          </a>
+          @if (link.type === 'link') {
+            <a
+              class="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+              [routerLink]="link.url"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: false }"
+              (click)="closeMenu()"
+            >
+              <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
+              <span>{{ t(link.key) }}</span>
+            </a>
+          } @else if (link.type === 'dropdown') {
+            <button
+              class="nav-dropdown-trigger group flex items-center gap-3 rounded-md px-3 py-3 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+              (click)="mobileDropdown.toggle()"
+            >
+              <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
+              <span>{{ t(link.key) }}</span>
+            </button>
+
+            <app-dropdown
+              #mobileDropdown
+              class="nav-dropdown-target w-100"
+              [links]="links"
+            >
+            </app-dropdown>
+          }
         }
-        <a
-          class="flex btn items-center gap-3 rounded-md bg-[var(--atlas-accent)] px-3 py-3 text-sm font-bold text-[var(--atlas-link)] transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:hidden"
-          routerLink="/register"
-          (click)="closeMenu()"
-        >
-          <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person_add</mat-icon>
-          <span>{{ t('nav.signUp') }}</span>
-        </a>
+
+        <!-- Auth buttons live in the menu only below md; from md up they sit in the header bar -->
+        <div class="md:!hidden flex flex-wrap gap-4 md:gap-2 pt-3 md:flex-row flex-col">
+
+          @switch (authState()) {
+            @case ('authenticated') {
+              
+              <button
+                class="profile-dropdown-trigger pointer flex items-center justify-start pl-4"
+                (click)="mobileProfileDropdown.toggle()"
+              >
+                
+              <app-avatar
+                  [src]="'http://localhost:5500/image/image-1.jpg'"
+                  [displayName]="'Med'"
+                  [alt]="''"
+                />
+
+              </button>
+
+              <app-dropdown
+                #mobileProfileDropdown
+                class="profile-dropdown-target w-[90%]"
+              >
+                <div
+                  class="flex flex-col gap-3 px-1 py-3 w-[90%] m-auto"
+                >
+                  <a
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)]   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  [routerLink]="accountUrl"
+                >
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                    >
+                    person
+                  </mat-icon>
+                  <span>
+                    {{ t('nav.account.account') }}
+                  </span>
+                </a>
+                <a
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  [routerLink]="tripsUrl"
+                >
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                    >
+                    travel_explore
+                  </mat-icon>
+                  <span>
+                    {{ t('nav.account.trips') }}
+                  </span>
+                </a>
+                  
+                <button
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  (click)="logout()"
+                  >
+                  <mat-icon
+                    class="!m-0 !size-5 !text-[20px] !leading-5"
+                    aria-hidden="true"
+                  >
+                    logout
+                  </mat-icon>
+
+                  <span>
+                    {{ t('nav.account.logout') }}
+                  </span>
+                </button>
+                </div>
+              </app-dropdown>
+
+              } @case ('unauthenticated') {
+                <a
+                  class="btn primary nav-link flex flex-1 items-center gap-2 py-4 md:hidden"
+                  routerLink="{{ signInUrl }}"
+                  (click)="closeMenu()"
+                  >
+                  <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">login</mat-icon>
+                  <span>{{ t('nav.signIn') }}</span>
+                </a>
+                <a
+                  class="nav-link secondary flex flex-1 items-center gap-2 py-3 md:hidden"
+                  routerLink="{{ signUpUrl }}"
+                  (click)="closeMenu()"
+                >
+                  <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person_add</mat-icon>
+                  <span>{{ t('nav.signUp') }}</span>
+                </a>
+            } @case ('unverified') {
+            <span class="btn nav-link flex flex-1 items-center gap-2 py-3 sm:col-span-2 md:hidden">
+              {{ t('nav.account.unverified') }}
+            </span>
+          }
+        }
+      </div>
       </div>
     </nav>
   }

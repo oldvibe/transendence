@@ -1,8 +1,6 @@
 import { ErrorResponse } from '@/core/auth/auth.models';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-
-
 export const notBlank: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
 
@@ -13,13 +11,34 @@ export const notBlank: ValidatorFn = (control: AbstractControl): ValidationError
     return null;
 };
 
+export const oneWord: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (!notWhitespace(control)) {
+        return null;
+    }
+    
+    if (typeof value === 'string' && value.trim().split(/\s+/).length > 1) {
+        return { oneWord: true };
+    }
+
+    return null;
+}
+
+export const notWhitespace: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (typeof value === 'string' && value.trim() === '') {
+        return { notWhitespace: true };
+    }
+
+    return null;
+}
+
 export function getFormErrorMessage(
     control: AbstractControl,
     messages: Record<string, string>
 ): string | null {
-    if (!control.touched) {
-        return null;
-    }
 
     const errorName = Object.keys(messages).find((name) => control.hasError(name));
     return errorName ? messages[errorName] : null;

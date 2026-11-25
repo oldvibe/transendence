@@ -23,7 +23,9 @@ public final class HotelSpecifications {
 				.and(priceAtMost(q.maxPrice()))
 				.and(starsAtLeast(q.minStars()))
 				.and(ratingAtLeast(q.minRating()))
-				.and(distanceAtMost(q.maxDistanceKm()));
+				.and(distanceToStadiumAtMost(q.maxDistanceToStadiumKm()))
+				.and(distanceToTransportAtMost(q.maxDistanceToTransportKm()))
+				.and(hasType(q.type() == null ? null : q.type().toEnum()));
 	}
 
 	private static Specification<Hotel> hasCity(UUID cityId) {
@@ -50,8 +52,17 @@ public final class HotelSpecifications {
 				: cb.greaterThanOrEqualTo(root.get("ratingAvg"), minRating);
 	}
 
-	private static Specification<Hotel> distanceAtMost(BigDecimal maxDistanceKm) {
-		return (root, query, cb) -> maxDistanceKm == null ? null
-				: cb.lessThanOrEqualTo(root.get("distanceKm"), maxDistanceKm);
+	private static Specification<Hotel> distanceToStadiumAtMost(BigDecimal distanceKm) {
+		return (root, query, cb) -> distanceKm == null ? null
+				: cb.lessThanOrEqualTo(root.get("distanceKm"), distanceKm);
+	}
+
+	private static Specification<Hotel> distanceToTransportAtMost(BigDecimal distanceKm) {
+		return (root, query, cb) -> distanceKm == null ? null
+				: cb.lessThanOrEqualTo(root.get("distanceToTransportKm"), distanceKm);
+	}
+
+	private static Specification<Hotel> hasType(ma.wcupatlas.modules.hotels.entity.HotelType type) {
+		return (root, query, cb) -> type == null ? null : cb.equal(root.get("type"), type);
 	}
 }

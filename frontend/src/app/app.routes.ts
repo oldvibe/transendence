@@ -3,60 +3,114 @@ import { Home } from './features/home/pages/home/home';
 import { Login } from './features/auth/pages/login/login';
 import { Register } from './features/auth/pages/register/register';
 import { Cities } from './features/cities/pages/cities/cities';
+import { CityDetail } from './features/cities/pages/city-detail/city-detail';
 import { Trips } from './features/trips/pages/trips/trips';
 import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
+import { Places } from './features/discover/places/pages/places/places';
 import { authGuard } from './core/guards/auth.guard';
-import { guestGuard } from './core/guards/guest.guard';
+// import { guestGuard } from './core/guards/guest.guard';
+import { SessionCheck } from './features/auth/pages/session-check/session-check';
+import { Account } from './features/account/account';
+import { ROUTE_PATTERNS } from './app-routes';
+import { Matches } from './features/matches/pages/matches/matches';
+import { Admin } from './features/admin/pages/admin/admin';
+import { Forbidden } from './errors/pages/forbidden/forbidden';
+import { roleGuard } from './core/guards/role.guard';
+import { inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
+
+const translatedTitle = (key: string) => () =>
+  inject(TranslocoService).selectTranslate(key);
+
 export const routes: Routes = [
   {
-    path: '',
+    path: ROUTE_PATTERNS.home,
     component: Home,
-    title: 'AtlasMatch',
+    title: translatedTitle('titles.home'),
   },
   {
-    path: 'cities',
+    path: ROUTE_PATTERNS.matches,
+    component: Matches,
+    title: translatedTitle('titles.matches'),
+    // canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.cityDetail,
+    component: CityDetail,
+    title: translatedTitle('titles.city'),
+  },
+  {
+    path: ROUTE_PATTERNS.cities,
     component: Cities,
-    title: 'AtlasMatch | Cities',
+    title: translatedTitle('titles.cities'),
     // canActivate: [authGuard],
   },
   {
-    path: 'trip',
+    path: ROUTE_PATTERNS.trips,
     component: Trips,
-    title: 'AtlasMatch | Trips',
+    title: translatedTitle('titles.trips'),
     // canActivate: [authGuard],
   },
   {
-    path: 'community',
+    path: ROUTE_PATTERNS.community,
     component: Community,
-    title: 'AtlasMatch | Community',
+    title: translatedTitle('titles.community'),
   },
   {
-    path: 'login',
+    path: ROUTE_PATTERNS.places,
+    component: Places,
+    title: translatedTitle('titles.places'),
+    // canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.account,
+    component: Account,
+    title: translatedTitle('titles.account'),
+    // canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.admin,
+    component: Admin,
+    title: translatedTitle('titles.admin'),
+    canActivate: [authGuard, roleGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.login,
     component: AuthLayout,
     children: [
       {
         path: '',
         component: Login,
-        title: 'AtlasMatch | Login',
+        title: translatedTitle('titles.login'),
       },
     ],
   },
   {
-    path: 'register',
+    path: ROUTE_PATTERNS.register,
     component: AuthLayout,
     children: [
       {
         path: '',
         component: Register,
-        title: 'AtlasMatch | Register',
+        title: translatedTitle('titles.register'),
       },
     ],
   },
   {
+    path: ROUTE_PATTERNS.sessionCheck,
+    component: SessionCheck,
+    title: translatedTitle('titles.sessionCheck'),
+  },
+  {
+    path: ROUTE_PATTERNS.forbidden,
+    component: Forbidden,
+    title: translatedTitle('titles.forbidden'),
+  },
+  {
     path: '**',
     component: NotFound,
-    title: 'Page Not Found',
+    title: translatedTitle('titles.notFound'),
   }
 ];

@@ -9,7 +9,9 @@
   justify-content: center;
   overflow: hidden;
   width: 100%;
-  background: url('/assets/images/hero/stadium-molay-abdellah.jpg') center/cover no-repeat, linear-gradient(90deg, var(--atlas-bg) 0%, transparent 36%), linear-gradient(180deg, rgba(4, 5, 17, 0.08) 20%, rgba(4, 5, 17, 0.88) 100%);
+  background: url('/assets/images/hero/stadium-molay-abdellah.jpg') center/cover no-repeat,
+    linear-gradient(90deg, var(--atlas-bg) 0%, transparent 36%),
+    linear-gradient(180deg, rgba(4, 5, 17, 0.08) 20%, rgba(4, 5, 17, 0.88) 100%);
 }
 
 .hero__visual::after {

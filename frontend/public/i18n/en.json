@@ -1,4 +1,12 @@
 {
+  "language": "English",
+  "errorMessage": {
+    "title": "We couldn’t load the cities",
+    "description": "Check your connection and try again",
+    "matchesTitle": "We couldn’t load the matches",
+    "matchesDescription": "Check your connection and try again",
+    "retry": "Retry"
+  },
   "pages": {
     "notFound": {
       "eyebrow": "Page not found",
@@ -35,7 +43,18 @@
     "mobile": "Mobile navigation",
     "toggleMenu": "Toggle navigation menu",
     "changeLanguage": "Change language",
-    "signUp": "Sign up",
+    "signUp": "Register",
+    "signIn": "Login",
+    "account": {
+      "account": "My account",
+      "settings": "Settings",
+      "updateInfo": "Update your account information",
+      "unverified": "Unverified account",
+      "logout": "Logout",
+      "trips": "My trips",
+      "admin": "Admin panel"
+    },
+    "profile": "Profile",
     "theme": {
       "toLight": "Switch to light theme",
       "toDark": "Switch to dark theme"
@@ -44,7 +63,12 @@
       "matches": "Matches",
       "cities": "Cities",
       "trip": "Trip",
-      "community": "Community"
+      "community": "Community",
+      "discover": "Discover",
+      "places": "Places",
+      "transport": "Transport",
+      "hotels": "Hotels",
+      "restaurants": "Restaurants"
     }
   },
   "footer": {
@@ -100,7 +124,13 @@
       "description": "Sign in to keep up with your community and the game.",
       "submit": "Sign in",
       "noAccount": "New to AtlasMatch?",
-      "createAccount": "Create an account"
+      "createAccount": "Create an account",
+      "errors": {
+        "emailRequired": "Email is required.",
+        "emailInvalid": "Enter a valid email address.",
+        "passwordRequired": "Password is required.",
+        "passwordBlank": "Password cannot be blank."
+      }
     },
     "register": {
       "eyebrow": "Create your account",
@@ -124,8 +154,137 @@
       "errors": {
         "usernameTaken": "This username is already taken.",
         "emailTaken": "This email is already registered.",
-        "termsAccepted": "You must accept the terms and privacy policy."
+        "termsAccepted": "You must accept the terms and conditions.",
+        "emailRequired": "Email is required.",
+        "emailInvalid": "Enter a valid email address.",
+        "usernameRequired": "Username is required.",
+        "usernameBlank": "Username cannot be blank.",
+        "usernameLength": "Username must be at least 3 characters.",
+        "passwordBlank": "Password cannot be blank."
       }
     }
+  },
+  "account": {
+    "eyebrow": "Account",
+    "description": "Update your account details.",
+    "displayName": "Display name",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "imageUrl": "Image URL",
+    "updating": "Updating...",
+    "save": "Save changes",
+    "logout": "Logout",
+    "updated": "Your account has been updated.",
+    "updateFailed": "Account update failed. Please try again.",
+    "welcome": "Welcome",
+    "user": "User",
+    "dangerZone": {
+      "title": "Danger zone",
+      "description": "Some of these actions are irreversible and will affect your account permanently.",
+      "actions": {
+        "deleteAccount": {
+          "title": "Delete account",
+          "detail": "Permanently delete your account and all associated data. This action cannot be undone."
+        },
+        "changePassword": {
+          "title": "Change password",
+          "detail": "Update your account password to keep your account secure."
+        },
+        "changeEmail": {
+          "title": "Change email",
+          "detail": "Update your account email address. A verification email will be sent to the new address."
+        }
+      }
+    },
+    "errors": {
+      "displayNameRequired": "Display name is required.",
+      "displayNameBlank": "Display name cannot be blank.",
+      "displayNameWhitespace": "Display name cannot contain only whitespace.",
+      "displayNameLength": "Display name must be at least 3 characters.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "emailBlank": "Email cannot be blank.",
+      "emailWhitespace": "Email cannot contain only whitespace.",
+      "imageLength": "Image URL must be at most 1024 characters."
+    }
+  },
+  "trips": {
+    "title": "My Trips",
+    "empty": "Start creating trips!"
+  },
+  "citiesPage": {
+    "country": "Morocco",
+    "title": "Explore cities",
+    "description": "Discover the host cities, stadiums, and experiences around every match.",
+    "back": "Back to cities",
+    "capacity": "Capacity",
+    "unavailable": "City details are unavailable.",
+    "stadiumImageAlt": "{{stadium}} in {{city}}"
+  },
+  "matchesPage": {
+    "country": "Morocco",
+    "title": "Explore matches",
+    "description": "Discover every fixture, host city, stadium, and team in the AtlasMatch calendar."
+  },
+  "sessionCheck": {
+    "eyebrow": "Session check",
+    "title": "We couldn't verify your session",
+    "description": "Your session could not be verified because the server may be unreachable. You have not been signed out.",
+    "retryFailed": "Still can't reach the server, try again in a moment.",
+    "retrying": "Retrying...",
+    "retry": "Retry",
+    "confirmedEyebrow": "Session confirmed",
+    "confirmedTitle": "Your session is confirmed",
+    "confirmedDescription": "Your session has been confirmed. Continue to the page you originally requested.",
+    "continue": "Continue",
+    "accessEyebrow": "Account access",
+    "signInTitle": "Sign in to continue",
+    "signInDescription": "Sign in to continue to the page you originally requested.",
+    "signIn": "Sign in",
+    "alreadySignedIn": "You are already signed in.",
+    "alreadySignedInAs": "You are already signed in as {{name}}.",
+    "currentSessionUnverified": "We couldn't verify your current session.",
+    "loadingSession": "Loading current user session"
+  },
+  "admin": {
+    "hello": "Hello admin"
+  },
+  "places": {
+    "placeholder": "Places"
+  },
+  "errors": {
+    "forbidden": "You do not have permission to access this page.",
+    "notFound": "Oops! The page you are looking for does not exist. It might have been moved or deleted.",
+    "notFoundLabel": "404 - Page Not Found",
+    "home": "Go back to Home",
+    "closeNotification": "Close notification",
+    "loading": "Loading"
+  },
+  "notifications": {
+    "welcome": "Welcome to Transcendence!",
+    "authRequired": "You must sign in to view this page.",
+    "welcomeBack": "Welcome back, {{name}}!",
+    "registrationSuccess": "Registration successful! You can now log in to your account.",
+    "invalidCredentials": "Invalid email or password.",
+    "unknownError": "An unknown error occurred.",
+    "unauthorized": "Unauthorized access. Please check your credentials.",
+    "emailExists": "Email already exists. Please use a different email.",
+    "registrationFailed": "Registration failed. Please try again."
+  },
+  "titles": {
+    "home": "AtlasMatch",
+    "matches": "AtlasMatch | Matches",
+    "city": "AtlasMatch | City",
+    "cities": "AtlasMatch | Cities",
+    "trips": "AtlasMatch | Trips",
+    "community": "AtlasMatch | Community",
+    "places": "AtlasMatch | Places",
+    "account": "AtlasMatch | Account",
+    "admin": "AtlasMatch | Admin",
+    "login": "AtlasMatch | Login",
+    "register": "AtlasMatch | Register",
+    "sessionCheck": "AtlasMatch | Session Check",
+    "forbidden": "Access Denied",
+    "notFound": "Page Not Found"
   }
 }

@@ -30,14 +30,15 @@
 // -----------------------------------------------------------------------------
 // 1. BRAND COLORS
 // -----------------------------------------------------------------------------
-$riad-ivory:        #FAF6EE; // light background  — warm plaster / riad wall
+$riad-ivory:        #fcfffeb5; // light background  — warm plaster / riad wall
 $pitch-green:       #366b0b; // light primary     — buttons, links, active tabs
 $atlas-red:         #070e11; // light accent      — live, book, favourite
 $green-black:       #14201A; // light-mode text
 $surface-light:     #9be5d9ce;
 $border-light:      #E4DCCB;
 
-$stadium-night:     #040511; // dark background   — green-tinted black
+$stadium-night:     #040511;
+$dark-night:        #06060c;// (maybe later);
 $floodlight-green:  #3DD68C; // dark primary
 $terracotta-glow:   #7adf36; // dark accent
 $ivory-text:        #F3EEE3; // dark-mode text
@@ -103,7 +104,7 @@ $theme-light: (
 );
 
 $theme-dark: (
-  bg:              $stadium-night,
+  bg:              $dark-night,
   surface:         $surface-dark,
   text:            $ivory-text,
   text-muted:      muted($ivory-text, $stadium-night),
@@ -205,7 +206,7 @@ html {
   --atlas-font: 'DM Sans', sans-serif;
   --atlas-display-font: 'Barlow Condensed', sans-serif;
   --atlas-focus-line: 2px solid var(--atlas-primary);
-  --atlas-card: var(--atlas-bg);
+  --atlas-card: $stadium-night;
   --atlas-border: var(--atlas-accent);
   --atlas-input-bg: var(--atlas-bg);
   --atlas-input-border: var(--atlas-border);
@@ -218,7 +219,31 @@ html {
   --atlas-toast-info-bg: blue;
   --atlas-toast-info-border: var(--atlas-accent);
   --atlast-toast-text: var(--atlas-text);
-  --atlas-error: #69e2d2; // visiblity matters more than the error color itself, so we use a light cyan for contrast
+  --atlas-error: #69e2d2;
+
+  --atlas-border-success: #0d9740;
+  --atlas-border-error: rgba(255, 50, 50, 0.856);
+  --atlas-input-error-border: var(--atlas-border-error);
+  --atlas-card-border: #ffffffd5;
+  --atlas-card-bg: color-mix(in srgb, var(--atlas-card) 100%, transparent);
+  --atlas-card-shadow:
+  0 2px 8px rgba(0, 0, 0, 0.3),
+  0 8px 24px rgba(255, 190, 100, 0.08),
+  0 0 1px rgba(255, 210, 140, 0.15);
+
+  --atlas-dropdown-bg: #141b19fb;
+  --atlas-dropdown-shadow:
+  0 2px 4px rgb(0 0 0 / 35%),
+  0 8px 24px rgb(0 0 0 / 45%),
+  0 0 0 1px rgb(255 255 255 / 8%);
+
+  --z-index-default: 0; // default stacking context
+  --z-index-backdrop: 500; // backdrop, overlay, modal background
+  --z-index-dropdown: 1000; // dropdowns, modals, popovers
+  --z-index-dialogue: 1500; // confirm dialogues, alerts, modals
+  --z-index-modal: 2000; // modals, dialogs, overlays
+  --z-index-toast: 3000; // toast notifications
+
 }
 
 :root[data-theme='light'] {
@@ -235,9 +260,8 @@ html {
   --atlas-button-bg: var(--button-bg);
   --atlas-button-text: var(--button-text);
   --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
-  --atlas-card: var(--atlas-bg);
   --atlas-border: #0ccfcf8e;
-  --atlas-input-bg: var(--atlas-bg);
+  --atlas-input-bg: rgba(24, 255, 197, 0.212);
   --atlas-input-border: #0b6880f5;
   --atlas-toast-success-border: #03050570;
   --atlas-toast-error-bg: var(--atlas-bg);
@@ -248,13 +272,31 @@ html {
   --atlas-toast-info-border: var(--atlas-accent);
   --atlast-toast-text: var(--atlas-text);
   --atlas-error: #c71919;
+  
+  --atlas-border-success: #43ce20;
+  --atlas-border-error: rgba(245, 12, 12, 0.856);
+  --atlas-input-error-border: var(--atlas-border-error);
+
+  --atlas-card-border: #083b44ef;
+  --atlas-card-shadow: 0 2px 6px rgba(35, 45, 55, 0.08), 0 8px 20px rgba(35, 45, 55, 0.10), 0 0 1px rgba(35, 45, 55, 0.12);
+
+  --atlas-dropdown-bg: rgb(136, 219, 215);
+  --atlas-dropdown-shadow:
+  0 2px 4px rgb(35 55 48 / 10%),
+  0 8px 20px rgb(35 55 48 / 14%),
+  0 16px 36px rgb(35 55 48 / 8%),
+  0 0 0 1px rgb(35 55 48 / 10%);
 }
 
 body {
   margin: 0;
+  padding: 0;
+  box-sizing: border-box;
   background: var(--atlas-bg);
   color: var(--atlas-text);
   font-family: var(--atlas-font);
+  position: relative;
+
 }
 
 html:lang(ar) :not([translate="no"], [translate="no"] *) {
@@ -265,7 +307,7 @@ html:lang(ar) h1 {
   line-height: 1.05;
 }
 
-button, .btn {
+.btn {
   background-color: var(--atlas-button-bg);
   color: var(--atlas-button-text);
   font: inherit;
@@ -275,7 +317,7 @@ button, .btn {
 }
 
 
-button:hover, .btn:hover {
+.btn:hover {
   background-color: var(--atlas-button-hover);
 }
 
@@ -318,4 +360,56 @@ a {
 .warning-snackbar {
   background-color: var(--atlas-accent);
   color: var(--atlas-button-text);
+}
+
+button {
+  cursor: pointer;
+}
+
+
+button.primary,
+a.btn.primary {
+  background-color: var(--atlas-button-bg);
+  color: var(--atlas-button-text);
+}
+
+button.secondary,
+.secondary {
+  background-color: transparent;
+  color: var(--atlas-text);
+  border: 1px solid color-mix(in srgb, var(--atlas-text) 28%, transparent);
+}
+
+button.primary:hover,
+a.btn.primary:hover {
+  background-color: var(--atlas-button-hover);
+}
+
+button.secondary:hover,
+.secondary:hover {
+  background-color: color-mix(in srgb, var(--atlas-accent) 10%, transparent);
+  border-color: var(--atlas-accent);
+}
+
+
+:root button.btn-danger {
+  color: rgb(212, 40, 40);
+  border: 1px solid #ff00007e;
+  border-radius: 0.375rem;
+  background-color: transparent;
+}
+
+:root[data-theme='dark'] button.btn-danger {
+  color: rgb(212, 40, 40);
+  border: 1px solid #ff00007e;
+  border-radius: 0.375rem;
+  background-color: transparent;
+}
+
+
+/* Breakpoints */
+
+@theme {
+  --breakpoint-nav-md: 960px;
+  --breakpoint-lg: 1286px;
 }

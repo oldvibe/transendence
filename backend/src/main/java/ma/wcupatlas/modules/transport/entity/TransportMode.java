@@ -9,5 +9,5 @@ public enum TransportMode {
 	BUS,
 	TRAIN,
 	TAXI,
-	WALK
+	WALKING
 }

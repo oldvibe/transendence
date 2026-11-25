@@ -1,5 +1,7 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { APP_ROUTES } from '@/app-routes';
+import { City } from '../../city.model';
 
 @Component({
   selector: 'app-city-card',
@@ -10,9 +12,6 @@ import { RouterLink } from '@angular/router';
 })
 
 export class CityCard {
-  cityName = input.required<string>();
-  cityImage = input.required<string>();
-  imagePlace = input.required<string>();
-  description = input.required<string>();
-  isWorldCupHost = input.required<boolean>();
+  readonly city = input.required<City>();
+  readonly cityDetailUrl = () => APP_ROUTES.cityDetail(this.city().id);
 }

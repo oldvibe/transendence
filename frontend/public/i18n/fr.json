@@ -1,4 +1,11 @@
 {
+  "errorMessage": {
+    "title": "Impossible de charger les villes",
+    "description": "Vérifiez votre connexion et réessayez",
+    "matchesTitle": "Impossible de charger les matchs",
+    "matchesDescription": "Vérifiez votre connexion et réessayez",
+    "retry": "Réessayer"
+  },
   "nav": {
     "homeAria": "Accueil AtlasMatch",
     "primary": "Navigation principale",
@@ -6,6 +13,7 @@
     "toggleMenu": "Afficher ou masquer le menu de navigation",
     "changeLanguage": "Changer de langue",
     "signUp": "S’inscrire",
+    "signIn": "Se connecter",
     "theme": {
       "toLight": "Passer au thème clair",
       "toDark": "Passer au thème sombre"
@@ -14,7 +22,21 @@
       "matches": "Matchs",
       "cities": "Villes",
       "trip": "Voyage",
-      "community": "Communauté"
+      "community": "Communauté",
+      "discover": "Découvrir",
+      "places": "Lieux",
+      "transport": "Transports",
+      "hotels": "Hôtels",
+      "restaurants": "Restaurants"
+    },
+    "account": {
+      "account": "Mon compte",
+      "settings": "Paramètres",
+      "updateInfo": "Modifier les informations de votre compte",
+      "unverified": "Compte non vérifié",
+      "logout": "Se déconnecter",
+      "trips": "Mes voyages",
+      "admin": "Panneau d’administration"
     }
   },
   "home": {
@@ -70,7 +92,13 @@
       "description": "Connectez-vous pour suivre votre communauté et le jeu.",
       "submit": "Se connecter",
       "noAccount": "Nouveau sur AtlasMatch ?",
-      "createAccount": "Créer un compte"
+      "createAccount": "Créer un compte",
+      "errors": {
+        "emailRequired": "L’adresse e-mail est requise.",
+        "emailInvalid": "Saisissez une adresse e-mail valide.",
+        "passwordRequired": "Le mot de passe est requis.",
+        "passwordBlank": "Le mot de passe ne peut pas être vide."
+      }
     },
     "register": {
       "eyebrow": "Créez votre compte",
@@ -83,7 +111,142 @@
       "agreementEnd": ".",
       "submit": "Créer un compte",
       "hasAccount": "Vous avez déjà un compte ?",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "errors": {
+        "emailRequired": "L’adresse e-mail est requise.",
+        "emailInvalid": "Saisissez une adresse e-mail valide.",
+        "usernameRequired": "Le nom d’utilisateur est requis.",
+        "usernameBlank": "Le nom d’utilisateur ne peut pas être vide.",
+        "usernameLength": "Le nom d’utilisateur doit contenir au moins 3 caractères.",
+        "passwordBlank": "Le mot de passe ne peut pas être vide.",
+        "termsAccepted": "Vous devez accepter les conditions générales."
+      },
+      "password": {
+        "minLength": "Le mot de passe doit contenir au moins 8 caractères.",
+        "required": "Le mot de passe est requis.",
+        "uppercase": "Le mot de passe doit contenir au moins une lettre majuscule.",
+        "lowercase": "Le mot de passe doit contenir au moins une lettre minuscule.",
+        "number": "Le mot de passe doit contenir au moins un chiffre."
+      }
     }
+  },
+  "pages": {
+    "notFound": {
+      "eyebrow": "Page introuvable",
+      "title": "404",
+      "description": "Désolé, nous n’avons pas trouvé la page recherchée.",
+      "homeLink": "Retour à l’accueil"
+    },
+    "error": {
+      "eyebrow": "Une erreur est survenue",
+      "title": "Erreur",
+      "description": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard.",
+      "homeLink": "Retour à l’accueil"
+    }
+  },
+  "account": {
+    "eyebrow": "Compte",
+    "description": "Modifiez les détails de votre compte.",
+    "displayName": "Nom d’affichage",
+    "email": "Adresse e-mail",
+    "emailPlaceholder": "vous@example.com",
+    "imageUrl": "URL de l’image",
+    "updating": "Mise à jour...",
+    "save": "Enregistrer les modifications",
+    "logout": "Se déconnecter",
+    "updated": "Votre compte a été mis à jour.",
+    "updateFailed": "La mise à jour du compte a échoué. Veuillez réessayer.",
+    "welcome": "Bienvenue",
+    "user": "Utilisateur",
+    "errors": {
+      "displayNameRequired": "Le nom d’affichage est requis.",
+      "displayNameBlank": "Le nom d’affichage ne peut pas être vide.",
+      "displayNameWhitespace": "Le nom d’affichage ne peut pas contenir uniquement des espaces.",
+      "displayNameLength": "Le nom d’affichage doit contenir au moins 3 caractères.",
+      "emailRequired": "L’adresse e-mail est requise.",
+      "emailInvalid": "Saisissez une adresse e-mail valide.",
+      "emailBlank": "L’adresse e-mail ne peut pas être vide.",
+      "emailWhitespace": "L’adresse e-mail ne peut pas contenir uniquement des espaces.",
+      "imageLength": "L’URL de l’image doit contenir au plus 1024 caractères."
+    }
+  },
+  "trips": {
+    "title": "Mes voyages",
+    "empty": "Commencez à créer des voyages!"
+  },
+  "citiesPage": {
+    "country": "Maroc",
+    "title": "Explorer les villes",
+    "description": "Découvrez les villes hôtes, les stades et les expériences autour de chaque match.",
+    "back": "Retour aux villes",
+    "capacity": "Capacité",
+    "unavailable": "Les détails de la ville sont indisponibles.",
+    "stadiumImageAlt": "{{stadium}} à {{city}}"
+  },
+  "matchesPage": {
+    "country": "Maroc",
+    "title": "Explorer les matchs",
+    "description": "Découvrez chaque rencontre, ville hôte, stade et équipe du calendrier AtlasMatch."
+  },
+  "sessionCheck": {
+    "eyebrow": "Vérification de la session",
+    "title": "Nous n’avons pas pu vérifier votre session",
+    "description": "Votre session n’a pas pu être vérifiée car le serveur est peut-être inaccessible. Vous n’avez pas été déconnecté.",
+    "retryFailed": "Impossible de joindre le serveur, réessayez dans un instant.",
+    "retrying": "Nouvelle tentative...",
+    "retry": "Réessayer",
+    "confirmedEyebrow": "Session confirmée",
+    "confirmedTitle": "Votre session est confirmée",
+    "confirmedDescription": "Votre session a été confirmée. Continuez vers la page demandée initialement.",
+    "continue": "Continuer",
+    "accessEyebrow": "Accès au compte",
+    "signInTitle": "Connectez-vous pour continuer",
+    "signInDescription": "Connectez-vous pour continuer vers la page demandée initialement.",
+    "signIn": "Se connecter",
+    "alreadySignedIn": "Vous êtes déjà connecté.",
+    "alreadySignedInAs": "Vous êtes déjà connecté en tant que {{name}}.",
+    "currentSessionUnverified": "Nous n’avons pas pu vérifier votre session actuelle.",
+    "loadingSession": "Chargement de la session utilisateur"
+  },
+  "admin": {
+    "hello": "Bonjour administrateur"
+  },
+  "places": {
+    "placeholder": "Lieux"
+  },
+  "errors": {
+    "forbidden": "Vous n’avez pas l’autorisation d’accéder à cette page.",
+    "notFound": "Oups! La page recherchée n’existe pas. Elle a peut-être été déplacée ou supprimée.",
+    "notFoundLabel": "404 - Page introuvable",
+    "home": "Retour à l’accueil",
+    "closeNotification": "Fermer la notification",
+    "loading": "Chargement"
+  },
+  "notifications": {
+    "welcome": "Bienvenue sur Transcendence!",
+    "authRequired": "Vous devez vous connecter pour consulter cette page.",
+    "welcomeBack": "Bon retour, {{name}}!",
+    "registrationSuccess": "Inscription réussie! Vous pouvez maintenant vous connecter à votre compte.",
+    "invalidCredentials": "Adresse e-mail ou mot de passe invalide.",
+    "unknownError": "Une erreur inconnue s’est produite.",
+    "unauthorized": "Accès refusé. Veuillez vérifier vos identifiants.",
+    "emailExists": "Cette adresse e-mail existe déjà. Veuillez en utiliser une autre.",
+    "registrationFailed": "Échec de l’inscription. Veuillez réessayer."
+  },
+  "titles": {
+    "home": "AtlasMatch",
+    "matches": "AtlasMatch | Matchs",
+    "city": "AtlasMatch | Ville",
+    "cities": "AtlasMatch | Villes",
+    "trips": "AtlasMatch | Voyages",
+    "community": "AtlasMatch | Communauté",
+    "places": "AtlasMatch | Lieux",
+    "account": "AtlasMatch | Compte",
+    "admin": "AtlasMatch | Administration",
+    "login": "AtlasMatch | Connexion",
+    "register": "AtlasMatch | Inscription",
+    "sessionCheck": "AtlasMatch | Vérification de la session",
+    "forbidden": "Accès refusé",
+    "notFound": "Page introuvable"
   }
 }

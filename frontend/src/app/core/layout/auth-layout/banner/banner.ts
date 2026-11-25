@@ -1,18 +1,17 @@
 import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '@/core/auth/auth.service';
+import { AuthRetryService } from '@/core/auth/auth-retry.service';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 
 @Component({
   selector: 'app-banner',
+  imports: [TranslocoDirective],
   templateUrl: './banner.html',
     styleUrl: './banner.scss'
 })
 export class AuthBannerComponent {
   private readonly auth = inject(AuthService);
-  readonly authState = toSignal(this.auth.authState$, { requireSync: true });
-
-  retry(): void {
-    this.auth.init();
-  }
+  readonly authRetry = inject(AuthRetryService);
+  readonly authState = this.auth.authState;
 }

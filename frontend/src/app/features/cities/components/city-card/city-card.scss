@@ -1,0 +1,11 @@
+
+.city-card {
+    box-shadow: var(--atlas-card-shadow);
+    transition: transform 250ms linear;
+    border: 1px solid color-mix(in srgb, var(--atlas-card-border) 10%, transparent);
+}
+
+.city-card:hover {
+    border: 2px solid var(--atlas-card-border);
+    transform: translateY(-6px);
+}

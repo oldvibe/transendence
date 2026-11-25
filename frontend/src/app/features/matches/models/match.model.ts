@@ -1,72 +1,68 @@
+export type MatchStage =
+  | 'GROUP_STAGE'
+  | 'ROUND_OF_32'
+  | 'ROUND_OF_16'
+  | 'QUARTER_FINAL'
+  | 'SEMI_FINAL'
+  | 'THIRD_PLACE'
+  | 'FINAL';
 
-// Note: home and away are used as conventions for two sides of a match,
-// it does imply the actual home and away teams in a tournament.
-// The first team is considered the home team and the second team is considered the away team.
+export type MatchStatus =
+  | 'SCHEDULED'
+  | 'ONGOING'
+  | 'COMPLETED'
+  | 'POSTPONED'
+  | 'CANCELLED';
 
-export enum MatchStatus {
-    Scheduled = 'Scheduled',
-    Ongoing = 'Ongoing',
-    Completed = 'Completed',
-    Postponed = 'Postponed',
-    Cancelled = 'Cancelled'
-}
-
-export enum GoalType {
-    Normal = 'Normal',
-    Penalty = 'Penalty',
-    OwnGoal = 'Own Goal',
-    FreeKick = 'Free Kick'
-}
-
-export enum Round {
-    GroupStage = 'Group Stage',
-    RoundOf32 = 'Round of 32',
-    RoundOf16 = 'Round of 16',
-    QuarterFinals = 'Quarter Finals',
-    SemiFinals = 'Semi Finals',
-    ThirdPlacePlayoff = 'Third Place Playoff',
-    Final = 'Final'
+export interface TeamSummary {
+  id: string;
+  name: string;
+  countryCode: string;
 }
 
 export interface MatchScore {
-    home: number;
-    away: number;
+  home: number;
+  away: number;
 }
 
 export interface MatchLocation {
-    stadiumId: number;
-    cityId: number;
+  cityId: string;
+  cityName: string;
+  stadiumName: string;
 }
 
 export interface Match {
-    id: number;
-    homeTeamId: number;
-    awayTeamId: number;
-    date: string;
-    location: MatchLocation;
-    status: MatchStatus;
-    score: MatchScore | null;
-    round: Round;
-    group?: string;
+  id: string;
+  matchCode: string;
+  kickoffAt: string;
+  stage: MatchStage;
+  group: string | null;
+  status: MatchStatus;
+  score: MatchScore | null;
+  homeTeam: TeamSummary | null;
+  awayTeam: TeamSummary | null;
+  location: MatchLocation;
 }
 
+export type GoalType = 'NORMAL' | 'PENALTY' | 'OWN_GOAL' | 'FREE_KICK';
+
 export interface Goal {
-    scorerId: number;
-    scoringTeamId: number;
-    assistId: number | null;
-    minute: number;
-    addedTime?: number;
-    type: GoalType;
+  scorerId: string;
+  scoringTeamId: string;
+  assistId: string | null;
+  minute: number;
+  addedTime: number | null;
+  type: GoalType;
 }
 
 export interface MatchLineup {
-    teamId: number;
-    playerIds: number[];
-    captainId: number;
+  teamId: string;
+  playerIds: string[];
+  captainId: string;
 }
 
 export interface MatchDetails {
-    match: Match;
-    goals: Goal[];
-    lineups: MatchLineup[];
+  match: Match;
+  goals: Goal[];
+  lineups: MatchLineup[];
 }

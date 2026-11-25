@@ -1,13 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { TripsService } from '../../trips.service';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
     selector: 'app-trips',
+    imports: [TranslocoDirective],
 
     templateUrl: './trips.html',
     styleUrl: './trips.scss',
 })
 
 export class Trips {
-    trips: string[] = ['Trip 1', 'Trip 2', 'Trip 3', 'Trip 4', 'Trip 5', 'Trip 6', 'Trip 7', 'Trip 8', 'Trip 9', 'Trip 10'];
-    
+
+  private readonly tripsService = inject(TripsService);
+
+  readonly trips = signal(this.tripsService.trips);
 }

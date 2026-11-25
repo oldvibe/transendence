@@ -3,16 +3,16 @@ package ma.wcupatlas.modules.places.dto;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/**
- * Place list item — GET /api/v1/places (docs/api-conventions.md
- * "Catalog — M3"). Coords NUMERIC(9,6) per frozen rule 2.
- */
+/** Compact public place representation used by the paginated catalog list. */
 public record PlaceDto(
 		UUID id,
-		String name,
-		String type,
-		BigDecimal latitude,
-		BigDecimal longitude,
 		UUID cityId,
-		String cityName) {
+		String type,
+		String name,
+		String address,
+		BigDecimal lat,
+		BigDecimal lon,
+		java.time.Instant startsAt,
+		java.time.Instant endsAt,
+		String imageUrl) {
 }

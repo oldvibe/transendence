@@ -1,0 +1,47 @@
+// core/routing/app-routes.ts
+
+import { Routes } from "@angular/router";
+
+// Patterns: the form the route configuration uses (no leading slash)
+export const ROUTE_PATTERNS = {
+  home: '',
+  login: 'login',
+  register: 'register',
+  matches: 'matches',
+  matchDetail: 'matches/:matchId',
+  cities: 'cities',
+  cityDetail: 'cities/:cityId',
+  trips: 'trips',
+  community: 'community',
+  places: 'explore/places',
+  hotels: 'explore/hotels',
+  restaurants: 'explore/restaurants',
+  transport: 'explore/transport',
+  account: 'account',
+  admin: 'admin',
+  sessionCheck: 'session-check',
+  forbidden: 'forbidden'
+} as const;
+
+// Absolute URLs: what navigation and redirects use
+export const APP_ROUTES = {
+  home: '/',
+  login: `/${ROUTE_PATTERNS.login}`,
+  register: `/${ROUTE_PATTERNS.register}`,
+  sessionCheck: `/${ROUTE_PATTERNS.sessionCheck}`,
+  cities: `/${ROUTE_PATTERNS.cities}`,
+  matches: `/${ROUTE_PATTERNS.matches}`,
+  trips: `/${ROUTE_PATTERNS.trips}`,
+  community: `/${ROUTE_PATTERNS.community}`,
+  places: `/${ROUTE_PATTERNS.places}`,
+  hotels: `/${ROUTE_PATTERNS.hotels}`,
+  restaurants: `/${ROUTE_PATTERNS.restaurants}`,
+  transport: `/${ROUTE_PATTERNS.transport}`,
+  account: `/${ROUTE_PATTERNS.account}`,
+  admin: `/${ROUTE_PATTERNS.admin}`,
+  forbidden: `/${ROUTE_PATTERNS.forbidden}`,
+  matchDetail: (matchId: string) =>
+    `/${ROUTE_PATTERNS.matches.replace(':matchId', encodeURIComponent(matchId))}`,
+  cityDetail: (cityId: string) =>
+    `/${ROUTE_PATTERNS.cityDetail.replace(':cityId', encodeURIComponent(cityId))}`,
+} as const;

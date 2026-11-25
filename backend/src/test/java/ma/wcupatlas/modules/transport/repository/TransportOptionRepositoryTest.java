@@ -38,7 +38,7 @@ class TransportOptionRepositoryTest extends CatalogDataJpaTest {
 
 		persist(transportRepository, TestData.transport(casablanca, "Tram T1", TransportMode.TRAM, "Hub", "Stadium", "4.00", 15));
 		persist(transportRepository, TestData.transport(casablanca, "Bus 800", TransportMode.BUS, "Hub", "Stadium", "5.00", 30));
-		persist(transportRepository, TestData.transport(casablanca, "Walk Corniche", TransportMode.WALK, "Corniche", "Stadium", "0.00", 25));
+		persist(transportRepository, TestData.transport(casablanca, "Walk Corniche", TransportMode.WALKING, "Corniche", "Stadium", "0.00", 25));
 		persist(transportRepository, TestData.transport(rabat, "Tram R2", TransportMode.TRAM, "Agdal", "Stadium", "4.00", 12));
 	}
 
@@ -77,7 +77,7 @@ class TransportOptionRepositoryTest extends CatalogDataJpaTest {
 	@Test
 	void walkRowsArePriceZero() {
 		List<TransportOption> walks = transportRepository.findAll(
-				TransportSpecifications.of(new TransportQuery(null, ModeParam.of("WALK"))));
+				TransportSpecifications.of(new TransportQuery(null, ModeParam.of("WALKING"))));
 		assertThat(walks).hasSize(1);
 		assertThat(walks.get(0).getPrice()).isEqualByComparingTo("0.00");
 	}
