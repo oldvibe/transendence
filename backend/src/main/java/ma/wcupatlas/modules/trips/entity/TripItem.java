@@ -9,14 +9,33 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
-@Getter @Setter @NoArgsConstructor
-@Entity @Table(name = "trip_items")
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
+@Table(name = "trip_items")
 public class TripItem extends AuditableEntity {
-    @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "trip_id") private Trip trip;
-    @Enumerated(EnumType.STRING) @Column(name = "item_type", nullable = false) private TripItemType type;
-    @Column(name = "ref_id") private UUID refId;
-    @Column(name = "item_date", nullable = false) private LocalDate date;
-    @Column(name = "item_time") private LocalTime time;
-    @Column(nullable = false) private int position;
-    @Column(columnDefinition = "text") private String note;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "trip_id")
+    private Trip trip;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "item_type", nullable = false)
+    private TripItemType type;
+
+    @Column(name = "ref_id")
+    private UUID refId;
+
+    @Column(name = "item_date", nullable = false)
+    private LocalDate date;
+
+    @Column(name = "item_time")
+    private LocalTime time;
+
+    @Column(nullable = false)
+    private int position;
+
+    @Column(columnDefinition = "text")
+    private String note;
 }

@@ -1,4 +1,5 @@
 package ma.wcupatlas.modules.trips.controller;
+
 import jakarta.validation.Valid;
 import java.util.UUID;
 import ma.wcupatlas.modules.auth.security.UserPrincipal;
@@ -10,15 +11,98 @@ import ma.wcupatlas.shared.pagination.WebPageables;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-@RestController @RequestMapping("/api/v1/trips")
+
+@RestController
+@RequestMapping("/api/v1/trips")
 public class TripController {
- private final TripService service; public TripController(TripService service){this.service=service;}
- @PostMapping @ResponseStatus(HttpStatus.CREATED) public TripDtos.Detail create(@AuthenticationPrincipal UserPrincipal p,@Valid @RequestBody TripRequests.Create r){return service.create(p.userId(),r);}
- @GetMapping public PageResponse<TripDtos.Summary> list(@AuthenticationPrincipal UserPrincipal p,@RequestParam(required=false) UUID cityId,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){return service.list(p.userId(),cityId,WebPageables.of(page,size,null));}
- @GetMapping("/{tripId}") public TripDtos.Detail get(@AuthenticationPrincipal UserPrincipal p,@PathVariable UUID tripId){return service.get(p.userId(),tripId);}
- @PatchMapping("/{tripId}") public TripDtos.Detail update(@AuthenticationPrincipal UserPrincipal p,@PathVariable UUID tripId,@Valid @RequestBody TripRequests.Update r){return service.update(p.userId(),tripId,r);}
- @DeleteMapping("/{tripId}") @ResponseStatus(HttpStatus.NO_CONTENT) public void delete(@AuthenticationPrincipal UserPrincipal p,@PathVariable UUID tripId){service.delete(p.userId(),tripId);}
- @PostMapping("/{tripId}/items") @ResponseStatus(HttpStatus.CREATED) public TripDtos.Item add(@AuthenticationPrincipal UserPrincipal p,@PathVariable UUID tripId,@Valid @RequestBody TripRequests.AddItem r){return service.addItem(p.userId(),tripId,r);}
- @PatchMapping("/{tripId}/items/{itemId}") public TripDtos.Item updateItem(@AuthenticationPrincipal UserPrincipal p,@PathVariable UUID tripId,@PathVariable UUID itemId,@Valid @RequestBody TripRequests.UpdateItem r){return service.updateItem(p.userId(),tripId,itemId,r);}
- @DeleteMapping("/{tripId}/items/{itemId}") @ResponseStatus(HttpStatus.NO_CONTENT) public void remove(@AuthenticationPrincipal UserPrincipal p,@PathVariable UUID tripId,@PathVariable UUID itemId){service.removeItem(p.userId(),tripId,itemId);}
+
+    private final TripService tripService;
+
+    public TripController(TripService tripService) {
+        this.tripService = tripService;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public TripDtos.Detail createTrip(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @Valid @RequestBody TripRequests.Create request
+    ) {
+        return tripService.create(principal.userId(), request);
+    }
+
+    @GetMapping
+    public PageResponse<TripDtos.Summary> listTrips(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @RequestParam(required = false) UUID cityId,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size
+    ) {
+        return tripService.list(
+            principal.userId(),
+            cityId,
+            WebPageables.of(page, size, null)
+        );
+    }
+
+    @GetMapping("/{tripId}")
+    public TripDtos.Detail getTrip(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @PathVariable UUID tripId
+    ) {
+        return tripService.get(principal.userId(), tripId);
+    }
+
+    @PatchMapping("/{tripId}")
+    public TripDtos.Detail updateTrip(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @PathVariable UUID tripId,
+        @Valid @RequestBody TripRequests.Update request
+    ) {
+        return tripService.update(principal.userId(), tripId, request);
+    }
+
+    @DeleteMapping("/{tripId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteTrip(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @PathVariable UUID tripId
+    ) {
+        tripService.delete(principal.userId(), tripId);
+    }
+
+    @PostMapping("/{tripId}/items")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TripDtos.Item addItem(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @PathVariable UUID tripId,
+        @Valid @RequestBody TripRequests.AddItem request
+    ) {
+        return tripService.addItem(principal.userId(), tripId, request);
+    }
+
+    @PatchMapping("/{tripId}/items/{itemId}")
+    public TripDtos.Item updateItem(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @PathVariable UUID tripId,
+        @PathVariable UUID itemId,
+        @Valid @RequestBody TripRequests.UpdateItem request
+    ) {
+        return tripService.updateItem(
+            principal.userId(),
+            tripId,
+            itemId,
+            request
+        );
+    }
+
+    @DeleteMapping("/{tripId}/items/{itemId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeItem(
+        @AuthenticationPrincipal UserPrincipal principal,
+        @PathVariable UUID tripId,
+        @PathVariable UUID itemId
+    ) {
+        tripService.removeItem(principal.userId(), tripId, itemId);
+    }
 }
