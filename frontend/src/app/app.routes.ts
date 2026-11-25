@@ -18,57 +18,62 @@ import { Matches } from './features/matches/pages/matches/matches';
 import { Admin } from './features/admin/pages/admin/admin';
 import { Forbidden } from './errors/pages/forbidden/forbidden';
 import { roleGuard } from './core/guards/role.guard';
+import { inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
+
+const translatedTitle = (key: string) => () =>
+  inject(TranslocoService).selectTranslate(key);
 
 export const routes: Routes = [
   {
     path: ROUTE_PATTERNS.home,
     component: Home,
-    title: 'AtlasMatch',
+    title: translatedTitle('titles.home'),
   },
   {
     path: ROUTE_PATTERNS.matches,
     component: Matches,
-    title: 'AtlasMatch | Matches',
+    title: translatedTitle('titles.matches'),
     // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.cityDetail,
     component: CityDetail,
-    title: 'AtlasMatch | City',
+    title: translatedTitle('titles.city'),
   },
   {
     path: ROUTE_PATTERNS.cities,
     component: Cities,
-    title: 'AtlasMatch | Cities',
+    title: translatedTitle('titles.cities'),
     // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.trips,
     component: Trips,
-    title: 'AtlasMatch | Trips',
+    title: translatedTitle('titles.trips'),
     // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.community,
     component: Community,
-    title: 'AtlasMatch | Community',
+    title: translatedTitle('titles.community'),
   },
   {
     path: ROUTE_PATTERNS.places,
     component: Places,
-    title: 'AtlasMatch | Places',
+    title: translatedTitle('titles.places'),
     // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.account,
     component: Account,
-    title: 'AtlasMatch | Account',
+    title: translatedTitle('titles.account'),
     // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.admin,
     component: Admin,
-    title: 'AtlasMatch | Admin',
+    title: translatedTitle('titles.admin'),
     canActivate: [authGuard, roleGuard],
   },
   {
@@ -78,7 +83,7 @@ export const routes: Routes = [
       {
         path: '',
         component: Login,
-        title: 'AtlasMatch | Login',
+        title: translatedTitle('titles.login'),
       },
     ],
   },
@@ -89,23 +94,23 @@ export const routes: Routes = [
       {
         path: '',
         component: Register,
-        title: 'AtlasMatch | Register',
+        title: translatedTitle('titles.register'),
       },
     ],
   },
   {
     path: ROUTE_PATTERNS.sessionCheck,
     component: SessionCheck,
-    title: 'AtlasMatch | Session Check',
+    title: translatedTitle('titles.sessionCheck'),
   },
   {
     path: ROUTE_PATTERNS.forbidden,
     component: Forbidden,
-    title: 'Access Denied',
+    title: translatedTitle('titles.forbidden'),
   },
   {
     path: '**',
     component: NotFound,
-    title: 'Page Not Found',
+    title: translatedTitle('titles.notFound'),
   }
 ];

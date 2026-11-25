@@ -2,6 +2,7 @@
 
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 
 export type LanguageCode = 'en' | 'fr' | 'ar';
 export type LanguageRegion = 'US' | 'FR' | 'MA';
@@ -18,7 +19,7 @@ const STORAGE_KEY = 'locale';
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
     private readonly transloco = inject<TranslocoService>(TranslocoService);
-    
+
     readonly languages: readonly Language[] = [
         { code: 'en', region: 'US', label: 'English', dir: 'ltr' },
         { code: 'fr', region: 'FR', label: 'Français', dir: 'ltr' },
@@ -32,10 +33,15 @@ export class LanguageService {
     constructor() {
         effect(() => {
             const { code, dir } = this.current();
-            this.transloco.setActiveLang(code);
             document.documentElement.lang = code;
             document.documentElement.dir = dir;
             localStorage.setItem(STORAGE_KEY, code);
+
+            void firstValueFrom(this.transloco.load(code)).then(() => {
+                if (this.locale() === code) {
+                    this.transloco.setActiveLang(code);
+                }
+            });
         });
     }
     setLocale(locale: LanguageCode) {

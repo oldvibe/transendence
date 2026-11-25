@@ -289,10 +289,13 @@ html {
 
 body {
   margin: 0;
+  padding: 0;
+  box-sizing: border-box;
   background: var(--atlas-bg);
   color: var(--atlas-text);
   font-family: var(--atlas-font);
   position: relative;
+
 }
 
 html:lang(ar) :not([translate="no"], [translate="no"] *) {
