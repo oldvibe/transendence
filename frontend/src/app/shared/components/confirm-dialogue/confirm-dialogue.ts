@@ -19,18 +19,14 @@ export interface DialogueConfig {
 
 export class ConfirmDialogue {
   readonly config = input<DialogueConfig>({});
-  readonly confirmAction = input.required<() => void>();
-  readonly cancelAction = input.required<() => void>();
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();
 
   confirm(): void {
-    this.confirmAction()();
     this.confirmed.emit();
   }
 
   cancel(): void {
-    this.cancelAction()();
     this.cancelled.emit();
   }
 }

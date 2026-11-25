@@ -240,6 +240,7 @@ html {
   --z-index-default: 0; // default stacking context
   --z-index-backdrop: 500; // backdrop, overlay, modal background
   --z-index-dropdown: 1000; // dropdowns, modals, popovers
+  --z-index-dialogue: 1500; // confirm dialogues, alerts, modals
   --z-index-modal: 2000; // modals, dialogs, overlays
   --z-index-toast: 3000; // toast notifications
 
@@ -388,6 +389,21 @@ button.secondary:hover,
 .secondary:hover {
   background-color: color-mix(in srgb, var(--atlas-accent) 10%, transparent);
   border-color: var(--atlas-accent);
+}
+
+
+:root button.btn-danger {
+  color: rgb(212, 40, 40);
+  border: 1px solid #ff00007e;
+  border-radius: 0.375rem;
+  background-color: transparent;
+}
+
+:root[data-theme='dark'] button.btn-danger {
+  color: rgb(212, 40, 40);
+  border: 1px solid #ff00007e;
+  border-radius: 0.375rem;
+  background-color: transparent;
 }
 
 

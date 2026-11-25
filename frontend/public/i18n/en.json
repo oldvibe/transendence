@@ -178,6 +178,24 @@
     "updateFailed": "Account update failed. Please try again.",
     "welcome": "Welcome",
     "user": "User",
+    "dangerZone": {
+      "title": "Danger zone",
+      "description": "Some of these actions are irreversible and will affect your account permanently.",
+      "actions": {
+        "deleteAccount": {
+          "title": "Delete account",
+          "detail": "Permanently delete your account and all associated data. This action cannot be undone."
+        },
+        "changePassword": {
+          "title": "Change password",
+          "detail": "Update your account password to keep your account secure."
+        },
+        "changeEmail": {
+          "title": "Change email",
+          "detail": "Update your account email address. A verification email will be sent to the new address."
+        }
+      }
+    },
     "errors": {
       "displayNameRequired": "Display name is required.",
       "displayNameBlank": "Display name cannot be blank.",

@@ -22,7 +22,6 @@ export class Dropdown implements BackdropContent {
   readonly isOpen = signal(false);
 
   toggle(): void {
-    console.log('toggle called');
     this.isOpen.set(!this.isOpen());
   }
 

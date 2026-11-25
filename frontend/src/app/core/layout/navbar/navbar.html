@@ -114,11 +114,11 @@
 
             <app-dropdown
               #desktopProfileDropdown
-              class="profile-dropdown-target"
+              class="profile-dropdown-target min-w-50"
             >
-              <div class=" flex flex-col gap-3 px-3 py-3">
+              <div class="flex flex-col gap-3 px-3 py-3">
                 <a
-                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)]   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+                  class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-[var(--atlas-accent)]/5 hover:text-[var(--atlas-text)]   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
                   [routerLink]="accountUrl"
                 >
                   <mat-icon
@@ -262,12 +262,12 @@
 
               <app-dropdown
                 #mobileProfileDropdown
-                class="profile-dropdown-target w-[96%]"
+                class="profile-dropdown-target w-[90%]"
               >
                 <div
-                  class=" flex flex-col gap-3 px-5 py-3 w-[96%] m-auto"
+                  class="flex flex-col gap-3 px-1 py-3 w-[90%] m-auto"
                 >
-                    <a
+                  <a
                   class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)]   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
                   [routerLink]="accountUrl"
                 >
