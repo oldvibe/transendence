@@ -1,20 +1,30 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { AuthService } from '@/core/auth/auth.service';
 import { getFormErrorMessage, notBlank, notWhitespace, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
+import { ConfirmDialogue } from '@/shared/components/confirm-dialogue/confirm-dialogue';
 import { APP_ROUTES } from '@/app-routes';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TranslocoService } from '@jsverse/transloco';
+import { MatIconModule } from '@angular/material/icon';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
 
+interface Action {
+  label: string;
+  detail?: string;
+  icon?: string;
+  destructive: boolean;
+  action: () => void;
+}
+
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, TextFieldComponent, TranslocoDirective],
+  imports: [ReactiveFormsModule, TextFieldComponent, TranslocoDirective, MatIconModule, ConfirmDialogue],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
@@ -24,8 +34,14 @@ export class Account implements OnInit {
   private readonly notification = inject(NotificationService);
   private readonly navigation = inject(NavigationService);
   private readonly transloco = inject(TranslocoService);
-  
-  state: AccountState = 'idle';
+  readonly dialogueOpen = signal(false);
+
+  readonly welcome = computed(() => this.transloco.translate('account.welcome') + ', ' + (this.auth.currentUser()?.displayName
+    || this.transloco.translate('account.user')));
+
+  private _state: AccountState = 'idle';
+  get state(): AccountState { return this._state; }
+
   serverError = signal<string | null>(null);
   readonly displayNameErrorMessages = {
     required: this.transloco.translate('account.errors.displayNameRequired'),
@@ -42,6 +58,7 @@ export class Account implements OnInit {
   readonly imageErrorMessages = {
     maxlength: this.transloco.translate('account.errors.imageLength')
   };
+
 
   form = new FormGroup({
     displayName: new FormControl('', {
@@ -62,6 +79,34 @@ export class Account implements OnInit {
     email: null as string | null,
     image: null as string | null
   };
+
+  readonly actions: Action[] = [
+    {
+      label: 'account.dangerZone.actions.deleteAccount.title',
+      detail: 'account.dangerZone.actions.deleteAccount.detail',
+      icon: 'delete',
+      destructive: true,
+      action: this.deleteAccount.bind(this)
+    },
+    {
+      label: 'account.dangerZone.actions.changePassword.title',
+      detail: 'account.dangerZone.actions.changePassword.detail',
+      icon: 'lock',
+      destructive: false,
+      action: () => {
+        // Implement change password logic here
+      },
+    },
+    {
+      label: 'account.dangerZone.actions.changeEmail.title',
+      detail: 'account.dangerZone.actions.changeEmail.detail',
+      icon: 'email',
+      destructive: false,
+      action: () => {
+        // Implement change email logic here
+      },
+    },
+  ]
 
   ngOnInit() {
     const user = this.auth.currentUser();
@@ -106,13 +151,13 @@ export class Account implements OnInit {
   }
 
   updateAccount() {
-    this.state = 'submitting';
+    this._state = 'submitting';
     this.clearFeedback();
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
-      this.state = 'error';
+      this._state = 'error';
       return;
     }
 
@@ -126,7 +171,7 @@ export class Account implements OnInit {
       next: () => {
         this.auth.loadCurrentUser().subscribe({
           next: () => {
-            this.state = 'success';
+            this._state = 'success';
             this.form.markAsPristine();
             this.notification.success(this.transloco.translate('account.updated'));
             this.form.enable({ emitEvent: false });
@@ -140,13 +185,25 @@ export class Account implements OnInit {
 
   private handleError(error: HttpErrorResponse) {
     const backendError = readBackendError(error);
-    this.state = 'error';
+    this._state = 'error';
     this.form.enable({ emitEvent: false });
     this.serverError.set(backendError?.message || this.transloco.translate('account.updateFailed'));
   }
 
-  welcome() {
-    return this.transloco.translate('account.welcome') + ', ' + (this.auth.currentUser()?.displayName || this.transloco.translate('account.user'));
+  deleteAccount() {
+    this._state = 'submitting';
+    this.dialogueOpen.set(true);
+
+    return;
+    this.auth.deleteUser()
+    .subscribe({
+      next: () => {
+        this.notification.success('account deleted');
+      },
+      error: (error: HttpErrorResponse) => {
+        
+      } 
+    })
   }
 
   logout() {

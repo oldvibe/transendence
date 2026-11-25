@@ -136,17 +136,21 @@ export class AuthService {
 
     // public api
     getUser(): Observable<User> {
-        return this.http.get<User>(AUTH_ENDPOINTS.USERS.ME);
+      return this.http.get<User>(AUTH_ENDPOINTS.USERS.ME);
     }
     
     patchUser(request: Pick<User, 'displayName' | 'email' | 'image'>): Observable<User> {
-        return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
+      return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
     }
 
     loadCurrentUser(): Observable<User> {
-        return this.getUser().pipe(
-            tap((user) => this.setCurrentUser(user)),
-        );
+      return this.getUser().pipe(
+        tap((user) => this.setCurrentUser(user)),
+      );
+    }
+
+    deleteUser(): Observable<void> {
+      return this.http.delete<void>(AUTH_ENDPOINTS.USERS.ME);
     }
 
     updateCurrentUser(request: Pick<User, 'displayName' | 'email' | 'image'>): Observable<User> {
