@@ -6,7 +6,7 @@
     @if (links().length) {
       <ul
         *transloco="let t"
-        class="w-full dropdown-menu flex flex-col sm:flex-wrap sm:flex-row justify-around sm:items-center gap-2
+        class="w-full dropdown-menu flex flex-col lg:flex-wrap lg:flex-row justify-around lg:items-center gap-2
         py-2 px-2"
       >
         @for (link of links(); track link.key) {
@@ -30,3 +30,4 @@
     }
   </div>
 }
+
