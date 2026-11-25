@@ -7,30 +7,14 @@ import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { APP_ROUTES } from '@/app-routes';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
 
-const ACCOUNT_DISPLAY_NAME_ERROR_MESSAGES: Record<string, string> = {
-  required: 'Display name is required.',
-  notBlank: 'Display name cannot be blank.',
-  notWhitespace: 'Display name cannot contain only whitespace.',
-  minlength: 'Display name must be at least 3 characters.'
-};
-
-const ACCOUNT_EMAIL_ERROR_MESSAGES: Record<string, string> = {
-  required: 'Email is required.',
-  email: 'Enter a valid email address.',
-  notBlank: 'Email cannot be blank.',
-  notWhitespace: 'Email cannot contain only whitespace.'
-};
-
-const ACCOUNT_IMAGE_ERROR_MESSAGES: Record<string, string> = {
-  maxlength: 'Image URL must be at most 1024 characters.'
-};
-
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, TextFieldComponent],
+  imports: [ReactiveFormsModule, TextFieldComponent, TranslocoDirective],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
@@ -39,12 +23,25 @@ export class Account implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
   private readonly navigation = inject(NavigationService);
+  private readonly transloco = inject(TranslocoService);
   
   state: AccountState = 'idle';
   serverError = signal<string | null>(null);
-  readonly displayNameErrorMessages = ACCOUNT_DISPLAY_NAME_ERROR_MESSAGES;
-  readonly emailErrorMessages = ACCOUNT_EMAIL_ERROR_MESSAGES;
-  readonly imageErrorMessages = ACCOUNT_IMAGE_ERROR_MESSAGES;
+  readonly displayNameErrorMessages = {
+    required: this.transloco.translate('account.errors.displayNameRequired'),
+    notBlank: this.transloco.translate('account.errors.displayNameBlank'),
+    notWhitespace: this.transloco.translate('account.errors.displayNameWhitespace'),
+    minlength: this.transloco.translate('account.errors.displayNameLength')
+  };
+  readonly emailErrorMessages = {
+    required: this.transloco.translate('account.errors.emailRequired'),
+    email: this.transloco.translate('account.errors.emailInvalid'),
+    notBlank: this.transloco.translate('account.errors.emailBlank'),
+    notWhitespace: this.transloco.translate('account.errors.emailWhitespace')
+  };
+  readonly imageErrorMessages = {
+    maxlength: this.transloco.translate('account.errors.imageLength')
+  };
 
   form = new FormGroup({
     displayName: new FormControl('', {
@@ -75,19 +72,19 @@ export class Account implements OnInit {
 
   updateFieldErrors() {
     this.fieldErrors.displayName = getFormErrorMessage(this.form.controls.displayName, {
-      required: 'Display name is required.',
-      notBlank: 'Display name cannot be blank.',
-      notWhitespace: 'Display name cannot contain only whitespace.',
-      minlength: 'Display name must be at least 3 characters.'
+      required: this.transloco.translate('account.errors.displayNameRequired'),
+      notBlank: this.transloco.translate('account.errors.displayNameBlank'),
+      notWhitespace: this.transloco.translate('account.errors.displayNameWhitespace'),
+      minlength: this.transloco.translate('account.errors.displayNameLength')
     });
     this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, {
-      required: 'Email is required.',
-      email: 'Enter a valid email address.',
-      notBlank: 'Email cannot be blank.',
-      notWhitespace: 'Email cannot contain only whitespace.'
+      required: this.transloco.translate('account.errors.emailRequired'),
+      email: this.transloco.translate('account.errors.emailInvalid'),
+      notBlank: this.transloco.translate('account.errors.emailBlank'),
+      notWhitespace: this.transloco.translate('account.errors.emailWhitespace')
     });
     this.fieldErrors.image = getFormErrorMessage(this.form.controls.image, {
-      maxlength: 'Image URL must be at most 1024 characters.'
+      maxlength: this.transloco.translate('account.errors.imageLength')
     });
   }
 
@@ -131,7 +128,7 @@ export class Account implements OnInit {
           next: () => {
             this.state = 'success';
             this.form.markAsPristine();
-            this.notification.success('Your account has been updated.');
+            this.notification.success(this.transloco.translate('account.updated'));
             this.form.enable({ emitEvent: false });
           },
           error: (error: HttpErrorResponse) => this.handleError(error)
@@ -145,11 +142,11 @@ export class Account implements OnInit {
     const backendError = readBackendError(error);
     this.state = 'error';
     this.form.enable({ emitEvent: false });
-    this.serverError.set(backendError?.message || 'Account update failed. Please try again.');
+    this.serverError.set(backendError?.message || this.transloco.translate('account.updateFailed'));
   }
 
   welcome() {
-    return 'Welcome, ' + (this.auth.currentUser()?.displayName || 'User');
+    return this.transloco.translate('account.welcome') + ', ' + (this.auth.currentUser()?.displayName || this.transloco.translate('account.user'));
   }
 
   logout() {

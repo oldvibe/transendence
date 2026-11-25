@@ -1,10 +1,10 @@
-<main class="mx-auto flex flex-col items-center justify-center pt-3">
-  <h1 class="text-2xl font-bold">My Trips</h1>
+<main *transloco="let t" class="mx-auto flex flex-col items-center justify-center pt-3">
+  <h1 class="text-2xl font-bold">{{ t('trips.title') }}</h1>
   @if (trips().length > 0) {
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
      
     </div>
   } @else {
-    <p class="text-sm text-[var(--atlas-muted)]">Start creating trips!</p>
+    <p class="text-sm text-[var(--atlas-muted)]">{{ t('trips.empty') }}</p>
   }
 </main>

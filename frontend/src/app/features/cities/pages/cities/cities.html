@@ -1,9 +1,9 @@
-<main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+<main *transloco="let t" class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
   <header class="mb-8">
-    <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">Morocco</p>
-    <h1 class="text-4xl font-bold text-[var(--atlas-text)]">Explore cities</h1>
+    <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('citiesPage.country') }}</p>
+    <h1 class="text-4xl font-bold text-[var(--atlas-text)]">{{ t('citiesPage.title') }}</h1>
     <p class="mt-2 max-w-2xl text-[var(--atlas-muted)]">
-      Discover the host cities, stadiums, and experiences around every match.
+      {{ t('citiesPage.description') }}
     </p>
   </header>
 

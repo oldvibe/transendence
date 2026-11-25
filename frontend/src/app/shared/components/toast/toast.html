@@ -23,7 +23,7 @@
             <button
                 type="button"
                 class="toast-close"
-                aria-label="Close notification"
+                [attr.aria-label]="'errors.closeNotification' | transloco"
                 (click)="dismiss(toast.id)"
             >
                 <mat-icon aria-hidden="true">close</mat-icon>

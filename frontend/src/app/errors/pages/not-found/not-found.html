@@ -1,5 +1,5 @@
-<div class="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--atlas-bg)] text-[var(--atlas-text)]">
-    <p>404 - Page Not Found</p>
-    <p>{{ message }}</p>
-    <a [routerLink]="homeUrl">Go back to Home</a>
+<div *transloco="let t" class="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--atlas-bg)] text-[var(--atlas-text)]">
+    <p>{{ t('errors.notFoundLabel') }}</p>
+    <p>{{ t('errors.notFound') }}</p>
+    <a [routerLink]="homeUrl">{{ t('errors.home') }}</a>
 </div>

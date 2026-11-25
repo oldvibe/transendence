@@ -7,33 +7,13 @@ import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
-
-const REGISTER_EMAIL_ERROR_MESSAGES: Record<string, string> = {
-    required: 'Email is required.',
-    email: 'Enter a valid email address.'
-};
-
-const REGISTER_USERNAME_ERROR_MESSAGES: Record<string, string> = {
-    required: 'Username is required.',
-    notBlank: 'Username cannot be blank.',
-    minlength: 'Username must be at least 3 characters.'
-};
-
-const REGISTER_PASSWORD_ERROR_MESSAGES: Record<string, string> = {
-    required: 'Password is required.',
-    minlength: 'Password must be at least 8 characters.',
-    notBlank: 'Password cannot be blank.'
-};
-
-const REGISTER_TERMS_ERROR_MESSAGES: Record<string, string> = {
-    required: 'You must accept the terms and conditions.'
-};
 
 const passwordRules = [
     {
@@ -71,12 +51,26 @@ export class Register {
     private readonly authService = inject(AuthService);
     private readonly notificationService = inject(NotificationService);
     private readonly navigation = inject(NavigationService);
+    private readonly transloco = inject(TranslocoService);
 
     readonly loginUrl = this.navigation.to(APP_ROUTES.login);
-    readonly emailErrorMessages = REGISTER_EMAIL_ERROR_MESSAGES;
-    readonly usernameErrorMessages = REGISTER_USERNAME_ERROR_MESSAGES;
-    readonly passwordErrorMessages = REGISTER_PASSWORD_ERROR_MESSAGES;
-    readonly termsErrorMessages = REGISTER_TERMS_ERROR_MESSAGES;
+    readonly emailErrorMessages = {
+        required: this.transloco.translate('auth.register.errors.emailRequired'),
+        email: this.transloco.translate('auth.register.errors.emailInvalid')
+    };
+    readonly usernameErrorMessages = {
+        required: this.transloco.translate('auth.register.errors.usernameRequired'),
+        notBlank: this.transloco.translate('auth.register.errors.usernameBlank'),
+        minlength: this.transloco.translate('auth.register.errors.usernameLength')
+    };
+    readonly passwordErrorMessages = {
+        required: this.transloco.translate('auth.register.password.required'),
+        minlength: this.transloco.translate('auth.register.password.minLength'),
+        notBlank: this.transloco.translate('auth.register.errors.passwordBlank')
+    };
+    readonly termsErrorMessages = {
+        required: this.transloco.translate('auth.register.errors.termsAccepted')
+    };
 
     serverError = signal<{ code: string; message: string } | null>(null);
 
@@ -108,24 +102,24 @@ export class Register {
 
     updateFieldErrors() {
         this.fieldErrors.username = getFormErrorMessage(this.form.controls.displayName, {
-            required: 'Username is required.',
-            notBlank: 'Username cannot be blank.',
-            minlength: 'Username must be at least 3 characters.'
+            required: this.transloco.translate('auth.register.errors.usernameRequired'),
+            notBlank: this.transloco.translate('auth.register.errors.usernameBlank'),
+            minlength: this.transloco.translate('auth.register.errors.usernameLength')
         });
 
         this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, {
-            required: 'Email is required.',
-            email: 'Enter a valid email address.'
+            required: this.transloco.translate('auth.register.errors.emailRequired'),
+            email: this.transloco.translate('auth.register.errors.emailInvalid')
         });
 
         this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, {
-            required: 'Password is required.',
-            minlength: 'Password must be at least 8 characters.',
-            notBlank: 'Password cannot be blank.'
+            required: this.transloco.translate('auth.register.password.required'),
+            minlength: this.transloco.translate('auth.register.password.minLength'),
+            notBlank: this.transloco.translate('auth.register.errors.passwordBlank')
         });
 
         this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, {
-            required: 'You must accept the terms and conditions.'
+            required: this.transloco.translate('auth.register.errors.termsAccepted')
         });
     }
 
@@ -167,7 +161,7 @@ export class Register {
                 this.setFormBusy(false);
                 this.state = 'success';
                 this.navigation.goToLoginWithEmail(this.form.controls.email.value);
-                this.notificationService.success('Registration successful! You can now log in to your account.');
+                this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
             },
             error: (error: HttpErrorResponse) => {
                 this.setFormBusy(false);
@@ -185,7 +179,7 @@ export class Register {
                 if (backendError?.status == 401 && backendError?.code === 'UNAUTHORIZED') {
                     this.serverError.set({
                         code: backendError.code,
-                        message: backendError.message || 'Unauthorized access. Please check your credentials.'
+                        message: backendError.message || this.transloco.translate('notifications.unauthorized')
                     });
                     console.log('Unauthorized error:', this.serverError());
                     return;
@@ -194,7 +188,7 @@ export class Register {
                 if (backendError?.code === 'CONFLICT' || error.status === 409) {
                     this.serverError.set({
                         code: backendError?.code || 'CONFLICT',
-                        message: backendError?.message || 'Email already exists. Please use a different email.'
+                        message: backendError?.message || this.transloco.translate('notifications.emailExists')
                     });
                     console.log('Conflict error:', this.serverError());
                     return;
@@ -203,7 +197,7 @@ export class Register {
                 // Security failures can currently bypass the canonical envelope, so keep a safe fallback.
                 this.serverError.set({
                     code: backendError?.code || 'UNKNOWN_ERROR',
-                    message: backendError?.message || 'Registration failed. Please try again.',
+                    message: backendError?.message || this.transloco.translate('notifications.registrationFailed'),
                 });
                 console.log('Unknown error:', this.serverError());
             }

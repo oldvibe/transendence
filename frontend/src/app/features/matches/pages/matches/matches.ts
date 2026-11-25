@@ -4,10 +4,11 @@ import { MatchCard } from '../../components/match-card/match-card';
 import { GridPlaceholder } from '@/features/cities/components/grid-placeholder/grid-placeholder';
 
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-matches',
-  imports: [MatchCard, GridPlaceholder, ErrorMessage],
+  imports: [MatchCard, GridPlaceholder, ErrorMessage, TranslocoDirective],
   templateUrl: './matches.html',
   styleUrl: './matches.scss',
 })
