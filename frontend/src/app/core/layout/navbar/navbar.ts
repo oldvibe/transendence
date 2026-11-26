@@ -2,11 +2,14 @@ import { AuthService } from '@/core/auth/auth.service';
 import { LanguageService } from '@/core/services/language.service';
 import { DOCUMENT } from '@angular/common';
 import { Component, inject, computed, signal, viewChild } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { RouterLink, RouterLinkActive, UrlTree } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map, tap } from 'rxjs';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { Dropdown } from '@/shared/components/dropdown/dropdown';
@@ -33,6 +36,7 @@ import { Backdrop } from '@/shared/components/backdrop/backdrop';
 
 export class NavbarComponent {
   readonly language = inject<LanguageService>(LanguageService);
+  private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly navigation = inject(NavigationService);
   private readonly document = inject(DOCUMENT);
   readonly auth = inject(AuthService);
@@ -52,6 +56,15 @@ export class NavbarComponent {
   readonly mobileProfileDropdown = viewChild<Dropdown>('mobileProfileDropdown');
 
   isCollapsed = true;
+  readonly isDesktop = toSignal(
+    this.breakpointObserver.observe('(min-width: 1286px)').pipe(
+      tap(({ matches }) => {
+        if (matches) this.isCollapsed = true;
+      }),
+      map(({ matches }) => matches),
+    ),
+    { initialValue: this.breakpointObserver.isMatched('(min-width: 1286px)') },
+  );
   isDarkTheme = localStorage.getItem('atlasmatch-theme') !== 'light';
   isDropdownOpen = signal(false);
 
