@@ -1,5 +1,8 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TextFieldComponent } from '../text-field/text-field';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 export interface DialogueConfig {
   prompt?: string,
@@ -14,19 +17,27 @@ export interface DialogueConfig {
 @Component({
   selector: 'app-confirm-dialogue',
   templateUrl: './confirm-dialogue.html',
-  imports: [TextFieldComponent]
+  imports: [TextFieldComponent, TranslocoDirective, ReactiveFormsModule]
 })
-
 export class ConfirmDialogue {
-  readonly config = input<DialogueConfig>({});
-  readonly confirmed = output<void>();
-  readonly cancelled = output<void>();
+  readonly config = inject<DialogueConfig>(DIALOG_DATA);
+  readonly typedValue = new FormControl('', { nonNullable: true });
+  private readonly dialogRef = inject<DialogRef<boolean>>(DialogRef);
+
+  canConfirm(): boolean {
+    const typed = this.config.typed;
+    return !typed || this.typedValue.value === typed.typeText;
+  }
 
   confirm(): void {
-    this.confirmed.emit();
+    if (!this.canConfirm()) {
+      return;
+    }
+
+    this.dialogRef.close(true);
   }
 
   cancel(): void {
-    this.cancelled.emit();
+    this.dialogRef.close(false);
   }
 }

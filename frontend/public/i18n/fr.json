@@ -1,4 +1,5 @@
 {
+  "language": "Français",
   "errorMessage": {
     "title": "Impossible de charger les villes",
     "description": "Vérifiez votre connexion et réessayez",
@@ -14,6 +15,7 @@
     "changeLanguage": "Changer de langue",
     "signUp": "S’inscrire",
     "signIn": "Se connecter",
+    "profile": "Profil",
     "theme": {
       "toLight": "Passer au thème clair",
       "toDark": "Passer au thème sombre"
@@ -113,6 +115,8 @@
       "hasAccount": "Vous avez déjà un compte ?",
       "signIn": "Se connecter",
       "errors": {
+        "usernameTaken": "Ce nom d’utilisateur est déjà pris.",
+        "emailTaken": "Cette adresse e-mail est déjà enregistrée.",
         "emailRequired": "L’adresse e-mail est requise.",
         "emailInvalid": "Saisissez une adresse e-mail valide.",
         "usernameRequired": "Le nom d’utilisateur est requis.",
@@ -142,6 +146,22 @@
       "title": "Erreur",
       "description": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard.",
       "homeLink": "Retour à l’accueil"
+    },
+    "home": {
+      "title": "AtlasMatch - Maroc 2030",
+      "description": "Suivez les rencontres, trouvez votre ville et transformez chaque match en une histoire qui mérite le voyage."
+    },
+    "matches": {
+      "title": "Matchs",
+      "description": "Explorez les matchs et trouvez vos équipes préférées."
+    },
+    "cities": {
+      "title": "Villes",
+      "description": "Découvrez les villes qui accueillent les matchs et planifiez votre voyage."
+    },
+    "trip": {
+      "title": "Voyage",
+      "description": "Planifiez votre voyage au Maroc et profitez pleinement de votre expérience."
     }
   },
   "account": {
@@ -158,6 +178,34 @@
     "updateFailed": "La mise à jour du compte a échoué. Veuillez réessayer.",
     "welcome": "Bienvenue",
     "user": "Utilisateur",
+    "profile": {
+      "title": "Informations du profil",
+      "description": "Mettez à jour les informations de votre profil."
+    },
+    "accountSecurity": {
+      "title": "Sécurité du compte",
+      "description": "Gérez les paramètres de sécurité de votre compte.",
+      "actions": {
+        "changePassword": {
+          "title": "Changer le mot de passe",
+          "detail": "Mettez à jour le mot de passe de votre compte pour le protéger."
+        },
+        "changeEmail": {
+          "title": "Changer l’adresse e-mail",
+          "detail": "Mettez à jour l’adresse e-mail de votre compte. Un e-mail de vérification sera envoyé à la nouvelle adresse."
+        }
+      }
+    },
+    "dangerZone": {
+      "title": "Zone sensible",
+      "description": "Gérez les paramètres sensibles de votre compte.",
+      "actions": {
+        "deleteAccount": {
+          "title": "Supprimer le compte",
+          "detail": "Supprimez définitivement votre compte et toutes les données associées. Cette action est irréversible."
+        }
+      }
+    },
     "errors": {
       "displayNameRequired": "Le nom d’affichage est requis.",
       "displayNameBlank": "Le nom d’affichage ne peut pas être vide.",

@@ -8,9 +8,7 @@
 	border-radius: 0.3rem;
 	background-color: var(--atlas-dropdown-bg);
 	font-family: var(--atlas-font);
-	z-index: var(--z-index-dropdown);
 	box-shadow: 0 0.75rem 2rem var(--atlas-dropdown-shadow);
-	position: absolute;
 }
 
 .dropdown-menu button {

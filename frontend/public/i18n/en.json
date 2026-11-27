@@ -178,14 +178,14 @@
     "updateFailed": "Account update failed. Please try again.",
     "welcome": "Welcome",
     "user": "User",
-    "dangerZone": {
-      "title": "Danger zone",
-      "description": "Some of these actions are irreversible and will affect your account permanently.",
+    "profile": {
+      "title": "Profile information",
+      "description": "Update your profile information."
+    },
+    "accountSecurity": {
+      "title": "Account security",
+      "description": "Manage your account security settings.",
       "actions": {
-        "deleteAccount": {
-          "title": "Delete account",
-          "detail": "Permanently delete your account and all associated data. This action cannot be undone."
-        },
         "changePassword": {
           "title": "Change password",
           "detail": "Update your account password to keep your account secure."
@@ -193,6 +193,20 @@
         "changeEmail": {
           "title": "Change email",
           "detail": "Update your account email address. A verification email will be sent to the new address."
+        }
+      }
+    },
+    "dangerZone": {
+      "title": "Danger zone",
+      "description": "Manage sensitive account settings.",
+      "actions": {
+        "deleteAccount": {
+          "title": "Delete account",
+          "detail": "Permanently delete your account and all associated data. This action cannot be undone.",
+          "dialogue": {
+            "prompt": "Are you sure?",
+            "description": "This action is irreversible. Please confirm that you want to delete your account."
+          }
         }
       }
     },
@@ -286,5 +300,15 @@
     "sessionCheck": "AtlasMatch | Session Check",
     "forbidden": "Access Denied",
     "notFound": "Page Not Found"
+  },
+  "defaults": {
+
+    "dialogue": {
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "typedDialogue": {
+        "prompt": "Please type '{{confirmationText}}' to confirm."
+      }
+    }
   }
 }
