@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Dialog } from '@angular/cdk/dialog';
 import { AuthService } from '@/core/auth/auth.service';
 import { getFormErrorMessage, notBlank, notWhitespace, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { ConfirmDialogue } from '@/shared/components/confirm-dialogue/confirm-dialogue';
+import { ConfirmDialogue, DialogueConfig } from '@/shared/components/confirm-dialogue/confirm-dialogue';
 import { APP_ROUTES } from '@/app-routes';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TranslocoService } from '@jsverse/transloco';
@@ -19,12 +20,13 @@ interface Action {
   detail?: string;
   icon?: string;
   destructive: boolean;
+  dialogueConfig: DialogueConfig | null;
   action: () => void;
 }
 
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, TextFieldComponent, TranslocoDirective, MatIconModule, ConfirmDialogue],
+  imports: [ReactiveFormsModule, TextFieldComponent, TranslocoDirective, MatIconModule],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
@@ -34,7 +36,7 @@ export class Account implements OnInit {
   private readonly notification = inject(NotificationService);
   private readonly navigation = inject(NavigationService);
   private readonly transloco = inject(TranslocoService);
-  readonly dialogueOpen = signal(false);
+  private readonly dialog = inject(Dialog);
 
   readonly welcome = computed(() => this.transloco.translate('account.welcome') + ', ' + (this.auth.currentUser()?.displayName
     || this.transloco.translate('account.user')));
@@ -80,33 +82,43 @@ export class Account implements OnInit {
     image: null as string | null
   };
 
-  readonly actions: Action[] = [
+  readonly securityActions: Action[] = [
+    {
+      label: 'account.accountSecurity.actions.changeEmail.title',
+      detail: 'account.accountSecurity.actions.changeEmail.detail',
+      icon: 'delete',
+      destructive: false,
+      action: () => console.log('changing email...'),
+      dialogueConfig: null,
+    },
+    {
+      label: 'account.accountSecurity.actions.changePassword.title',
+      detail: 'account.accountSecurity.actions.changePassword.detail',
+      icon: 'lock',
+      destructive: false,
+      action: () => console.log('changing password...'),
+      dialogueConfig: null,
+    }
+  ];
+
+  readonly dangerActions: Action[] = [
     {
       label: 'account.dangerZone.actions.deleteAccount.title',
       detail: 'account.dangerZone.actions.deleteAccount.detail',
       icon: 'delete',
       destructive: true,
-      action: this.deleteAccount.bind(this)
-    },
-    {
-      label: 'account.dangerZone.actions.changePassword.title',
-      detail: 'account.dangerZone.actions.changePassword.detail',
-      icon: 'lock',
-      destructive: false,
-      action: () => {
-        // Implement change password logic here
+      dialogueConfig: {
+        prompt: this.transloco.translate('account.dangerZone.actions.deleteAccount.dialogue.prompt'),
+        typed: {
+          prompt: this.transloco.translate('defaults.dialogue.typedDialogue.prompt', {
+            confirmationText: 'DELETE'
+          }),
+          typeText: 'DELETE'
+        }
       },
-    },
-    {
-      label: 'account.dangerZone.actions.changeEmail.title',
-      detail: 'account.dangerZone.actions.changeEmail.detail',
-      icon: 'email',
-      destructive: false,
-      action: () => {
-        // Implement change email logic here
-      },
-    },
-  ]
+      action: () => this.deleteAccount()
+    }
+  ];
 
   ngOnInit() {
     const user = this.auth.currentUser();
@@ -190,18 +202,37 @@ export class Account implements OnInit {
     this.serverError.set(backendError?.message || this.transloco.translate('account.updateFailed'));
   }
 
+  runAction(action: Action): void {
+    if (!action.dialogueConfig) {
+      action.action();
+      return;
+    }
+
+    const ref = this.dialog.open(ConfirmDialogue, {
+      data: action.dialogueConfig,
+      role: 'alertdialog',
+      ariaLabelledBy: 'confirm-dialogue-prompt',
+      width: 'min(calc(100vw - 2rem), 32rem)',
+    });
+
+    ref.closed.subscribe((confirmed: any) => {
+      if (confirmed) {
+        action.action();
+      }
+    });
+  }
+
   deleteAccount() {
     this._state = 'submitting';
-    this.dialogueOpen.set(true);
 
-    return;
     this.auth.deleteUser()
     .subscribe({
       next: () => {
         this.notification.success('account deleted');
       },
       error: (error: HttpErrorResponse) => {
-        
+        this._state = 'error';
+        this.notification.error(readBackendError(error)?.message || error.message);
       } 
     })
   }
