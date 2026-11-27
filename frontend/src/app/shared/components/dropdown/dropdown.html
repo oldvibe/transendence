@@ -1,13 +1,10 @@
-@if (isOpen()) {
-  <app-backdrop (click)="close($event)">
-  </app-backdrop>
-
-<div class="dropdown w-full">
+<ng-template #dropdownPanel>
+  <div class="dropdown w-full">
     @if (links().length) {
       <ul
         *transloco="let t"
         class="dropdown-menu flex flex-col lg:flex-wrap lg:flex-row justify-around lg:items-center gap-2
-        py-2 px-2 border-4 border-blue"
+        py-2 px-2"
       >
         @for (link of links(); track link.key) {
           <li class="flex-1">
@@ -29,4 +26,4 @@
       </ng-content>
     }
   </div>
-}
+</ng-template>
