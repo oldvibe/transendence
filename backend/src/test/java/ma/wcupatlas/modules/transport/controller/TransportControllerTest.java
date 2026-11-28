@@ -27,7 +27,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -57,42 +59,41 @@ class TransportControllerTest {
 	}
 
 	@Test
-	void listReturnsPlainJsonArray() throws Exception {
-		City casablanca = TestData.city("Casablanca", "casablanca");
+	void listReturnsPaginationShape() throws Exception {
+		City casablanca = TestData.withId(TestData.city("Casablanca", "casablanca"), UUID.randomUUID());
 		TransportOption tram = TestData.transport(casablanca, "Tram T1", TransportMode.TRAM, "Hub", "Stadium", "4.00", 15);
-		TransportOption walk = TestData.transport(casablanca, "Walk Corniche", TransportMode.WALK, "Corniche", "Stadium", "0.00", 25);
-		when(transportRepository.findAll(any(Specification.class), any(Sort.class)))
-				.thenReturn(List.of(tram, walk));
+		TransportOption walk = TestData.transport(casablanca, "Walk Corniche", TransportMode.WALKING, "Corniche", "Stadium", "0.00", 25);
+		when(transportRepository.findAll(any(Specification.class), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(tram, walk), PageRequest.of(0, 20), 2));
 
 		mockMvc.perform(get("/api/v1/transport"))
 				.andExpect(status().isOk())
-				// Unpaginated contract: array, not PageResponse.
-				.andExpect(jsonPath("$[0].name").value("Tram T1"))
-				.andExpect(jsonPath("$[0].mode").value("TRAM"))
-				.andExpect(jsonPath("$[0].price").value(4.0))
-				.andExpect(jsonPath("$[1].mode").value("WALK"))
-				.andExpect(jsonPath("$[1].price").value(0.0))
-				.andExpect(jsonPath("$[0].cityName").value("Casablanca"));
+				.andExpect(jsonPath("$.content[0].name").value("Tram T1"))
+				.andExpect(jsonPath("$.content[0].mode").value("TRAM"))
+				.andExpect(jsonPath("$.content[0].price").value(4.0))
+				.andExpect(jsonPath("$.content[1].mode").value("WALKING"))
+				.andExpect(jsonPath("$.content[1].price").value(0.0))
+				.andExpect(jsonPath("$.content[0].cityId").isNotEmpty());
 	}
 
 	@Test
 	void cityAndModeFiltersAreAccepted() throws Exception {
-		when(transportRepository.findAll(any(Specification.class), any(Sort.class)))
-				.thenReturn(List.of());
+		when(transportRepository.findAll(any(Specification.class), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 		UUID cityId = UUID.randomUUID();
 		when(cityRepository.existsById(cityId)).thenReturn(true);
 
 		mockMvc.perform(get("/api/v1/transport").param("cityId", cityId.toString()).param("mode", "TRAM"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$").isArray())
-				.andExpect(jsonPath("$.length()").value(0));
+				.andExpect(jsonPath("$.content").isArray())
+				.andExpect(jsonPath("$.totalElements").value(0));
 	}
 
 	@Test
 	void unknownModeValueIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/transport").param("mode", "SCOOTER"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("mode: must be one of TRAM, BUS, TRAIN, TAXI, WALK"));
+				.andExpect(jsonPath("$.message").value("mode: must be one of TRAM, BUS, TRAIN, TAXI, WALKING"));
 	}
 
 	@Test
@@ -113,13 +114,14 @@ class TransportControllerTest {
 	}
 
 	@Test
-	void serviceSortsByCityNameThenName() throws Exception {
-		when(transportRepository.findAll(any(Specification.class), any(Sort.class))).thenReturn(List.of());
+	void whitelistedSortPassesToRepository() throws Exception {
+		when(transportRepository.findAll(any(Specification.class), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 
-		mockMvc.perform(get("/api/v1/transport")).andExpect(status().isOk());
+		mockMvc.perform(get("/api/v1/transport?sort=name,desc")).andExpect(status().isOk());
 
-		ArgumentCaptor<Sort> sort = ArgumentCaptor.forClass(Sort.class);
-		verify(transportRepository).findAll(any(Specification.class), sort.capture());
-		assertThat(sort.getValue().getOrderFor("city.name")).isNotNull();
+		ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+		verify(transportRepository).findAll(any(Specification.class), pageable.capture());
+		assertThat(pageable.getValue().getSort().getOrderFor("name").isDescending()).isTrue();
 	}
 }

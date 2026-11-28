@@ -31,7 +31,7 @@ public record TransportQuery(UUID cityId, ModeParam mode) {
 				return ma.wcupatlas.modules.transport.entity.TransportMode.valueOf(value.trim().toUpperCase(Locale.ROOT));
 			}
 			catch (IllegalArgumentException ex) {
-				throw new BusinessException("mode: must be one of TRAM, BUS, TRAIN, TAXI, WALK");
+				throw new BusinessException("mode: must be one of TRAM, BUS, TRAIN, TAXI, WALKING");
 			}
 		}
 	}

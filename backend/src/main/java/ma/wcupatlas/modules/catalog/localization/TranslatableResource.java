@@ -9,5 +9,6 @@ public enum TranslatableResource {
     HOTEL,
     RESTAURANT,
     PLACE,
-    TRANSPORT
+	TRANSPORT,
+	TEAM
 }
