@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules.trips.service;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
@@ -216,6 +217,9 @@ public class TripService {
         if (end.isBefore(start)) throw new BusinessException(
             "endDate: must be on or after startDate"
         );
+        if (ChronoUnit.DAYS.between(start, end) >= 366) throw new BusinessException(
+            "endDate: trip must not exceed 366 days"
+        );
     }
 
     private void validateItemDate(Trip trip, LocalDate date) {
@@ -318,7 +322,7 @@ public class TripService {
             LocalDate d = trip.getStartDate();
             !d.isAfter(trip.getEndDate());
             d = d.plusDays(1)
-        ) map.put(d, new ArrayList<>());
+        ) { map.put(d, new ArrayList<>()); if (d.equals(trip.getEndDate())) break; }
         for (TripItem item : items.findByTripIdOrderByDateAscPositionAsc(
             trip.getId()
         ))
