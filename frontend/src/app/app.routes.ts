@@ -8,13 +8,17 @@ import { Trips } from './features/trips/pages/trips/trips';
 import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
-import { Places } from './features/discover/places/pages/places/places';
+import { Places } from './features/explore/places/pages/places/places';
+import { Hotels } from './features/explore/hotels/pages/hotels/hotels';
+import { Restaurants } from './features/explore/restaurants/pages/restaurants/restaurants';
+import { Transport } from './features/explore/transport/pages/transport/transport';
 import { authGuard } from './core/guards/auth.guard';
 // import { guestGuard } from './core/guards/guest.guard';
 import { SessionCheck } from './features/auth/pages/session-check/session-check';
 import { Account } from './features/account/account';
 import { ROUTE_PATTERNS } from './app-routes';
 import { Matches } from './features/matches/pages/matches/matches';
+import { MatchDetail } from './features/matches/pages/match-detail/match-detail';
 import { Admin } from './features/admin/pages/admin/admin';
 import { Forbidden } from './errors/pages/forbidden/forbidden';
 import { roleGuard } from './core/guards/role.guard';
@@ -35,6 +39,10 @@ export const routes: Routes = [
     component: Matches,
     title: translatedTitle('titles.matches'),
     // canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.matchDetail,
+    component: MatchDetail,
   },
   {
     path: ROUTE_PATTERNS.cityDetail,
@@ -63,6 +71,21 @@ export const routes: Routes = [
     component: Places,
     title: translatedTitle('titles.places'),
     // canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.hotels,
+    component: Hotels,
+    title: translatedTitle('nav.links.hotels'),
+  },
+  {
+    path: ROUTE_PATTERNS.restaurants,
+    component: Restaurants,
+    title: translatedTitle('nav.links.restaurants'),
+  },
+  {
+    path: ROUTE_PATTERNS.transport,
+    component: Transport,
+    title: translatedTitle('nav.links.transport'),
   },
   {
     path: ROUTE_PATTERNS.account,

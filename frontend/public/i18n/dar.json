@@ -1,9 +1,290 @@
 {
-  "name": "dar",
-  "language": "Darija Azbi",
+  "language": "Darija",
   "errorMessage": {
-    "matchesTitle": "Ma qdernach nchargiw l-matches",
+    "title": "Ma qdernach nchargo l-mdn",
+    "description": "Chouf connexion dyalk w 3awd jreb",
+    "matchesTitle": "Ma qdernach nchargo l-matche",
     "matchesDescription": "Chouf connexion dyalk w 3awd jreb",
     "retry": "3awd jreb"
+  },
+  "pages": {
+    "notFound": {
+      "eyebrow": "Had sfha ma kaynach",
+      "title": "404",
+      "description": "Smehli, ma lqinach sfha lli kant dlbek fiha.",
+      "homeLink": "Rje3 l-ssiha"
+    },
+    "error": {
+      "eyebrow": "Wahed l-khte2 waq3",
+      "title": "Khata'",
+      "description": "Wa9a3 khata2 ma mtwaqqach. 3afak 3awd jreb melli.",
+      "homeLink": "Rje3 l-ssiha"
+    },
+    "home": {
+      "title": "AtlasMatch - Maroc 2030",
+      "description": "Tbe3 l-matcheat, lqa mdintak, w 7awel kol match l-9issa tstahal tsafr 3liha."
+    },
+    "matches": {
+      "title": "L-matcheat",
+      "description": "Stkchf l-matcheat w lqa l-friq dyalk."
+    },
+    "cities": {
+      "title": "L-mdn",
+      "description": "Tkchf l-mdn lli ghadi tkhli fihom l-matcheat w khd m plan dyal trip."
+    },
+    "trip": {
+      "title": "Rihla",
+      "description": "Khddim plan dyal rijhlak l-Maroc w sta3mel mzyan tajribatak."
+    }
+  },
+  "nav": {
+    "homeAria": "Sfhat AtlasMatch",
+    "primary": "L-navigation l-assasiya",
+    "mobile": "L-navigation dyal l-mobile",
+    "toggleMenu": "Hreb w sed menu dyal l-navigation",
+    "changeLanguage": "Bdl l-logha",
+    "signUp": "Dkhul",
+    "signIn": "Tkl",
+    "account": {
+      "account": "Compte dyali",
+      "settings": "L-ihdat",
+      "updateInfo": "Bdl ma3loumat compte dyalk",
+      "unverified": "Compte machi mt2akkad",
+      "logout": "Sjel khuroj",
+      "trips": "Tripeat dyali",
+      "admin": "Panel dyal l-admin"
+    },
+    "profile": "Profil",
+    "theme": {
+      "toLight": "Hwl l-theme dyal l-dhou'",
+      "toDark": "Hwl l-theme dyal l-lel"
+    },
+    "links": {
+      "matches": "L-matcheat",
+      "cities": "L-mdn",
+      "trip": "Rihla",
+      "community": "L-community",
+      "discover": "Kchf",
+      "places": "L-blasyat",
+      "transport": "L-transport",
+      "hotels": "L-hotels",
+      "restaurants": "L-restaurants"
+    }
+  },
+  "footer": {
+    "homeAria": "Sfhat AtlasMatch",
+    "description": "Kchf, twasl, w khddim plan dyal tajribatak l-jay.",
+    "copyright": "Kol l-hoqoq mahfoza.",
+    "links": {
+      "github": "GitHub",
+      "privacyPolicy": "Siyassat l-privacy",
+      "termsOfService": "Chorout dyal l-khidma"
+    }
+  },
+  "home": {
+    "hero": {
+      "visualAlt": "Stade dyal football kaydwi taht sma l-lel f l-Maghrib",
+      "eyebrow": "AtlasMatch / Maroc 2030",
+      "title": "Maroc 2030.",
+      "titleAccent": "Machi ghir match.",
+      "description": "Tbe3 l-matcheat, lqa mdintak, w 7awel kol match l-9issa tstahal tsafr 3liha.",
+      "exploreMatches": "Stkshf l-matcheat",
+      "discoverMorocco": "Tkchf l-Maghrib"
+    },
+    "matches": {
+      "eyebrow": "F l-ml3ab",
+      "title": "L-matcheat l-mkhliyin"
+    },
+    "cities": {
+      "eyebrow": "Barch l-stade",
+      "title": "Tkchf l-Maghrib"
+    }
+  },
+  "auth": {
+    "layout": {
+      "accountAccess": "Dkhul l-compte",
+      "stadiumAside": "Stade AtlasMatch",
+      "stadiumAlt": "Dou l-stade kaywddi l-ml3ab dyal football",
+      "eyebrow": "Nhar match dyalk kaybda mn hna",
+      "titleFirst": "Lqa nas dyalk.",
+      "titleSecond": "Tbe3 l-match.",
+      "description": "Twasl m3a l-fans, tkchf l-mdn, w 3awd kol match m9dd."
+    },
+    "fields": {
+      "email": "Adresse email",
+      "username": "Smiyat l-user",
+      "usernamePlaceholder": "Smiytk k fan",
+      "password": "Mot de passe",
+      "passwordPlaceholder": "Mot de passe dyalk",
+      "passwordRegisterPlaceholder": "3la l-2aqal 8 caracteres"
+    },
+    "login": {
+      "eyebrow": "Marhaba m3awd",
+      "title": "Rje3 l-match.",
+      "description": "Tkl bach tbe3 community dyalk w l-match.",
+      "submit": "Tkl",
+      "noAccount": "Jdid f AtlasMatch?",
+      "createAccount": "Dkhul compte",
+      "errors": {
+        "emailRequired": "Email mqtlob.",
+        "emailInvalid": "Dkhul adresse email s7i7a.",
+        "passwordRequired": "Mot de passe mqtlob.",
+        "passwordBlank": "Mot de passe ma ymkench ibq yakhi."
+      }
+    },
+    "register": {
+      "eyebrow": "Dkhul compte dyalk",
+      "title": "Dkhul l-match.",
+      "description": "Bni profil dyalk k fan w bda tkchf community dyalk.",
+      "agreePrefix": "Kan qbel",
+      "terms": "Chorout dyal l-khidma",
+      "and": "w",
+      "privacy": "Siyassat l-privacy",
+      "agreementEnd": ".",
+      "submit": "Dkhul compte",
+      "hasAccount": "3ndak deja compte?",
+      "signIn": "Tkl",
+      "password": {
+        "minLength": "Mot de passe khas ykun fih 3la l-2aqal 8 caracteres.",
+        "required": "Mot de passe mqtlob.",
+        "uppercase": "Mot de passe khas ykun fih 3la l-2aqal 1 harf kbir.",
+        "lowercase": "Mot de passe khas ykun fih 3la l-2aqal 1 harf sghir.",
+        "number": "Mot de passe khas ykun fih 3la l-2aqal 1 raqam."
+      },
+      "errors": {
+        "usernameTaken": "Had smiya dyal l-user deja tkhdam.",
+        "emailTaken": "Had email deja mkaynach.",
+        "termsAccepted": "Khas tqbel l-chorout w l-ahkam.",
+        "emailRequired": "Email mqtlob.",
+        "emailInvalid": "Dkhul adresse email s7i7a.",
+        "usernameRequired": "Smiyt l-user mqtloba.",
+        "usernameBlank": "Smiyt l-user ma ymkench tbq yakhi.",
+        "usernameLength": "Smiyt l-user khas tkon fih 3la l-2aqal 3 caracteres.",
+        "passwordBlank": "Mot de passe ma ymkench ibq yakhi."
+      }
+    }
+  },
+  "account": {
+    "eyebrow": "Compte",
+    "description": "Bdl ma3loumat compte dyalk.",
+    "displayName": "Smiya dyal l-display",
+    "email": "Email",
+    "emailPlaceholder": "nta@example.com",
+    "imageUrl": "Lien dyal l-sora",
+    "updating": "Kaytbdl...",
+    "save": "Sjejl l-tghyirat",
+    "logout": "Sjel khuroj",
+    "updated": "Compte dyalk tbddl.",
+    "updateFailed": "Tghyir l-compte ma mchach. 3afak 3awd jreb.",
+    "welcome": "Marhaba",
+    "user": "Utilisateur",
+    "dangerZone": {
+      "title": "Jih dyal l-khatar",
+      "description": "B3d had l-actions ma ymkench tirje3hom w ghadi yt2athr compte dyalk l-abbad.",
+      "actions": {
+        "deleteAccount": {
+          "title": "Smhi l-compte",
+          "detail": "Smhi l-compte dyalk w kol l-data lli mrbot biha b dal3. Had l-action ma ymkench trje3ha."
+        },
+        "changePassword": {
+          "title": "Bdl l-mot de passe",
+          "detail": "Bdl mot de passe dyal compte dyalk bach ibq lkhidmati."
+        },
+        "changeEmail": {
+          "title": "Bdl l-email",
+          "detail": "Bdl adresse email dyal compte dyalk. Ghadi tssift email dyal l-verification l-ladresse ljdid."
+        }
+      }
+    },
+    "errors": {
+      "displayNameRequired": "Smiya dyal l-display mqtloba.",
+      "displayNameBlank": "Smiya dyal l-display ma ymkench tbq yakhi.",
+      "displayNameWhitespace": "Smiya dyal l-display ma ymkench tkon ghir spaces.",
+      "displayNameLength": "Smiya dyal l-display khas tkon fih 3 caracteres 3la l-2aqal.",
+      "emailRequired": "Email mqtlob.",
+      "emailInvalid": "Dkhul adresse email s7i7a.",
+      "emailBlank": "Email ma ymkench ibq yakhi.",
+      "emailWhitespace": "Email ma ymkench ikoun ghir spaces.",
+      "imageLength": "Lien dyal l-sora khas ibq 1024 caracteres 2aqal."
+    }
+  },
+  "trips": {
+    "title": "L-tripeat dyali",
+    "empty": "Bda dkhl l-tripeat dyalk!"
+  },
+  "citiesPage": {
+    "country": "Maghrib",
+    "title": "Stkshf l-mdn",
+    "description": "Kshf l-mdn lli ghadi tkhli fihom l-matcheat, l-stades, w l-tajribat 3la kol match.",
+    "back": "Rje3 l-mdn",
+    "capacity": "L-capacity",
+    "unavailable": "Ma kaynash ma3loumat dyal l-mdina.",
+    "stadiumImageAlt": "{{stadium}} f {{city}}"
+  },
+  "matchesPage": {
+    "country": "Maghrib",
+    "title": "Stkshf l-matcheat",
+    "description": "Kshf kol match, l-mdina l-mst2bila, l-stade, w l-friq f l-calendrier dyal AtlasMatch."
+  },
+  "sessionCheck": {
+    "eyebrow": "T2kid dyal l-session",
+    "title": "Ma qdernach n2akkdo l-session dyalk",
+    "description": "Ma qdernach n2akkdo l-session dyalk hit l-server ymken maybqach wajd. Ma khrejna 3lik.",
+    "retryFailed": "Mazal ma m9drnach nwaslou l-server, 3awd jreb chi wa9t melli.",
+    "retrying": "Kayjreb m3awd...",
+    "retry": "3awd jreb",
+    "confirmedEyebrow": "L-session mt2akkda",
+    "confirmedTitle": "Session dyalk mt2akkda",
+    "confirmedDescription": "Session dyalk mt2akkda. Ddz l-sfha lli bghiti mn l-2aassl.",
+    "continue": "Ddr",
+    "accessEyebrow": "Dkhul l-compte",
+    "signInTitle": "Tkl bach tdouz",
+    "signInDescription": "Tkl bach tdouz l-sfha lli bghiti mn l-2aassl.",
+    "signIn": "Tkl",
+    "alreadySignedIn": "Nta deja dkhalt.",
+    "alreadySignedInAs": "Nta deja dkhalt b smiyt {{name}}.",
+    "currentSessionUnverified": "Ma qdernach n2akkdo l-session dyalk.",
+    "loadingSession": "Kaychargo l-session dyal l-user"
+  },
+  "admin": {
+    "hello": "Marhaba admin"
+  },
+  "places": {
+    "placeholder": "L-blasyat"
+  },
+  "errors": {
+    "forbidden": "Ma 3ndkch l-sma7a bach tdkhul l-had sfha.",
+    "notFound": "Wa wa! Sfha lli katqleb 3liha ma kaynach. Ymken tnqlat wlla tmsahat.",
+    "notFoundLabel": "404 - Sfha ma kaynach",
+    "home": "Rje3 l-lssiha",
+    "closeNotification": "Sdd l-notification",
+    "loading": "Kaychargi"
+  },
+  "notifications": {
+    "welcome": "Marhaba bik f Transcendence!",
+    "authRequired": "Khas tdkhol bach tchof had l-sfha.",
+    "welcomeBack": "Marhaba m3awd, {{name}}!",
+    "registrationSuccess": "L-inscription tnaajdat! Daba tmken tdkhol l-compte dyalk.",
+    "invalidCredentials": "Email wlla mot de passe ghalta.",
+    "unknownError": "Wa9a3 khata2 machi m3arouf.",
+    "unauthorized": "Dkhul ma msmo7ch. Chouf ma3loumat l-idendification dyalk.",
+    "emailExists": "Email deja kayn. Khtar email khor.",
+    "registrationFailed": "L-inscription ma mchatch. 3afak 3awd jreb."
+  },
+  "titles": {
+    "home": "AtlasMatch",
+    "matches": "AtlasMatch | L-matcheat",
+    "city": "AtlasMatch | Madina",
+    "cities": "AtlasMatch | L-mdn",
+    "trips": "AtlasMatch | L-tripeat",
+    "community": "AtlasMatch | L-community",
+    "places": "AtlasMatch | L-blasyat",
+    "account": "AtlasMatch | Compte",
+    "admin": "AtlasMatch | Admin",
+    "login": "AtlasMatch | Tkl",
+    "register": "AtlasMatch | Dkhul compte",
+    "sessionCheck": "AtlasMatch | T2kid dyal l-session",
+    "forbidden": "L-dkhul mrcou3",
+    "notFound": "Sfha ma kaynach"
   }
 }

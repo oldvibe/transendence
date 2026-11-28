@@ -3,7 +3,7 @@
     @if (links().length) {
       <ul
         *transloco="let t"
-        class="dropdown-menu flex flex-col lg:flex-wrap lg:flex-row justify-around lg:items-center gap-2
+        class="dropdown-menu flex flex-col justify-around gap-2
         py-2 px-2"
       >
         @for (link of links(); track link.key) {
