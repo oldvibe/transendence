@@ -1,9 +1,9 @@
 package ma.wcupatlas.modules.places.repository;
 
 import java.util.UUID;
-import java.util.List;
 import ma.wcupatlas.modules.places.entity.Place;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,5 +13,5 @@ public interface PlaceRepository extends JpaRepository<Place, UUID>, JpaSpecific
 
 	/** Fetch the DTO's city fields with the result instead of issuing one query per place. */
 	@EntityGraph(attributePaths = "city")
-	List<Place> findAll(Specification<Place> specification, Sort sort);
+	Page<Place> findAll(Specification<Place> specification, Pageable pageable);
 }

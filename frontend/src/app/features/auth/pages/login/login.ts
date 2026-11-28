@@ -5,14 +5,28 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Router } from '@angular/router';
 import { NotificationService } from '@/core/services/notification.service';
+import { NavigationService } from '@/core/services/navigation.service';
+import { APP_ROUTES } from '@/app-routes';
+import { REASONS, RETURN_URL_PARAM, REASON_PARAM } from '@/core/utils/url.utils';
+import { TextFieldComponent } from '@/shared/components/text-field/text-field';
+
 
 type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
+const LOGIN_EMAIL_ERROR_MESSAGES: Record<string, string> = {
+  required: 'Email is required.',
+  email: 'Enter a valid email address.'
+};
+
+const LOGIN_PASSWORD_ERROR_MESSAGES: Record<string, string> = {
+  required: 'Password is required.',
+  notBlank: 'Password cannot be blank.'
+};
+
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, TextFieldComponent],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -21,10 +35,14 @@ export class Login {
   state: LoginState = 'idle';
 
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
+  private readonly navigation = inject(NavigationService);
   private readonly route = inject(ActivatedRoute);
   private readonly notificationService = inject(NotificationService);
 
+  readonly registerUrl = this.navigation.to(APP_ROUTES.register);
+  readonly emailErrorMessages = LOGIN_EMAIL_ERROR_MESSAGES;
+  readonly passwordErrorMessages = LOGIN_PASSWORD_ERROR_MESSAGES;
+  
   form = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
@@ -44,20 +62,24 @@ export class Login {
   serverError = signal<{ code: string; message: string } | null>(null);
   ngOnInit() {
     const email = history['state']?.email;
+    const reason = this.route.snapshot.queryParamMap.get(REASON_PARAM);
     const logoutReason = this.authService.readLogoutReason();
-    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    const returnUrl = this.route.snapshot.queryParamMap.get(RETURN_URL_PARAM);
+    console.log(returnUrl, reason);
     console.log(history['state']);
     console.log('Login page initialized with email:', email, 'logoutReason:', logoutReason, 'returnUrl:', returnUrl);
     if (typeof email === 'string') {
       this.form.controls.email.setValue(email);
     }
     // session expired or refresh failed
-    if (logoutReason && returnUrl) {
+    if (logoutReason && returnUrl && reason === REASONS.AUTH_REQUIRED) {
       this.notificationService.info(logoutReason);
-    } else if (returnUrl) {
+    } else if (returnUrl && reason === REASONS.AUTH_REQUIRED) {
       // user was redirected to login page by auth guard
       this.notificationService.info('You must sign in to view this page.');
+      // remove the returnUrl from the query params to avoid showing the message again on page refresh
     }
+    this.navigation.removeQureryParam(REASON_PARAM);
   }
 
   updateFieldErrors() {
@@ -83,17 +105,15 @@ export class Login {
     }
 
     const request = this.form.getRawValue() as LoginRequest;
-
     this.authService.login(request).subscribe({
       next: (response) => {
         console.log('Login successful:', response);
-        this.authService.setAccessToken(response.accessToken);
-        this.authService.setRefreshToken(response.refreshToken);
         this.authService.getUser().subscribe({
           next: (user) => {
             console.log('Current user loaded:', user);
             this.authService.setCurrentUser(user);
-            this.router.navigate(['/dashboard']);
+            console.log('Current user set in AuthService:', this.authService.currentUser());
+            this.navigation.goto(this.navigation.readReturnUrl());
             this.notificationService.success('Welcome back, ' + user.displayName + '!');
             this.state = 'success';
           },
@@ -133,4 +153,5 @@ export class Login {
     }
   }
 }
+
 

@@ -47,10 +47,8 @@ public class HotelService {
 		Page<ma.wcupatlas.modules.hotels.entity.Hotel> hotels = hotelRepository.findAll(HotelSpecifications.of(query), pageable);
 		Map<UUID, CatalogTranslation> hotelTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.HOTEL, hotels.getContent().stream().map(ma.wcupatlas.modules.hotels.entity.Hotel::getId).toList(), language);
-		Map<UUID, CatalogTranslation> cityTranslations = catalogLocalizationService.forResources(
-				TranslatableResource.CITY, hotels.getContent().stream().map(hotel -> hotel.getCity().getId()).toList(), language);
 		Page<HotelDto> page = hotels.map(hotel -> HotelMapper.toDto(hotel,
-				hotelTranslations.get(hotel.getId()), cityTranslations.get(hotel.getCity().getId())));
+				hotelTranslations.get(hotel.getId())));
 		return PageResponse.from(page);
 	}
 
@@ -58,8 +56,7 @@ public class HotelService {
 	public HotelDetailDto get(UUID hotelId, String language) {
 		return hotelRepository.findById(hotelId)
 				.map(hotel -> HotelMapper.toDetailDto(hotel,
-						catalogLocalizationService.forResources(TranslatableResource.HOTEL, Collections.singletonList(hotel.getId()), language).get(hotel.getId()),
-						catalogLocalizationService.forResources(TranslatableResource.CITY, Collections.singletonList(hotel.getCity().getId()), language).get(hotel.getCity().getId())))
+						catalogLocalizationService.forResources(TranslatableResource.HOTEL, Collections.singletonList(hotel.getId()), language).get(hotel.getId())))
 				.orElseThrow(() -> new ResourceNotFoundException("Hotel", hotelId));
 	}
 }

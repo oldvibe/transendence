@@ -11,6 +11,7 @@ import ma.wcupatlas.modules.matches.entity.MatchStage;
 import ma.wcupatlas.modules.places.entity.Place;
 import ma.wcupatlas.modules.places.entity.PlaceType;
 import ma.wcupatlas.modules.restaurants.entity.PriceRange;
+import ma.wcupatlas.modules.restaurants.entity.Cuisine;
 import ma.wcupatlas.modules.restaurants.entity.Restaurant;
 import ma.wcupatlas.modules.transport.entity.TransportMode;
 import ma.wcupatlas.modules.transport.entity.TransportOption;
@@ -83,7 +84,7 @@ public final class TestData {
 		restaurant.setImageUrl("img://" + slug(name));
 		restaurant.setLatitude(new BigDecimal("33.573100"));
 		restaurant.setLongitude(new BigDecimal("-7.589800"));
-		restaurant.setCuisine(cuisine);
+		restaurant.setCuisine(cuisineCode(cuisine));
 		restaurant.setPriceRange(priceRange);
 		restaurant.setRatingAvg(new BigDecimal(ratingAvg));
 		restaurant.setDistanceKm(new BigDecimal(distanceKm));
@@ -102,7 +103,7 @@ public final class TestData {
 		option.setLatitude(new BigDecimal("33.573100"));
 		option.setLongitude(new BigDecimal("-7.589800"));
 		option.setMode(mode);
-		option.setLineName(mode == TransportMode.TAXI || mode == TransportMode.WALK ? null : "Line " + name);
+		option.setLineName(mode == TransportMode.TAXI || mode == TransportMode.WALKING ? null : "Line " + name);
 		option.setFromArea(fromArea);
 		option.setToArea(toArea);
 		option.setPrice(new BigDecimal(price));
@@ -136,5 +137,15 @@ public final class TestData {
 
 	private static String slug(String name) {
 		return name.toLowerCase().replace(' ', '-');
+	}
+
+	private static Cuisine cuisineCode(String cuisine) {
+		return switch (cuisine.toUpperCase().replace(' ', '_')) {
+			case "MOROCCAN" -> Cuisine.MOROCCAN;
+			case "SEAFOOD" -> Cuisine.SEAFOOD;
+			case "BURGERS", "FAST_FOOD" -> Cuisine.FAST_FOOD;
+			case "CAFE" -> Cuisine.CAFE;
+			default -> Cuisine.INTERNATIONAL;
+		};
 	}
 }
