@@ -61,18 +61,18 @@ class RestaurantControllerTest {
 
 	@Test
 	void listReturnsFrozenPaginationShape() throws Exception {
-		City casablanca = TestData.city("Casablanca", "casablanca");
-		Restaurant tanjia = TestData.restaurant(casablanca, "Tanjia House", "Moroccan", PriceRange.MID, "4.40", "1.20");
+		City casablanca = TestData.withId(TestData.city("Casablanca", "casablanca"), UUID.randomUUID());
+		Restaurant tanjia = TestData.restaurant(casablanca, "Tanjia House", "Moroccan", PriceRange.MODERATE, "4.40", "1.20");
 		when(restaurantRepository.findAll(any(Specification.class), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(tanjia), PageRequest.of(0, 20), 1));
 
 		mockMvc.perform(get("/api/v1/restaurants"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content[0].name").value("Tanjia House"))
-				.andExpect(jsonPath("$.content[0].cuisine").value("Moroccan"))
-				.andExpect(jsonPath("$.content[0].priceRange").value("MID"))
+				.andExpect(jsonPath("$.content[0].cuisine").value("MOROCCAN"))
+				.andExpect(jsonPath("$.content[0].priceRange").value("MODERATE"))
 				.andExpect(jsonPath("$.content[0].ratingAvg").value(4.4))
-				.andExpect(jsonPath("$.content[0].cityName").value("Casablanca"))
+				.andExpect(jsonPath("$.content[0].cityId").isNotEmpty())
 				.andExpect(jsonPath("$.page").value(0))
 				.andExpect(jsonPath("$.totalElements").value(1));
 	}
@@ -91,7 +91,7 @@ class RestaurantControllerTest {
 	void unknownPriceRangeValueIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/restaurants").param("priceRange", "LUXE"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("priceRange: must be one of BUDGET, MID, PREMIUM"));
+				.andExpect(jsonPath("$.message").value("priceRange: must be one of BUDGET, MODERATE, PREMIUM"));
 	}
 
 	@Test
@@ -113,7 +113,7 @@ class RestaurantControllerTest {
 		when(restaurantRepository.findAll(any(Specification.class), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 
-		mockMvc.perform(get("/api/v1/restaurants?sort=rating_avg,desc")).andExpect(status().isOk());
+		mockMvc.perform(get("/api/v1/restaurants?sort=ratingAvg,desc")).andExpect(status().isOk());
 
 		ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
 		verify(restaurantRepository).findAll(any(Specification.class), pageable.capture());
@@ -139,7 +139,7 @@ class RestaurantControllerTest {
 
 		mockMvc.perform(get("/api/v1/restaurants/{id}", sushi.getId()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.cuisine").value("Japanese"))
+				.andExpect(jsonPath("$.cuisine").value("INTERNATIONAL"))
 				.andExpect(jsonPath("$.description").value("Restaurant Sushi Ryu"));
 	}
 

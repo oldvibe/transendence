@@ -4,6 +4,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.web.servlet.MockMvc;
@@ -44,7 +46,7 @@ class AuthFlowIntegrationTest {
             .build();
         // Test schemas use Hibernate create-drop with Flyway disabled, so seed
         // the canonical production role explicitly for this registration flow.
-        roleRepository.saveAndFlush(new Role("USER"));
+        roleRepository.findByName("USER").orElseGet(() -> roleRepository.saveAndFlush(new Role("USER")));
     }
 
     @Test
@@ -59,6 +61,8 @@ class AuthFlowIntegrationTest {
                 .contentType(APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(register)))
             .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.id").exists())
+            .andExpect(jsonPath("$.userId").doesNotExist())
             .andExpect(jsonPath("$.email").value("alice@example.com"))
             .andExpect(jsonPath("$.displayName").value("Alice"));
 
@@ -94,6 +98,16 @@ class AuthFlowIntegrationTest {
         mockMvc.perform(get("/api/v1/users/me")
                 .header("Authorization", "Bearer " + accessToken))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.email").value("alice@example.com"));
+            .andExpect(jsonPath("$.email").value("alice@example.com"))
+            .andExpect(jsonPath("$.image").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(jsonPath("$.anonymous").value(false))
+            .andExpect(jsonPath("$.roles[0]").value("USER"));
+    }
+
+    @Test
+    void publicBackendMediaIsAvailableWithoutAuthentication() throws Exception {
+        mockMvc.perform(get("/api/v1/media/placeholder.svg"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.valueOf("image/svg+xml")));
     }
 }

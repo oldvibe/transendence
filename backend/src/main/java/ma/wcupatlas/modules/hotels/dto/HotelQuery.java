@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules.hotels.dto;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.UUID;
 import ma.wcupatlas.shared.exception.BusinessException;
 
@@ -17,10 +18,13 @@ public record HotelQuery(
 		BigDecimal maxPrice,
 		Integer minStars,
 		BigDecimal minRating,
-		BigDecimal maxDistanceKm) {
+		BigDecimal maxDistanceToStadiumKm,
+		BigDecimal maxDistanceToTransportKm,
+		HotelTypeParam type) {
 
 	public static HotelQuery of(UUID cityId, BigDecimal minPrice, BigDecimal maxPrice,
-			Integer minStars, BigDecimal minRating, BigDecimal maxDistanceKm) {
+			Integer minStars, BigDecimal minRating, BigDecimal maxDistanceToStadiumKm,
+			BigDecimal maxDistanceToTransportKm, HotelTypeParam type) {
 		if (minPrice != null && minPrice.signum() < 0) {
 			throw new BusinessException("minPrice: must be >= 0");
 		}
@@ -33,12 +37,41 @@ public record HotelQuery(
 		if (minRating != null && (minRating.signum() < 0 || minRating.compareTo(new BigDecimal("5")) > 0)) {
 			throw new BusinessException("minRating: must be between 0 and 5");
 		}
-		if (maxDistanceKm != null && maxDistanceKm.signum() < 0) {
-			throw new BusinessException("maxDistanceKm: must be >= 0");
+		if (maxDistanceToStadiumKm != null && maxDistanceToStadiumKm.signum() < 0) {
+			throw new BusinessException("maxDistanceToStadiumKm: must be >= 0");
+		}
+		if (maxDistanceToTransportKm != null && maxDistanceToTransportKm.signum() < 0) {
+			throw new BusinessException("maxDistanceToTransportKm: must be >= 0");
 		}
 		if (minPrice != null && maxPrice != null && maxPrice.compareTo(minPrice) < 0) {
 			throw new BusinessException("maxPrice: must be >= minPrice");
 		}
-		return new HotelQuery(cityId, minPrice, maxPrice, minStars, minRating, maxDistanceKm);
+		return new HotelQuery(cityId, minPrice, maxPrice, minStars, minRating,
+				maxDistanceToStadiumKm, maxDistanceToTransportKm, type);
+	}
+
+	/** Compatibility helper for internal tests while the public parameter is renamed. */
+	public static HotelQuery of(UUID cityId, BigDecimal minPrice, BigDecimal maxPrice,
+			Integer minStars, BigDecimal minRating, BigDecimal maxDistanceKm) {
+		return of(cityId, minPrice, maxPrice, minStars, minRating, maxDistanceKm, null, null);
+	}
+
+	public record HotelTypeParam(String value) {
+
+		public static HotelTypeParam of(String value) {
+			return new HotelTypeParam(value);
+		}
+
+		public ma.wcupatlas.modules.hotels.entity.HotelType toEnum() {
+			if (value == null || value.isBlank()) {
+				return null;
+			}
+			try {
+				return ma.wcupatlas.modules.hotels.entity.HotelType.valueOf(value.trim().toUpperCase(Locale.ROOT));
+			}
+			catch (IllegalArgumentException ex) {
+				throw new BusinessException("type: must be one of HOTEL, RIAD, APARTMENT, HOSTEL");
+			}
+		}
 	}
 }
