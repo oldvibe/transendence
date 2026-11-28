@@ -41,7 +41,7 @@ export const APP_ROUTES = {
   admin: `/${ROUTE_PATTERNS.admin}`,
   forbidden: `/${ROUTE_PATTERNS.forbidden}`,
   matchDetail: (matchId: string) =>
-    `/${ROUTE_PATTERNS.matches.replace(':matchId', encodeURIComponent(matchId))}`,
+    `/${ROUTE_PATTERNS.matchDetail.replace(':matchId', encodeURIComponent(matchId))}`,
   cityDetail: (cityId: string) =>
     `/${ROUTE_PATTERNS.cityDetail.replace(':cityId', encodeURIComponent(cityId))}`,
 } as const;

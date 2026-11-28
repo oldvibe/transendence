@@ -17,6 +17,5 @@ import { TranslocoDirective } from '@jsverse/transloco';
   styleUrl: './placeholder.scss',
 })
 export class Placeholder {
-
   readonly className = input<string>('');
 }

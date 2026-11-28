@@ -105,7 +105,6 @@ export class NavbarComponent {
 // debug only !!!!!!!!!!!!!!!!!!!!!!!1
   logout() {
     console.log('Logging out...');
-
   }
   
   constructor() {

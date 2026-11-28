@@ -1,6 +1,6 @@
 <a
   class="group block min-h-64 rounded-lg border border-[var(--atlas-border)] bg-[var(--atlas-card)] p-5 text-[var(--atlas-text)] no-underline shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-1 hover:border-[var(--atlas-card-border)] hover:shadow-xl hover:shadow-black/15"
-  [routerLink]="cityDetailUrl()"
+  [routerLink]="matchDetailUrl()"
   [attr.aria-label]="(match().homeTeam?.name || 'Teams to be confirmed') + ' versus ' + (match().awayTeam?.name || 'opponent to be confirmed')">
   <div class="flex items-center justify-between text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-muted)]">
     <span>{{ match().matchCode }}</span>
