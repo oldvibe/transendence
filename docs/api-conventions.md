@@ -176,6 +176,7 @@ null `refId`; every other type must reference an existing resource in the
 trip's city. The detail has every day in the inclusive date range, ordered
 items and resolved card display data. Moving dates or positions renumbers that
 day; changing a trip range that would exclude an item is rejected with 400.
+Trips can span at most 366 calendar days, inclusive.
 
 ### Reviews — phase 4
 
@@ -187,7 +188,7 @@ DELETE /api/v1/reviews/{reviewId}                                               
 ```
 
 `targetType` is `CITY`, `MATCH`, `HOTEL`, `RESTAURANT`, `TRANSPORT`, or
-`PLACE`; all ratings are 1.0–5.0. A user may leave one review per target.
+`PLACE`; all ratings are 1.0–5.0 with at most one decimal place. A user may leave one review per target.
 
 ### Community and chat — phase 4
 

@@ -13,18 +13,18 @@ public final class ReviewDtos {
     public record Create(
         @NotNull ReviewTargetType targetType,
         @NotNull UUID targetId,
-        @NotNull @DecimalMin("1.0") @DecimalMax("5.0") BigDecimal overallRating,
-        @DecimalMin("1.0") @DecimalMax("5.0") BigDecimal locationRating,
-        @DecimalMin("1.0") @DecimalMax("5.0") BigDecimal valueRating,
-        @DecimalMin("1.0") @DecimalMax("5.0") BigDecimal transportRating,
+        @NotNull @DecimalMin("1.0") @DecimalMax("5.0") @Digits(integer = 1, fraction = 1) BigDecimal overallRating,
+        @DecimalMin("1.0") @DecimalMax("5.0") @Digits(integer = 1, fraction = 1) BigDecimal locationRating,
+        @DecimalMin("1.0") @DecimalMax("5.0") @Digits(integer = 1, fraction = 1) BigDecimal valueRating,
+        @DecimalMin("1.0") @DecimalMax("5.0") @Digits(integer = 1, fraction = 1) BigDecimal transportRating,
         @Size(max = 4000) String comment
     ) {}
 
     public record Update(
-        @DecimalMin("1.0") @DecimalMax("5.0") BigDecimal overallRating,
-        @DecimalMin("1.0") @DecimalMax("5.0") BigDecimal locationRating,
-        @DecimalMin("1.0") @DecimalMax("5.0") BigDecimal valueRating,
-        @DecimalMin("1.0") @DecimalMax("5.0") BigDecimal transportRating,
+        @DecimalMin("1.0") @DecimalMax("5.0") @Digits(integer = 1, fraction = 1) BigDecimal overallRating,
+        @DecimalMin("1.0") @DecimalMax("5.0") @Digits(integer = 1, fraction = 1) BigDecimal locationRating,
+        @DecimalMin("1.0") @DecimalMax("5.0") @Digits(integer = 1, fraction = 1) BigDecimal valueRating,
+        @DecimalMin("1.0") @DecimalMax("5.0") @Digits(integer = 1, fraction = 1) BigDecimal transportRating,
         @Size(max = 4000) String comment
     ) {}
 
