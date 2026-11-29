@@ -23,10 +23,12 @@ import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfig
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @Import(PostgresProperties.class)
-class TripReviewIntegrationTest {
+@Transactional
+class TripIntegrationTest {
     @Autowired WebApplicationContext context;
     @Autowired UserRepository users;
     @Autowired CityRepository cities;
@@ -40,7 +42,7 @@ class TripReviewIntegrationTest {
             .apply(SecurityMockMvcConfigurers.springSecurity()).build();
     }
 
-    @Test void protectedTripAndReviewFlowsEnforceOwnershipAndValidation() throws Exception {
+    @Test void protectedTripFlowsEnforceOwnershipAndValidation() throws Exception {
         String suffix = UUID.randomUUID().toString();
         User alice = user("alice-" + suffix + "@example.com");
         User bob = user("bob-" + suffix + "@example.com");
@@ -51,6 +53,7 @@ class TripReviewIntegrationTest {
         var hotel = hotels.saveAndFlush(TestData.hotel(otherCity, "Hotel", HotelType.HOTEL, 3, "100", "4", "1"));
 
         mvc.perform(get("/api/v1/trips")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/reviews").header("Authorization", a)).andExpect(status().isNotFound());
         String create = "{\"title\":\"Trip\",\"cityId\":\"" + city.getId() + "\",\"startDate\":\"2030-06-01\",\"endDate\":\"2030-06-03\"}";
         String body = mvc.perform(post("/api/v1/trips").header("Authorization", a).contentType(APPLICATION_JSON).content(create))
             .andExpect(status().isCreated()).andExpect(jsonPath("$.days.length()").value(3)).andReturn().getResponse().getContentAsString();
@@ -59,13 +62,6 @@ class TripReviewIntegrationTest {
         String wrongCity = "{\"type\":\"HOTEL\",\"refId\":\"" + hotel.getId() + "\",\"date\":\"2030-06-01\"}";
         mvc.perform(post("/api/v1/trips/{id}/items", id).header("Authorization", a).contentType(APPLICATION_JSON).content(wrongCity)).andExpect(status().isBadRequest());
 
-        String review = "{\"targetType\":\"CITY\",\"targetId\":\"" + city.getId() + "\",\"overallRating\":4.5}";
-        mvc.perform(post("/api/v1/reviews").header("Authorization", a).contentType(APPLICATION_JSON).content(review.replace("4.5", "4.55"))).andExpect(status().isBadRequest());
-        String reviewBody = mvc.perform(post("/api/v1/reviews").header("Authorization", a).contentType(APPLICATION_JSON).content(review))
-            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        String reviewId = json.readTree(reviewBody).get("id").asText();
-        mvc.perform(post("/api/v1/reviews").header("Authorization", a).contentType(APPLICATION_JSON).content(review)).andExpect(status().isConflict());
-        mvc.perform(delete("/api/v1/reviews/{id}", reviewId).header("Authorization", b)).andExpect(status().isNotFound());
     }
 
     private User user(String email) {

@@ -24,6 +24,7 @@ import ma.wcupatlas.modules.matches.entity.MatchStage;
 import ma.wcupatlas.modules.matches.repository.MatchRepository;
 import ma.wcupatlas.modules.matches.repository.MatchGoalRepository;
 import ma.wcupatlas.modules.matches.repository.MatchLineupRepository;
+import ma.wcupatlas.modules.matches.repository.PlayerRepository;
 import ma.wcupatlas.modules.matches.service.MatchService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,6 +63,8 @@ class CityControllerTest {
 	private MatchGoalRepository matchGoalRepository;
 	@MockitoBean
 	private MatchLineupRepository matchLineupRepository;
+	@MockitoBean
+	private PlayerRepository playerRepository;
 	@MockitoBean
 	private CatalogLocalizationService catalogLocalizationService;
 
