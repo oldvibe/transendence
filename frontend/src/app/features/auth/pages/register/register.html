@@ -60,12 +60,12 @@
                 (change)="clearServerFeedback('termsAccepted')"
                 (blur)="updateFieldErrors()"
             >
-                <span>
-                    {{ t('auth.register.agreePrefix') }}
-                    <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/terms-of-service">{{ t('auth.register.terms') }}</a>
-                    {{ t('auth.register.and') }}
-                    <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/privacy-policy">{{ t('auth.register.privacy') }}</a>{{ t('auth.register.agreementEnd') }}
-                </span>
+              <span>
+                  {{ t('auth.register.agreePrefix') }}
+                  <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/terms-of-service">{{ t('auth.register.terms') }}</a>
+                  {{ t('auth.register.and') }}
+                  <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/privacy-policy">{{ t('auth.register.privacy') }}</a>{{ t('auth.register.agreementEnd') }}
+              </span>
             </app-text-field>
         </label>
         
