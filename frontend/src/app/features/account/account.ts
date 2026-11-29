@@ -12,8 +12,10 @@ import { APP_ROUTES } from '@/app-routes';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TranslocoService } from '@jsverse/transloco';
 import { MatIconModule } from '@angular/material/icon';
+import { Modal } from '@/shared/components/modal/modal';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
+type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
 
 interface Action {
   label: string;
@@ -26,7 +28,12 @@ interface Action {
 
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, TextFieldComponent, TranslocoDirective, MatIconModule],
+  imports: [ReactiveFormsModule,
+    TextFieldComponent,
+    TranslocoDirective,
+    MatIconModule,
+    Modal,
+  ],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
@@ -37,28 +44,27 @@ export class Account implements OnInit {
   private readonly navigation = inject(NavigationService);
   private readonly transloco = inject(TranslocoService);
   private readonly dialog = inject(Dialog);
-
-  readonly welcome = computed(() => this.transloco.translate('account.welcome') + ', ' + (this.auth.currentUser()?.displayName
-    || this.transloco.translate('account.user')));
+  readonly modalState = signal<ActiveModal>(null);
+  readonly welcome = 'Welcome, ' + this.auth.currentUser()?.displayName + '!';
 
   private _state: AccountState = 'idle';
   get state(): AccountState { return this._state; }
 
   serverError = signal<string | null>(null);
   readonly displayNameErrorMessages = {
-    required: this.transloco.translate('account.errors.displayNameRequired'),
-    notBlank: this.transloco.translate('account.errors.displayNameBlank'),
-    notWhitespace: this.transloco.translate('account.errors.displayNameWhitespace'),
-    minlength: this.transloco.translate('account.errors.displayNameLength')
+    required: ('account.errors.displayNameRequired'),
+    notBlank: ('account.errors.displayNameBlank'),
+    notWhitespace: ('account.errors.displayNameWhitespace'),
+    minlength: ('account.errors.displayNameLength')
   };
   readonly emailErrorMessages = {
-    required: this.transloco.translate('account.errors.emailRequired'),
-    email: this.transloco.translate('account.errors.emailInvalid'),
-    notBlank: this.transloco.translate('account.errors.emailBlank'),
-    notWhitespace: this.transloco.translate('account.errors.emailWhitespace')
+    required: ('account.errors.emailRequired'),
+    email: ('account.errors.emailInvalid'),
+    notBlank: ('account.errors.emailBlank'),
+    notWhitespace: ('account.errors.emailWhitespace')
   };
   readonly imageErrorMessages = {
-    maxlength: this.transloco.translate('account.errors.imageLength')
+    maxlength: ('account.errors.imageLength')
   };
 
 
@@ -222,9 +228,16 @@ export class Account implements OnInit {
     });
   }
 
-  deleteAccount() {
-    this._state = 'submitting';
+  changeEmail() {
+    this.isModalOpen.set(true);
+  }
 
+  deleteAccount() {
+    if (this._state === 'submitting') {
+      return;
+    }
+
+    this._state = 'submitting';
     this.auth.deleteUser()
     .subscribe({
       next: () => {
@@ -240,5 +253,9 @@ export class Account implements OnInit {
   logout() {
     this.auth.logout();
     void this.navigation.goto(APP_ROUTES.login);
+  }
+
+  openModal(modalType: ActiveModal) {
+    this.modalState.set(modalType);
   }
 }
