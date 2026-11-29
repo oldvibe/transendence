@@ -1,4 +1,4 @@
-<div *transloco="let t">
+<div *transloco="let t" class="w-full">
   <section class="w-full rounded-xl border border-[var(--border)] bg-[var(--atlas-bg)] p-6 text-[var(--atlas-text)] shadow-[0_1.5rem_4rem_rgb(0_0_0_/_35%)] sm:p-9">
     <p id="confirm-dialogue-prompt" class="m-0 text-[clamp(1.1rem,2vw,1.35rem)] font-bold leading-[1.4]">
       {{ config.prompt }}
@@ -6,10 +6,11 @@
 
     @if (config.typed; as typed) {
       <app-text-field
-        class="mt-5 block"
+        class="mt-5 space-y-3"
         [label]="typed.prompt ?? ''"
         [placeholder]="typed.typeText"
         [formControl]="typedValue"
+        [className]="'w-full flex flex-col gap-2 rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
       />
     }
 
