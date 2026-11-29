@@ -1,30 +1,20 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '@/core/auth/auth.service';
 import { getFormErrorMessage, notBlank, notWhitespace, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { ConfirmDialogue, DialogueConfig } from '@/shared/components/confirm-dialogue/confirm-dialogue';
 import { APP_ROUTES } from '@/app-routes';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { TranslocoService } from '@jsverse/transloco';
-import { MatIconModule } from '@angular/material/icon';
 import { Modal } from '@/shared/components/modal/modal';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
 type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
 
-interface Action {
-  label: string;
-  detail?: string;
-  icon?: string;
-  destructive: boolean;
-  dialogueConfig: DialogueConfig | null;
-  action: () => void;
-}
 
 @Component({
   selector: 'app-account',
@@ -37,12 +27,10 @@ interface Action {
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
-
 export class Account implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
   private readonly navigation = inject(NavigationService);
-  private readonly transloco = inject(TranslocoService);
   private readonly dialog = inject(Dialog);
   readonly modalState = signal<ActiveModal>(null);
   readonly welcome = 'Welcome, ' + this.auth.currentUser()?.displayName + '!';
@@ -52,21 +40,20 @@ export class Account implements OnInit {
 
   serverError = signal<string | null>(null);
   readonly displayNameErrorMessages = {
-    required: ('account.errors.displayNameRequired'),
-    notBlank: ('account.errors.displayNameBlank'),
-    notWhitespace: ('account.errors.displayNameWhitespace'),
-    minlength: ('account.errors.displayNameLength')
+    required: 'account.errors.displayNameRequired',
+    notBlank: 'account.errors.displayNameBlank',
+    notWhitespace: 'account.errors.displayNameWhitespace',
+    minlength: 'account.errors.displayNameLength'
   };
   readonly emailErrorMessages = {
-    required: ('account.errors.emailRequired'),
-    email: ('account.errors.emailInvalid'),
-    notBlank: ('account.errors.emailBlank'),
-    notWhitespace: ('account.errors.emailWhitespace')
+    required: 'account.errors.emailRequired',
+    email: 'account.errors.emailInvalid',
+    notBlank: 'account.errors.emailBlank',
+    notWhitespace: 'account.errors.emailWhitespace'
   };
   readonly imageErrorMessages = {
-    maxlength: ('account.errors.imageLength')
+    maxlength: 'account.errors.imageLength'
   };
-
 
   form = new FormGroup({
     displayName: new FormControl('', {
@@ -88,44 +75,6 @@ export class Account implements OnInit {
     image: null as string | null
   };
 
-  readonly securityActions: Action[] = [
-    {
-      label: 'account.accountSecurity.actions.changeEmail.title',
-      detail: 'account.accountSecurity.actions.changeEmail.detail',
-      icon: 'delete',
-      destructive: false,
-      action: () => console.log('changing email...'),
-      dialogueConfig: null,
-    },
-    {
-      label: 'account.accountSecurity.actions.changePassword.title',
-      detail: 'account.accountSecurity.actions.changePassword.detail',
-      icon: 'lock',
-      destructive: false,
-      action: () => console.log('changing password...'),
-      dialogueConfig: null,
-    }
-  ];
-
-  readonly dangerActions: Action[] = [
-    {
-      label: 'account.dangerZone.actions.deleteAccount.title',
-      detail: 'account.dangerZone.actions.deleteAccount.detail',
-      icon: 'delete',
-      destructive: true,
-      dialogueConfig: {
-        prompt: this.transloco.translate('account.dangerZone.actions.deleteAccount.dialogue.prompt'),
-        typed: {
-          prompt: this.transloco.translate('defaults.dialogue.typedDialogue.prompt', {
-            confirmationText: 'DELETE'
-          }),
-          typeText: 'DELETE'
-        }
-      },
-      action: () => this.deleteAccount()
-    }
-  ];
-
   ngOnInit() {
     const user = this.auth.currentUser();
     if (user) {
@@ -135,19 +84,19 @@ export class Account implements OnInit {
 
   updateFieldErrors() {
     this.fieldErrors.displayName = getFormErrorMessage(this.form.controls.displayName, {
-      required: this.transloco.translate('account.errors.displayNameRequired'),
-      notBlank: this.transloco.translate('account.errors.displayNameBlank'),
-      notWhitespace: this.transloco.translate('account.errors.displayNameWhitespace'),
-      minlength: this.transloco.translate('account.errors.displayNameLength')
+      required: 'account.errors.displayNameRequired',
+      notBlank: 'account.errors.displayNameBlank',
+      notWhitespace: 'account.errors.displayNameWhitespace',
+      minlength: 'account.errors.displayNameLength'
     });
     this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, {
-      required: this.transloco.translate('account.errors.emailRequired'),
-      email: this.transloco.translate('account.errors.emailInvalid'),
-      notBlank: this.transloco.translate('account.errors.emailBlank'),
-      notWhitespace: this.transloco.translate('account.errors.emailWhitespace')
+      required: 'account.errors.emailRequired',
+      email: 'account.errors.emailInvalid',
+      notBlank: 'account.errors.emailBlank',
+      notWhitespace: 'account.errors.emailWhitespace'
     });
     this.fieldErrors.image = getFormErrorMessage(this.form.controls.image, {
-      maxlength: this.transloco.translate('account.errors.imageLength')
+      maxlength: 'account.errors.imageLength'
     });
   }
 
@@ -169,6 +118,10 @@ export class Account implements OnInit {
   }
 
   updateAccount() {
+    if (this._state === 'submitting') {
+      return;
+    }
+
     this._state = 'submitting';
     this.clearFeedback();
 
@@ -191,7 +144,7 @@ export class Account implements OnInit {
           next: () => {
             this._state = 'success';
             this.form.markAsPristine();
-            this.notification.success(this.transloco.translate('account.updated'));
+            this.notification.success('account.updated');
             this.form.enable({ emitEvent: false });
           },
           error: (error: HttpErrorResponse) => this.handleError(error)
@@ -205,49 +158,13 @@ export class Account implements OnInit {
     const backendError = readBackendError(error);
     this._state = 'error';
     this.form.enable({ emitEvent: false });
-    this.serverError.set(backendError?.message || this.transloco.translate('account.updateFailed'));
-  }
-
-  runAction(action: Action): void {
-    if (!action.dialogueConfig) {
-      action.action();
-      return;
-    }
-
-    const ref = this.dialog.open(ConfirmDialogue, {
-      data: action.dialogueConfig,
-      role: 'alertdialog',
-      ariaLabelledBy: 'confirm-dialogue-prompt',
-      width: 'min(calc(100vw - 2rem), 32rem)',
-    });
-
-    ref.closed.subscribe((confirmed: any) => {
-      if (confirmed) {
-        action.action();
-      }
-    });
-  }
-
-  changeEmail() {
-    this.isModalOpen.set(true);
+    this.serverError.set(backendError?.message || 'account.updateFailed');
   }
 
   deleteAccount() {
     if (this._state === 'submitting') {
       return;
     }
-
-    this._state = 'submitting';
-    this.auth.deleteUser()
-    .subscribe({
-      next: () => {
-        this.notification.success('account deleted');
-      },
-      error: (error: HttpErrorResponse) => {
-        this._state = 'error';
-        this.notification.error(readBackendError(error)?.message || error.message);
-      } 
-    })
   }
 
   logout() {
@@ -257,5 +174,10 @@ export class Account implements OnInit {
 
   openModal(modalType: ActiveModal) {
     this.modalState.set(modalType);
+    console.log('Opening modal:', modalType);
+  }
+
+  closeModal() {
+    this.modalState.set(null);
   }
 }

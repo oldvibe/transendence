@@ -1,0 +1,14 @@
+:host {
+  display: contents;
+}
+
+.modal {
+  max-width: min(calc(100vw - 2rem), 48rem);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--atlas-bg);
+  color: var(--atlas-text);
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 35%);
+}

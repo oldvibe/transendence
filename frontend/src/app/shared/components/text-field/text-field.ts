@@ -40,38 +40,37 @@ export class TextFieldComponent implements ControlValueAccessor {
     setDisabledState(isDisabled: boolean): void { this.disabled.set(isDisabled); }
 
     onInput(value: string): void {
-        this.value.set(value);
-        this.onChange(value);
+      this.value.set(value);
+      this.onChange(value);
     }
 
     onCheckboxChange(value: boolean): void {
-        this.value.set(value);
-        this.onChange(value);
+      this.value.set(value);
+      this.onChange(value);
     }
 
     onBlur(): void {
-        this.onTouched();
-        this.blur.emit();
+      this.onTouched();
+      this.blur.emit();
     }
 
     isInvalid(): boolean {
-        return !!this.ngControl.invalid && !!this.ngControl.touched;
+      return !!this.ngControl.invalid && !!this.ngControl.touched;
     }
 
     hasInvalidValue(): boolean {
-        return !!this.ngControl.control?.dirty && !!this.ngControl.invalid;
+      return !!this.ngControl.control?.dirty && !!this.ngControl.invalid;
     }
 
     hasValidValue(): boolean {
-        return !!this.ngControl.control?.dirty && !!this.ngControl.valid;
+      return !!this.ngControl.control?.dirty && !!this.ngControl.valid;
     }
 
     errorMessage(): string | null {
-        if (this.ngControl.control) {
-            return getFormErrorMessage(this.ngControl.control, this.errorMessages());
-        }
-        
-        return null;
+      if (this.ngControl.control) {
+        return getFormErrorMessage(this.ngControl.control, this.errorMessages());
+      }
+      return null;
     }
     
 }
