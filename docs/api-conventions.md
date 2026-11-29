@@ -69,7 +69,7 @@ Accept-Language: fr-MA
 
 ### Protected (any authenticated user)
 
-- `/api/v1/users/me`, `/api/v1/trips/**`, `/api/v1/reviews/**`,
+- `/api/v1/users/me`, `/api/v1/trips/**`,
   `/api/v1/community/**`, `/api/v1/chat/**`
 
 ### Admin only (`ROLE_ADMIN`)
@@ -177,18 +177,6 @@ trip's city. The detail has every day in the inclusive date range, ordered
 items and resolved card display data. Moving dates or positions renumbers that
 day; changing a trip range that would exclude an item is rejected with 400.
 Trips can span at most 366 calendar days, inclusive.
-
-### Reviews — phase 4
-
-```
-POST   /api/v1/reviews                       { targetType, targetId, overallRating, locationRating?, valueRating?, transportRating?, comment? } → 201 Review
-GET    /api/v1/reviews                       ?targetType=&targetId=&page=&size=       → Page<Review>
-PATCH  /api/v1/reviews/{reviewId}            rating/comment fields                     → Review
-DELETE /api/v1/reviews/{reviewId}                                                      → 204
-```
-
-`targetType` is `CITY`, `MATCH`, `HOTEL`, `RESTAURANT`, `TRANSPORT`, or
-`PLACE`; all ratings are 1.0–5.0 with at most one decimal place. A user may leave one review per target.
 
 ### Community and chat — phase 4
 

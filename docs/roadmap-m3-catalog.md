@@ -92,7 +92,7 @@
 5. `distanceToStadiumKm` = distance to the city's **primary stadium** — document this in the handoff.
 6. List endpoints: `page` default 0, `size` default 20 max 100, sort whitelist only → unknown field = 400.
 7. Seed is idempotent: fixed UUIDs + `ON CONFLICT (id) DO NOTHING`.
-8. Never touch: auth, user, trips, reviews, community, chat, admin, ai, bookings, favorites, SecurityConfig, CORS, Docker, CI, frontend, any migration but V2/V3.
+8. Never touch: auth, user, trips, community, chat, admin, ai, bookings, favorites, SecurityConfig, CORS, Docker, CI, frontend, any migration but V2/V3.
 
 ## 5. Coordination checklist — resolved
 

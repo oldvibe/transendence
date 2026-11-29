@@ -23,7 +23,6 @@ rectangle "AtlasMatch" {
   usecase "Manage profile (/users/me)" as UC8
   usecase "Create & edit trip\n(day-by-day planner)" as UC9
   usecase "Save places to trip" as UC10
-  usecase "Write multi-criteria review" as UC11
   usecase "Join community channel" as UC12
   usecase "Create discussion / reply / react" as UC13
   usecase "Real-time chat (STOMP)" as UC14
@@ -43,7 +42,6 @@ Visitor --> UC7
 Fan --> UC8
 Fan --> UC9
 Fan --> UC10
-Fan --> UC11
 Fan --> UC12
 Fan --> UC13
 Fan --> UC14
@@ -55,7 +53,5 @@ Admin --> UC17
 UC9 ..> UC3 : <<include>> pick hotel
 UC9 ..> UC2 : <<include>> pick match
 UC10 ..> UC6 : <<include>>
-UC11 ..> UC3 : reviews hotel
-UC11 ..> UC4 : reviews restaurant
 UC14 ..> UC12 : <<include>> joined channel
 @enduml
