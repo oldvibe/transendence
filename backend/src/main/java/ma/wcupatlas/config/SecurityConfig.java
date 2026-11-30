@@ -64,6 +64,11 @@ public class SecurityConfig {
 			"/actuator/prometheus"
 	};
 
+	/** STOMP handshake endpoint registered by WebSocketConfig. */
+	private static final String[] PUBLIC_WEBSOCKET = {
+			"/ws", "/ws/**"
+	};
+
 	private final ObjectProvider<CustomUserDetailsService> customUserDetailsServiceProvider;
 	private final ObjectProvider<JwtService> jwtServiceProvider;
 	private final ObjectProvider<UserRepository> userRepositoryProvider;
@@ -88,6 +93,7 @@ public class SecurityConfig {
 						.requestMatchers("/api/v1/auth/**").permitAll()
 						.requestMatchers(PUBLIC_DOCS).permitAll()
 						.requestMatchers(PUBLIC_OPS).permitAll()
+						.requestMatchers(PUBLIC_WEBSOCKET).permitAll()
 						.requestMatchers("/error").permitAll()
 						.requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
 						.anyRequest().authenticated())
