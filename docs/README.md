@@ -4,7 +4,7 @@ Everything you need to read, in the order you should read it.
 
 > **Ownership rule:** the team table in the [root README](../README.md#team--ownership-canonical)
 > is the single source of truth for who owns what. The old 5-member split that assigned
-> trips/reviews/community/chat to individual members is **obsolete** — those are team
+> trips/community/chat to individual members is **obsolete** — those are team
 > phases assigned before they start. If any doc, diagram, or file contradicts the
 > README table, the README and [`team/00-conventions.md`](team/00-conventions.md) win.
 
