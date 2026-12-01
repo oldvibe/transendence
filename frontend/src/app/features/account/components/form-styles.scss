@@ -1,0 +1,11 @@
+@reference "tailwindcss";
+
+form.account-form {
+  @apply flex mt-[10rem] flex-col gap-5 w-[93%]  border border-[var(--atlas-surface)] sm:w-[600px] mx-auto p-6 rounded-lg;
+  background-color: #0d0d14;
+}
+
+:host-context(:root[data-theme="light"]) form.account-form {
+  @apply border-[var(--atlas-surface)] text-[var(--atlas-text)];
+  background-color: #eaf7f7;
+}

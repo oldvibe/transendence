@@ -17,15 +17,15 @@
         <p class="text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">{{ t('account.profile.description') }}</p>
         <form class="mt-4 space-y-5" [formGroup]="form" (ngSubmit)="updateAccount()">
           <app-text-field
-          class="space-y-2"
-          [label]="t('account.displayName')"
-          [id]="'displayName'"
-          [errorMessages]="displayNameErrorMessages"
-          [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
-          autocomplete="username"
-          formControlName="displayName"
-          (input)="clearFeedback()"
-          (blur)="updateFieldErrors()"
+            class="space-y-2"
+            [label]="t('account.displayName')"
+            [id]="'displayName'"
+            [errorMessages]="displayNameErrorMessages"
+            [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+            autocomplete="username"
+            formControlName="displayName"
+            (input)="clearFeedback()"
+            (blur)="updateFieldErrors()"
           />
           <app-text-field
           class="space-y-2"
@@ -151,7 +151,7 @@
       [ariaLabel]="'Change Email Confirmation'"
       (close)="closeModal()"
     >
-      
+      <app-change-email />
     </app-modal>
   }
   @case ('CHANGE_PASSWORD') {

@@ -178,6 +178,15 @@
     "updateFailed": "La mise à jour du compte a échoué. Veuillez réessayer.",
     "welcome": "Bienvenue",
     "user": "Utilisateur",
+    "changeEmail": {
+      "title": "Changer l’adresse e-mail",
+      "newEmail": "Nouvelle adresse e-mail",
+      "newEmailPlaceholder": "Saisissez votre nouvelle adresse e-mail",
+      "password": "Mot de passe actuel",
+      "passwordPlaceholder": "Saisissez votre mot de passe actuel",
+      "change": "Mettre à jour l’adresse",
+      "cancel": "Annuler"
+    },
     "profile": {
       "title": "Informations du profil",
       "description": "Mettez à jour les informations de votre profil."
@@ -215,6 +224,8 @@
       "emailInvalid": "Saisissez une adresse e-mail valide.",
       "emailBlank": "L’adresse e-mail ne peut pas être vide.",
       "emailWhitespace": "L’adresse e-mail ne peut pas contenir uniquement des espaces.",
+      "passwordRequired": "Le mot de passe est requis.",
+      "passwordBlank": "Le mot de passe ne peut pas être vide.",
       "imageLength": "L’URL de l’image doit contenir au plus 1024 caractères."
     }
   },

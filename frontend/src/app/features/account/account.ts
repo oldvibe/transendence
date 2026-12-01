@@ -4,17 +4,20 @@ import { Dialog } from '@angular/cdk/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '@/core/auth/auth.service';
-import { getFormErrorMessage, notBlank, notWhitespace, readBackendError } from '@/shared/validators/form.validators';
+import { getFormErrorMessage, notBlank, notWhitespace, readBackendError, validUrl, isHttps } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { APP_ROUTES } from '@/app-routes';
 import { Modal } from '@/shared/components/modal/modal';
+import { FORM_ERROR_MESSAGE_KEYS } from '@/shared/forms/form-error-messages';
+
+import { ChangeEmailForm } from './components/change-email/change-email';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
-type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
 
+type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
 
 @Component({
   selector: 'app-account',
@@ -23,6 +26,7 @@ type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
     TranslocoDirective,
     MatIconModule,
     Modal,
+    ChangeEmailForm
   ],
   templateUrl: './account.html',
   styleUrl: './account.scss'
@@ -39,21 +43,9 @@ export class Account implements OnInit {
   get state(): AccountState { return this._state; }
 
   serverError = signal<string | null>(null);
-  readonly displayNameErrorMessages = {
-    required: 'account.errors.displayNameRequired',
-    notBlank: 'account.errors.displayNameBlank',
-    notWhitespace: 'account.errors.displayNameWhitespace',
-    minlength: 'account.errors.displayNameLength'
-  };
-  readonly emailErrorMessages = {
-    required: 'account.errors.emailRequired',
-    email: 'account.errors.emailInvalid',
-    notBlank: 'account.errors.emailBlank',
-    notWhitespace: 'account.errors.emailWhitespace'
-  };
-  readonly imageErrorMessages = {
-    maxlength: 'account.errors.imageLength'
-  };
+  readonly displayNameErrorMessages = FORM_ERROR_MESSAGE_KEYS.account.displayName;
+  readonly emailErrorMessages = FORM_ERROR_MESSAGE_KEYS.account.email;
+  readonly imageErrorMessages = FORM_ERROR_MESSAGE_KEYS.account.image;
 
   form = new FormGroup({
     displayName: new FormControl('', {
@@ -65,7 +57,7 @@ export class Account implements OnInit {
       validators: [Validators.required, Validators.email, notBlank, notWhitespace]
     }),
     image: new FormControl<string | null>(null, {
-      validators: [Validators.maxLength(1024)]
+      validators: [Validators.maxLength(1024), validUrl, isHttps]
     })
   });
 
@@ -83,21 +75,9 @@ export class Account implements OnInit {
   }
 
   updateFieldErrors() {
-    this.fieldErrors.displayName = getFormErrorMessage(this.form.controls.displayName, {
-      required: 'account.errors.displayNameRequired',
-      notBlank: 'account.errors.displayNameBlank',
-      notWhitespace: 'account.errors.displayNameWhitespace',
-      minlength: 'account.errors.displayNameLength'
-    });
-    this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, {
-      required: 'account.errors.emailRequired',
-      email: 'account.errors.emailInvalid',
-      notBlank: 'account.errors.emailBlank',
-      notWhitespace: 'account.errors.emailWhitespace'
-    });
-    this.fieldErrors.image = getFormErrorMessage(this.form.controls.image, {
-      maxlength: 'account.errors.imageLength'
-    });
+    this.fieldErrors.displayName = getFormErrorMessage(this.form.controls.displayName, this.displayNameErrorMessages);
+    this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
+    this.fieldErrors.image = getFormErrorMessage(this.form.controls.image, this.imageErrorMessages);
   }
 
   clearFeedback() {

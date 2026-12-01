@@ -11,6 +11,7 @@ import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { REASONS, RETURN_URL_PARAM, REASON_PARAM } from '@/core/utils/url.utils';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
 
 
 type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
@@ -32,14 +33,8 @@ export class Login {
   private readonly transloco = inject(TranslocoService);
 
   readonly registerUrl = this.navigation.to(APP_ROUTES.register);
-  readonly emailErrorMessages = {
-    required: this.transloco.translate('auth.login.errors.emailRequired'),
-    email: this.transloco.translate('auth.login.errors.emailInvalid')
-  };
-  readonly passwordErrorMessages = {
-    required: this.transloco.translate('auth.login.errors.passwordRequired'),
-    notBlank: this.transloco.translate('auth.login.errors.passwordBlank')
-  };
+  readonly emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
+  readonly passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
   
   form = new FormGroup({
     email: new FormControl('', {
@@ -81,15 +76,8 @@ export class Login {
   }
 
   updateFieldErrors() {
-    this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, {
-      required: this.transloco.translate('auth.login.errors.emailRequired'),
-      email: this.transloco.translate('auth.login.errors.emailInvalid')
-    });
-
-    this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, {
-      required: this.transloco.translate('auth.login.errors.passwordRequired'),
-      notBlank: this.transloco.translate('auth.login.errors.passwordBlank')
-    });
+    this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
+    this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
   }
 
   login() {

@@ -178,6 +178,15 @@
     "updateFailed": "Tghyir l-compte ma mchach. 3afak 3awd jreb.",
     "welcome": "Marhaba",
     "user": "Utilisateur",
+    "changeEmail": {
+      "title": "Bdl l-email",
+      "newEmail": "L-email ljdid",
+      "newEmailPlaceholder": "Dkhl l-email ljdid dyalk",
+      "password": "Mot de passe l-7ali",
+      "passwordPlaceholder": "Dkhl mot de passe l-7ali dyalk",
+      "change": "Bdl l-email",
+      "cancel": "Lghi"
+    },
     "dangerZone": {
       "title": "Jih dyal l-khatar",
       "description": "B3d had l-actions ma ymkench tirje3hom w ghadi yt2athr compte dyalk l-abbad.",
@@ -205,6 +214,8 @@
       "emailInvalid": "Dkhul adresse email s7i7a.",
       "emailBlank": "Email ma ymkench ibq yakhi.",
       "emailWhitespace": "Email ma ymkench ikoun ghir spaces.",
+      "passwordRequired": "Mot de passe mqtlob.",
+      "passwordBlank": "Mot de passe ma ymkench ibq yakhi.",
       "imageLength": "Lien dyal l-sora khas ibq 1024 caracteres 2aqal."
     }
   },

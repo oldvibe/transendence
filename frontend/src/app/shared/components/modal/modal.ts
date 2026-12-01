@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, inject, input, OnDestroy, output, signal, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
+import { DirectionalOverlayService } from '@/core/overlay/directional-overlay.service';
 
 @Component({
   selector: 'app-modal',
@@ -10,10 +11,13 @@ import { TemplatePortal } from '@angular/cdk/portal';
 })
 export class Modal implements AfterViewInit, OnDestroy {
   readonly ariaLabel = input<string | null>(null);
+  readonly backdrop = input<'dark' | 'transparent'>('dark');
+  readonly backdropBlur = input(true);
   readonly isOpen = signal(false);
   readonly closed = output<void>({ alias: 'close' });
 
   private readonly overlay = inject<Overlay>(Overlay);
+  private readonly directionalOverlay = inject(DirectionalOverlayService);
   private readonly viewContainerRef = inject(ViewContainerRef);
   private overlayRef: OverlayRef | null = null;
 
@@ -29,11 +33,16 @@ export class Modal implements AfterViewInit, OnDestroy {
       return;
     }
 
-    this.overlayRef = this.overlay.create({
+    this.overlayRef = this.directionalOverlay.create({
       hasBackdrop: true,
-      backdropClass: 'cdk-overlay-dark-backdrop',
+      backdropClass: [
+        this.backdrop() === 'dark'
+          ? 'cdk-overlay-dark-backdrop'
+          : 'cdk-overlay-transparent-backdrop',
+          this.backdropBlur() ? 'app-modal-backdrop-blur' : ''
+      ],
       positionStrategy: this.overlay.position().global().centerHorizontally().centerVertically(),
-      scrollStrategy: this.overlay.scrollStrategies.block()
+      scrollStrategy: this.overlay.scrollStrategies.block(),
     });
 
     this.overlayRef.backdropClick().subscribe(() => this.close());
