@@ -4,7 +4,6 @@ import { AuthService } from '@/core/auth/auth.service';
 import { Component, inject, signal } from '@angular/core';
 import { notBlank, getFormErrorMessage } from '@/shared/validators/form.validators';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { ToastContainer } from '@/shared/components/toast/toast';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS } from '@/shared/forms/form-error-messages';
 
@@ -17,7 +16,6 @@ type ChangeEmailFormState = 'idle' | 'submitting' | 'success' | 'error';
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
-    ToastContainer,
     TextFieldComponent
   ]
 })

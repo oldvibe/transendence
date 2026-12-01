@@ -14,6 +14,8 @@ import { Modal } from '@/shared/components/modal/modal';
 import { FORM_ERROR_MESSAGE_KEYS } from '@/shared/forms/form-error-messages';
 
 import { ChangeEmailForm } from './components/change-email/change-email';
+import { ChangePasswordForm } from './components/change-password/change-password';
+import { DeleteAccountForm } from './components/delete-account/delete-account';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -26,7 +28,9 @@ type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
     TranslocoDirective,
     MatIconModule,
     Modal,
-    ChangeEmailForm
+    ChangeEmailForm,
+    ChangePasswordForm,
+    DeleteAccountForm
   ],
   templateUrl: './account.html',
   styleUrl: './account.scss'
