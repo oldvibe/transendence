@@ -1,0 +1,52 @@
+<form
+  *transloco="let t"
+  class="account-form"
+  [formGroup]="form"
+  (ngSubmit)="changeEmail()"
+>
+  <p class="text-[var(--atlas-text)] text-[20px] sm:text-[24px] mb-2">{{ t('account.changeEmail.title') }}</p>
+  <app-text-field
+    class="space-y-3"
+    [label]="t('account.changeEmail.newEmail')"
+    [type]="'email'"
+    [id]="'email'"
+    [placeholder]="t('account.changeEmail.newEmailPlaceholder')"
+    [errorMessages]="emailErrorMessages"
+    [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+    autocomplete="email"
+    formControlName="email"
+    (input)="clearFeedback()"
+    (blur)="updateFieldErrors()"
+  />
+  <app-text-field
+    class="space-y-3"
+    [label]="t('account.changeEmail.password')"
+    [type]="'password'"
+    [id]="'password'"
+    [placeholder]="t('account.changeEmail.passwordPlaceholder')"
+    [errorMessages]="passwordErrorMessages"
+    [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+    autocomplete="current-password"
+    formControlName="password"
+    (input)="clearFeedback()"
+    (blur)="updateFieldErrors()"
+  />
+
+  <div class="w-full flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+    <button
+      class="flex-1 btn primary p-3 rounded-[3px] whitespace-normal [overflow-wrap:anywhere]"
+      type="submit"
+      [disabled]="form.invalid || state === 'submitting'"
+      [attr.aria-busy]="state === 'submitting'"
+      >
+      {{ t('account.changeEmail.change') }}
+    </button>
+    <button
+      class="flex-1 btn secondary p-3 rounded-[3px] whitespace-normal [overflow-wrap:anywhere]"
+      type="button"
+      [disabled]="state === 'submitting'"
+    >
+      {{ t('account.changeEmail.cancel') }}
+    </button>
+  </div>
+</form>

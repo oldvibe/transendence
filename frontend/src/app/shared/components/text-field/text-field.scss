@@ -1,12 +1,12 @@
 
 :host {
-    display: block;
+  display: block;
 }
 
 :host input.text-field--invalid {
-    border-color: var(--atlas-border-error) !important;
+  border-color: var(--atlas-border-error) !important;
 }
 
 :host input.text-field--valid {
-    border-color: var(--atlas-border-success, #16a34a) !important;
+  border-color: var(--atlas-border-success, #16a34a) !important;
 }

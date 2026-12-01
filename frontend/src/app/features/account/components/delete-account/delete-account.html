@@ -1,0 +1,41 @@
+<form
+  *transloco="let t"
+  class="account-form"
+  [formGroup]="form"
+  (ngSubmit)="deleteAccount()"
+>
+  <p class="text-[var(--atlas-text)] text-[20px] sm:text-[24px] mb-2">{{ t('account.deleteAccount.title') }}</p>
+  <p class="text-sm text-[var(--atlas-muted)]">{{ t('account.deleteAccount.description') }}</p>
+  <app-text-field
+    class="space-y-3"
+    [label]="t('account.deleteAccount.password')"
+    [type]="'password'"
+    [id]="'password'"
+    [placeholder]="t('account.deleteAccount.passwordPlaceholder')"
+    [errorMessages]="passwordErrorMessages"
+    [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+    autocomplete="current-password"
+    formControlName="password"
+    (input)="clearFeedback()"
+    (blur)="updateFieldErrors()"
+  />
+
+  <div class="w-full flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+    <button
+      class="flex-1 btn danger p-3 rounded-[3px] whitespace-normal [overflow-wrap:anywhere]"
+      type="submit"
+      [disabled]="form.invalid || state === 'submitting'"
+      [attr.aria-busy]="state === 'submitting'"
+    >
+      {{ t('account.deleteAccount.confirm') }}
+    </button>
+    <button
+      class="flex-1 btn secondary p-3 rounded-[3px] whitespace-normal [overflow-wrap:anywhere]"
+      type="button"
+      [disabled]="state === 'submitting'"
+      (click)="cancel.emit()"
+    >
+      {{ t('account.deleteAccount.cancel') }}
+    </button>
+  </div>
+</form>

@@ -21,6 +21,7 @@ import { Matches } from './features/matches/pages/matches/matches';
 import { MatchDetail } from './features/matches/pages/match-detail/match-detail';
 import { Admin } from './features/admin/pages/admin/admin';
 import { Forbidden } from './errors/pages/forbidden/forbidden';
+import { LegalDocument } from './features/legal/legal-document/legal-document';
 import { roleGuard } from './core/guards/role.guard';
 import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
@@ -92,6 +93,18 @@ export const routes: Routes = [
     component: Account,
     title: translatedTitle('titles.account'),
     // canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.legalTerms,
+    component: LegalDocument,
+    title: translatedTitle('titles.legalTerms'),
+    data: { legalDocument: 'terms' },
+  },
+  {
+    path: ROUTE_PATTERNS.legalPrivacy,
+    component: LegalDocument,
+    title: translatedTitle('titles.legalPrivacy'),
+    data: { legalDocument: 'privacy' },
   },
   {
     path: ROUTE_PATTERNS.admin,

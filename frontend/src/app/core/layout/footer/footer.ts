@@ -17,8 +17,8 @@ export class FooterComponent {
 
     links = [
         { key: 'footer.links.github', url: 'https://github.com/oldvibe/transendence' },
-        { key: 'footer.links.privacyPolicy', url: '/privacy-policy' },
-        { key: 'footer.links.termsOfService', url: '/terms-of-service' }
+        { key: 'footer.links.privacyPolicy', url: APP_ROUTES.legalPrivacy },
+        { key: 'footer.links.termsOfService', url: APP_ROUTES.legalTerms }
     ]
     copyrightYear = new Date().getFullYear();
     copyrightHolder = 'Transendence';

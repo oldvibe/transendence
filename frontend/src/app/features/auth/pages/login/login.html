@@ -23,7 +23,7 @@
             class="space-y-2"
             [label]="t('auth.fields.password')"
             [type]="'password'"
-            [placeholder]="'********'"
+            [placeholder]="t('auth.fields.passwordPlaceholder')"
             [errorMessages]="passwordErrorMessages"
             formControlName="password"
             (blur)="updateFieldErrors()"

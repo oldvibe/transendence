@@ -1,66 +1,55 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '@/core/auth/auth.service';
-import { getFormErrorMessage, notBlank, notWhitespace, readBackendError } from '@/shared/validators/form.validators';
+import { getFormErrorMessage, notBlank, notWhitespace, readBackendError, validUrl, isHttps } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { ConfirmDialogue, DialogueConfig } from '@/shared/components/confirm-dialogue/confirm-dialogue';
 import { APP_ROUTES } from '@/app-routes';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { TranslocoService } from '@jsverse/transloco';
-import { MatIconModule } from '@angular/material/icon';
+import { Modal } from '@/shared/components/modal/modal';
+import { FORM_ERROR_MESSAGE_KEYS } from '@/shared/forms/form-error-messages';
+
+import { ChangeEmailForm } from './components/change-email/change-email';
+import { ChangePasswordForm } from './components/change-password/change-password';
+import { DeleteAccountForm } from './components/delete-account/delete-account';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
 
-interface Action {
-  label: string;
-  detail?: string;
-  icon?: string;
-  destructive: boolean;
-  dialogueConfig: DialogueConfig | null;
-  action: () => void;
-}
+type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
 
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, TextFieldComponent, TranslocoDirective, MatIconModule],
+  imports: [ReactiveFormsModule,
+    TextFieldComponent,
+    TranslocoDirective,
+    MatIconModule,
+    Modal,
+    ChangeEmailForm,
+    ChangePasswordForm,
+    DeleteAccountForm
+  ],
   templateUrl: './account.html',
   styleUrl: './account.scss'
 })
-
 export class Account implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
   private readonly navigation = inject(NavigationService);
-  private readonly transloco = inject(TranslocoService);
   private readonly dialog = inject(Dialog);
-
-  readonly welcome = computed(() => this.transloco.translate('account.welcome') + ', ' + (this.auth.currentUser()?.displayName
-    || this.transloco.translate('account.user')));
+  readonly modalState = signal<ActiveModal>(null);
+  readonly welcome = 'Welcome, ' + this.auth.currentUser()?.displayName + '!';
 
   private _state: AccountState = 'idle';
   get state(): AccountState { return this._state; }
 
   serverError = signal<string | null>(null);
-  readonly displayNameErrorMessages = {
-    required: this.transloco.translate('account.errors.displayNameRequired'),
-    notBlank: this.transloco.translate('account.errors.displayNameBlank'),
-    notWhitespace: this.transloco.translate('account.errors.displayNameWhitespace'),
-    minlength: this.transloco.translate('account.errors.displayNameLength')
-  };
-  readonly emailErrorMessages = {
-    required: this.transloco.translate('account.errors.emailRequired'),
-    email: this.transloco.translate('account.errors.emailInvalid'),
-    notBlank: this.transloco.translate('account.errors.emailBlank'),
-    notWhitespace: this.transloco.translate('account.errors.emailWhitespace')
-  };
-  readonly imageErrorMessages = {
-    maxlength: this.transloco.translate('account.errors.imageLength')
-  };
-
+  readonly displayNameErrorMessages = FORM_ERROR_MESSAGE_KEYS.account.displayName;
+  readonly emailErrorMessages = FORM_ERROR_MESSAGE_KEYS.account.email;
+  readonly imageErrorMessages = FORM_ERROR_MESSAGE_KEYS.account.image;
 
   form = new FormGroup({
     displayName: new FormControl('', {
@@ -72,7 +61,7 @@ export class Account implements OnInit {
       validators: [Validators.required, Validators.email, notBlank, notWhitespace]
     }),
     image: new FormControl<string | null>(null, {
-      validators: [Validators.maxLength(1024)]
+      validators: [Validators.maxLength(1024), validUrl, isHttps]
     })
   });
 
@@ -82,44 +71,6 @@ export class Account implements OnInit {
     image: null as string | null
   };
 
-  readonly securityActions: Action[] = [
-    {
-      label: 'account.accountSecurity.actions.changeEmail.title',
-      detail: 'account.accountSecurity.actions.changeEmail.detail',
-      icon: 'delete',
-      destructive: false,
-      action: () => console.log('changing email...'),
-      dialogueConfig: null,
-    },
-    {
-      label: 'account.accountSecurity.actions.changePassword.title',
-      detail: 'account.accountSecurity.actions.changePassword.detail',
-      icon: 'lock',
-      destructive: false,
-      action: () => console.log('changing password...'),
-      dialogueConfig: null,
-    }
-  ];
-
-  readonly dangerActions: Action[] = [
-    {
-      label: 'account.dangerZone.actions.deleteAccount.title',
-      detail: 'account.dangerZone.actions.deleteAccount.detail',
-      icon: 'delete',
-      destructive: true,
-      dialogueConfig: {
-        prompt: this.transloco.translate('account.dangerZone.actions.deleteAccount.dialogue.prompt'),
-        typed: {
-          prompt: this.transloco.translate('defaults.dialogue.typedDialogue.prompt', {
-            confirmationText: 'DELETE'
-          }),
-          typeText: 'DELETE'
-        }
-      },
-      action: () => this.deleteAccount()
-    }
-  ];
-
   ngOnInit() {
     const user = this.auth.currentUser();
     if (user) {
@@ -128,21 +79,9 @@ export class Account implements OnInit {
   }
 
   updateFieldErrors() {
-    this.fieldErrors.displayName = getFormErrorMessage(this.form.controls.displayName, {
-      required: this.transloco.translate('account.errors.displayNameRequired'),
-      notBlank: this.transloco.translate('account.errors.displayNameBlank'),
-      notWhitespace: this.transloco.translate('account.errors.displayNameWhitespace'),
-      minlength: this.transloco.translate('account.errors.displayNameLength')
-    });
-    this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, {
-      required: this.transloco.translate('account.errors.emailRequired'),
-      email: this.transloco.translate('account.errors.emailInvalid'),
-      notBlank: this.transloco.translate('account.errors.emailBlank'),
-      notWhitespace: this.transloco.translate('account.errors.emailWhitespace')
-    });
-    this.fieldErrors.image = getFormErrorMessage(this.form.controls.image, {
-      maxlength: this.transloco.translate('account.errors.imageLength')
-    });
+    this.fieldErrors.displayName = getFormErrorMessage(this.form.controls.displayName, this.displayNameErrorMessages);
+    this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
+    this.fieldErrors.image = getFormErrorMessage(this.form.controls.image, this.imageErrorMessages);
   }
 
   clearFeedback() {
@@ -163,6 +102,10 @@ export class Account implements OnInit {
   }
 
   updateAccount() {
+    if (this._state === 'submitting') {
+      return;
+    }
+
     this._state = 'submitting';
     this.clearFeedback();
 
@@ -185,7 +128,7 @@ export class Account implements OnInit {
           next: () => {
             this._state = 'success';
             this.form.markAsPristine();
-            this.notification.success(this.transloco.translate('account.updated'));
+            this.notification.success('account.updated');
             this.form.enable({ emitEvent: false });
           },
           error: (error: HttpErrorResponse) => this.handleError(error)
@@ -199,46 +142,26 @@ export class Account implements OnInit {
     const backendError = readBackendError(error);
     this._state = 'error';
     this.form.enable({ emitEvent: false });
-    this.serverError.set(backendError?.message || this.transloco.translate('account.updateFailed'));
-  }
-
-  runAction(action: Action): void {
-    if (!action.dialogueConfig) {
-      action.action();
-      return;
-    }
-
-    const ref = this.dialog.open(ConfirmDialogue, {
-      data: action.dialogueConfig,
-      role: 'alertdialog',
-      ariaLabelledBy: 'confirm-dialogue-prompt',
-      width: 'min(calc(100vw - 2rem), 32rem)',
-    });
-
-    ref.closed.subscribe((confirmed: any) => {
-      if (confirmed) {
-        action.action();
-      }
-    });
+    this.serverError.set(backendError?.message || 'account.updateFailed');
   }
 
   deleteAccount() {
-    this._state = 'submitting';
-
-    this.auth.deleteUser()
-    .subscribe({
-      next: () => {
-        this.notification.success('account deleted');
-      },
-      error: (error: HttpErrorResponse) => {
-        this._state = 'error';
-        this.notification.error(readBackendError(error)?.message || error.message);
-      } 
-    })
+    if (this._state === 'submitting') {
+      return;
+    }
   }
 
   logout() {
     this.auth.logout();
     void this.navigation.goto(APP_ROUTES.login);
+  }
+
+  openModal(modalType: ActiveModal) {
+    this.modalState.set(modalType);
+    console.log('Opening modal:', modalType);
+  }
+
+  closeModal() {
+    this.modalState.set(null);
   }
 }

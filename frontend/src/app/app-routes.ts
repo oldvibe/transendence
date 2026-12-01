@@ -19,6 +19,8 @@ export const ROUTE_PATTERNS = {
   transport: 'explore/transport',
   account: 'account',
   admin: 'admin',
+  legalTerms: 'legal/terms',
+  legalPrivacy: 'legal/privacy',
   sessionCheck: 'session-check',
   forbidden: 'forbidden'
 } as const;
@@ -39,6 +41,8 @@ export const APP_ROUTES = {
   transport: `/${ROUTE_PATTERNS.transport}`,
   account: `/${ROUTE_PATTERNS.account}`,
   admin: `/${ROUTE_PATTERNS.admin}`,
+  legalTerms: `/${ROUTE_PATTERNS.legalTerms}`,
+  legalPrivacy: `/${ROUTE_PATTERNS.legalPrivacy}`,
   forbidden: `/${ROUTE_PATTERNS.forbidden}`,
   matchDetail: (matchId: string) =>
     `/${ROUTE_PATTERNS.matchDetail.replace(':matchId', encodeURIComponent(matchId))}`,
