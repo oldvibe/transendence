@@ -70,6 +70,20 @@
       "termsOfService": "Conditions d’utilisation"
     }
   },
+  "legal": {
+    "terms": {
+      "title": "Conditions d’utilisation"
+    },
+    "privacy": {
+      "title": "Politique de confidentialité"
+    },
+    "backToHome": "Retour à l’accueil",
+    "versionLabel": "Version",
+    "effectiveDateLabel": "en vigueur le",
+    "loading": "Chargement du document...",
+    "pending": "Ce document est en cours de préparation.",
+    "loadError": "Impossible de charger ce document. Veuillez réessayer plus tard."
+  },
   "auth": {
     "layout": {
       "accountAccess": "Accès au compte",
@@ -178,6 +192,34 @@
     "updateFailed": "La mise à jour du compte a échoué. Veuillez réessayer.",
     "welcome": "Bienvenue",
     "user": "Utilisateur",
+    "changeEmail": {
+      "title": "Changer l’adresse e-mail",
+      "newEmail": "Nouvelle adresse e-mail",
+      "newEmailPlaceholder": "Saisissez votre nouvelle adresse e-mail",
+      "password": "Mot de passe actuel",
+      "passwordPlaceholder": "Saisissez votre mot de passe actuel",
+      "change": "Mettre à jour l’adresse",
+      "cancel": "Annuler"
+    },
+    "changePassword": {
+      "title": "Changer le mot de passe",
+      "currentPassword": "Mot de passe actuel",
+      "currentPasswordPlaceholder": "Saisissez votre mot de passe actuel",
+      "newPassword": "Nouveau mot de passe",
+      "newPasswordPlaceholder": "Saisissez votre nouveau mot de passe",
+      "confirmPassword": "Confirmer le nouveau mot de passe",
+      "confirmPasswordPlaceholder": "Saisissez à nouveau votre nouveau mot de passe",
+      "change": "Mettre à jour le mot de passe",
+      "cancel": "Annuler"
+    },
+    "deleteAccount": {
+      "title": "Supprimer le compte",
+      "description": "Saisissez votre mot de passe actuel pour confirmer la suppression du compte.",
+      "password": "Mot de passe actuel",
+      "passwordPlaceholder": "Saisissez votre mot de passe actuel",
+      "confirm": "Supprimer le compte",
+      "cancel": "Annuler"
+    },
     "profile": {
       "title": "Informations du profil",
       "description": "Mettez à jour les informations de votre profil."
@@ -215,6 +257,9 @@
       "emailInvalid": "Saisissez une adresse e-mail valide.",
       "emailBlank": "L’adresse e-mail ne peut pas être vide.",
       "emailWhitespace": "L’adresse e-mail ne peut pas contenir uniquement des espaces.",
+      "passwordRequired": "Le mot de passe est requis.",
+      "passwordBlank": "Le mot de passe ne peut pas être vide.",
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
       "imageLength": "L’URL de l’image doit contenir au plus 1024 caractères."
     }
   },
@@ -294,6 +339,8 @@
     "login": "AtlasMatch | Connexion",
     "register": "AtlasMatch | Inscription",
     "sessionCheck": "AtlasMatch | Vérification de la session",
+    "legalTerms": "AtlasMatch | Conditions d’utilisation",
+    "legalPrivacy": "AtlasMatch | Politique de confidentialité",
     "forbidden": "Accès refusé",
     "notFound": "Page introuvable"
   }

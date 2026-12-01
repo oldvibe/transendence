@@ -12,6 +12,8 @@ import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
+import { LEGAL_DOCUMENT_METADATA } from '@/features/legal/legal-document/legal-document.metadata';
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
@@ -54,23 +56,11 @@ export class Register {
     private readonly transloco = inject(TranslocoService);
 
     readonly loginUrl = this.navigation.to(APP_ROUTES.login);
-    readonly emailErrorMessages = {
-        required: this.transloco.translate('auth.register.errors.emailRequired'),
-        email: this.transloco.translate('auth.register.errors.emailInvalid')
-    };
-    readonly usernameErrorMessages = {
-        required: this.transloco.translate('auth.register.errors.usernameRequired'),
-        notBlank: this.transloco.translate('auth.register.errors.usernameBlank'),
-        minlength: this.transloco.translate('auth.register.errors.usernameLength')
-    };
-    readonly passwordErrorMessages = {
-        required: this.transloco.translate('auth.register.password.required'),
-        minlength: this.transloco.translate('auth.register.password.minLength'),
-        notBlank: this.transloco.translate('auth.register.errors.passwordBlank')
-    };
-    readonly termsErrorMessages = {
-        required: this.transloco.translate('auth.register.errors.termsAccepted')
-    };
+    readonly legalMetadata = LEGAL_DOCUMENT_METADATA;
+    readonly emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.email);
+    readonly usernameErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.username);
+    readonly passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.password);
+    readonly termsErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.terms);
 
     serverError = signal<{ code: string; message: string } | null>(null);
 
@@ -101,26 +91,10 @@ export class Register {
     });
 
     updateFieldErrors() {
-        this.fieldErrors.username = getFormErrorMessage(this.form.controls.displayName, {
-            required: this.transloco.translate('auth.register.errors.usernameRequired'),
-            notBlank: this.transloco.translate('auth.register.errors.usernameBlank'),
-            minlength: this.transloco.translate('auth.register.errors.usernameLength')
-        });
-
-        this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, {
-            required: this.transloco.translate('auth.register.errors.emailRequired'),
-            email: this.transloco.translate('auth.register.errors.emailInvalid')
-        });
-
-        this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, {
-            required: this.transloco.translate('auth.register.password.required'),
-            minlength: this.transloco.translate('auth.register.password.minLength'),
-            notBlank: this.transloco.translate('auth.register.errors.passwordBlank')
-        });
-
-        this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, {
-            required: this.transloco.translate('auth.register.errors.termsAccepted')
-        });
+        this.fieldErrors.username = getFormErrorMessage(this.form.controls.displayName, this.usernameErrorMessages);
+        this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
+        this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
+        this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, this.termsErrorMessages);
     }
 
     updateServerFieldErrors(fieldErrors: Record<string, string>) {

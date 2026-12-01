@@ -2,7 +2,6 @@ import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular
 import { MatchesService } from '../../matches.service';
 import { MatchCard } from '../../components/match-card/match-card';
 import { GridPlaceholder } from '@/features/cities/components/grid-placeholder/grid-placeholder';
-
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { TranslocoDirective } from '@jsverse/transloco';
 
