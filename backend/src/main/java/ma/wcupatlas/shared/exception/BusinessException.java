@@ -1,26 +1,17 @@
 package ma.wcupatlas.shared.exception;
 
 /**
- * Business-rule violation surfaced as a standard API error by
- * {@link GlobalExceptionHandler}. Defaults to {@link ErrorCode#VALIDATION_ERROR}
- * (the catalog's invalid filters/sort fields); pass a different code for
- * conflict or other domain errors. Message strings remain contract-stable.
+ * Domain rule violation → 400 VALIDATION_ERROR in the standard error shape
+ * (docs/api-conventions.md). Localized messages preserve the same English
+ * text for clients that do not send an {@code Accept-Language} header.
  */
-public class BusinessException extends RuntimeException {
-
-	private final ErrorCode code;
+public class BusinessException extends LocalizedApiException {
 
 	public BusinessException(String message) {
-		this(ErrorCode.VALIDATION_ERROR, message);
-	}
-
-	public BusinessException(ErrorCode code, String message) {
 		super(message);
-		this.code = code;
 	}
 
-	/** Code that determines the response's HTTP status and {@code code} field. */
-	public ErrorCode getCode() {
-		return code;
+	public BusinessException(LocalizedMessage message) {
+		super(message);
 	}
 }

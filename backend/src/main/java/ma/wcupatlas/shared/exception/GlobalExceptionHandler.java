@@ -3,12 +3,13 @@ package ma.wcupatlas.shared.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
-import org.springframework.context.MessageSourceResolvable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -48,77 +49,59 @@ public class GlobalExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 	private final MessageSource messageSource;
-	private final ApiLanguageResolver apiLanguageResolver;
 
-	public GlobalExceptionHandler(MessageSource messageSource, ApiLanguageResolver apiLanguageResolver) {
+	public GlobalExceptionHandler(MessageSource messageSource) {
 		this.messageSource = messageSource;
-		this.apiLanguageResolver = apiLanguageResolver;
 	}
 
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	public record ApiError(
+			OffsetDateTime timestamp,
+			int status,
+			String code,
+			String message,
+			String path,
+			Map<String, String> fieldErrors) {
+	}
+
+	/** Unknown id/resource → 404 with the entity name in the stable message format. */
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
-		String message = ex.getResource() == null
-				? ex.getMessage()
-				: localized("error.not-found", request, ex.getResource(), ex.getResourceId());
-		return build(ErrorCode.NOT_FOUND, message, request, null);
-	}
-
-	@ExceptionHandler(BusinessException.class)
-	public ResponseEntity<ApiError> handleBusiness(BusinessException ex, HttpServletRequest request) {
-		ErrorCode code = ex.getCode() == null ? ErrorCode.VALIDATION_ERROR : ex.getCode();
-		return build(code, ex.getMessage(), request, null);
+		return build(HttpStatus.NOT_FOUND, "NOT_FOUND", resolve(ex, request), request, null);
 	}
 
 	@ExceptionHandler(ConflictException.class)
 	public ResponseEntity<ApiError> handleConflict(ConflictException ex, HttpServletRequest request) {
-		return build(ErrorCode.CONFLICT, ex.getMessage(), request, null);
+		return build(HttpStatus.CONFLICT, "CONFLICT", resolve(ex, request), request, null);
 	}
 
 	@ExceptionHandler(UnauthorizedException.class)
 	public ResponseEntity<ApiError> handleUnauthorized(UnauthorizedException ex, HttpServletRequest request) {
-		return build(ErrorCode.UNAUTHORIZED, ex.getMessage(), request, null);
+		return build(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", message("error.auth.invalidCredentials", request), request, null);
 	}
 
-	@ExceptionHandler(ForbiddenException.class)
-	public ResponseEntity<ApiError> handleForbidden(ForbiddenException ex, HttpServletRequest request) {
-		return build(ErrorCode.FORBIDDEN, ex.getMessage(), request, null);
+	@ExceptionHandler(InvalidTokenException.class)
+	public ResponseEntity<ApiError> handleInvalidToken(InvalidTokenException ex, HttpServletRequest request) {
+		return build(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", message("error.auth.invalidToken", request), request, null);
 	}
 
-	/** {@code @Valid} request bodies inside controllers. */
-	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
-		return validationError("Invalid request", ex.getBindingResult(), request);
+	@ExceptionHandler(AuthenticationException.class)
+	public ResponseEntity<ApiError> handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
+		return build(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", message("error.auth.invalidCredentials", request), request, null);
 	}
 
-	/** Form/query-object binding failures that are not {@code MethodArgumentNotValidException}. */
-	@ExceptionHandler(BindException.class)
-	public ResponseEntity<ApiError> handleBinding(BindException ex, HttpServletRequest request) {
-		return validationError("Invalid request", ex.getBindingResult(), request);
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+		return build(HttpStatus.FORBIDDEN, "FORBIDDEN", message("error.forbidden", request), request, null);
 	}
 
-	/** Validation of controller method parameters ({@code @Min}, {@code @Pattern}, …). */
-	@ExceptionHandler(HandlerMethodValidationException.class)
-	public ResponseEntity<ApiError> handleMethodValidation(HandlerMethodValidationException ex,
-			HttpServletRequest request) {
-		Map<String, String> fieldErrors = new LinkedHashMap<>();
-		ex.getParameterValidationResults().forEach(result -> {
-			String parameter = result.getMethodParameter().getParameterName();
-			String key = parameter == null ? "request" : parameter;
-			result.getResolvableErrors().forEach(error -> putIfAbsent(fieldErrors, key, messageOf(error)));
-		});
-		ex.getCrossParameterValidationResults()
-				.forEach(error -> putIfAbsent(fieldErrors, "request", messageOf(error)));
-		return build(ErrorCode.VALIDATION_ERROR, "Invalid request", request, fieldErrors);
-	}
-
-	/** Bean validation outside MVC binding (e.g. service-level {@code @Validated}). */
-	@ExceptionHandler(ConstraintViolationException.class)
-	public ResponseEntity<ApiError> handleConstraintViolation(ConstraintViolationException ex,
-			HttpServletRequest request) {
-		Map<String, String> fieldErrors = new LinkedHashMap<>();
-		ex.getConstraintViolations().forEach(violation -> putIfAbsent(
-				fieldErrors, violation.getPropertyPath().toString(), violation.getMessage()));
-		return build(ErrorCode.VALIDATION_ERROR, "Invalid request", request, fieldErrors);
+	/**
+	 * Query-object validation + unknown sort/enum values → 400. Message strings
+	 * are stable and test-asserted (docs/api-handoff-m5.md §2 400 table).
+	 */
+	@ExceptionHandler(BusinessException.class)
+	public ResponseEntity<ApiError> handleBusiness(BusinessException ex, HttpServletRequest request) {
+		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", resolve(ex, request), request, null);
 	}
 
 	/**
@@ -128,30 +111,28 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
 	public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
 			HttpServletRequest request) {
+		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+				message("error.validation.invalidValue", request, ex.getName()), request, null);
+	}
+
+	/** Bean validation → 400 with {@code fieldErrors} keyed by request field name. */
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
 		Map<String, String> fieldErrors = new LinkedHashMap<>();
-		fieldErrors.put(ex.getName(), "invalid value");
-		return build(ErrorCode.VALIDATION_ERROR,
-				localized("error.invalid-value", request, ex.getName()), request, fieldErrors);
+		ex.getBindingResult().getFieldErrors()
+				.forEach(fe -> fieldErrors.putIfAbsent(fe.getField(), fe.getDefaultMessage()));
+		String message = fieldErrors.entrySet().stream()
+				.findFirst()
+				.map(e -> message("error.validation.field", request, e.getKey(), e.getValue()))
+				.orElseGet(() -> message("error.validation.failed", request));
+		return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message, request, fieldErrors);
 	}
 
-	@ExceptionHandler(MissingServletRequestParameterException.class)
-	public ResponseEntity<ApiError> handleMissingParameter(MissingServletRequestParameterException ex,
-			HttpServletRequest request) {
-		Map<String, String> fieldErrors = new LinkedHashMap<>();
-		fieldErrors.put(ex.getParameterName(), "is required");
-		return build(ErrorCode.VALIDATION_ERROR, ex.getParameterName() + ": is required", request, fieldErrors);
-	}
-
-	@ExceptionHandler(HttpMessageNotReadableException.class)
-	public ResponseEntity<ApiError> handleUnreadableMessage(HttpMessageNotReadableException ex,
-			HttpServletRequest request) {
-		return build(ErrorCode.VALIDATION_ERROR, "Malformed JSON request", request, null);
-	}
-
+	/** Unknown URL inside the app → 404 (the catch-all below must not turn this into a 500). */
 	@ExceptionHandler(NoResourceFoundException.class)
 	public ResponseEntity<ApiError> handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
-		return build(ErrorCode.NOT_FOUND,
-				localized("error.no-route", request, request.getRequestURI()), request, null);
+		return build(HttpStatus.NOT_FOUND, "NOT_FOUND",
+				message("error.notFound.route", request, request.getRequestURI()), request, null);
 	}
 
 	@ExceptionHandler(AuthenticationException.class)
@@ -181,23 +162,16 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
 		log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);
-		return build(ErrorCode.INTERNAL_ERROR, localized("error.internal", request), request, null);
+		return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", message("error.internal", request), request, null);
 	}
 
-	private String localized(String code, HttpServletRequest request, Object... arguments) {
-		return messageSource.getMessage(code, arguments, fallbackMessage(code, arguments),
-				java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request)));
+	private String resolve(LocalizedApiException ex, HttpServletRequest request) {
+		return ex.resolveMessage(messageSource, request.getLocale());
 	}
 
-	/** Keeps the canonical English error contract available in narrow MVC slices. */
-	private static String fallbackMessage(String code, Object... arguments) {
-		return switch (code) {
-			case "error.not-found" -> arguments[0] + " not found: " + arguments[1];
-			case "error.invalid-value" -> arguments[0] + ": invalid value";
-			case "error.no-route" -> "No route for " + arguments[0];
-			case "error.internal" -> "Internal error";
-			default -> code;
-		};
+	private String message(String key, HttpServletRequest request, Object... arguments) {
+		Locale locale = request.getLocale();
+		return messageSource.getMessage(key, arguments, key, locale);
 	}
 
 	private ResponseEntity<ApiError> validationError(String message, BindingResult bindingResult,
