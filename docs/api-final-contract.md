@@ -8,7 +8,7 @@ Draft for sign-off by the catalog owner. Section 1 holds the global rules and ap
 
 ## 1. Global rules for every module
 
-These apply to every module: auth, users, cities, matches, hotels, restaurants, transport, places, trips, reviews, community and chat. A module whose DTOs differ changes to match these rules, not the other way round.
+These apply to every module: auth, users, cities, matches, hotels, restaurants, transport, places, trips, community and chat. A module whose DTOs differ changes to match these rules, not the other way round.
 
 | Topic | Rule |
 | --- | --- |
@@ -163,7 +163,7 @@ These differ from the project doc and are announced in the team channel before t
 
 The project doc names these modules and their filters but gives no DTOs. The fields below follow the rules of section 1 and cover what the filters and the planned features need. The full types are in section 9.
 
-- **Hotel:** a `type` code, `stars` (null for unrated places), `pricePerNight` in MAD, `ratingAvg` (0 to 5, null until the first review) with `ratingCount`, `address`, `lat` and `lon`, the two distances `distanceToStadiumKm` and `distanceToTransportKm`, and `imageUrl`. HotelDetail adds `description`. The per-criterion ratings (overall, transport, location, value) arrive with the reviews module in a later phase.
+- **Hotel:** a `type` code, `stars` (null for unrated places), `pricePerNight` in MAD, `ratingAvg` (0 to 5, nullable) with `ratingCount`, `address`, `lat` and `lon`, the two distances `distanceToStadiumKm` and `distanceToTransportKm`, and `imageUrl`. HotelDetail adds `description`.
 - **Restaurant:** a `cuisine` code and a `priceRange` code, never a numeric price, plus `ratingAvg`, `ratingCount`, `address`, `lat`, `lon`, `distanceToStadiumKm` and `imageUrl`. RestaurantDetail adds `description`.
 - **TransportOption:** a `mode` code, `name`, `description` (how to use it), `price` in MAD (null when free or not applicable), and `lat` and `lon` (null when the option has no single location).
 - **Place:** a `type` code, `name`, `address`, `lat`, `lon`, `imageUrl`, and `startsAt` and `endsAt` in UTC, which are set for events and null for everything else. PlaceDetail adds `description`.
@@ -172,7 +172,7 @@ The project doc names these modules and their filters but gives no DTOs. The fie
 ### Still to settle
 
 1. The cuisine codes, the hotel type codes and the price range codes. Section 9 proposes a first list for each.
-2. The rating scale. Section 8 assumes 0 to 5, null when there are no reviews.
+2. The rating scale. Section 8 assumes 0 to 5, null when no rating is available.
 3. What anonymous on the user means, noted in section 9 under Auth and users.
 
 ## 9. DTOs in code
@@ -342,7 +342,7 @@ export interface Hotel {
   type: HotelType;
   stars: number | null;       // 1 to 5, null for unrated places
   pricePerNight: number;      // MAD
-  ratingAvg: number | null;   // 0 to 5, null until the first review
+  ratingAvg: number | null;   // 0 to 5, null when unavailable
   ratingCount: number;
   address: string;
   lat: number;
@@ -376,7 +376,7 @@ export interface Restaurant {
   name: string;               // translated
   cuisine: Cuisine;
   priceRange: PriceRange;     // a category, never a numeric price
-  ratingAvg: number | null;   // 0 to 5, null until the first review
+  ratingAvg: number | null;   // 0 to 5, null when unavailable
   ratingCount: number;
   address: string;
   lat: number;

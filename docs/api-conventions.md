@@ -60,6 +60,7 @@ Accept-Language: fr-MA
 - Header on protected routes: `Authorization: Bearer <accessToken>`.
 - Access token TTL ~15 min; refresh token ~7 days (`POST /api/v1/auth/refresh`).
 - Token payload (unverified claims for reference): `sub` (userId), `role`, `iat`, `exp`.
+- Refresh tokens are single-use: refresh revokes the submitted token and returns a replacement; replay returns `401 INVALID_TOKEN`. Logout revokes its submitted refresh token. Clients should coalesce concurrent refresh attempts.
 
 ### Public (no token)
 
@@ -70,7 +71,7 @@ Accept-Language: fr-MA
 
 ### Protected (any authenticated user)
 
-- `/api/v1/users/me`, `/api/v1/trips/**`, `/api/v1/reviews/**`,
+- `/api/v1/users/me`, `/api/v1/trips/**`,
   `/api/v1/community/**`, `/api/v1/chat/**`
 
 ### Admin only (`ROLE_ADMIN`)
@@ -91,6 +92,7 @@ POST /api/v1/auth/logout      { refreshToken }                        → 204
 ```
 GET   /api/v1/users/me                                                → 200 UserDto
 PATCH /api/v1/users/me          { displayName?, email?, ... }          → 200 UserDto
+DELETE /api/v1/users/me                                               → 204
 ```
 
 `UserDto` contains `id`, `email`, `displayName`, nullable `image`,
@@ -156,6 +158,51 @@ Filter semantics agreed with M5:
   `FAST_FOOD`, `CAFE`; price ranges are `BUDGET`, `MODERATE`, `PREMIUM`.
 - List items include `imageUrl` where the resource has media.
 
+### Trips — phase 4
+
+All trip routes require an access token and are strictly owner-scoped: another
+user's trip or item is returned as `404 NOT_FOUND`.
+
+```
+POST   /api/v1/trips                         { title, cityId, startDate, endDate } → 201 TripDetail
+GET    /api/v1/trips                         ?cityId=&page=&size=                 → Page<TripSummary>
+GET    /api/v1/trips/{tripId}                                                          → TripDetail
+PATCH  /api/v1/trips/{tripId}                { title?, startDate?, endDate? }       → TripDetail
+DELETE /api/v1/trips/{tripId}                                                          → 204
+POST   /api/v1/trips/{tripId}/items          { type, refId?, date, time?, note? }    → 201 TripItem
+PATCH  /api/v1/trips/{tripId}/items/{itemId} { date?, time?, note?, position? }      → TripItem
+DELETE /api/v1/trips/{tripId}/items/{itemId}                                           → 204
+```
+
+`type` is one of `MATCH`, `HOTEL`, `RESTAURANT`, `PLACE`, `NOTE`. `NOTE` has a
+null `refId`; every other type must reference an existing resource in the
+trip's city. The detail has every day in the inclusive date range, ordered
+items and resolved card display data. Moving dates or positions renumbers that
+day; changing a trip range that would exclude an item is rejected with 400.
+Trips can span at most 366 calendar days, inclusive.
+
+### Community and chat — phase 4
+
+```
+POST   /api/v1/community/channels                              { name, description?, cityId? } → 201 Channel
+GET    /api/v1/community/channels                              ?page=&size=                     → Page<Channel>
+POST   /api/v1/community/channels/{channelId}/members                                            → 204
+DELETE /api/v1/community/channels/{channelId}/members/me                                         → 204
+POST   /api/v1/community/channels/{channelId}/discussions { title, body }                        → 201 Discussion
+GET    /api/v1/community/channels/{channelId}/discussions ?page=&size=                           → Page<Discussion>
+GET    /api/v1/community/discussions/{discussionId}                                               → DiscussionDetail
+POST   /api/v1/community/discussions/{discussionId}/replies { body }                              → 201 Reply
+GET    /api/v1/chat/channels/{channelId}/messages          ?page=&size=                           → Page<ChatMessage>
+POST   /api/v1/chat/channels/{channelId}/messages          { body }                               → 201 ChatMessage
+```
+
+Users are automatically joined when they create a channel; joining is required
+before reading/posting discussions or chat. Chat is also available through
+STOMP: connect to `/ws` with `Authorization: Bearer <accessToken>`, send to
+`/app/channels/{channelId}/messages`, and subscribe to
+`/topic/channels/{channelId}`. The server persists, authorizes, then broadcasts
+the same `ChatMessage` returned by REST.
+
 ### Status codes
 
 | Code | When |
@@ -164,7 +211,7 @@ Filter semantics agreed with M5:
 | 201 | resource created (register) — include `Location` when applicable |
 | 204 | success with no body (logout, delete) |
 | 400 | validation error (`VALIDATION_ERROR` + `fieldErrors`) |
-| 401 | missing/expired/invalid token (`UNAUTHORIZED`) |
+| 401 | missing credentials (`UNAUTHORIZED`); invalid, expired, wrong-type, or replayed token (`INVALID_TOKEN`) |
 | 403 | authenticated but not allowed (`FORBIDDEN`, e.g. non-admin on `/admin/**`) |
 | 404 | resource not found (`NOT_FOUND`) |
 | 409 | conflict (`CONFLICT`, e.g. email already registered) |
@@ -182,10 +229,13 @@ Filter semantics agreed with M5:
 }
 ```
 
-- Produced only by `GlobalExceptionHandler` (shared) — never hand-rolled in a controller.
-- `code` is a stable uppercase machine-readable string: `VALIDATION_ERROR`, `UNAUTHORIZED`,
+- Produced by the shared exception handler and Spring Security handlers using the same shape — never hand-rolled in a controller.
+- `code` is a stable uppercase machine-readable string: `VALIDATION_ERROR`, `UNAUTHORIZED`, `INVALID_TOKEN`,
   `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `INTERNAL_ERROR`. Frontend switches on `code`.
 - `fieldErrors` present only for `VALIDATION_ERROR`; keys are request field names.
+- Error `message` and `fieldErrors` values follow the `Accept-Language` request header for English (`en`),
+  French (`fr`), and Arabic (`ar`). English is the default when the header is missing or unsupported;
+  machine-readable error codes and field names do not change.
 
 ## Pagination shape (every list)
 
