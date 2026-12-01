@@ -78,7 +78,6 @@ builds the feature owns the migration, and **every migration is co-reviewed by M
 | Version (tentative) | Content | Owner |
 |---|---|---|
 | V4 | `trips`, `trip_items` (ref: user, city, hotel/restaurant/match/place ids) | assigned at phase start |
-| V5 | `reviews` (target_type + target_id or FKs, criteria ratings, comment) | assigned at phase start |
 | V6+ | community: `channels`, `messages`, `discussions`, `reactions`, `reports` | assigned at phase start |
 
 ## Indexes

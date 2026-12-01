@@ -10,13 +10,13 @@
 | Modules | `backend/…/modules/auth/`, `backend/…/modules/user/` (full `controller/ service/ repository/ entity/ dto/ mapper/` layout) |
 | JWT | JWT service + filter (you own the filter; M1 owns the security chain and its hook point) |
 | Roles | role model, `ADMIN` checks for `/api/v1/admin/**` |
-| Profile | `GET/PATCH /api/v1/users/me` |
+| Profile | `GET/PATCH/DELETE /api/v1/users/me` |
 
 ## Your phase-2 deliverables (days 3–5)
 
 - [ ] `POST /api/v1/auth/register`, `POST /api/v1/auth/login`
 - [ ] `POST /api/v1/auth/refresh` (access ~15 min, refresh ~7 days), `POST /api/v1/auth/logout`
-- [ ] `GET /api/v1/users/me`, `PATCH /api/v1/users/me`
+- [ ] `GET /api/v1/users/me`, `PATCH /api/v1/users/me`, `DELETE /api/v1/users/me`
 - [ ] 401 vs 403 handled consistently through M1's `GlobalExceptionHandler`
 - [ ] Unit tests per service method with branching + `@WebMvcTest` per controller (200/400/401) + one integration auth flow
 
@@ -32,6 +32,7 @@
 POST   /api/v1/auth/register          POST /api/v1/auth/login
 POST   /api/v1/auth/refresh           POST /api/v1/auth/logout
 GET    /api/v1/users/me               PATCH /api/v1/users/me
+DELETE /api/v1/users/me               → 204
 ```
 
 Auth header on protected routes: `Authorization: Bearer <accessToken>`.
