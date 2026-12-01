@@ -81,6 +81,20 @@
       "termsOfService": "Chorout dyal l-khidma"
     }
   },
+  "legal": {
+    "terms": {
+      "title": "Chorout dyal l-khidma"
+    },
+    "privacy": {
+      "title": "Siyassat l-privacy"
+    },
+    "backToHome": "Rje3 l-sfha l-ra2isiya",
+    "versionLabel": "Version",
+    "effectiveDateLabel": "kaybda mn",
+    "loading": "Kaytchargi l-document...",
+    "pending": "Had l-document mazal kaytwjed.",
+    "loadError": "Ma qdernach nchargiw had l-document. 3awd jreb mn b3d."
+  },
   "home": {
     "hero": {
       "visualAlt": "Stade dyal football kaydwi taht sma l-lel f l-Maghrib",
@@ -187,6 +201,25 @@
       "change": "Bdl l-email",
       "cancel": "Lghi"
     },
+    "changePassword": {
+      "title": "Bdl l-mot de passe",
+      "currentPassword": "Mot de passe l-7ali",
+      "currentPasswordPlaceholder": "Dkhl mot de passe l-7ali dyalk",
+      "newPassword": "Mot de passe ljdid",
+      "newPasswordPlaceholder": "Dkhl mot de passe ljdid dyalk",
+      "confirmPassword": "2akked mot de passe ljdid",
+      "confirmPasswordPlaceholder": "3awd dkhl mot de passe ljdid",
+      "change": "Bdl l-mot de passe",
+      "cancel": "Lghi"
+    },
+    "deleteAccount": {
+      "title": "Smhi l-compte",
+      "description": "Dkhl mot de passe l-7ali bach t2akked smit l-compte.",
+      "password": "Mot de passe l-7ali",
+      "passwordPlaceholder": "Dkhl mot de passe l-7ali dyalk",
+      "confirm": "Smhi l-compte",
+      "cancel": "Lghi"
+    },
     "dangerZone": {
       "title": "Jih dyal l-khatar",
       "description": "B3d had l-actions ma ymkench tirje3hom w ghadi yt2athr compte dyalk l-abbad.",
@@ -216,6 +249,7 @@
       "emailWhitespace": "Email ma ymkench ikoun ghir spaces.",
       "passwordRequired": "Mot de passe mqtlob.",
       "passwordBlank": "Mot de passe ma ymkench ibq yakhi.",
+      "passwordMismatch": "Les mots de passe ma kaytchabhoch.",
       "imageLength": "Lien dyal l-sora khas ibq 1024 caracteres 2aqal."
     }
   },
@@ -295,6 +329,8 @@
     "login": "AtlasMatch | Tkl",
     "register": "AtlasMatch | Dkhul compte",
     "sessionCheck": "AtlasMatch | T2kid dyal l-session",
+    "legalTerms": "AtlasMatch | Chorout dyal l-khidma",
+    "legalPrivacy": "AtlasMatch | Siyassat l-privacy",
     "forbidden": "L-dkhul mrcou3",
     "notFound": "Sfha ma kaynach"
   }

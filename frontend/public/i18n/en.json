@@ -81,6 +81,20 @@
       "termsOfService": "Terms of Service"
     }
   },
+  "legal": {
+    "terms": {
+      "title": "Terms of Service"
+    },
+    "privacy": {
+      "title": "Privacy Policy"
+    },
+    "backToHome": "Back to home",
+    "versionLabel": "Version",
+    "effectiveDateLabel": "effective",
+    "loading": "Loading document...",
+    "pending": "This document is being prepared.",
+    "loadError": "This document could not be loaded. Please try again later."
+  },
   "home": {
     "hero": {
       "visualAlt": "A football stadium glowing under the night sky in Morocco",
@@ -187,6 +201,25 @@
       "change": "Update email",
       "cancel": "Cancel"
     },
+    "changePassword": {
+      "title": "Change password",
+      "currentPassword": "Current password",
+      "currentPasswordPlaceholder": "Enter your current password",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "Enter your new password",
+      "confirmPassword": "Confirm new password",
+      "confirmPasswordPlaceholder": "Re-enter your new password",
+      "change": "Update password",
+      "cancel": "Cancel"
+    },
+    "deleteAccount": {
+      "title": "Delete account",
+      "description": "Enter your current password to confirm account deletion.",
+      "password": "Current password",
+      "passwordPlaceholder": "Enter your current password",
+      "confirm": "Delete account",
+      "cancel": "Cancel"
+    },
     "profile": {
       "title": "Profile information",
       "description": "Update your profile information."
@@ -230,6 +263,7 @@
       "emailWhitespace": "Email cannot contain only whitespace.",
       "passwordRequired": "Password is required.",
       "passwordBlank": "Password cannot be blank.",
+      "passwordMismatch": "Passwords do not match.",
       "imageLength": "Image URL must be at most 1024 characters."
     }
   },
@@ -309,6 +343,8 @@
     "login": "AtlasMatch | Login",
     "register": "AtlasMatch | Register",
     "sessionCheck": "AtlasMatch | Session Check",
+    "legalTerms": "AtlasMatch | Terms of Service",
+    "legalPrivacy": "AtlasMatch | Privacy Policy",
     "forbidden": "Access Denied",
     "notFound": "Page Not Found"
   },

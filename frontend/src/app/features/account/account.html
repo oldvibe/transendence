@@ -159,7 +159,7 @@
       [ariaLabel]="'Change Password Confirmation'"
       (close)="closeModal()"
     >
-      
+      <app-change-password (cancel)="closeModal()" />
     </app-modal>
   }
   @case ('DELETE_ACCOUNT') {
@@ -167,7 +167,7 @@
       [ariaLabel]="'Delete Account Confirmation'"
       (close)="closeModal()"
     >
-      
+      <app-delete-account (cancel)="closeModal()" />
     </app-modal>
   }
 }

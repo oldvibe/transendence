@@ -57,6 +57,22 @@ export const FORM_ERROR_MESSAGE_KEYS = {
   changeEmail: {
     email: accountEmail,
     password: accountPassword
+  },
+  changePassword: {
+    currentPassword: accountPassword,
+    newPassword: {
+      required: 'account.errors.passwordRequired',
+      minlength: 'auth.register.password.minLength',
+      notBlank: 'account.errors.passwordBlank'
+    },
+    confirmPassword: {
+      required: 'account.errors.passwordRequired',
+      notBlank: 'account.errors.passwordBlank',
+      passwordMismatch: 'account.errors.passwordMismatch'
+    }
+  },
+  deleteAccount: {
+    password: accountPassword
   }
 } as const;
 
