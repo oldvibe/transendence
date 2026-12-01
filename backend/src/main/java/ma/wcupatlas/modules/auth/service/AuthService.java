@@ -57,13 +57,13 @@ public class AuthService {
     public RegisterResponse register(RegisterRequest request) {
         String normalizedEmail = request.email().trim();
         if (normalizedEmail.isBlank()) {
-            throw new BusinessException(LocalizedMessage.of("error_notBlank", "email"));
+            throw new BusinessException(LocalizedMessage.of("ERROR_NOT_BLANK", "email"));
         }
         if (request.password() == null || request.password().length() < 8) {
-            throw new BusinessException(LocalizedMessage.of("error_passwordSize"));
+            throw new BusinessException(LocalizedMessage.of("ERROR_PASSWORD_SIZE"));
         }
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            throw new ConflictException(LocalizedMessage.of("error_emailRegistered", normalizedEmail));
+            throw new ConflictException(LocalizedMessage.of("ERROR_EMAIL_REGISTERED", normalizedEmail));
         }
 
         Role userRole = roleRepository.findByName("USER")
@@ -95,14 +95,14 @@ public class AuthService {
     public TokenResponse refresh(RefreshTokenRequest request) {
         String refreshToken = request.refreshToken();
         if (!jwtService.validateToken(refreshToken) || !"REFRESH".equals(jwtService.extractTokenType(refreshToken))) {
-            throw new InvalidTokenException("error_invalidOrExpired");
+            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
         }
 
         UUID tokenId = parseTokenId(refreshToken);
         UUID userId = parseUserId(refreshToken);
         Instant now = Instant.now();
         if (refreshTokenRepository.revokeIfActive(tokenId, now) != 1) {
-            throw new InvalidTokenException("error_invalidOrExpired");
+            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
         }
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
@@ -114,10 +114,10 @@ public class AuthService {
     public void logout(RefreshTokenRequest request) {
         String refreshToken = request.refreshToken();
         if (!jwtService.validateToken(refreshToken) || !"REFRESH".equals(jwtService.extractTokenType(refreshToken))) {
-            throw new InvalidTokenException("error_invalidOrExpired");
+            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
         }
         if (refreshTokenRepository.revokeIfActive(parseTokenId(refreshToken), Instant.now()) != 1) {
-            throw new InvalidTokenException("error_invalidOrExpired");
+            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
         }
     }
 
@@ -133,7 +133,7 @@ public class AuthService {
         try {
             return UUID.fromString(jwtService.extractTokenId(token));
         } catch (IllegalArgumentException | NullPointerException exception) {
-            throw new InvalidTokenException("error_invalidToken");
+            throw new InvalidTokenException("ERROR_INVALID_TOKEN");
         }
     }
 
@@ -141,7 +141,7 @@ public class AuthService {
         try {
             return jwtService.extractUserId(token);
         } catch (IllegalArgumentException | NullPointerException exception) {
-            throw new InvalidTokenException("error_invalidToken");
+            throw new InvalidTokenException("ERROR_INVALID_TOKEN");
         }
     }
 }
