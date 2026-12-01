@@ -1,7 +1,6 @@
 package ma.wcupatlas.modules.auth.security;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.UUID;
 import ma.wcupatlas.modules.user.entity.User;
 import org.springframework.security.core.GrantedAuthority;
@@ -13,14 +12,22 @@ public record UserPrincipal(UUID userId, String email, String password, Collecti
 
     public static UserPrincipal from(User user) {
         Collection<? extends GrantedAuthority> authorities = user.getRoles().stream()
+<<<<<<< HEAD
             // Roles are stored as USER/ADMIN in PostgreSQL. `hasRole("ADMIN")`
             // deliberately checks for the Spring authority ROLE_ADMIN.
             .map(role -> new SimpleGrantedAuthority(toAuthority(role.getName())))
+=======
+            .map(role -> new SimpleGrantedAuthority(authorityName(role.getName())))
+>>>>>>> backend_auth
             .toList();
         return new UserPrincipal(user.getId(), user.getEmail(), user.getPasswordHash(), authorities);
     }
 
+<<<<<<< HEAD
     private static String toAuthority(String roleName) {
+=======
+    public static String authorityName(String roleName) {
+>>>>>>> backend_auth
         return roleName.startsWith("ROLE_") ? roleName : "ROLE_" + roleName;
     }
 

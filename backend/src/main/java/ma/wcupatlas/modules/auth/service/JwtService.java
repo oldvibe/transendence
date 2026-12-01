@@ -6,12 +6,11 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
 import javax.crypto.SecretKey;
+import ma.wcupatlas.modules.auth.security.UserPrincipal;
 import ma.wcupatlas.modules.user.entity.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -19,7 +18,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class JwtService {
 
-    @Value("${app.jwt.secret:change-me-256-bits}")
+    @Value("${app.jwt.secret}")
     private String secret;
 
     @Value("${app.jwt.access-expiration-ms:900000}")
@@ -32,15 +31,11 @@ public class JwtService {
 
     @PostConstruct
     void init() {
-        try {
-            byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
-            if (keyBytes.length < 32) {
-                keyBytes = MessageDigest.getInstance("SHA-256").digest(keyBytes);
-            }
-            this.signingKey = Keys.hmacShaKeyFor(keyBytes);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("JWT secret setup failed", e);
+        byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < 32) {
+            throw new IllegalStateException("app.jwt.secret must contain at least 32 UTF-8 bytes");
         }
+        this.signingKey = Keys.hmacShaKeyFor(keyBytes);
     }
 
     public String generateAccessToken(User user) {
@@ -68,6 +63,14 @@ public class JwtService {
         return parseClaims(token).get("tokenType", String.class);
     }
 
+    public String extractTokenId(String token) {
+        return parseClaims(token).getId();
+    }
+
+    public Instant extractExpiration(String token) {
+        return parseClaims(token).getExpiration().toInstant();
+    }
+
     public String extractRole(String token) {
         return parseClaims(token).get("role", String.class);
     }
@@ -80,8 +83,13 @@ public class JwtService {
         Instant now = Instant.now();
         return Jwts.builder()
             .subject(user.getId().toString())
-            .claim("role", user.getRoles().stream().findFirst().map(r -> r.getName()).orElse("USER"))
+            .claim("role", user.getRoles().stream()
+                .map(role -> UserPrincipal.authorityName(role.getName()))
+                .sorted()
+                .findFirst()
+                .orElse("ROLE_USER"))
             .claim("tokenType", tokenType)
+            .id(UUID.randomUUID().toString())
             .issuedAt(Date.from(now))
             .expiration(Date.from(now.plusMillis(expirationMs)))
             .signWith(signingKey)

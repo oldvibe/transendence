@@ -1,12 +1,13 @@
-# Test config (M3, T7) — repository and web-slice fixtures use isolated,
-# Hibernate-created schemas. The production migration path is exercised by the
-# Docker integration verification (`make up && make verify`), which applies the
-# real V1–V3 Flyway migrations against PostgreSQL. The datasource URL and
-# credentials here are injected per context by the shared Testcontainers
-# singleton (ma.wcupatlas.modules.TestPostgres).
+# Shared test config — most DB-backed tests use Hibernate-created schemas
+# (create-drop). AuthFlowIntegrationTest is also run separately with Flyway on
+# and ddl-auto: validate to verify the real migration chain. Testcontainers
+# injects the datasource URL and credentials per context.
 spring:
   flyway:
     enabled: false
   jpa:
     hibernate:
       ddl-auto: create-drop
+app:
+  jwt:
+    secret: test-signing-secret-with-at-least-256-bits
