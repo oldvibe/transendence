@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(AuthController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import({GlobalExceptionHandler.class, LocaleConfig.class})
+@Import({GlobalExceptionHandler.class, LocaleConfig.class, ma.wcupatlas.shared.localization.ApiLanguageResolver.class})
 class AuthControllerTest {
 
     @Autowired

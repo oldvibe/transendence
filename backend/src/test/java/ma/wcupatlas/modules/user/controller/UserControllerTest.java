@@ -30,7 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(UserController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import({GlobalExceptionHandler.class, UserControllerTest.UserDetailsConfig.class})
+@Import({GlobalExceptionHandler.class, UserControllerTest.UserDetailsConfig.class, ma.wcupatlas.shared.localization.ApiLanguageResolver.class})
 class UserControllerTest {
 
     private static final UUID USER_ID = UUID.randomUUID();
@@ -45,7 +45,7 @@ class UserControllerTest {
     @WithUserDetails("alice@example.com")
     void getMeReturnsCurrentUserDto() throws Exception {
         when(userService.getCurrentUser(USER_ID))
-            .thenReturn(new UserDto(USER_ID, "alice@example.com", "Alice", null, false));
+            .thenReturn(new UserDto(USER_ID, "alice@example.com", "Alice", null, false, java.util.List.of("USER")));
 
         mockMvc.perform(get("/api/v1/users/me"))
             .andExpect(status().isOk())

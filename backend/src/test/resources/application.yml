@@ -3,6 +3,8 @@
 # and ddl-auto: validate to verify the real migration chain. Testcontainers
 # injects the datasource URL and credentials per context.
 spring:
+  messages:
+    basename: messages,i18n/messages
   flyway:
     enabled: false
   jpa:
