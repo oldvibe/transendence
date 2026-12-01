@@ -80,7 +80,7 @@ class AuthServiceTest {
 
         var response = authService.register(new RegisterRequest("ALICE@example.com", "StrongPass123!", " Alice "));
 
-        assertThat(response.userId()).isEqualTo(USER_ID);
+        assertThat(response.id()).isEqualTo(USER_ID);
         assertThat(response.email()).isEqualTo("alice@example.com");
         assertThat(response.displayName()).isEqualTo("Alice");
         ArgumentCaptor<User> savedUser = ArgumentCaptor.forClass(User.class);
