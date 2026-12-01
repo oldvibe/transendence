@@ -28,6 +28,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Cairo:wght@200..1000&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 @import '@angular/cdk/overlay-prebuilt.css';
+
+.app-modal-backdrop-blur {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.cdk-overlay-backdrop.cdk-overlay-backdrop-showing.cdk-overlay-transparent-backdrop.app-modal-backdrop-blur {
+  opacity: 1;
+}
+
 // -----------------------------------------------------------------------------
 // 1. BRAND COLORS
 // -----------------------------------------------------------------------------
