@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NavLink } from '@/shared/models/nav.types';
+import { DirectionalOverlayService } from '@/core/overlay/directional-overlay.service';
 
 @Component({
   selector: 'app-dropdown',
@@ -23,6 +24,7 @@ export class Dropdown implements OnDestroy {
 
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly overlay = inject(Overlay);
+  private readonly directionalOverlay = inject(DirectionalOverlayService);
   private readonly viewContainerRef = inject(ViewContainerRef);
   private overlayRef: OverlayRef | null = null;
 
@@ -45,7 +47,7 @@ export class Dropdown implements OnDestroy {
       ])
       .withPush(true);
 
-    this.overlayRef = this.overlay.create({
+    this.overlayRef = this.directionalOverlay.create({
       hasBackdrop: true,
       backdropClass: 'cdk-overlay-transparent-backdrop',
       positionStrategy,

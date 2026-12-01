@@ -178,6 +178,15 @@
     "updateFailed": "Account update failed. Please try again.",
     "welcome": "Welcome",
     "user": "User",
+    "changeEmail": {
+      "title": "Change email address",
+      "newEmail": "New email address",
+      "newEmailPlaceholder": "Enter your new email address",
+      "password": "Current password",
+      "passwordPlaceholder": "Enter your current password",
+      "change": "Update email",
+      "cancel": "Cancel"
+    },
     "profile": {
       "title": "Profile information",
       "description": "Update your profile information."
@@ -219,6 +228,8 @@
       "emailInvalid": "Enter a valid email address.",
       "emailBlank": "Email cannot be blank.",
       "emailWhitespace": "Email cannot contain only whitespace.",
+      "passwordRequired": "Password is required.",
+      "passwordBlank": "Password cannot be blank.",
       "imageLength": "Image URL must be at most 1024 characters."
     }
   },
