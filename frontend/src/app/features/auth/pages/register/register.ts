@@ -13,6 +13,7 @@ import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
+import { LEGAL_DOCUMENT_METADATA } from '@/features/legal/legal-document/legal-document.metadata';
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
@@ -55,6 +56,7 @@ export class Register {
     private readonly transloco = inject(TranslocoService);
 
     readonly loginUrl = this.navigation.to(APP_ROUTES.login);
+    readonly legalMetadata = LEGAL_DOCUMENT_METADATA;
     readonly emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.email);
     readonly usernameErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.username);
     readonly passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.password);

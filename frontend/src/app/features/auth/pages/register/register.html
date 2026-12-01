@@ -62,9 +62,19 @@
             >
               <span>
                   {{ t('auth.register.agreePrefix') }}
-                  <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/terms-of-service">{{ t('auth.register.terms') }}</a>
+                  <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" routerLink="/legal/terms">{{ t('auth.register.terms') }}</a>
+                  <span class="text-xs">
+                    ({{ t('legal.versionLabel') }} {{ legalMetadata.version }} ·
+                    {{ t('legal.effectiveDateLabel') }}
+                    <time [attr.datetime]="legalMetadata.effectiveDate">{{ legalMetadata.effectiveDate }}</time>)
+                  </span>
                   {{ t('auth.register.and') }}
-                  <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" href="/privacy-policy">{{ t('auth.register.privacy') }}</a>{{ t('auth.register.agreementEnd') }}
+                  <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" routerLink="/legal/privacy">{{ t('auth.register.privacy') }}</a>
+                  <span class="text-xs">
+                    ({{ t('legal.versionLabel') }} {{ legalMetadata.version }} ·
+                    {{ t('legal.effectiveDateLabel') }}
+                    <time [attr.datetime]="legalMetadata.effectiveDate">{{ legalMetadata.effectiveDate }}</time>)
+                  </span>{{ t('auth.register.agreementEnd') }}
               </span>
             </app-text-field>
         </label>
