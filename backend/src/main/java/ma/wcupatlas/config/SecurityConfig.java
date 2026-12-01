@@ -103,9 +103,10 @@ public class SecurityConfig {
 				.accessDeniedHandler((request, response, accessDeniedException) ->
 					writeSecurityError(request, response, HttpStatus.FORBIDDEN, "FORBIDDEN", "error.forbidden")))
 			.authorizeHttpRequests(authorize -> authorize
+				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.requestMatchers(HttpMethod.GET, PUBLIC_GET_CATALOG).permitAll()
-				.requestMatchers(SWAGGER_PATHS).permitAll()
-				.requestMatchers("/actuator/health").permitAll()
+				.requestMatchers(PUBLIC_DOCS).permitAll()
+				.requestMatchers(PUBLIC_OPS).permitAll()
 				.requestMatchers("/api/v1/auth/**").permitAll()
 				.anyRequest().authenticated());
 
@@ -154,11 +155,4 @@ public class SecurityConfig {
 		return configuration.getAuthenticationManager();
 	}
 
-	private static void writeError(HttpServletResponse response, JsonMapper jsonMapper, ErrorCode code,
-			String message, String path) throws IOException {
-		response.setStatus(code.status().value());
-		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-		response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-		jsonMapper.writeValue(response.getOutputStream(), ApiError.of(code, message, path));
-	}
 }
