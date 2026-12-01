@@ -1,0 +1,124 @@
+package ma.wcupatlas.modules.user.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Optional;
+import java.util.UUID;
+import ma.wcupatlas.modules.user.dto.UserUpdateRequest;
+import ma.wcupatlas.modules.user.entity.User;
+import ma.wcupatlas.modules.user.repository.UserRepository;
+import ma.wcupatlas.shared.exception.ConflictException;
+import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
+
+@ExtendWith(MockitoExtension.class)
+class UserServiceTest {
+
+    private static final UUID USER_ID = UUID.randomUUID();
+
+    @Mock
+    private UserRepository userRepository;
+
+    private UserService userService;
+    private User user;
+
+    @BeforeEach
+    void setUp() {
+        userService = new UserService(userRepository);
+        user = new User();
+        ReflectionTestUtils.setField(user, "id", USER_ID);
+        user.setEmail("alice@example.com");
+        user.setDisplayName("Alice");
+    }
+
+    @Test
+    void getCurrentUserReturnsDto() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+
+        var result = userService.getCurrentUser(USER_ID);
+
+        assertThat(result.id()).isEqualTo(USER_ID);
+        assertThat(result.email()).isEqualTo("alice@example.com");
+    }
+
+    @Test
+    void getCurrentUserReturnsNotFoundForUnknownId() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userService.getCurrentUser(USER_ID))
+            .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void deleteCurrentUserDeletesExistingUser() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+
+        userService.deleteCurrentUser(USER_ID);
+
+        verify(userRepository).delete(user);
+    }
+
+    @Test
+    void deleteCurrentUserReturnsNotFoundForUnknownId() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userService.deleteCurrentUser(USER_ID))
+            .isInstanceOf(ResourceNotFoundException.class);
+        verify(userRepository, never()).delete(user);
+    }
+
+    @Test
+    void updateCurrentUserReturnsNotFoundForUnknownId() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userService.updateCurrentUser(USER_ID, new UserUpdateRequest(null, null, null)))
+            .isInstanceOf(ResourceNotFoundException.class);
+        verify(userRepository, never()).save(user);
+    }
+
+    @Test
+    void updateCurrentUserAppliesChangesAndNormalizesEmail() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(userRepository.existsByEmailIgnoreCase("new@example.com")).thenReturn(false);
+        when(userRepository.save(user)).thenReturn(user);
+
+        var result = userService.updateCurrentUser(
+            USER_ID, new UserUpdateRequest("Alice Updated", " NEW@example.com ", " image.png "));
+
+        assertThat(result.displayName()).isEqualTo("Alice Updated");
+        assertThat(result.email()).isEqualTo("new@example.com");
+        assertThat(result.image()).isEqualTo("image.png");
+    }
+
+    @Test
+    void updateCurrentUserRejectsEmailUsedByAnotherAccount() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(userRepository.existsByEmailIgnoreCase("other@example.com")).thenReturn(true);
+
+        assertThatThrownBy(() -> userService.updateCurrentUser(
+            USER_ID, new UserUpdateRequest(null, "other@example.com", null)))
+            .isInstanceOf(ConflictException.class);
+        verify(userRepository, never()).save(user);
+    }
+
+    @Test
+    void updateCurrentUserLeavesOmittedFieldsUnchanged() {
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+
+        var result = userService.updateCurrentUser(USER_ID, new UserUpdateRequest(null, null, null));
+
+        assertThat(result.displayName()).isEqualTo("Alice");
+        assertThat(result.email()).isEqualTo("alice@example.com");
+        verify(userRepository, never()).existsByEmailIgnoreCase(org.mockito.ArgumentMatchers.anyString());
+    }
+}

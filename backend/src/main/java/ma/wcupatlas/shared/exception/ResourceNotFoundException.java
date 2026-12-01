@@ -8,15 +8,10 @@ import java.util.UUID;
  * or an empty page for an unknown id. The resource/id constructor preserves
  * the stable catalog message format.
  */
-public class ResourceNotFoundException extends RuntimeException {
-
-	private final String resource;
-	private final UUID resourceId;
+public class ResourceNotFoundException extends LocalizedApiException {
 
 	public ResourceNotFoundException(String resource, UUID id) {
-		super("%s not found: %s".formatted(resource, id));
-		this.resource = resource;
-		this.resourceId = id;
+		super(LocalizedMessage.of("error.notFound.resource", resource, id));
 	}
 
 	public ResourceNotFoundException(String message) {
@@ -31,5 +26,13 @@ public class ResourceNotFoundException extends RuntimeException {
 
 	public UUID getResourceId() {
 		return resourceId;
+	}
+
+	public ResourceNotFoundException(LocalizedMessage message) {
+		super(message);
+	}
+
+	public ResourceNotFoundException(LocalizedMessage message) {
+		super(message);
 	}
 }

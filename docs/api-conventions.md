@@ -59,6 +59,7 @@ Accept-Language: fr-MA
 - Header on protected routes: `Authorization: Bearer <accessToken>`.
 - Access token TTL ~15 min; refresh token ~7 days (`POST /api/v1/auth/refresh`).
 - Token payload (unverified claims for reference): `sub` (userId), `role`, `iat`, `exp`.
+- Refresh tokens are single-use: refresh revokes the submitted token and returns a replacement; replay returns `401 INVALID_TOKEN`. Logout revokes its submitted refresh token. Clients should coalesce concurrent refresh attempts.
 
 ### Public (no token)
 
@@ -90,6 +91,7 @@ POST /api/v1/auth/logout      { refreshToken }                        → 204
 ```
 GET   /api/v1/users/me                                                → 200 UserDto
 PATCH /api/v1/users/me          { displayName?, email?, ... }          → 200 UserDto
+DELETE /api/v1/users/me                                               → 204
 ```
 
 `UserDto` contains `id`, `email`, `displayName`, nullable `image`,
@@ -208,7 +210,7 @@ the same `ChatMessage` returned by REST.
 | 201 | resource created (register) — include `Location` when applicable |
 | 204 | success with no body (logout, delete) |
 | 400 | validation error (`VALIDATION_ERROR` + `fieldErrors`) |
-| 401 | missing/expired/invalid token (`UNAUTHORIZED`) |
+| 401 | missing credentials (`UNAUTHORIZED`); invalid, expired, wrong-type, or replayed token (`INVALID_TOKEN`) |
 | 403 | authenticated but not allowed (`FORBIDDEN`, e.g. non-admin on `/admin/**`) |
 | 404 | resource not found (`NOT_FOUND`) |
 | 409 | conflict (`CONFLICT`, e.g. email already registered) |
@@ -226,10 +228,13 @@ the same `ChatMessage` returned by REST.
 }
 ```
 
-- Produced only by `GlobalExceptionHandler` (shared) — never hand-rolled in a controller.
-- `code` is a stable uppercase machine-readable string: `VALIDATION_ERROR`, `UNAUTHORIZED`,
+- Produced by the shared exception handler and Spring Security handlers using the same shape — never hand-rolled in a controller.
+- `code` is a stable uppercase machine-readable string: `VALIDATION_ERROR`, `UNAUTHORIZED`, `INVALID_TOKEN`,
   `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `INTERNAL_ERROR`. Frontend switches on `code`.
 - `fieldErrors` present only for `VALIDATION_ERROR`; keys are request field names.
+- Error `message` and `fieldErrors` values follow the `Accept-Language` request header for English (`en`),
+  French (`fr`), and Arabic (`ar`). English is the default when the header is missing or unsupported;
+  machine-readable error codes and field names do not change.
 
 ## Pagination shape (every list)
 
