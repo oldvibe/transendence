@@ -2,7 +2,7 @@
   <div class="space-y-8">
     <header class="space-y-2">
       <p class="text-sm font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('account.eyebrow') }}</p>
-      <h1 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">{{ welcome() }}</h1>
+      <h1 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">{{ welcome }}</h1>
     </header>
 
     @if (serverError()) {
@@ -17,15 +17,15 @@
         <p class="text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">{{ t('account.profile.description') }}</p>
         <form class="mt-4 space-y-5" [formGroup]="form" (ngSubmit)="updateAccount()">
           <app-text-field
-          class="space-y-2"
-          [label]="t('account.displayName')"
-          [id]="'displayName'"
-          [errorMessages]="displayNameErrorMessages"
-          [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
-          autocomplete="username"
-          formControlName="displayName"
-          (input)="clearFeedback()"
-          (blur)="updateFieldErrors()"
+            class="space-y-2"
+            [label]="t('account.displayName')"
+            [id]="'displayName'"
+            [errorMessages]="displayNameErrorMessages"
+            [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+            autocomplete="username"
+            formControlName="displayName"
+            (input)="clearFeedback()"
+            (blur)="updateFieldErrors()"
           />
           <app-text-field
           class="space-y-2"
@@ -78,22 +78,44 @@
         <p class="text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">{{ t('account.accountSecurity.description') }}</p>
       </div>
       <div class="w-full border border-[var(--atlas-text)]/20 rounded-[6px] flex flex-col gap-3 md:gap-6 bg-[var(--atlas-surface)]/5">
-        @for (action of securityActions; track action.label) {
+        
+          <!-- CHANGE EMAIL -->
           <div class="flex flex-col p-3 md:p-4 md:flex-row md:items-center justify-between gap-6 md:gap-2 border-b border-b-[var(--atlas-text)]/20 pb-4 last:border-b-0">
             <div class="flex flex-col gap-1 justify-center">
               <p>
-                {{ t(action.label)}}
+                {{ t('account.accountSecurity.actions.changeEmail.title') }}
               </p>
-              @if (action.detail) {
+             
                 <p class="max-w-[40ch] text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">
-                  {{ t(action.detail) }} </p>
-                }
+                  {{ t('account.accountSecurity.actions.changeEmail.detail') }}
+                </p>
               </div>
-              <button class="secondary p-3 rounded-[5px] w-full md:w-auto">
-                {{ t(action.label) }}
+              <button
+                class="secondary p-3 rounded-[5px] w-full md:w-auto"
+                (click)="openModal('CHANGE_EMAIL')"
+              >
+                {{ t('account.accountSecurity.actions.changeEmail.title') }}
               </button>
             </div>
-          }
+
+            <!-- CHANGE PASSWORD -->
+          <div class="flex flex-col p-3 md:p-4 md:flex-row md:items-center justify-between gap-6 md:gap-2 border-b border-b-[var(--atlas-text)]/20 pb-4 last:border-b-0">
+            <div class="flex flex-col gap-1 justify-center">
+              <p>
+                {{ t('account.accountSecurity.actions.changePassword.title') }}
+              </p>
+                <p class="max-w-[40ch] text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">
+                  {{ t('account.accountSecurity.actions.changePassword.detail') }}
+                </p>
+              </div>
+              <button
+                class="secondary p-3 rounded-[5px] w-full md:w-auto"
+                (click)="openModal('CHANGE_PASSWORD')"
+              >
+                {{ t('account.accountSecurity.actions.changePassword.title') }}
+              </button>
+            </div>
+
         </div>
       </div>
       
@@ -105,24 +127,47 @@
           <p class="text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">{{ t('account.dangerZone.description') }}</p>
         </div>
         <div class="flex flex-col border border-[var(--atlas-text)]/20 rounded-[4px] p-4">
-          @for (action of dangerActions; track action.label) {
             <div class="flex flex-col items center gap-2">
-              <p>{{ t(action.label) }}</p>
-              @if (action.detail) {
-                <p class="max-w-[40ch] text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">
-                  {{ t(action.detail) }}
-                </p>
-              }
+              <p>{{ t('account.dangerZone.actions.deleteAccount.title') }}</p>
+              <p class="max-w-[40ch] text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">
+                {{ t('account.dangerZone.actions.deleteAccount.detail') }}
+              </p>
               <button
-                (click)="runAction(action)"
+                (click)="openModal('DELETE_ACCOUNT')"
                 class="mt-3 danger p-3">
-                {{ t(action.label) }}
+                {{ t('account.dangerZone.actions.deleteAccount.title') }}
               </button>
             </div>
-          }
         </div>
       </div>
     </div>
     </div>
-    
 </div>
+
+@switch (modalState()) {
+  @case ('CHANGE_EMAIL') {
+  
+    <app-modal
+      [ariaLabel]="'Change Email Confirmation'"
+      (close)="closeModal()"
+    >
+      <app-change-email />
+    </app-modal>
+  }
+  @case ('CHANGE_PASSWORD') {
+    <app-modal
+      [ariaLabel]="'Change Password Confirmation'"
+      (close)="closeModal()"
+    >
+      <app-change-password (cancel)="closeModal()" />
+    </app-modal>
+  }
+  @case ('DELETE_ACCOUNT') {
+    <app-modal
+      [ariaLabel]="'Delete Account Confirmation'"
+      (close)="closeModal()"
+    >
+      <app-delete-account (cancel)="closeModal()" />
+    </app-modal>
+  }
+}
