@@ -37,6 +37,7 @@ export class LegalDocument {
     ),
     { initialValue: null }
   );
+
   readonly titleKey = computed(() =>
     this.documentType() === 'privacy' ? 'legal.privacy.title' : 'legal.terms.title'
   );

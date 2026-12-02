@@ -50,10 +50,4 @@ export class MatchCard {
       : null;
   }
 
-  constructor() {
-  
-setTimeout(() => {
-    console.log(this.match().id);
-      console.log(this.matchDetailUrl());}, 1000);
-  }
 }
