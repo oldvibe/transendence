@@ -8,6 +8,7 @@ import java.util.UUID;
  */
 public record ChatMessageResponse(
 		UUID id,
+		UUID conversationId,
 		UUID senderId,
 		String senderName,
 		String content,

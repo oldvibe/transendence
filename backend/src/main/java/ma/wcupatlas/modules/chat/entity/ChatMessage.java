@@ -13,9 +13,14 @@ import ma.wcupatlas.modules.user.entity.User;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
 /**
- * A single message posted in the real-time chat. The id and {@code createdAt}
- * come from {@link AuditableEntity}; only the sender and the message content
- * belong to this entity.
+ * A single message posted in a {@link Conversation}. The id and
+ * {@code createdAt} come from {@link AuditableEntity}; the conversation, the
+ * sender and the message content belong to this entity.
+ *
+ * <p>{@code conversation} is optional at the mapping level because
+ * {@code chat_messages} predates the conversation model and legacy rows have no
+ * conversation. Every message written by {@code MessageService} is attached to
+ * one.
  */
 @Getter
 @Setter
@@ -23,6 +28,10 @@ import ma.wcupatlas.shared.entity.AuditableEntity;
 @Entity
 @Table(name = "chat_messages")
 public class ChatMessage extends AuditableEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "conversation_id")
+    private Conversation conversation;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sender_id", nullable = false)
