@@ -1,0 +1,12 @@
+<div class="m-auto mt-4 flex w-full flex-col gap-4 lg:w-[50%]">
+  @if (matchDetail(); as detail) {
+    <app-match-card [match]="detail.match" />
+  }
+
+  @if (cityDetail(); as city) {
+    @if (city.description) {
+      <p class="leading-7 text-[var(--atlas-muted)]">{{ city.description }}</p>
+    }
+    <app-city-card [city]="city" />
+  }
+</div>

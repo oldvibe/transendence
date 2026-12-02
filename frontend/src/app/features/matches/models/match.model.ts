@@ -66,3 +66,4 @@ export interface MatchDetails {
   goals: Goal[];
   lineups: MatchLineup[];
 }
+
