@@ -24,7 +24,6 @@ export class MatchesService {
       switchMap(() => {
         this.isLoading.set(true);
         this.loadError.set(null);
-
         return this.apiClient.get<PageResponse<Match>>(MATCHES_ENDPOINT, { page: 0, size: 10 }).pipe(
           map((response) => response.content),
           tap(() => this.isLoading.set(false)),
