@@ -68,6 +68,26 @@ cities ──< places
 
 See seed strategy below.
 
+### V16 — chat conversations (phase 4)
+
+```
+users ──< conversations
+conversations ──< conversation_participants >── users
+```
+
+| Table | Key columns |
+|---|---|
+| `conversations` | id, type (`DIRECT`/`GROUP`), title (nullable), created_by FK→users |
+| `conversation_participants` | id, conversation_id FK→conversations, user_id FK→users, PK id |
+
+- `conversation_participants` has a unique `(conversation_id, user_id)`
+  constraint, so a user joins a conversation at most once.
+- Deleting a conversation cascades to its participants; deleting a user cascades
+  to the conversations they created and their memberships.
+- `created_at` on a participant is the join timestamp. The unique index on
+  `(conversation_id, user_id)` also serves conversation lookups; `user_id` has
+  its own index for "conversations for this user" queries.
+
 ### Later migrations (planned, coordinate numbering with M1)
 
 Ownership for later phases is **assigned when the phase starts** (see the roadmap in
