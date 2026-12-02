@@ -22,7 +22,7 @@
 
   <div class="w-full flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
     <button
-      class="flex-1 btn danger p-3 rounded-[3px] whitespace-normal [overflow-wrap:anywhere]"
+      class="flex-1 btn danger !text-[var(--atlas-text)] p-3 rounded-[3px] whitespace-normal [overflow-wrap:anywhere]"
       type="submit"
       [disabled]="form.invalid || state === 'submitting'"
       [attr.aria-busy]="state === 'submitting'"
