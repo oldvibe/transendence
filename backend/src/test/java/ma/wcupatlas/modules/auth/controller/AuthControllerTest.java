@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.UUID;
 import ma.wcupatlas.config.LocaleConfig;
+import ma.wcupatlas.modules.auth.dto.AuthResponse;
 import ma.wcupatlas.modules.auth.dto.RegisterResponse;
 import ma.wcupatlas.modules.auth.dto.TokenResponse;
 import ma.wcupatlas.modules.auth.service.AuthService;
@@ -76,7 +77,7 @@ class AuthControllerTest {
 
     @Test
     void loginReturnsTokens() throws Exception {
-        when(authService.login(any())).thenReturn(new TokenResponse("access", "refresh", 900));
+        when(authService.login(any())).thenReturn(AuthResponse.tokens(new TokenResponse("access", "refresh", 900)));
 
         mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(APPLICATION_JSON)
@@ -85,7 +86,24 @@ class AuthControllerTest {
                     """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.accessToken").value("access"))
+            .andExpect(jsonPath("$.twoFactorRequired").doesNotExist())
             .andExpect(jsonPath("$.expiresIn").value(900));
+    }
+
+    @Test
+    void loginReturnsTwoFactorChallengeWithoutTokens() throws Exception {
+        when(authService.login(any())).thenReturn(AuthResponse.twoFactor("pending-token"));
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(APPLICATION_JSON)
+                .content("""
+                    {"email":"alice@example.com","password":"StrongPass123!"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.twoFactorRequired").value(true))
+            .andExpect(jsonPath("$.twoFactorToken").value("pending-token"))
+            .andExpect(jsonPath("$.accessToken").doesNotExist())
+            .andExpect(jsonPath("$.refreshToken").doesNotExist());
     }
 
     @Test
