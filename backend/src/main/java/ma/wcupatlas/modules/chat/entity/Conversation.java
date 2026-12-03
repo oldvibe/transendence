@@ -26,6 +26,10 @@ import ma.wcupatlas.shared.entity.AuditableEntity;
  * <p>{@code title} is optional: direct conversations are usually displayed
  * from the other participant's profile, while group conversations carry a
  * name.
+ *
+ * <p>The single {@link ConversationType#GLOBAL} conversation has no creator
+ * and no participants; it is the shared thread every authenticated user reads
+ * and writes. All other conversations always have a creator.
  */
 @Getter
 @Setter
@@ -41,8 +45,8 @@ public class Conversation extends AuditableEntity {
     @Column(length = 120)
     private String title;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "created_by", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by")
     private User createdBy;
 
     @OneToMany(mappedBy = "conversation", cascade = CascadeType.ALL, orphanRemoval = true)

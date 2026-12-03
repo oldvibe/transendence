@@ -54,6 +54,11 @@ public class ConversationService {
         if (request.type() == null) {
             throw new BusinessException("type: is required");
         }
+        if (request.type() == ConversationType.GLOBAL) {
+            throw new BusinessException(
+                "type: the global conversation already exists and cannot be created"
+            );
+        }
         User creator = requireUser(creatorId);
         Set<UUID> participantIds = new LinkedHashSet<>();
         if (request.participantIds() != null) {
@@ -119,9 +124,10 @@ public class ConversationService {
     ) {
         Conversation conversation = requireConversation(conversationId);
         requireParticipant(conversation, requesterId);
-        if (conversation.getType() == ConversationType.DIRECT) {
+        if (conversation.getType() != ConversationType.GROUP) {
             throw new BusinessException(
-                "participants: cannot add members to a direct conversation"
+                "participants: cannot add members to a "
+                    + conversation.getType().name().toLowerCase() + " conversation"
             );
         }
         if (participants.existsByConversationIdAndUserId(conversationId, userId)) {
@@ -158,7 +164,8 @@ public class ConversationService {
 
     public void delete(UUID requesterId, UUID conversationId) {
         Conversation conversation = requireConversation(conversationId);
-        if (!requesterId.equals(conversation.getCreatedBy().getId())) {
+        if (conversation.getCreatedBy() == null
+            || !requesterId.equals(conversation.getCreatedBy().getId())) {
             throw new ForbiddenException("Only the creator can delete the conversation");
         }
         conversations.delete(conversation);
@@ -203,7 +210,7 @@ public class ConversationService {
             conversation.getId(),
             conversation.getType(),
             conversation.getTitle(),
-            conversation.getCreatedBy().getId(),
+            conversation.getCreatedBy() == null ? null : conversation.getCreatedBy().getId(),
             members,
             conversation.getCreatedAt(),
             conversation.getUpdatedAt()

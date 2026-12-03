@@ -3,15 +3,20 @@ package ma.wcupatlas.modules.chat.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.lang.reflect.Type;
+import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import ma.wcupatlas.modules.PostgresProperties;
+import ma.wcupatlas.modules.auth.service.JwtService;
 import ma.wcupatlas.modules.chat.dto.TestMessageRequest;
 import ma.wcupatlas.modules.chat.dto.TestMessageResponse;
+import ma.wcupatlas.modules.user.entity.User;
+import ma.wcupatlas.modules.user.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -21,6 +26,7 @@ import org.springframework.messaging.simp.stomp.StompFrameHandler;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
 import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
+import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
 
@@ -28,7 +34,8 @@ import org.springframework.web.socket.messaging.WebSocketStompClient;
  * Verifies the STOMP round-trip configured by {@code WebSocketConfig}: two
  * clients subscribe to {@code /topic/test}, one sends to {@code /app/test},
  * and both receive the same broadcast (requirement: a message sent by one
- * connected client is seen by all subscribers).
+ * connected client is seen by all subscribers). Connections authenticate with
+ * an access token in the STOMP CONNECT frame, exactly like the chat channels.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -40,12 +47,26 @@ class WebSocketBroadcastIntegrationTest {
 	@LocalServerPort
 	private int port;
 
+	@Autowired
+	private JwtService jwtService;
+
+	@Autowired
+	private UserRepository users;
+
+	private String accessToken;
 	private WebSocketStompClient client;
 	private StompSession clientA;
 	private StompSession clientB;
 
 	@BeforeEach
 	void setUp() {
+		User user = new User();
+		user.setEmail("stomp-" + UUID.randomUUID() + "@example.com");
+		user.setDisplayName("Stomp tester");
+		user.setPasswordHash("unused");
+		users.saveAndFlush(user);
+		accessToken = jwtService.generateAccessToken(user);
+
 		client = new WebSocketStompClient(new StandardWebSocketClient());
 		client.setMessageConverter(new JacksonJsonMessageConverter());
 	}
@@ -86,7 +107,10 @@ class WebSocketBroadcastIntegrationTest {
 	}
 
 	private StompSession connect() throws Exception {
+		StompHeaders connectHeaders = new StompHeaders();
+		connectHeaders.add("Authorization", "Bearer " + accessToken);
 		return client.connectAsync("ws://localhost:" + port + "/ws",
+				new WebSocketHttpHeaders(), connectHeaders,
 				new StompSessionHandlerAdapter() {
 				}).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 	}
