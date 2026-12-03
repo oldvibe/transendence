@@ -165,6 +165,18 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
+    void twoFactorManagementRequiresAuthenticationButVerificationIsPublic() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/2fa/setup"))
+            .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/v1/auth/2fa/verify")
+                .contentType(APPLICATION_JSON)
+                .content("{\"twoFactorToken\":\"invalid-token\",\"code\":\"123456\"}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+    }
+
+    @Test
     void deletingCurrentUserRemovesAccountAndInvalidatesAccessToken() throws Exception {
         String email = "delete-" + java.util.UUID.randomUUID() + "@example.com";
         mockMvc.perform(post("/api/v1/auth/register")
