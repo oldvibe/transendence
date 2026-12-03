@@ -1,8 +1,27 @@
-
-<div>
-    @for (trip of trips; track trip) {
-        <p>
-            {{ trip }}
-        </p>
-    }
-</div>
+<main *transloco="let t" class="mx-auto max-w-6xl space-y-6 px-4 py-10">
+  <h1 class="text-3xl font-bold">{{ t('m3.trips') }}</h1>
+  @if (error()) { <p role="alert">{{ t('m3.error') }}</p> }
+  <form (ngSubmit)="create()" class="flex flex-wrap items-end gap-3">
+    <label>{{ t('m3.title') }}<input required maxlength="120" class="block rounded border p-2 text-black" name="title" [(ngModel)]="title"></label>
+    <label>{{ t('m3.city') }}<select required class="block rounded border p-2 text-black" name="city" [(ngModel)]="cityId"><option value="">{{ t('m3.select') }}</option>@for (city of cities(); track city.id) { <option [value]="city.id">{{ city.name }}</option> }</select></label>
+    <label>{{ t('m3.start') }}<input required class="block rounded border p-2 text-black" type="date" name="start" [(ngModel)]="startDate"></label>
+    <label>{{ t('m3.end') }}<input required class="block rounded border p-2 text-black" type="date" name="end" [(ngModel)]="endDate"></label>
+    <button [disabled]="busy()" type="submit" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.create') }}</button>
+  </form>
+  @if (loading()) { <p role="status">{{ t('m3.loading') }}</p> }
+  @if (!loading() && !trips().length) { <p>{{ t('m3.noTrips') }}</p> }
+  <div class="grid gap-3 md:grid-cols-3">@for (trip of trips(); track trip.id) { <button type="button" (click)="open(trip.id)" class="rounded border p-4 text-start"><strong>{{ trip.title }}</strong><br>{{ trip.cityName }} · {{ trip.startDate }} — {{ trip.endDate }}<br>{{ t('m3.items') }}: {{ trip.itemCount }}</button> }</div>
+  <div class="flex gap-4"><button [disabled]="tripPage === 0 || loading()" (click)="load(tripPage - 1)">{{ t('m3.previous') }}</button><span>{{ tripPage + 1 }} / {{ tripTotalPages || 1 }}</span><button [disabled]="tripPage + 1 >= tripTotalPages || loading()" (click)="load(tripPage + 1)">{{ t('m3.next') }}</button></div>
+  @if (selected(); as trip) {
+    <section class="space-y-4 rounded border p-4"><h2 class="text-2xl font-bold">{{ trip.title }} · {{ trip.cityName }}</h2>
+      <form (ngSubmit)="updateTrip()" class="flex flex-wrap items-end gap-3"><label>{{ t('m3.title') }} <input required maxlength="120" name="editTitle" [(ngModel)]="editTitle" class="block rounded border p-2 text-black"></label><label>{{ t('m3.start') }} <input required type="date" name="editStart" [(ngModel)]="editStartDate" class="block rounded border p-2 text-black"></label><label>{{ t('m3.end') }} <input required type="date" name="editEnd" [(ngModel)]="editEndDate" class="block rounded border p-2 text-black"></label><button type="submit" [disabled]="busy()" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.save') }}</button></form>
+      <button type="button" [disabled]="busy()" (click)="deleteTrip(trip.id, t('m3.confirmDelete'))" class="underline">{{ t('m3.deleteTrip') }}</button>
+      <form (ngSubmit)="addNote()" class="flex flex-wrap items-end gap-3"><label>{{ t('m3.date') }} <input required type="date" name="date" [min]="trip.startDate" [max]="trip.endDate" [(ngModel)]="noteDate" class="block rounded border p-2 text-black"></label><label>{{ t('m3.note') }} <input required maxlength="4000" name="note" [(ngModel)]="note" class="block rounded border p-2 text-black"></label><button [disabled]="busy()" type="submit" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.addNote') }}</button></form>
+      <form (ngSubmit)="addCatalogItem()" class="flex flex-wrap items-end gap-3">
+        <label>{{ t('m3.itemType') }} <select name="itemType" [(ngModel)]="itemType" (ngModelChange)="loadChoices()" class="block rounded border p-2 text-black"><option value="NOTE">{{ t('m3.select') }}</option><option value="MATCH">{{ t('m3.matches') }}</option><option value="HOTEL">{{ t('m3.hotels') }}</option><option value="RESTAURANT">{{ t('m3.restaurants') }}</option><option value="PLACE">{{ t('m3.places') }}</option></select></label>
+        @if (itemType !== 'NOTE') { <label>{{ t('m3.date') }} <input required type="date" name="itemDate" [min]="trip.startDate" [max]="trip.endDate" [(ngModel)]="noteDate" class="block rounded border p-2 text-black"></label><label>{{ t('m3.item') }} <select required name="refId" [(ngModel)]="refId" class="block rounded border p-2 text-black"><option value="">{{ t('m3.select') }}</option>@for (choice of choices(); track choice.id) { <option [value]="choice.id">{{ choiceName(choice) }}</option> }</select></label><button type="button" [disabled]="choicePage === 0 || choicesLoading()" (click)="loadChoices(choicePage - 1)">{{ t('m3.previous') }}</button><span>{{ choicePage + 1 }} / {{ choiceTotalPages || 1 }}</span><button type="button" [disabled]="choicePage + 1 >= choiceTotalPages || choicesLoading()" (click)="loadChoices(choicePage + 1)">{{ t('m3.next') }}</button><button type="submit" [disabled]="busy() || choicesLoading() || !refId" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.addItem') }}</button> }
+      </form>
+      @for (day of trip.days; track day.date) { <div class="border-t pt-3"><h3 class="font-bold">{{ day.date }}</h3>@for (item of day.items; track item.id) { <div class="flex flex-wrap items-center gap-3 py-1"><span>{{ item.time ?? '' }} {{ item.note || item.title }}</span><button [disabled]="busy() || item.position === 0" (click)="moveItem(item, item.position - 1)" [attr.aria-label]="t('m3.moveUp')">↑</button><button [disabled]="busy() || item.position === day.items.length - 1" (click)="moveItem(item, item.position + 1)" [attr.aria-label]="t('m3.moveDown')">↓</button><button [disabled]="busy()" (click)="removeItem(item.id)" class="underline">{{ t('m3.remove') }}</button><details><summary>{{ t('m3.editItem') }}</summary><form (ngSubmit)="saveItem(item)" class="flex flex-wrap items-end gap-3"><label>{{ t('m3.date') }} <input type="date" required name="date" [min]="trip.startDate" [max]="trip.endDate" [(ngModel)]="item.date" class="block rounded border p-2 text-black"></label><label>{{ t('m3.time') }} <input type="time" name="time" [(ngModel)]="item.time" class="block rounded border p-2 text-black"></label><label>{{ t('m3.note') }} <input name="itemNote" maxlength="4000" [(ngModel)]="item.note" class="block rounded border p-2 text-black"></label><button type="submit" [disabled]="busy()" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.save') }}</button></form></details></div> }</div> }
+    </section>
+  }
+</main>

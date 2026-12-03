@@ -14,6 +14,8 @@ import { Account } from './features/account/account';
 import { ROUTE_PATTERNS } from './app-routes';
 import { Matches } from './features/matches/pages/matches/matches';
 import { Admin } from './features/admin/pages/admin/admin';
+import { Catalog } from './features/catalog/catalog';
+import { Restaurants } from './features/restaurants/restaurants';
 import { Forbidden } from './errors/pages/forbidden/forbidden';
 import { roleGuard } from './core/guards/role.guard';
 
@@ -35,11 +37,13 @@ export const routes: Routes = [
     title: 'AtlasMatch | Cities',
     // canActivate: [authGuard],
   },
+  { path: 'catalog', component: Catalog, title: 'AtlasMatch | Catalog' },
+  { path: 'restaurants', component: Restaurants, title: 'AtlasMatch | Restaurants' },
   {
     path: ROUTE_PATTERNS.trips,
     component: Trips,
     title: 'AtlasMatch | Trips',
-    // canActivate: [authGuard],
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.community,
