@@ -92,7 +92,7 @@ public class JwtService {
             .id(UUID.randomUUID().toString())
             .issuedAt(Date.from(now))
             .expiration(Date.from(now.plusMillis(expirationMs)))
-            .signWith(signingKey)
+            .signWith(signingKey, Jwts.SIG.HS256)
             .compact();
     }
 
