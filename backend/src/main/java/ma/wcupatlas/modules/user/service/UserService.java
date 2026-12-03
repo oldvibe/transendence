@@ -2,6 +2,8 @@ package ma.wcupatlas.modules.user.service;
 
 import java.util.UUID;
 import java.util.Locale;
+import ma.wcupatlas.modules.user.dto.ChangeEmailRequest;
+import ma.wcupatlas.modules.user.dto.ChangePasswordRequest;
 import ma.wcupatlas.modules.user.dto.UserDto;
 import ma.wcupatlas.modules.user.dto.UserUpdateRequest;
 import ma.wcupatlas.modules.user.entity.User;
@@ -9,6 +11,9 @@ import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.exception.UnauthorizedException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +21,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
+    }
+
+    @Autowired
+    public void setPasswordEncoder(PasswordEncoder passwordEncoder) {
+        this.passwordEncoder = passwordEncoder;
     }
 
     public UserDto getCurrentUser(UUID userId) {
@@ -49,8 +60,29 @@ public class UserService {
     }
 
     @Transactional
+    public UserDto changeEmail(UUID userId, ChangeEmailRequest request) {
+        User user = findById(userId);
+        verifyCurrentPassword(user, request.currentPassword());
+        return updateCurrentUser(userId, new UserUpdateRequest(null, request.email(), null));
+    }
+
+    @Transactional
+    public void changePassword(UUID userId, ChangePasswordRequest request) {
+        User user = findById(userId);
+        verifyCurrentPassword(user, request.currentPassword());
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+    }
+
+    @Transactional
     public void deleteCurrentUser(UUID userId) {
         userRepository.delete(findById(userId));
+    }
+
+    private void verifyCurrentPassword(User user, String currentPassword) {
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new UnauthorizedException("Invalid credentials");
+        }
     }
 
     private User findById(UUID userId) {
