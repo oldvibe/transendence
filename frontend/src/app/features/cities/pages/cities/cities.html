@@ -1,6 +1,8 @@
-<app-empty-message
-  [title]="'No cities found'"
-  [description]="'There are no cities available at the moment.'"
->
-
-</app-empty-message>
+<main *transloco="let t" class="mx-auto max-w-6xl space-y-6 px-4 py-10">
+  <h1 class="text-3xl font-bold">{{ t('m3.cities') }}</h1>
+  <div class="flex gap-4"><a routerLink="/restaurants" class="underline">{{ t('m3.findRestaurants') }}</a><a routerLink="/catalog" class="underline">{{ t('m3.catalog') }}</a></div>
+  @if (loading()) { <p role="status">{{ t('m3.loading') }}</p> }
+  @if (error()) { <p role="alert">{{ t('m3.error') }}</p> }
+  @if (!loading() && !error() && !cities().length) { <p>{{ t('m3.empty') }}</p> }
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">@for (city of cities(); track city.id) { <article class="rounded border p-4"><h2 class="text-xl font-bold">{{ city.name }}</h2><p>{{ city.stadiumName }}</p><p>{{ t('m3.matches') }}: {{ city.matchCount }}</p><a [routerLink]="['/catalog']" [queryParams]="{cityId: city.id}" class="underline">{{ t('m3.catalog') }}</a> · <a [routerLink]="['/restaurants']" [queryParams]="{cityId: city.id}" class="underline">{{ t('m3.findRestaurants') }}</a></article> }</div>
+</main>
