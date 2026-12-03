@@ -178,9 +178,9 @@ verify:
 	fi
 	@printf '\nTables\n'
 	@$(DC) exec -T db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -c "\dt"
-	@expected_tables='roles users user_roles cities matches hotels restaurants transport places'; \
+	@expected_tables='roles users user_roles cities catalog_translations teams players matches match_goals match_lineups match_lineup_players hotels restaurants transport places'; \
 	  actual_tables="$$( $(DC) exec -T db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -tAc \
-	    "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename IN ('roles', 'users', 'user_roles', 'cities', 'matches', 'hotels', 'restaurants', 'transport', 'places')" | tr '\n' ' ' )"; \
+	    "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename IN ('roles', 'users', 'user_roles', 'cities', 'catalog_translations', 'teams', 'players', 'matches', 'match_goals', 'match_lineups', 'match_lineup_players', 'hotels', 'restaurants', 'transport', 'places')" | tr '\n' ' ' )"; \
 	  missing=0; \
 	  for table in $$expected_tables; do \
 	    case " $$actual_tables " in \
@@ -191,7 +191,7 @@ verify:
 	  if [ "$$missing" -ne 0 ]; then exit 1; fi; \
 	  printf '   ✔ all required tables exist\n'
 	@printf '\nSeed data\n'
-	@for expected in roles:2 cities:6 matches:12 hotels:30 restaurants:30 transport:18 places:24; do \
+	@for expected in roles:2 cities:6 teams:17 matches:12 hotels:30 restaurants:30 transport:18 places:24; do \
 	  table=$${expected%%:*}; expected_count=$${expected##*:}; \
 	  actual_count=$$( $(DC) exec -T db psql -U $(POSTGRES_USER) -d $(POSTGRES_DB) -tAc "SELECT count(*) FROM $$table" ); \
 	  if [ "$$actual_count" != "$$expected_count" ]; then \
@@ -206,7 +206,7 @@ verify:
 	  body=$$(curl -s --max-time 10 "http://localhost:$(API_PORT)/actuator/health" 2>/dev/null); \
 	  case "$$body" in *'"UP"'*) printf '   ✔ backend  :%s healthy — /actuator/health = UP\n' "$(API_PORT)";; \
 	    *) printf '   ✖ backend responded HTTP %s but health is not UP: %s\n' "$$code" "$$body"; exit 1;; esac; \
-	  for path in /api/v1/cities /api/v1/matches /api/v1/hotels /api/v1/restaurants /api/v1/transport /api/v1/places /v3/api-docs; do \
+	  for path in /api/v1/cities /api/v1/matches /api/v1/teams/00000000-0000-4000-8000-700000000001 /api/v1/teams/00000000-0000-4000-8000-700000000001/squad /api/v1/hotels /api/v1/restaurants /api/v1/transport /api/v1/places /v3/api-docs; do \
 	    endpoint_code=$$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://localhost:$(API_PORT)$$path" 2>/dev/null || echo 000); \
 	    if [ "$$endpoint_code" != "200" ]; then \
 	      printf '   ✖ %s returned HTTP %s\n' "$$path" "$$endpoint_code"; exit 1; \

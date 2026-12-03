@@ -98,6 +98,7 @@ class CatalogJourneyTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.totalElements").value(1))
 				.andExpect(jsonPath("$.content[0].name").value("Casablanca"))
+				.andExpect(jsonPath("$.content[0].matchCount").value(2))
 				.andExpect(jsonPath("$.content[0].slug").value("casablanca"));
 
 		// 2. GET /api/v1/cities/{id}/matches — the city's fixtures, frozen shape.
@@ -106,7 +107,7 @@ class CatalogJourneyTest {
 				.andExpect(jsonPath("$.totalElements").value(2))
 				.andExpect(jsonPath("$.content[0].matchCode").value("WC30-M01"))
 				.andExpect(jsonPath("$.content[0].stage").value("GROUP_STAGE"))
-				.andExpect(jsonPath("$.content[0].cityName").value("Casablanca"));
+				.andExpect(jsonPath("$.content[0].location.cityName").value("Casablanca"));
 
 		// 3. GET /api/v1/hotels?cityId=&minRating=4 — the roadmap's filter flow:
 		// only Grand Atlas (4.50) survives; Backpack Inn is 3.90.

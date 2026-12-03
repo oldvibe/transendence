@@ -1,6 +1,5 @@
 package ma.wcupatlas.modules.transport.service;
 
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
@@ -12,7 +11,9 @@ import ma.wcupatlas.modules.transport.dto.TransportQuery;
 import ma.wcupatlas.modules.transport.mapper.TransportOptionMapper;
 import ma.wcupatlas.modules.transport.repository.TransportOptionRepository;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
-import org.springframework.data.domain.Sort;
+import ma.wcupatlas.shared.dto.PageResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,25 +38,18 @@ public class TransportOptionService {
 	}
 
 	/**
-	 * GET /api/v1/transport?cityId=&mode= → 200 List&lt;TransportOptionDto&gt;.
+	 * GET /api/v1/transport?cityId=&mode= → 200 PageResponse&lt;TransportOptionDto&gt;.
 	 * Both filters optional; unknown cityId → 404 (not an empty list); unknown
 	 * mode → 400 via {@link TransportQuery.ModeParam#toEnum}.
 	 */
-	public List<TransportOptionDto> list(TransportQuery query, String language) {
+	public PageResponse<TransportOptionDto> list(TransportQuery query, Pageable pageable, String language) {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
-		// Sort by city NAME (not the city_id FK) so cross-city order is stable.
-		List<ma.wcupatlas.modules.transport.entity.TransportOption> options = transportOptionRepository
-				.findAll(TransportSpecifications.of(query), Sort.by(Sort.Direction.ASC, "city.name", "name"))
-				;
+		Page<ma.wcupatlas.modules.transport.entity.TransportOption> options = transportOptionRepository
+				.findAll(TransportSpecifications.of(query), pageable);
 		Map<UUID, CatalogTranslation> optionTranslations = catalogLocalizationService.forResources(
-				TranslatableResource.TRANSPORT, options.stream().map(ma.wcupatlas.modules.transport.entity.TransportOption::getId).toList(), language);
-		Map<UUID, CatalogTranslation> cityTranslations = catalogLocalizationService.forResources(
-				TranslatableResource.CITY, options.stream().map(option -> option.getCity().getId()).toList(), language);
-		return options.stream()
-				.map(option -> TransportOptionMapper.toDto(option,
-						optionTranslations.get(option.getId()), cityTranslations.get(option.getCity().getId())))
-				.toList();
+				TranslatableResource.TRANSPORT, options.getContent().stream().map(ma.wcupatlas.modules.transport.entity.TransportOption::getId).toList(), language);
+		return PageResponse.from(options.map(option -> TransportOptionMapper.toDto(option, optionTranslations.get(option.getId()))));
 	}
 }

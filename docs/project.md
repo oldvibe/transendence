@@ -37,10 +37,10 @@ newcomer would spend days discovering the possibilities. AtlasMatch brings all o
 together in one place and lets fans talk to each other.
 
 **Objective:** build a production-style full-stack application (travel discovery, trip
-planning, community, real-time chat, reviews, recommendations) while practicing databases,
+planning, community, real-time chat, recommendations) while practicing databases,
 REST APIs, authentication, WebSockets, Docker and CI/CD.
 
-**MVP scope:** cities, matches, hotels, restaurants, transport, places, trips, reviews,
+**MVP scope:** cities, matches, hotels, restaurants, transport, places, trips,
 community, real-time chat. **Later:** bookings, favorites, AI itinerary generator, maps
 clustering, i18n (EN/FR/AR).
 
@@ -50,7 +50,7 @@ clustering, i18n (EN/FR/AR).
 
 ```
 Match → City → Explore → Hotel + Food + Transport → Create Trip → Join Community
-→ Discuss → Experience → Review → Help future visitors
+→ Discuss → Experience → Help future visitors
 ```
 
 ---
@@ -71,7 +71,7 @@ location, and type. Save hotels to your personal trip.
 
 ### 🍽️ Restaurants
 Discover by cuisine, price range, rating, location, and distance from stadium. Leave
-reviews and discuss with other visitors.
+and discuss with other visitors.
 
 ### 🚋 Transportation
 Understand how to move around a city (e.g. **Hotel → Stadium**) via train, bus, tram,
@@ -88,10 +88,6 @@ Create/join channels by city, match, team, hotel, restaurant, or topic
 
 ### 💬 Real-time chat
 Channels with WebSocket (STOMP): instant practical answers from people at the same event.
-
-### ⭐ Reviews
-Multi-criteria ratings (e.g. Hotel XYZ — Overall 4.4/5, Transport 4.6/5, Location 4.5/5,
-Value 4.2/5) + comments, combined with community discussions.
 
 ### 🗺️ Map (later)
 Interactive city map: hotels, restaurants, stadiums, stations, fan zones, attractions,
@@ -128,7 +124,7 @@ Spring Boot modular monolith (port 8080)
   ├── auth / user          JWT, roles, profiles
   ├── cities / matches     World Cup context
   ├── hotels / restaurants / transport / places   catalog
-  ├── trips / reviews      personal planning + ratings
+  ├── trips                personal planning
   ├── community / chat     discussions + real-time
   └── shared               security wiring, exceptions, DTOs, auditing
       ▼
@@ -168,7 +164,7 @@ Rules:
 │           ├── auth/  user/
 │           ├── cities/  matches/
 │           ├── hotels/  restaurants/  transport/  places/
-│           ├── trips/  reviews/  favorites/  bookings/
+│           ├── trips/  favorites/  bookings/
 │           ├── community/  chat/  admin/  ai/
 │   └── src/main/resources/
 │       ├── application.yml  application-dev.yml
@@ -251,6 +247,7 @@ POST   /api/v1/auth/register          POST /api/v1/auth/login
 POST   /api/v1/auth/refresh           POST /api/v1/auth/logout
 
 GET    /api/v1/users/me               PATCH /api/v1/users/me
+DELETE /api/v1/users/me
 
 GET    /api/v1/cities                 GET /api/v1/cities/{cityId}
 GET    /api/v1/cities/{cityId}/matches
@@ -299,6 +296,7 @@ GET    /api/v1/places/{placeId}
 | `V1__create_core_schema.sql` | M1 | users, roles, user_roles, cities, matches |
 | `V2__create_catalog_schema.sql` | M3 | hotels, restaurants, transport, places |
 | `V3__seed_demo_data.sql` | M3 | 6 host cities + demo data (idempotent) |
+| `V4__create_auth_refresh_tokens.sql` | M2 | persisted refresh-token ids, expirations and revocations |
 
 - Indexes on every `city_id` FK, plus `city_id + rating_avg` for filtered lists.
 - Seed data uses `ON CONFLICT DO NOTHING`.
@@ -341,7 +339,7 @@ docs(api): document pagination shape
 **Ownership rule:** this table is the single source of truth — the same table lives in
 the root [README](../README.md#team--ownership-canonical). If an old doc or diagram
 shows a different split (e.g. member 3 = Trips, member 4 = Community), it is **outdated**.
-Trips, reviews, community, chat, map and AI are **phase-4 team deliverables**: ownership
+Trips, community, chat, map and AI are **phase-4 team deliverables**: ownership
 is assigned before the phase starts, not owned by a single member today.
 
 **Dependency graph:**
@@ -364,7 +362,7 @@ Daily ritual (10 min): yesterday / today / blockers / contract changes.
 | 1 | Days 1–2 | M1, M4 | Backend boots with Postgres, Docker, CI, error/pagination contracts · Angular shell, routing, environments, layout |
 | 2 | Days 3–5 | M2, M3, M4 | Register/login/refresh/me · cities + matches schema, seed, read APIs · interceptor, guards, login pages |
 | 3 | Week 2 | M5 (+M4) | Cities & matches UI on real data → **vertical slice complete:** register → cities → city detail → matches → save to trip |
-| 4 | Week 3+ | All (ownership assigned at phase start) | Trips planner, reviews, community channels, WebSocket chat, map, AI itinerary — in that order |
+| 4 | Week 3+ | All (ownership assigned at phase start) | Trips planner, community channels, WebSocket chat, map, AI itinerary |
 
 ---
 

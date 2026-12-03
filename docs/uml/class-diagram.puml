@@ -1,6 +1,6 @@
 @startuml class-diagram
 !pragma layout smetana
-' AtlasMatch — MVP domain model (matches V1 + V2 migrations; trips/reviews are "later")
+' AtlasMatch — MVP domain model (matches V1 + V2 migrations; trips are later)
 ' Render: plantuml uml/class-diagram.png  or view in IDE PlantUML plugin
 skinparam packageStyle rectangle
 skinparam linetype ortho
@@ -103,17 +103,6 @@ package "modules/trips — later" {
   }
 }
 
-package "modules/reviews — later" {
-  class Review {
-    id: UUID
-    overallRating: Integer
-    transportRating: Integer
-    locationRating: Integer
-    valueRating: Integer
-    comment: String
-  }
-}
-
 package "shared" {
   class AuditableEntity {
     createdAt: Instant
@@ -133,10 +122,6 @@ TripItem ..> Hotel : references (by id)
 TripItem ..> Restaurant : references (by id)
 TripItem ..> Match : references (by id)
 TripItem ..> Place : references (by id)
-
-User "1" o-- "0..*" Review
-Review ..> Hotel : target (by id)
-Review ..> Restaurant : target (by id)
 
 AuditableEntity <|-- User
 AuditableEntity <|-- City

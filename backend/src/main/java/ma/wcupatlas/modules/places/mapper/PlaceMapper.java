@@ -15,15 +15,15 @@ public final class PlaceMapper {
 	private PlaceMapper() {
 	}
 
-	public static PlaceDto toDto(Place place, CatalogTranslation translation, CatalogTranslation cityTranslation) {
-		return new PlaceDto(place.getId(), name(translation, place.getName()), place.getType().name(),
-				place.getLatitude(), place.getLongitude(), place.getCity().getId(), name(cityTranslation, place.getCity().getName()));
+	public static PlaceDto toDto(Place place, CatalogTranslation translation) {
+		return new PlaceDto(place.getId(), place.getCity().getId(), place.getType().name(), name(translation, place.getName()),
+				place.getAddress(), place.getLatitude(), place.getLongitude(), place.getStartsAt(), place.getEndsAt(), place.getImageUrl());
 	}
 
-	public static PlaceDetailDto toDetailDto(Place place, CatalogTranslation translation, CatalogTranslation cityTranslation) {
-		return new PlaceDetailDto(place.getId(), name(translation, place.getName()), description(translation, place.getDescription()), place.getImageUrl(),
-				place.getType().name(), place.getLatitude(), place.getLongitude(),
-				place.getCity().getId(), name(cityTranslation, place.getCity().getName()));
+	public static PlaceDetailDto toDetailDto(Place place, CatalogTranslation translation) {
+		return new PlaceDetailDto(place.getId(), place.getCity().getId(), name(translation, place.getName()), place.getType().name(),
+				place.getAddress(), place.getLatitude(), place.getLongitude(), place.getStartsAt(), place.getEndsAt(),
+				place.getImageUrl(), description(translation, place.getDescription()));
 	}
 
 	private static String name(CatalogTranslation translation, String fallback) {

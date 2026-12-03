@@ -20,6 +20,9 @@ import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.matches.entity.Match;
 import ma.wcupatlas.modules.matches.entity.MatchStage;
 import ma.wcupatlas.modules.matches.repository.MatchRepository;
+import ma.wcupatlas.modules.matches.repository.MatchGoalRepository;
+import ma.wcupatlas.modules.matches.repository.MatchLineupRepository;
+import ma.wcupatlas.modules.matches.repository.PlayerRepository;
 import ma.wcupatlas.modules.matches.service.MatchService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,6 +53,12 @@ class MatchControllerTest {
 	@MockitoBean
 	private MatchRepository matchRepository;
 	@MockitoBean
+	private MatchGoalRepository matchGoalRepository;
+	@MockitoBean
+	private MatchLineupRepository matchLineupRepository;
+	@MockitoBean
+	private PlayerRepository playerRepository;
+	@MockitoBean
 	private CityRepository cityRepository;
 	@MockitoBean
 	private CatalogLocalizationService catalogLocalizationService;
@@ -57,6 +66,8 @@ class MatchControllerTest {
 	@BeforeEach
 	void defaultTranslationsToEmpty() {
 		when(catalogLocalizationService.forResources(any(), any(), any())).thenReturn(Collections.emptyMap());
+		when(matchGoalRepository.findByMatchIdOrderByMinuteAscAddedTimeAsc(any())).thenReturn(List.of());
+		when(matchLineupRepository.findByMatchIdOrderByTeamNameAsc(any())).thenReturn(List.of());
 	}
 
 	@Test
@@ -70,7 +81,7 @@ class MatchControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content[0].matchCode").value("WC30-M01"))
 				.andExpect(jsonPath("$.content[0].stage").value("GROUP_STAGE"))
-				.andExpect(jsonPath("$.content[0].cityName").value("Casablanca"))
+				.andExpect(jsonPath("$.content[0].location.cityName").value("Casablanca"))
 				.andExpect(jsonPath("$.page").value(0))
 				.andExpect(jsonPath("$.size").value(20))
 				.andExpect(jsonPath("$.totalElements").value(1));
@@ -84,8 +95,8 @@ class MatchControllerTest {
 		when(cityRepository.existsById(cityId)).thenReturn(true);
 
 		mockMvc.perform(get("/api/v1/matches").param("cityId", cityId.toString())
-						.param("dateFrom", "2030-06-01T00:00:00Z")
-						.param("dateTo", "2030-06-30T00:00:00Z"))
+						.param("dateFrom", "2030-06-01")
+						.param("dateTo", "2030-06-30"))
 				.andExpect(status().isOk());
 	}
 
@@ -94,7 +105,7 @@ class MatchControllerTest {
 		mockMvc.perform(get("/api/v1/matches").param("dateFrom", "15/06/2030"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.status").value(400))
-				.andExpect(jsonPath("$.message").value("dateFrom: invalid ISO-8601 instant (expected e.g. 2026-06-14T18:00:00Z)"));
+				.andExpect(jsonPath("$.message").value("dateFrom: invalid ISO-8601 date (expected e.g. 2030-06-14)"));
 	}
 
 	@Test
@@ -126,7 +137,7 @@ class MatchControllerTest {
 	}
 
 	@Test
-	void detailReturnsMatchWithFlattenedCity() throws Exception {
+	void detailReturnsApprovedMatchShape() throws Exception {
 		Match match = TestData.withId(
 				TestData.match(TestData.city("Rabat", "rabat"),
 						"WC30-M03", Instant.parse("2030-06-16T18:00:00Z"), MatchStage.QUARTER_FINAL),
@@ -135,9 +146,12 @@ class MatchControllerTest {
 
 		mockMvc.perform(get("/api/v1/matches/{id}", match.getId()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.homeTeam").value("Morocco"))
-				.andExpect(jsonPath("$.kickoffAt").value("2030-06-16T18:00:00Z"))
-				.andExpect(jsonPath("$.cityName").value("Rabat"));
+				.andExpect(jsonPath("$.match.homeTeam.name").value("Morocco"))
+				.andExpect(jsonPath("$.match.kickoffAt").value("2030-06-16T18:00:00Z"))
+				.andExpect(jsonPath("$.match.status").value("SCHEDULED"))
+				.andExpect(jsonPath("$.match.location.cityName").value("Rabat"))
+				.andExpect(jsonPath("$.goals").isArray())
+				.andExpect(jsonPath("$.lineups").isArray());
 	}
 
 	@Test

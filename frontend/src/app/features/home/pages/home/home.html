@@ -26,14 +26,7 @@
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             @for (featuredMatch of featuredMatches; track featuredMatch.homeTeam + featuredMatch.awayTeam) {
                 <app-match-card
-                    [homeTeam]="featuredMatch.homeTeam"
-                    [awayTeam]="featuredMatch.awayTeam"
-                    [homeImage]="featuredMatch.homeImage"
-                    [awayImage]="featuredMatch.awayImage"
-                    [matchDay]="featuredMatch.matchDay"
-                    [matchTime]="featuredMatch.matchTime"
-                    [city]="featuredMatch.city"
-                    [stadium]="featuredMatch.stadium"
+                    [match]="featuredMatch"
                 ></app-match-card>
             }
         </div>
