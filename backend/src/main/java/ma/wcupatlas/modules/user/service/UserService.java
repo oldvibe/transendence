@@ -80,7 +80,7 @@ public class UserService {
     }
 
     private void verifyCurrentPassword(User user, String currentPassword) {
-        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+        if (user.getPasswordHash() == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw new UnauthorizedException("Invalid credentials");
         }
     }

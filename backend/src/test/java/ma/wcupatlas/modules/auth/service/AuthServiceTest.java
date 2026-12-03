@@ -9,9 +9,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import ma.wcupatlas.modules.auth.dto.LoginRequest;
+import ma.wcupatlas.modules.auth.dto.GoogleLoginRequest;
 import ma.wcupatlas.modules.auth.dto.RefreshTokenRequest;
 import ma.wcupatlas.modules.auth.dto.RegisterRequest;
 import ma.wcupatlas.modules.auth.repository.RefreshTokenRepository;
@@ -36,6 +38,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
@@ -57,13 +60,18 @@ class AuthServiceTest {
     private JwtService jwtService;
     @Mock
     private RefreshTokenRepository refreshTokenRepository;
+    @Mock
+    private TwoFactorService twoFactorService;
+    @Mock
+    private GoogleIdentityService googleIdentityService;
 
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
         authService = new AuthService(
-            userRepository, roleRepository, passwordEncoder, authenticationManager, jwtService, refreshTokenRepository);
+            userRepository, roleRepository, passwordEncoder, authenticationManager, jwtService,
+            refreshTokenRepository, twoFactorService, googleIdentityService);
     }
 
     @Test
@@ -123,6 +131,63 @@ class AuthServiceTest {
         assertThat(response.refreshToken()).isEqualTo("refresh-token");
         assertThat(response.expiresIn()).isEqualTo(900);
         verify(refreshTokenRepository).save(any());
+    }
+
+    @Test
+    void loginWithTwoFactorReturnsPendingTokenWithoutIssuingRefreshToken() {
+        User user = userWithId();
+        user.setTwoFactorEnabled(true);
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+            UserPrincipal.from(user), null, UserPrincipal.from(user).getAuthorities());
+        when(userRepository.findByEmailIgnoreCase("alice@example.com")).thenReturn(Optional.of(user));
+        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(jwtService.generateTwoFactorToken(user)).thenReturn("pending-token");
+
+        var response = authService.login(new LoginRequest("alice@example.com", "StrongPass123!"));
+
+        assertThat(response.twoFactorRequired()).isTrue();
+        assertThat(response.twoFactorToken()).isEqualTo("pending-token");
+        assertThat(response.accessToken()).isNull();
+        assertThat(response.refreshToken()).isNull();
+        verify(refreshTokenRepository, never()).save(any());
+    }
+
+    @Test
+    void googleLoginCreatesPasswordlessUserAndIssuesNormalTokens() {
+        Role userRole = new Role("USER");
+        Jwt googleProfile = Jwt.withTokenValue("id-token")
+            .header("alg", "RS256")
+            .subject("google-subject")
+            .claim("email", "Alice@Example.com")
+            .claim("email_verified", true)
+            .claim("name", "Alice")
+            .claim("picture", "https://example.com/alice.png")
+            .issuedAt(OffsetDateTime.now().toInstant())
+            .expiresAt(OffsetDateTime.now().plusMinutes(5).toInstant())
+            .build();
+        when(googleIdentityService.verify("id-token")).thenReturn(googleProfile);
+        when(userRepository.findByGoogleId("google-subject")).thenReturn(Optional.empty());
+        when(userRepository.findByEmailIgnoreCase("alice@example.com")).thenReturn(Optional.empty());
+        when(roleRepository.findByName("USER")).thenReturn(Optional.of(userRole));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
+            User saved = invocation.getArgument(0);
+            ReflectionTestUtils.setField(saved, "id", USER_ID);
+            return saved;
+        });
+        stubTokenPair("google-access", "google-refresh", NEW_TOKEN_ID);
+
+        var response = authService.googleLogin(new GoogleLoginRequest("id-token"));
+
+        assertThat(response.accessToken()).isEqualTo("google-access");
+        ArgumentCaptor<User> createdUser = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(createdUser.capture());
+        assertThat(createdUser.getValue().getEmail()).isEqualTo("alice@example.com");
+        assertThat(createdUser.getValue().getGoogleId()).isEqualTo("google-subject");
+        assertThat(createdUser.getValue().getPasswordHash()).isNull();
+        assertThat(createdUser.getValue().getDisplayName()).isEqualTo("Alice");
+        assertThat(createdUser.getValue().getImage()).isEqualTo("https://example.com/alice.png");
+        assertThat(createdUser.getValue().getRoles()).containsExactly(userRole);
     }
 
     @Test
