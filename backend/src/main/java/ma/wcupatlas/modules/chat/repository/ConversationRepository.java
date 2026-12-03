@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import ma.wcupatlas.modules.chat.entity.Conversation;
+import ma.wcupatlas.modules.chat.entity.ConversationType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -18,6 +19,12 @@ public interface ConversationRepository extends JpaRepository<Conversation, UUID
     @Override
     @EntityGraph(attributePaths = { "createdBy", "participants", "participants.user" })
     Optional<Conversation> findById(UUID id);
+
+    /**
+     * Resolves the single shared global conversation. A partial unique index
+     * guarantees at most one GLOBAL row exists.
+     */
+    Optional<Conversation> findFirstByType(ConversationType type);
 
     /**
      * Lists every conversation a user takes part in, newest first.
