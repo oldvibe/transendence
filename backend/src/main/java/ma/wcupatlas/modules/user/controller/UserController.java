@@ -35,6 +35,7 @@ public class UserController {
         @Valid @RequestBody UserUpdateRequest request) {
         return userService.updateCurrentUser(principal.userId(), request);
     }
+    
 
     @DeleteMapping("/users/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
