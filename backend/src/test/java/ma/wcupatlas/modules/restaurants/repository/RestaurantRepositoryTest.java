@@ -6,6 +6,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import ma.wcupatlas.modules.CatalogDataJpaTest;
 import ma.wcupatlas.modules.TestData;
+import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
+import ma.wcupatlas.modules.catalog.localization.CatalogTranslationRepository;
+import ma.wcupatlas.modules.catalog.localization.TranslatableResource;
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.restaurants.dto.RestaurantQuery;
@@ -30,6 +33,8 @@ class RestaurantRepositoryTest extends CatalogDataJpaTest {
 	private RestaurantRepository restaurantRepository;
 	@Autowired
 	private CityRepository cityRepository;
+	@Autowired
+	private CatalogTranslationRepository translations;
 
 	private City casablanca;
 	private City rabat;
@@ -122,5 +127,32 @@ class RestaurantRepositoryTest extends CatalogDataJpaTest {
 				RestaurantSpecifications.of(RestaurantQuery.of(null, null, null, null)),
 				Sort.by(Sort.Direction.DESC, "ratingAvg"));
 		assertThat(ratingDesc).extracting(Restaurant::getName).first().isEqualTo("Sushi Ryu");
+	}
+
+	@Test
+	void textSearchCombinesFiltersAndTreatsWildcardsAsLiteral() {
+		var query = RestaurantQuery.of(casablanca.getId(), RestaurantQuery.CuisineParam.of("moroccan"),
+				null, null, null, "  HOUSE  ");
+		assertThat(names(query)).containsExactly("Tanjia House");
+		assertThat(names(RestaurantQuery.of(null, null, null, null, null, "%"))).isEmpty();
+		assertThat(names(RestaurantQuery.of(null, null, null, null, null, "_"))).isEmpty();
+		assertThat(names(RestaurantQuery.of(null, null, null, null, null, "   "))).hasSize(4);
+	}
+
+	@Test
+	void searchUsesRequestedTranslationAndPreservesPagination() {
+		Restaurant original = restaurantRepository.findAll().stream()
+				.filter(r -> r.getName().equals("Tanjia House")).findFirst().orElseThrow();
+		CatalogTranslation translation = new CatalogTranslation();
+		translation.setResourceType(TranslatableResource.RESTAURANT);
+		translation.setResourceId(original.getId());
+		translation.setLanguage("fr");
+		translation.setName("Maison des saveurs");
+		translations.saveAndFlush(translation);
+		var q = RestaurantQuery.of(null, null, null, null, null, "saveurs");
+		Page<Restaurant> french = restaurantRepository.findAll(RestaurantSpecifications.of(q, "fr"), PageRequest.of(0, 1));
+		assertThat(french.getContent()).extracting(Restaurant::getName).containsExactly("Tanjia House");
+		assertThat(french.getTotalElements()).isEqualTo(1);
+		assertThat(restaurantRepository.findAll(RestaurantSpecifications.of(q, "ar"))).isEmpty();
 	}
 }

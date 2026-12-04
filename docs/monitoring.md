@@ -42,48 +42,48 @@
 
 ### 04 — Docker / cAdvisor
 
-* [ ] Add cAdvisor
-* [ ] Configure cAdvisor in Docker Compose
-* [ ] Configure Prometheus to scrape cAdvisor
-* [ ] Monitor container CPU
-* [ ] Monitor container memory
-* [ ] Monitor container network
-* [ ] Monitor container status
+* [x] Add cAdvisor
+* [x] Configure cAdvisor in Docker Compose
+* [x] Configure Prometheus to scrape cAdvisor
+* [x] Monitor container CPU
+* [x] Monitor container memory
+* [x] Monitor container network
+* [x] Monitor container status
 
 ↓
 
 ### 05 — Grafana
 
-* [ ] Add Grafana to Docker Compose
-* [ ] Configure persistent Grafana storage
-* [ ] Start Grafana
-* [ ] Verify Grafana is reachable
-* [ ] Configure administrator credentials
+* [x] Add Grafana to Docker Compose
+* [x] Configure persistent Grafana storage
+* [x] Start Grafana
+* [x] Verify Grafana is reachable
+* [x] Configure administrator credentials
 
 ↓
 
 ### 06 — Grafana → Prometheus
 
-* [ ] Add Prometheus as a Grafana data source
-* [ ] Configure the Prometheus URL
-* [ ] Test the connection
-* [ ] Run a basic PromQL query
-* [ ] Verify Grafana receives Prometheus metrics
+* [x] Add Prometheus as a Grafana data source
+* [x] Configure the Prometheus URL
+* [x] Test the connection
+* [x] Run a basic PromQL query
+* [x] Verify Grafana receives Prometheus metrics
 
 ↓
 
 ### 07 — Custom Grafana Dashboards
 
-* [ ] Create AtlasMatch monitoring dashboard
-* [ ] Add API availability panel
-* [ ] Add HTTP requests/second panel
-* [ ] Add 4xx error panel
-* [ ] Add 5xx error panel
-* [ ] Add response latency panel
-* [ ] Add JVM memory panel
-* [ ] Add CPU usage panel
-* [ ] Add PostgreSQL panels
-* [ ] Add Docker/container panels
+* [x] Create AtlasMatch monitoring dashboard
+* [x] Add API availability panel
+* [x] Add HTTP requests/second panel
+* [x] Add 4xx error panel
+* [x] Add 5xx error panel
+* [x] Add response latency panel
+* [x] Add JVM memory panel
+* [x] Add CPU usage panel
+* [x] Add PostgreSQL panels
+* [x] Add Docker/container panels
 
 ↓
 

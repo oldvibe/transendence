@@ -2,6 +2,8 @@ package ma.wcupatlas.modules.user.controller;
 
 import jakarta.validation.Valid;
 import ma.wcupatlas.modules.auth.security.UserPrincipal;
+import ma.wcupatlas.modules.user.dto.ChangeEmailRequest;
+import ma.wcupatlas.modules.user.dto.ChangePasswordRequest;
 import ma.wcupatlas.modules.user.dto.UserDto;
 import ma.wcupatlas.modules.user.dto.UserUpdateRequest;
 import ma.wcupatlas.modules.user.service.UserService;
@@ -34,6 +36,19 @@ public class UserController {
     public UserDto updateCurrentUser(@AuthenticationPrincipal UserPrincipal principal,
         @Valid @RequestBody UserUpdateRequest request) {
         return userService.updateCurrentUser(principal.userId(), request);
+    }
+
+    @PatchMapping("/users/me/email")
+    public UserDto changeEmail(@AuthenticationPrincipal UserPrincipal principal,
+        @Valid @RequestBody ChangeEmailRequest request) {
+        return userService.changeEmail(principal.userId(), request);
+    }
+
+    @PatchMapping("/users/me/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@AuthenticationPrincipal UserPrincipal principal,
+        @Valid @RequestBody ChangePasswordRequest request) {
+        userService.changePassword(principal.userId(), request);
     }
 
     @DeleteMapping("/users/me")

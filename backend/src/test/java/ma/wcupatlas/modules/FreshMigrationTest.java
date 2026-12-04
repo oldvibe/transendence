@@ -18,8 +18,8 @@ class FreshMigrationTest {
             .locations("classpath:db/migration")
             .load();
         var result = flyway.migrate();
-        assertThat(result.migrationsExecuted).isEqualTo(15);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("15");
+        assertThat(result.migrationsExecuted).isEqualTo(20);
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("20");
         assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
     }
 }

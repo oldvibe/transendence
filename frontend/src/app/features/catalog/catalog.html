@@ -1,0 +1,15 @@
+<main *transloco="let t" class="mx-auto max-w-6xl space-y-6 px-4 py-10">
+  <h1 class="text-3xl font-bold">{{ t('m3.catalog') }}</h1><a routerLink="/restaurants" class="underline">{{ t('m3.findRestaurants') }}</a>
+  <form (ngSubmit)="search()" class="flex flex-wrap items-end gap-4">
+    <label>{{ t('m3.category') }} <select name="category" [(ngModel)]="category" class="block rounded border p-2 text-black"><option value="hotels">{{ t('m3.hotels') }}</option><option value="places">{{ t('m3.places') }}</option><option value="transport">{{ t('m3.transport') }}</option></select></label>
+    <label>{{ t('m3.city') }} <select name="city" [(ngModel)]="cityId" class="block rounded border p-2 text-black"><option value="">{{ t('m3.all') }}</option>@for (city of cities(); track city.id) { <option [value]="city.id">{{ city.name }}</option> }</select></label>
+    <button type="submit" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.search') }}</button>
+  </form>
+  @if (loading()) { <p role="status">{{ t('m3.loading') }}</p> }
+  @if (error()) { <p role="alert">{{ t('m3.error') }}</p> }
+  @if (!loading() && !error() && result(); as data) {
+    <p>{{ t('m3.results') }}: {{ data.totalElements }}</p>@if (!data.content.length) { <p>{{ t('m3.empty') }}</p> }
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">@for (entry of data.content; track entry.id) { <article class="rounded border p-4"><h2 class="text-xl font-bold">{{ entry.name }}</h2><p>{{ entry.address || entry.description }}</p><p>{{ entry.type || entry.mode }}</p>@if (entry.pricePerNight != null) { <p>{{ entry.pricePerNight }} MAD / {{ t('m3.night') }}</p> } @if (entry.price != null) { <p>{{ entry.price }} MAD</p> }</article> }</div>
+    <div class="flex gap-4"><button [disabled]="page === 0" (click)="search(page - 1)">{{ t('m3.previous') }}</button><span>{{ page + 1 }} / {{ data.totalPages || 1 }}</span><button [disabled]="page + 1 >= data.totalPages" (click)="search(page + 1)">{{ t('m3.next') }}</button></div>
+  }
+</main>

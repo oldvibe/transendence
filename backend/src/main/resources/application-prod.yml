@@ -20,3 +20,5 @@ logging:
 app:
   jwt.secret: ${APP_JWT_SECRET}
   cors.origin: ${APP_CORS_ORIGIN}
+  google.client-id: ${GOOGLE_CLIENT_ID:}
+  2fa.encryption-key: ${APP_2FA_ENCRYPTION_KEY:}

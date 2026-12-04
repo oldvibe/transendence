@@ -27,7 +27,7 @@ function isLegalDocumentType(value: unknown): value is LegalDocumentType {
 })
 export class LegalDocument {
   readonly metadata = LEGAL_DOCUMENT_METADATA;
-  private readonly http = inject(HttpClient);
+   private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly language = inject(LanguageService);
 

@@ -33,10 +33,24 @@ public final class TripRequests {
         @Size(max = 4000) String note
     ) {}
 
-    public record UpdateItem(
-        LocalDate date,
-        LocalTime time,
-        @Size(max = 4000) String note,
-        Integer position
-    ) {}
+    public static class UpdateItem {
+        private LocalDate date;
+        private LocalTime time;
+        @Size(max = 4000)
+        private String note;
+        private Integer position;
+        private boolean timePresent;
+        private boolean notePresent;
+
+        public LocalDate date() { return date; }
+        public LocalTime time() { return time; }
+        public String note() { return note; }
+        public Integer position() { return position; }
+        public boolean timePresent() { return timePresent; }
+        public boolean notePresent() { return notePresent; }
+        public void setDate(LocalDate date) { this.date = date; }
+        public void setTime(LocalTime time) { this.time = time; this.timePresent = true; }
+        public void setNote(String note) { this.note = note; this.notePresent = true; }
+        public void setPosition(Integer position) { this.position = position; }
+    }
 }
