@@ -46,7 +46,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'          # = <java.version> in backend/pom.xml
-          cache: maven                # cached from backend/pom.xml
+
+      # Caches both the Maven wrapper distribution (~/.m2/wrapper, which
+      # setup-java's `cache: maven` does NOT cover, so a cold runner has to
+      # re-download Maven 3.9.16 on every run) and the dependency repository.
+      - name: Cache Maven wrapper + repository
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/wrapper
+            ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties', 'backend/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -58,6 +70,58 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci                   # clean install from the npm lockfile
+
+      # mvnw fetches the Maven distribution with a single `wget` call and no
+      # retries, so one transient error from repo.maven.apache.org fails the
+      # build. Download it here first with backoff, placing it exactly where
+      # mvnw expects it, so a flaky mirror costs a retry instead of the job.
+      - name: Pre-download Maven distribution (retried)
+        working-directory: backend
+        run: |
+          set -uo pipefail
+          url=$(sed -n 's/^distributionUrl=//p' .mvn/wrapper/maven-wrapper.properties)
+          name=${url##*/}
+          version=${name%.zip}; version=${version%-bin}
+          # Same path mvnw computes: ~/.m2/wrapper/dists/<version>/<java-hash-of-url>
+          hash=$(python3 -c 'import sys
+          h = 0
+          for ch in sys.argv[1]:
+              h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+          print(format(h, "x"))' "$url")
+          maven_home="$HOME/.m2/wrapper/dists/$version/$hash"
+
+          if [ -x "$maven_home/bin/mvn" ]; then
+            echo "Maven already installed at $maven_home (cache hit)"
+            exit 0
+          fi
+
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          delay=5
+          for attempt in 1 2 3 4 5; do
+            echo "Downloading $url (attempt $attempt)"
+            status=$(curl -sSL -o "$tmp/$name" -w '%{http_code}' "$url") || status="${status:-000}"
+            if [ "$status" = "200" ]; then
+              break
+            fi
+            echo "::warning::Maven download failed: HTTP $status from $url"
+            if [ "$attempt" = 5 ]; then
+              echo "::error::Maven download failed after 5 attempts (last HTTP status: $status)"
+              exit 1
+            fi
+            echo "Retrying in ${delay}s"
+            sleep "$delay"
+            delay=$((delay * 2))
+          done
+
+          unzip -q "$tmp/$name" -d "$tmp/unpacked" \
+            || { echo "::error::failed to unzip $name"; exit 1; }
+          mkdir -p "$maven_home"
+          cp -a "$tmp/unpacked/$version/." "$maven_home/" \
+            || { echo "::error::failed to install Maven into $maven_home"; exit 1; }
+          [ -x "$maven_home/bin/mvn" ] \
+            || { echo "::error::$maven_home/bin/mvn is missing after install"; exit 1; }
+          echo "Installed Maven $version at $maven_home"
 
       - name: Build backend (compile, test, package)
         working-directory: backend
