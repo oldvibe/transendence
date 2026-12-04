@@ -1,4 +1,4 @@
--- V15 reshaped chat_messages into a flat message stream before conversations
+-- V16 reshaped chat_messages into a flat message stream before conversations
 -- existed. New messages belong to a conversation so access can be checked
 -- against its participants. The column stays nullable because pre-conversation
 -- rows cannot be attributed to a thread; the service always sets it.
