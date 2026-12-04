@@ -1,9 +1,7 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { vi } from 'vitest';
 import { ApiClient } from '@/core/api/client/api-client.service';
-import { LanguageService } from '@/core/services/language.service';
 import { Match, MatchDetails } from './models/match.model';
 import { MatchesService } from './matches.service';
 
@@ -25,19 +23,16 @@ const match: Match = {
 };
 
 describe('MatchesService', () => {
-  const locale = signal<'en' | 'fr' | 'ar'>('en');
   let api: {
     get: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
-    locale.set('en');
     api = { get: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
         MatchesService,
         { provide: ApiClient, useValue: api },
-        { provide: LanguageService, useValue: { locale } },
       ],
     });
   });
@@ -46,39 +41,20 @@ describe('MatchesService', () => {
     vi.restoreAllMocks();
   });
 
-  it('loads the first page of matches', async () => {
-    api.get.mockReturnValue(of({ content: [match] }));
-
+  it('requests a matches page with the provided query parameters', async () => {
+    const response = { content: [match], page: 0, size: 12, totalElements: 1, totalPages: 1 };
+    api.get.mockReturnValue(of(response));
     const service = TestBed.inject(MatchesService);
+    const params = {
+      cityId: 'city-1',
+      dateFrom: '2030-06-14',
+      dateTo: '2030-06-16',
+      size: 12,
+      sort: 'kickoffAt,asc',
+    };
 
-    await vi.waitFor(() => expect(service.matches()).toEqual([match]));
-    expect(api.get).toHaveBeenCalledWith('/api/v1/matches', { page: 0, size: 10 });
-  });
-
-  it('reloads matches when the language changes', async () => {
-    api.get.mockReturnValue(of({ content: [match] }));
-    const service = TestBed.inject(MatchesService);
-
-    await vi.waitFor(() => expect(service.matches()).toEqual([match]));
-    locale.set('fr');
-    await Promise.resolve();
-
-    await vi.waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
-  });
-
-  it('falls back to an empty list when loading fails', async () => {
-    const error = new Error('request failed');
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    api.get.mockReturnValue(throwError(() => error));
-
-    const service = TestBed.inject(MatchesService);
-
-    await vi.waitFor(() =>
-      expect(console.error).toHaveBeenCalledWith('Error fetching matches:', error),
-    );
-    expect(service.matches()).toEqual([]);
-    expect(service.isLoading()).toBe(false);
-    expect(service.loadError()).toBe(error);
+    await expect(firstValueFrom(service.getPage(params))).resolves.toEqual(response);
+    expect(api.get).toHaveBeenCalledWith('/api/v1/matches', params);
   });
 
   it('requests match details with an encoded id', async () => {

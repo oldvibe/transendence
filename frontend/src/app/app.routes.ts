@@ -44,6 +44,7 @@ export const routes: Routes = [
   {
     path: ROUTE_PATTERNS.matchDetail,
     component: MatchDetail,
+    title: translatedTitle('titles.matches'),
   },
   {
     path: ROUTE_PATTERNS.cityDetail,
