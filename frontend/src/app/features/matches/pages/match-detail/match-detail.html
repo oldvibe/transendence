@@ -56,7 +56,7 @@
     </div>
   } @else if (matchDetail(); as detail) {
     <div class="m-auto mt-4 flex w-full flex-col gap-4">
-      <app-match-card [match]="detail.match" />
+      <app-match-card [match]="detail.match" [interactive]="false" [showLocation]="false" />
 
       @if (venueState().status === 'idle' || venueState().status === 'loading') {
         <article class="rounded-lg bg-[var(--atlas-card)] p-6" aria-hidden="true">
@@ -127,7 +127,7 @@
           <h2 class="mb-4 text-2xl font-bold text-[var(--atlas-text)]">{{ t('matchDetailPage.otherMatches') }}</h2>
           <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
             @for (match of otherMatches.matches; track match.id) {
-              <app-match-card [match]="match" [showBorder]="false" />
+              <app-match-card [match]="match" />
             }
           </div>
           @if (otherMatches.hasMore) {

@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.match-card--bordered {
+  border-color: var(--atlas-border);
+}
+
+.match-card--interactive {
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.match-card--interactive.match-card--bordered:hover {
+  border-color: var(--atlas-card-border);
+}
+
+.match-card--interactive:hover {
+  transform: translateY(-0.25rem);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+.match-card--interactive:active {
+  transform: scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-card--interactive {
+    transition: none;
+  }
+
+  .match-card--interactive:hover,
+  .match-card--interactive:active {
+    transform: none;
+  }
+}
+
+.match-card__heading {
+  position: static;
+  width: 0;
+  height: 0;
+  margin: 0;
+}
+
+.match-card__link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.match-card__link:focus-visible {
+  outline: 2px solid var(--atlas-accent);
+  outline-offset: 3px;
+}
+
+.match-card__chevron {
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  bottom: 0.75rem;
+  color: var(--atlas-accent);
+}
+
+.match-card__location--interactive {
+  padding-inline-end: 2rem;
+}

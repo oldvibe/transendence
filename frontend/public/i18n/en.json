@@ -280,6 +280,26 @@
     "unavailable": "City details are unavailable.",
     "stadiumImageAlt": "{{stadium}} in {{city}}"
   },
+  "matchCard": {
+    "toBeDecided": "To be decided",
+    "linkText": "{{home}} versus {{away}}",
+    "group": "Group {{group}}",
+    "stages": {
+      "GROUP_STAGE": "Group stage",
+      "ROUND_OF_32": "Round of 32",
+      "ROUND_OF_16": "Round of 16",
+      "QUARTER_FINAL": "Quarter-final",
+      "SEMI_FINAL": "Semi-final",
+      "THIRD_PLACE": "Third-place match",
+      "FINAL": "Final"
+    },
+    "status": {
+      "live": "Live",
+      "fullTime": "Full time",
+      "postponed": "Postponed",
+      "cancelled": "Cancelled"
+    }
+  },
   "matchesPage": {
     "country": "Morocco",
     "title": "Explore matches",
@@ -297,24 +317,13 @@
     "previousPage": "Previous",
     "nextPage": "Next",
     "pageIndicator": "Page {{current}} of {{total}}",
-    "viewCityMatches": "View matches ({{count}})",
-    "group": "Group {{group}}",
-    "stages": {
-      "GROUP_STAGE": "Group stage",
-      "ROUND_OF_32": "Round of 32",
-      "ROUND_OF_16": "Round of 16",
-      "QUARTER_FINAL": "Quarter-final",
-      "SEMI_FINAL": "Semi-final",
-      "THIRD_PLACE": "Third-place match",
-      "FINAL": "Final"
-    }
+    "viewCityMatches": "View matches ({{count}})"
   },
   "matchDetailPage": {
     "backToMatches": "Back to all matches",
     "notFoundTitle": "Match not found",
     "notFoundDescription": "This match may no longer be available, or the link may be incorrect.",
     "toBeDecided": "To be decided",
-    "teamFlagAlt": "{{team}} flag",
     "browserTitle": "{{home}} vs {{away}} | AtlasMatch",
     "otherMatches": "More matches in this city",
     "otherMatchesErrorTitle": "Other matches could not be loaded",
