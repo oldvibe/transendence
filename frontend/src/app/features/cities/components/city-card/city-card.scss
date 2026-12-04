@@ -1,7 +1,7 @@
 
 .city-card {
     box-shadow: var(--atlas-card-shadow);
-    transition: transform 250ms linear;
+    transition: transform 250ms ease, border-color 250ms ease;
     border: 1px solid color-mix(in srgb, var(--atlas-card-border) 10%, transparent);
 }
 
