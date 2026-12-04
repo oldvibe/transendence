@@ -45,7 +45,7 @@ public class RestaurantService {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
-		Page<ma.wcupatlas.modules.restaurants.entity.Restaurant> restaurants = restaurantRepository.findAll(RestaurantSpecifications.of(query), pageable);
+		Page<ma.wcupatlas.modules.restaurants.entity.Restaurant> restaurants = restaurantRepository.findAll(RestaurantSpecifications.of(query, language), pageable);
 		Map<UUID, CatalogTranslation> restaurantTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.RESTAURANT, restaurants.getContent().stream().map(ma.wcupatlas.modules.restaurants.entity.Restaurant::getId).toList(), language);
 		Page<RestaurantDto> page = restaurants.map(restaurant -> RestaurantMapper.toDto(restaurant,

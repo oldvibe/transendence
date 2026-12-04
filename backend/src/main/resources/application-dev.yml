@@ -16,3 +16,5 @@ app:
   # Development-only fallbacks — production (application-prod.yml) has none.
   jwt.secret: ${APP_JWT_SECRET:dev-only-change-me-256-bit-secret}
   cors.origin: ${APP_CORS_ORIGIN:http://localhost:4200}
+  google.client-id: ${GOOGLE_CLIENT_ID:}
+  2fa.encryption-key: ${APP_2FA_ENCRYPTION_KEY:}

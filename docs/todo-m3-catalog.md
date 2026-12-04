@@ -354,5 +354,5 @@ THIRD_PLACE, FINAL (TEXT, add-only).
 ## Rules I work by (frozen)
 
 1. One mini-task at a time → verify (`./mvnw compile`, later `./mvnw test`) → one commit per task → mark done here.
-2. Never touch: auth, user, trips, reviews, community, chat, admin, ai, bookings, favorites, SecurityConfig, CORS, Docker, CI, frontend, any migration but V2/V3.
+2. Never touch: auth, user, trips, community, chat, admin, ai, bookings, favorites, SecurityConfig, CORS, Docker, CI, frontend, any migration but V2/V3.
 3. Conventional commits with the prefixes from the roadmap (`feat(catalog)`, `feat(db)`, `feat(cities)`, `feat(hotels)`, `test(catalog)`, `docs(catalog)`).

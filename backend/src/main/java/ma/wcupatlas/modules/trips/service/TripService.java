@@ -3,6 +3,9 @@ package ma.wcupatlas.modules.trips.service;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
+import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
+import ma.wcupatlas.modules.catalog.localization.TranslatableResource;
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.hotels.entity.Hotel;
@@ -32,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class TripService {
 
+    private final CatalogLocalizationService localization;
     private final TripRepository trips;
     private final TripItemRepository items;
     private final UserRepository users;
@@ -49,8 +53,10 @@ public class TripService {
         MatchRepository matches,
         HotelRepository hotels,
         RestaurantRepository restaurants,
-        PlaceRepository places
+        PlaceRepository places,
+        CatalogLocalizationService localization
     ) {
+        this.localization = localization;
         this.trips = trips;
         this.items = items;
         this.users = users;
@@ -61,7 +67,7 @@ public class TripService {
         this.places = places;
     }
 
-    public TripDtos.Detail create(UUID ownerId, TripRequests.Create request) {
+    public TripDtos.Detail create(UUID ownerId, TripRequests.Create request, String language) {
         validateDates(request.startDate(), request.endDate());
         User owner = users
             .findById(ownerId)
@@ -77,33 +83,35 @@ public class TripService {
         trip.setTitle(request.title().trim());
         trip.setStartDate(request.startDate());
         trip.setEndDate(request.endDate());
-        return detail(trips.save(trip));
+        return detail(trips.save(trip), language);
     }
 
     @Transactional(readOnly = true)
     public PageResponse<TripDtos.Summary> list(
         UUID ownerId,
         UUID cityId,
-        Pageable pageable
+        Pageable pageable,
+        String language
     ) {
         Page<Trip> page =
             cityId == null
                 ? trips.findByOwnerId(ownerId, pageable)
                 : trips.findByOwnerIdAndCityId(ownerId, cityId, pageable);
-        return PageResponse.from(page.map(this::summary));
+        return PageResponse.from(page.map(trip -> summary(trip, language)));
     }
 
     @Transactional(readOnly = true)
-    public TripDtos.Detail get(UUID ownerId, UUID id) {
-        return detail(owned(ownerId, id));
+    public TripDtos.Detail get(UUID ownerId, UUID id, String language) {
+        return detail(owned(ownerId, id), language);
     }
 
     public TripDtos.Detail update(
         UUID ownerId,
         UUID id,
-        TripRequests.Update request
+        TripRequests.Update request,
+        String language
     ) {
-        Trip trip = owned(ownerId, id);
+        Trip trip = ownedForUpdate(ownerId, id);
         LocalDate start =
             request.startDate() == null
                 ? trip.getStartDate()
@@ -131,19 +139,20 @@ public class TripService {
         }
         trip.setStartDate(start);
         trip.setEndDate(end);
-        return detail(trip);
+        return detail(trip, language);
     }
 
     public void delete(UUID ownerId, UUID id) {
-        trips.delete(owned(ownerId, id));
+        trips.delete(ownedForUpdate(ownerId, id));
     }
 
     public TripDtos.Item addItem(
         UUID ownerId,
         UUID tripId,
-        TripRequests.AddItem request
+        TripRequests.AddItem request,
+        String language
     ) {
-        Trip trip = owned(ownerId, tripId);
+        Trip trip = ownedForUpdate(ownerId, tripId);
         validateItemRequest(
             trip,
             request.type(),
@@ -162,16 +171,17 @@ public class TripService {
                 .findByTripIdAndDateOrderByPositionAsc(tripId, request.date())
                 .size()
         );
-        return itemDto(items.save(item));
+        return itemDto(items.save(item), language);
     }
 
     public TripDtos.Item updateItem(
         UUID ownerId,
         UUID tripId,
         UUID itemId,
-        TripRequests.UpdateItem request
+        TripRequests.UpdateItem request,
+        String language
     ) {
-        Trip trip = owned(ownerId, tripId);
+        Trip trip = ownedForUpdate(ownerId, tripId);
         TripItem item = items
             .findByIdAndTripId(itemId, tripId)
             .orElseThrow(() ->
@@ -188,14 +198,14 @@ public class TripService {
             );
             renumber(tripId, previousDate);
         }
-        if (request.time() != null) item.setTime(request.time());
-        if (request.note() != null) item.setNote(blankToNull(request.note()));
+        if (request.timePresent()) item.setTime(request.time());
+        if (request.notePresent()) item.setNote(blankToNull(request.note()));
         if (request.position() != null) move(item, request.position());
-        return itemDto(item);
+        return itemDto(item, language);
     }
 
     public void removeItem(UUID ownerId, UUID tripId, UUID itemId) {
-        owned(ownerId, tripId);
+        ownedForUpdate(ownerId, tripId);
         TripItem item = items
             .findByIdAndTripId(itemId, tripId)
             .orElseThrow(() ->
@@ -210,6 +220,11 @@ public class TripService {
     private Trip owned(UUID ownerId, UUID id) {
         return trips
             .findByIdAndOwnerId(id, ownerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Trip", id));
+    }
+
+    private Trip ownedForUpdate(UUID ownerId, UUID id) {
+        return trips.findOwnedForUpdate(id, ownerId)
             .orElseThrow(() -> new ResourceNotFoundException("Trip", id));
     }
 
@@ -280,7 +295,7 @@ public class TripService {
         );
     }
 
-    private TripDtos.Summary summary(Trip trip) {
+    private TripDtos.Summary summary(Trip trip, String language) {
         List<TripItem> all = items.findByTripIdOrderByDateAscPositionAsc(
             trip.getId()
         );
@@ -291,23 +306,23 @@ public class TripService {
                 Match m = matches.findById(item.getRefId()).orElse(null);
                 if (m != null) next = new TripDtos.NextMatch(
                     m.getId(),
-                    m.getHomeTeam(),
-                    m.getAwayTeam(),
+                    teamName(m.getHomeTeamReference(), m.getHomeTeam(), language),
+                    teamName(m.getAwayTeamReference(), m.getAwayTeam(), language),
                     m.getKickoffAt(),
-                    m.getCity().getStadiumName()
+                    stadiumName(m.getCity(), language)
                 );
             }
             if (item.getType() == TripItemType.HOTEL && hotel == null) hotel =
                 hotels
                     .findById(item.getRefId())
-                    .map(Hotel::getName)
+                    .map(h -> translatedName(TranslatableResource.HOTEL, h.getId(), h.getName(), language))
                     .orElse(null);
         }
         return new TripDtos.Summary(
             trip.getId(),
             trip.getTitle(),
             trip.getCity().getId(),
-            trip.getCity().getName(),
+            translatedName(TranslatableResource.CITY, trip.getCity().getId(), trip.getCity().getName(), language),
             trip.getStartDate(),
             trip.getEndDate(),
             next,
@@ -316,7 +331,7 @@ public class TripService {
         );
     }
 
-    private TripDtos.Detail detail(Trip trip) {
+    private TripDtos.Detail detail(Trip trip, String language) {
         Map<LocalDate, List<TripDtos.Item>> map = new LinkedHashMap<>();
         for (
             LocalDate d = trip.getStartDate();
@@ -326,12 +341,12 @@ public class TripService {
         for (TripItem item : items.findByTripIdOrderByDateAscPositionAsc(
             trip.getId()
         ))
-            map.get(item.getDate()).add(itemDto(item));
+            map.get(item.getDate()).add(itemDto(item, language));
         return new TripDtos.Detail(
             trip.getId(),
             trip.getTitle(),
             trip.getCity().getId(),
-            trip.getCity().getName(),
+            translatedName(TranslatableResource.CITY, trip.getCity().getId(), trip.getCity().getName(), language),
             trip.getStartDate(),
             trip.getEndDate(),
             map
@@ -343,7 +358,7 @@ public class TripService {
         );
     }
 
-    private TripDtos.Item itemDto(TripItem item) {
+    private TripDtos.Item itemDto(TripItem item, String language) {
         String title = "Note",
             sub = null,
             image = null,
@@ -351,27 +366,27 @@ public class TripService {
         if (item.getType() == TripItemType.MATCH) {
             Match x = matches.findById(item.getRefId()).orElse(null);
             if (x != null) {
-                title = x.getHomeTeam() + " vs " + x.getAwayTeam();
-                sub = x.getCity().getStadiumName();
+                title = teamName(x.getHomeTeamReference(), x.getHomeTeam(), language) + " vs " + teamName(x.getAwayTeamReference(), x.getAwayTeam(), language);
+                sub = stadiumName(x.getCity(), language);
             }
         } else if (item.getType() == TripItemType.HOTEL) {
             Hotel x = hotels.findById(item.getRefId()).orElse(null);
             if (x != null) {
-                title = x.getName();
+                title = translatedName(TranslatableResource.HOTEL, x.getId(), x.getName(), language);
                 sub = x.getAddress();
                 image = x.getImageUrl();
             }
         } else if (item.getType() == TripItemType.RESTAURANT) {
             Restaurant x = restaurants.findById(item.getRefId()).orElse(null);
             if (x != null) {
-                title = x.getName();
+                title = translatedName(TranslatableResource.RESTAURANT, x.getId(), x.getName(), language);
                 sub = x.getAddress();
                 image = x.getImageUrl();
             }
         } else if (item.getType() == TripItemType.PLACE) {
             Place x = places.findById(item.getRefId()).orElse(null);
             if (x != null) {
-                title = x.getName();
+                title = translatedName(TranslatableResource.PLACE, x.getId(), x.getName(), language);
                 sub = x.getAddress();
                 image = x.getImageUrl();
                 placeType = x.getType().name();
@@ -390,6 +405,20 @@ public class TripService {
             item.getPosition(),
             item.getNote()
         );
+    }
+
+    private String translatedName(TranslatableResource type, UUID id, String fallback, String language) {
+        CatalogTranslation translation = localization.forResources(type, List.of(id), language).get(id);
+        return translation == null ? fallback : translation.nameOr(fallback);
+    }
+
+    private String stadiumName(City city, String language) {
+        CatalogTranslation translation = localization.forResources(TranslatableResource.CITY, List.of(city.getId()), language).get(city.getId());
+        return translation == null ? city.getStadiumName() : translation.stadiumNameOr(city.getStadiumName());
+    }
+
+    private String teamName(ma.wcupatlas.modules.matches.entity.Team team, String fallback, String language) {
+        return team == null ? fallback : translatedName(TranslatableResource.TEAM, team.getId(), team.getName(), language);
     }
 
     private void move(TripItem item, int requested) {

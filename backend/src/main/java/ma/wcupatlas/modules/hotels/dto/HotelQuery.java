@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.UUID;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.LocalizedMessage;
 
 /**
  * Hotel search filters — T5.1. Immutable record built via {@link #of}, which
@@ -26,16 +27,16 @@ public record HotelQuery(
 			Integer minStars, BigDecimal minRating, BigDecimal maxDistanceToStadiumKm,
 			BigDecimal maxDistanceToTransportKm, HotelTypeParam type) {
 		if (minPrice != null && minPrice.signum() < 0) {
-			throw new BusinessException("minPrice: must be >= 0");
+			throw new BusinessException(LocalizedMessage.of("error.validation.nonNegative", "minPrice"));
 		}
 		if (maxPrice != null && maxPrice.signum() < 0) {
-			throw new BusinessException("maxPrice: must be >= 0");
+			throw new BusinessException(LocalizedMessage.of("error.validation.nonNegative", "maxPrice"));
 		}
 		if (minStars != null && (minStars < 1 || minStars > 5)) {
-			throw new BusinessException("minStars: must be between 1 and 5");
+			throw new BusinessException(LocalizedMessage.of("error.validation.between", "minStars", 1, 5));
 		}
 		if (minRating != null && (minRating.signum() < 0 || minRating.compareTo(new BigDecimal("5")) > 0)) {
-			throw new BusinessException("minRating: must be between 0 and 5");
+			throw new BusinessException(LocalizedMessage.of("error.validation.between", "minRating", 0, 5));
 		}
 		if (maxDistanceToStadiumKm != null && maxDistanceToStadiumKm.signum() < 0) {
 			throw new BusinessException("maxDistanceToStadiumKm: must be >= 0");
@@ -44,7 +45,7 @@ public record HotelQuery(
 			throw new BusinessException("maxDistanceToTransportKm: must be >= 0");
 		}
 		if (minPrice != null && maxPrice != null && maxPrice.compareTo(minPrice) < 0) {
-			throw new BusinessException("maxPrice: must be >= minPrice");
+			throw new BusinessException(LocalizedMessage.of("error.validation.maxPriceAtLeastMinPrice"));
 		}
 		return new HotelQuery(cityId, minPrice, maxPrice, minStars, minRating,
 				maxDistanceToStadiumKm, maxDistanceToTransportKm, type);
