@@ -33,6 +33,8 @@ POSTGRES_PASSWORD ?= atlas
 POSTGRES_PORT ?= 5432
 API_PORT ?= 8080
 WEB_PORT ?= 4200
+PROMETHEUS_PORT ?= 9090
+GRAFANA_PORT ?= 3000
 SPRING_PROFILES_ACTIVE ?= dev
 
 .DEFAULT_GOAL := up
@@ -72,7 +74,8 @@ help:
 	@printf '  make verify       full check: migrations, tables, seed data, endpoints\n'
 	@printf '  make db-reset     wipe the database volume and rebuild from V1\n'
 	@printf '  make clean        remove containers/images built here\n'
-	@printf '\n  Ports: web $(WEB_PORT) · api $(API_PORT) · postgres $(POSTGRES_PORT)\n\n'
+	@printf '\n  Ports: web $(WEB_PORT) · api $(API_PORT) · postgres $(POSTGRES_PORT)\n'
+	@printf '         prometheus $(PROMETHEUS_PORT) · grafana $(GRAFANA_PORT)\n\n'
 
 # Start everything. The database is started FIRST (it becomes healthy in a few
 # seconds) while the two images build in the background, instead of building
@@ -93,8 +96,8 @@ up: check-ports
 # while the stack is up stays idempotent.
 check-ports:
 	@if command -v ss >/dev/null 2>&1; then \
-	  ours=" $$( ( $(DC) port db 5432 2>/dev/null; $(DC) port api 8080 2>/dev/null; $(DC) port web 4200 2>/dev/null ) | sed -n 's/.*://p' | tr '\n' ' ' ) "; \
-	  for pair in "POSTGRES_PORT $(POSTGRES_PORT)" "API_PORT $(API_PORT)" "WEB_PORT $(WEB_PORT)"; do \
+	  ours=" $$( ( $(DC) port db 5432 2>/dev/null; $(DC) port api 8080 2>/dev/null; $(DC) port web 4200 2>/dev/null; $(DC) port grafana 3000 2>/dev/null ) | sed -n 's/.*://p' | tr '\n' ' ' ) "; \
+	  for pair in "POSTGRES_PORT $(POSTGRES_PORT)" "API_PORT $(API_PORT)" "WEB_PORT $(WEB_PORT)" "GRAFANA_PORT $(GRAFANA_PORT)"; do \
 	    set -- $$pair; \
 	    if ss -tlnH "sport = :$$2" 2>/dev/null | grep -q .; then \
 	      case "$$ours" in \
@@ -113,6 +116,8 @@ banner:
 	@printf '   Backend     http://localhost:%s\n' "$(API_PORT)"
 	@printf '   PostgreSQL  localhost:%s   (db "%s", user "%s")\n' "$(POSTGRES_PORT)" "$(POSTGRES_DB)" "$(POSTGRES_USER)"
 	@printf '   Health      http://localhost:%s/actuator/health\n' "$(API_PORT)"
+	@printf '   Prometheus  http://localhost:%s\n' "$(PROMETHEUS_PORT)"
+	@printf '   Grafana     http://localhost:%s\n' "$(GRAFANA_PORT)"
 	@printf '   make status   service + database status\n'
 	@printf '   make logs     follow logs        make down   stop\n\n'
 

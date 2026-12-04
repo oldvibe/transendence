@@ -22,6 +22,12 @@ env:
   POSTGRES_PORT: 55432
   API_PORT: 58080
   WEB_PORT: 54200
+  GRAFANA_PORT: 53000
+  # docker-compose.yml deliberately has no default for this (Grafana must never
+  # start with a known password), but compose still requires it to be set just
+  # to parse the file. CI only starts db/api/web, so a non-secret throwaway value
+  # is enough here.
+  GRAFANA_ADMIN_PASSWORD: ci-only-not-a-secret
 
 jobs:
   build:

@@ -1,0 +1,26 @@
+# ============================================================================
+#  AtlasMatch — Grafana dashboard provisioning.
+#
+#  Grafana loads every JSON file found under `options.path` and keeps the
+#  dashboards in sync with the files: editing a dashboard in the UI is disabled
+#  (allowUiUpdates: false) so the versioned JSON in
+#  monitoring/grafana/dashboards/ stays the single source of truth. Change the
+#  JSON, run `make restart`, and Grafana picks it up — no manual import.
+#
+#  The path is a container path: docker-compose.yml mounts
+#  ./monitoring/grafana/dashboards there read-only.
+# ============================================================================
+apiVersion: 1
+
+providers:
+  - name: AtlasMatch
+    orgId: 1
+    # Dashboards appear in the "AtlasMatch" folder in the Grafana UI.
+    folder: AtlasMatch
+    type: file
+    disableDeletion: true        # deleting in the UI cannot delete the versioned file
+    allowUiUpdates: false        # edit the JSON, not the UI
+    updateIntervalSeconds: 30    # re-read the folder every 30s (picks up new files)
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false
