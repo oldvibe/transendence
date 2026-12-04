@@ -53,3 +53,17 @@ scrape_configs:
       - targets: ["postgres-exporter:9187"]
         labels:
           application: atlas-postgres
+
+  # cAdvisor — Docker/container-level metrics for every container on the host:
+  # CPU (`container_cpu_usage_seconds_total`), memory
+  # (`container_memory_working_set_bytes`), network
+  # (`container_network_receive_bytes_total` / `..._transmit_bytes_total`) and
+  # state (`container_last_seen`, `container_tasks_state`).
+  # cAdvisor serves Prometheus format on its own `/metrics` endpoint (so the
+  # default metrics_path is correct) and is internal-only, addressed by service
+  # name — never a host port.
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+        labels:
+          application: atlas-cadvisor
