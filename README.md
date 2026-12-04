@@ -267,7 +267,7 @@ Per-member docs: [01-backend-lead](docs/team/01-backend-lead.md) ·
 - **Frontend:** M4 owns everything in `frontend/src/app/core/` (auth state, interceptor,
   guards, layout, proxy). M5 owns `shared/` components and the `features/cities/` +
   `features/matches/` pages.
-- **Later phases** (trips, reviews, community, chat, map, AI): ownership is assigned
+- **Later phases** (trips, community, chat, map, AI): ownership is assigned
   before the phase starts — see the roadmap in [`docs/project.md`](docs/project.md).
   Don't start them on your own.
 

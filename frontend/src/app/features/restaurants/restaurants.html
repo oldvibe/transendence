@@ -1,0 +1,19 @@
+<main *transloco="let t" class="mx-auto max-w-6xl space-y-6 px-4 py-10">
+  <h1 class="text-3xl font-bold">{{ t('m3.restaurants') }}</h1>
+  <form (ngSubmit)="search()" class="flex flex-wrap items-end gap-4">
+    <label>{{ t('m3.searchName') }} <input class="block rounded border p-2 text-black" type="search" name="search" maxlength="120" [(ngModel)]="text"></label>
+    <label>{{ t('m3.city') }} <select class="block rounded border p-2 text-black" name="city" [(ngModel)]="cityId"><option value="">{{ t('m3.all') }}</option>@for (city of cities(); track city.id) { <option [value]="city.id">{{ city.name }}</option> }</select></label>
+    <label>{{ t('m3.cuisine') }} <select class="block rounded border p-2 text-black" name="cuisine" [(ngModel)]="cuisine"><option value="">{{ t('m3.all') }}</option>@for (c of ['MOROCCAN','MEDITERRANEAN','SEAFOOD','INTERNATIONAL','FAST_FOOD','CAFE']; track c) { <option [value]="c">{{ c }}</option> }</select></label>
+    <label>{{ t('m3.minRating') }} <input class="block w-24 rounded border p-2 text-black" type="number" min="0" max="5" step="0.5" name="rating" [(ngModel)]="minRating"></label>
+    <label>{{ t('m3.sort') }} <select class="block rounded border p-2 text-black" name="sort" [(ngModel)]="sort"><option value="name,asc">{{ t('m3.name') }}</option><option value="ratingAvg,desc">{{ t('m3.rating') }}</option><option value="distanceToStadiumKm,asc">{{ t('m3.distance') }}</option></select></label>
+    <button class="rounded bg-green-700 px-4 py-2 text-white" type="submit">{{ t('m3.search') }}</button>
+  </form>
+  @if (loading()) { <p role="status">{{ t('m3.loading') }}</p> }
+  @if (error()) { <p role="alert">{{ t('m3.error') }}</p> }
+  @if (!loading() && !error() && result(); as data) {
+    <p>{{ t('m3.results') }}: {{ data.totalElements }}</p>
+    @if (!data.content.length) { <p>{{ t('m3.empty') }}</p> }
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">@for (r of data.content; track r.id) { <article class="rounded border p-4"><h2 class="text-xl font-bold">{{ r.name }}</h2><p>{{ r.cuisine }} · {{ r.priceRange }}</p><p>{{ t('m3.rating') }}: {{ r.ratingAvg ?? '—' }}</p><p>{{ r.address }}</p></article> }</div>
+    <div class="flex gap-4"><button type="button" [disabled]="page === 0" (click)="search(page - 1)">{{ t('m3.previous') }}</button><span>{{ page + 1 }} / {{ data.totalPages || 1 }}</span><button type="button" [disabled]="page + 1 >= data.totalPages" (click)="search(page + 1)">{{ t('m3.next') }}</button></div>
+  }
+</main>

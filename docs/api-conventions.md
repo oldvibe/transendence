@@ -59,6 +59,7 @@ Accept-Language: fr-MA
 - Header on protected routes: `Authorization: Bearer <accessToken>`.
 - Access token TTL ~15 min; refresh token ~7 days (`POST /api/v1/auth/refresh`).
 - Token payload (unverified claims for reference): `sub` (userId), `role`, `iat`, `exp`.
+- Refresh tokens are single-use: refresh revokes the submitted token and returns a replacement; replay returns `401 INVALID_TOKEN`. Logout revokes its submitted refresh token. Clients should coalesce concurrent refresh attempts.
 
 ### Public (no token)
 
@@ -69,7 +70,7 @@ Accept-Language: fr-MA
 
 ### Protected (any authenticated user)
 
-- `/api/v1/users/me`, `/api/v1/trips/**`, `/api/v1/reviews/**`,
+- `/api/v1/users/me`, `/api/v1/trips/**`,
   `/api/v1/community/**`, `/api/v1/chat/**`
 
 ### Admin only (`ROLE_ADMIN`)
@@ -90,6 +91,7 @@ POST /api/v1/auth/logout      { refreshToken }                        → 204
 ```
 GET   /api/v1/users/me                                                → 200 UserDto
 PATCH /api/v1/users/me          { displayName?, email?, ... }          → 200 UserDto
+DELETE /api/v1/users/me                                               → 204
 ```
 
 `UserDto` contains `id`, `email`, `displayName`, nullable `image`,
@@ -135,7 +137,7 @@ All catalog DTOs use `lat`/`lon`.
 ```
 GET  /api/v1/hotels                     ?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceToStadiumKm=&maxDistanceToTransportKm=&type=&page=&size=&sort=
 GET  /api/v1/hotels/{hotelId}
-GET  /api/v1/restaurants                ?cityId=&cuisine=&priceRange=&minRating=&maxDistanceToStadiumKm=&page=&size=&sort=
+GET  /api/v1/restaurants                ?cityId=&cuisine=&priceRange=&minRating=&maxDistanceToStadiumKm=&search=&page=&size=&sort=
 GET  /api/v1/restaurants/{restaurantId}
 GET  /api/v1/transport                  ?cityId=&mode=&page=&size=&sort=
 GET  /api/v1/places                     ?cityId=&type=ATTRACTION|FAN_ZONE|EVENT|STATION&page=&size=&sort=
@@ -143,6 +145,10 @@ GET  /api/v1/places/{placeId}
 ```
 
 Filter semantics agreed with M5:
+- Restaurant `search` is an optional, trimmed, case-insensitive literal substring of the
+  original name or its translation for the selected language. Blank values are ignored;
+  the maximum is 120 characters. `%`, `_` and `\` are literal characters, not wildcards.
+  The filter combines with city, cuisine, rating, sorting and pagination.
 - `minPrice`/`maxPrice` in MAD; distance filters are km to the city's primary stadium or transport option.
 - `HotelDto.pricePerNight` and `TransportOptionDto.price` are amounts in MAD.
   Restaurants deliberately expose `priceRange`, not a numeric price.
@@ -178,18 +184,6 @@ items and resolved card display data. Moving dates or positions renumbers that
 day; changing a trip range that would exclude an item is rejected with 400.
 Trips can span at most 366 calendar days, inclusive.
 
-### Reviews — phase 4
-
-```
-POST   /api/v1/reviews                       { targetType, targetId, overallRating, locationRating?, valueRating?, transportRating?, comment? } → 201 Review
-GET    /api/v1/reviews                       ?targetType=&targetId=&page=&size=       → Page<Review>
-PATCH  /api/v1/reviews/{reviewId}            rating/comment fields                     → Review
-DELETE /api/v1/reviews/{reviewId}                                                      → 204
-```
-
-`targetType` is `CITY`, `MATCH`, `HOTEL`, `RESTAURANT`, `TRANSPORT`, or
-`PLACE`; all ratings are 1.0–5.0 with at most one decimal place. A user may leave one review per target.
-
 ### Community and chat — phase 4
 
 ```
@@ -220,7 +214,7 @@ the same `ChatMessage` returned by REST.
 | 201 | resource created (register) — include `Location` when applicable |
 | 204 | success with no body (logout, delete) |
 | 400 | validation error (`VALIDATION_ERROR` + `fieldErrors`) |
-| 401 | missing/expired/invalid token (`UNAUTHORIZED`) |
+| 401 | missing credentials (`UNAUTHORIZED`); invalid, expired, wrong-type, or replayed token (`INVALID_TOKEN`) |
 | 403 | authenticated but not allowed (`FORBIDDEN`, e.g. non-admin on `/admin/**`) |
 | 404 | resource not found (`NOT_FOUND`) |
 | 409 | conflict (`CONFLICT`, e.g. email already registered) |
@@ -238,10 +232,13 @@ the same `ChatMessage` returned by REST.
 }
 ```
 
-- Produced only by `GlobalExceptionHandler` (shared) — never hand-rolled in a controller.
-- `code` is a stable uppercase machine-readable string: `VALIDATION_ERROR`, `UNAUTHORIZED`,
+- Produced by the shared exception handler and Spring Security handlers using the same shape — never hand-rolled in a controller.
+- `code` is a stable uppercase machine-readable string: `VALIDATION_ERROR`, `UNAUTHORIZED`, `INVALID_TOKEN`,
   `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `INTERNAL_ERROR`. Frontend switches on `code`.
 - `fieldErrors` present only for `VALIDATION_ERROR`; keys are request field names.
+- Error `message` and `fieldErrors` values follow the `Accept-Language` request header for English (`en`),
+  French (`fr`), and Arabic (`ar`). English is the default when the header is missing or unsupported;
+  machine-readable error codes and field names do not change.
 
 ## Pagination shape (every list)
 

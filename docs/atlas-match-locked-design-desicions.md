@@ -51,7 +51,6 @@ These features form the minimum complete product.
 
 ### 2.2 Should — Important secondary features
 
-- **Reviews and ratings:** Allow users to share structured feedback about relevant travel experiences and services.
 - **Real-time chat:** Enable fans to communicate through live messaging.
 
 These features should be implemented after the core discovery, persistence, and trip-planning flows are established, unless the delivery schedule allows them to be developed alongside the MVP.
@@ -85,8 +84,7 @@ The primary journey is:
 6. **Connect:** Join the fan community.
 7. **Discuss:** Exchange information and experiences with other fans.
 8. **Experience:** Visit Morocco and attend the event.
-9. **Review:** Share feedback about relevant experiences.
-10. **Help future visitors:** Contribute information that helps other travelers make better decisions.
+9. **Help future visitors:** Contribute information that helps other travelers make better decisions.
 
 Every major feature should support this journey or provide a clear reason to exist independently.
 
@@ -217,7 +215,7 @@ The backend is responsible for:
 - Trip and itinerary operations.
 - Travel catalog and match data.
 - Community interactions.
-- Reviews and real-time communication as those features are implemented.
+- Real-time communication as that feature is implemented.
 
 Controllers should not become the place where all business logic lives. Request handling, domain rules, and persistence responsibilities should remain clearly separated without creating unnecessary abstraction layers.
 
@@ -255,7 +253,6 @@ The principal concepts are:
 - **Itinerary entry:** An ordered item within a trip, potentially referencing a match or a travel catalog entry.
 - **Community discussion:** A persistent space for fan interaction.
 - **Message:** A communication item within the real-time community experience.
-- **Review:** Structured user feedback about a relevant entity or experience.
 - **Favorite:** An optional saved reference to an item.
 
 These are conceptual boundaries, not a finalized database schema. Exact relationships, field names, cardinalities, and database constraints should be established during domain modeling.
@@ -304,15 +301,7 @@ JWT is the chosen authentication mechanism, but token lifetime, refresh behavior
 
 ---
 
-## 9. Reviews, Ratings, and Community
-
-### 9.1 Reviews and ratings
-
-The intended review system supports multi-criteria feedback rather than relying exclusively on a single overall score.
-
-The exact criteria should reflect the entity being reviewed. For example, different travel categories may need different evaluation criteria.
-
-Review eligibility, editing rules, moderation, and aggregation behavior require explicit implementation decisions before the feature is considered complete.
+## 9. Community
 
 ### 9.2 Fan community
 
@@ -375,7 +364,6 @@ The following must not be treated as settled implementation details merely becau
 | Final UI token values and accessibility verification | Working proposal; validate during implementation |
 | Angular state and routing details | Implementation-level decisions |
 | JWT lifetime, refresh, and revocation policy | Requires a security decision |
-| Exact review criteria and moderation rules | Requires feature specification |
 | Chat conversation model and retention policy | Requires feature specification |
 | Commercial model for each travel category | Open |
 | External provider integrations | Not required for MVP |
@@ -399,13 +387,13 @@ AtlasMatch is ready for its initial release when the following conditions are me
 - [ ] Users can add, remove, and reorder itinerary entries.
 - [ ] Trip ownership and authorization are enforced by the backend.
 - [ ] Users can participate in the basic fan community.
-- [ ] Reviews and real-time chat are implemented to the agreed release scope.
+- [ ] Real-time chat is implemented to the agreed release scope.
 - [ ] Important frontend, backend, and integration behaviors are tested.
 - [ ] Database migrations and API documentation are available.
 - [ ] The application builds and runs through a reproducible setup.
 - [ ] CI verifies the required build and test steps.
 
-Reviews and chat remain secondary in priority, so their exact release inclusion should follow the agreed delivery schedule. The essential requirement is that the core discovery and trip-planning experience works end to end.
+Chat remains secondary in priority, so its exact release inclusion should follow the agreed delivery schedule. The essential requirement is that the core discovery and trip-planning experience works end to end.
 
 ---
 

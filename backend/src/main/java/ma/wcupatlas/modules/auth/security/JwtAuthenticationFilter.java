@@ -16,6 +16,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    public static final String INVALID_TOKEN_ATTRIBUTE = JwtAuthenticationFilter.class.getName() + ".invalidToken";
+
     private final JwtService jwtService;
     private final UserRepository userRepository;
 
@@ -32,17 +34,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (authorization != null && authorization.startsWith("Bearer ")) {
             String token = authorization.substring(7);
             if (jwtService.validateToken(token) && "ACCESS".equals(jwtService.extractTokenType(token))) {
-                UUID userId = jwtService.extractUserId(token);
-                User user = userRepository.findById(userId).orElse(null);
-                if (user != null) {
-                    UserPrincipal principal = UserPrincipal.from(user);
-                    var authentication = new UsernamePasswordAuthenticationToken(
-                        principal,
-                        null,
-                        principal.getAuthorities()
-                    );
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                try {
+                    UUID userId = jwtService.extractUserId(token);
+                    User user = userRepository.findById(userId).orElse(null);
+                    if (user == null) {
+                        request.setAttribute(INVALID_TOKEN_ATTRIBUTE, true);
+                    } else {
+                        UserPrincipal principal = UserPrincipal.from(user);
+                        var authentication = new UsernamePasswordAuthenticationToken(
+                            principal,
+                            null,
+                            principal.getAuthorities()
+                        );
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                    }
+                } catch (IllegalArgumentException exception) {
+                    request.setAttribute(INVALID_TOKEN_ATTRIBUTE, true);
                 }
+            } else {
+                request.setAttribute(INVALID_TOKEN_ATTRIBUTE, true);
             }
         }
 

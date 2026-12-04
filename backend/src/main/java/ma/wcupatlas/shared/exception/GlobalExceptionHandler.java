@@ -58,25 +58,30 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
 		String message = ex.getResource() == null
-				? ex.getMessage()
+				? ex.resolveMessage(messageSource, java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request)))
 				: localized("error.not-found", request, ex.getResource(), ex.getResourceId());
 		return build(ErrorCode.NOT_FOUND, message, request, null);
 	}
 
 	@ExceptionHandler(BusinessException.class)
 	public ResponseEntity<ApiError> handleBusiness(BusinessException ex, HttpServletRequest request) {
-		ErrorCode code = ex.getCode() == null ? ErrorCode.VALIDATION_ERROR : ex.getCode();
-		return build(code, ex.getMessage(), request, null);
+		return build(ex.getCode(), ex.resolveMessage(messageSource, java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request))), request, null);
 	}
 
 	@ExceptionHandler(ConflictException.class)
 	public ResponseEntity<ApiError> handleConflict(ConflictException ex, HttpServletRequest request) {
-		return build(ErrorCode.CONFLICT, ex.getMessage(), request, null);
+		return build(ErrorCode.CONFLICT, ex.resolveMessage(messageSource, java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request))), request, null);
 	}
 
 	@ExceptionHandler(UnauthorizedException.class)
 	public ResponseEntity<ApiError> handleUnauthorized(UnauthorizedException ex, HttpServletRequest request) {
 		return build(ErrorCode.UNAUTHORIZED, ex.getMessage(), request, null);
+	}
+
+	@ExceptionHandler(InvalidTokenException.class)
+	public ResponseEntity<ApiError> handleInvalidToken(InvalidTokenException ex, HttpServletRequest request) {
+		return build(ErrorCode.INVALID_TOKEN, messageSource.getMessage("error.auth.invalidToken", null,
+				ex.getMessage(), java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request))), request, null);
 	}
 
 	@ExceptionHandler(ForbiddenException.class)
@@ -87,7 +92,11 @@ public class GlobalExceptionHandler {
 	/** {@code @Valid} request bodies inside controllers. */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
-		return validationError("Invalid request", ex.getBindingResult(), request);
+		String message = ex.getBindingResult().getFieldErrors().stream().findFirst()
+				.map(field -> messageSource.getMessage("error.validation.field", new Object[] {field.getField(), field.getDefaultMessage()},
+						"Invalid request", java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request))))
+				.orElse("Invalid request");
+		return validationError(message, ex.getBindingResult(), request);
 	}
 
 	/** Form/query-object binding failures that are not {@code MethodArgumentNotValidException}. */
