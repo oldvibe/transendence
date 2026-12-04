@@ -137,7 +137,7 @@ All catalog DTOs use `lat`/`lon`.
 ```
 GET  /api/v1/hotels                     ?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceToStadiumKm=&maxDistanceToTransportKm=&type=&page=&size=&sort=
 GET  /api/v1/hotels/{hotelId}
-GET  /api/v1/restaurants                ?cityId=&cuisine=&priceRange=&minRating=&maxDistanceToStadiumKm=&page=&size=&sort=
+GET  /api/v1/restaurants                ?cityId=&cuisine=&priceRange=&minRating=&maxDistanceToStadiumKm=&search=&page=&size=&sort=
 GET  /api/v1/restaurants/{restaurantId}
 GET  /api/v1/transport                  ?cityId=&mode=&page=&size=&sort=
 GET  /api/v1/places                     ?cityId=&type=ATTRACTION|FAN_ZONE|EVENT|STATION&page=&size=&sort=
@@ -145,6 +145,10 @@ GET  /api/v1/places/{placeId}
 ```
 
 Filter semantics agreed with M5:
+- Restaurant `search` is an optional, trimmed, case-insensitive literal substring of the
+  original name or its translation for the selected language. Blank values are ignored;
+  the maximum is 120 characters. `%`, `_` and `\` are literal characters, not wildcards.
+  The filter combines with city, cuisine, rating, sorting and pagination.
 - `minPrice`/`maxPrice` in MAD; distance filters are km to the city's primary stadium or transport option.
 - `HotelDto.pricePerNight` and `TransportOptionDto.price` are amounts in MAD.
   Restaurants deliberately expose `priceRange`, not a numeric price.

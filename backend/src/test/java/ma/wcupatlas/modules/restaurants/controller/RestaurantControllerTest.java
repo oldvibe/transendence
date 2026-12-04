@@ -102,6 +102,12 @@ class RestaurantControllerTest {
 	}
 
 	@Test
+	void searchOverMaximumLengthIsRejected() throws Exception {
+		mockMvc.perform(get("/api/v1/restaurants").param("search", "a".repeat(121)))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
 	void unknownSortKeyIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/restaurants").param("sort", "price"))
 				.andExpect(status().isBadRequest())
