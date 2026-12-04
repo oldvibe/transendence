@@ -21,7 +21,6 @@ import { Matches } from './features/matches/pages/matches/matches';
 import { MatchDetail } from './features/matches/pages/match-detail/match-detail';
 import { Admin } from './features/admin/pages/admin/admin';
 import { Catalog } from './features/catalog/catalog';
-import { Restaurants } from './features/restaurants/restaurants';
 import { Forbidden } from './errors/pages/forbidden/forbidden';
 import { LegalDocument } from './features/legal/legal-document/legal-document';
 import { roleGuard } from './core/guards/role.guard';
