@@ -1,53 +1,107 @@
-<a
+<article
   *transloco="let t"
-  class="group block min-h-64 rounded-lg border border-[var(--atlas-border)] bg-[var(--atlas-card)] p-5 text-[var(--atlas-text)] no-underline shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-1 hover:border-[var(--atlas-card-border)] hover:shadow-xl hover:shadow-black/15"
-  [style.border-color]="showBorder() ? null : 'transparent'"
-  [routerLink]="matchDetailUrl()">
-  <div class="flex items-center justify-between text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-muted)]">
-    <span>{{ match().matchCode }}</span>
-    <span class="text-[var(--atlas-accent)]">{{ kickoffDate() }} · {{ kickoffTime() }}</span>
-  </div>
+  class="match-card relative isolate flex w-full flex-col rounded-lg border border-transparent bg-[var(--atlas-card)] p-4 text-[var(--atlas-text)] shadow-lg shadow-black/10"
+  [class.match-card--interactive]="interactive()"
+  [class.match-card--bordered]="showBorder()">
+  @if (interactive()) {
+    <h2 class="match-card__heading">
+      <a class="match-card__link" [routerLink]="matchDetailUrl()">
+        <span class="sr-only">{{ t('matchCard.linkText', { home: homeTeamName(), away: awayTeamName() }) }}</span>
+        <mat-icon class="match-card__chevron rtl:rotate-180" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    </h2>
+  }
 
-  <div class="mt-4">
-    <span
-      class="inline-flex rounded-full border border-[var(--atlas-border)] bg-[var(--atlas-surface)] px-3 py-1 text-xs font-semibold text-[var(--atlas-accent)]"
-      [style.border-color]="showBorder() ? null : 'transparent'">
-      {{ match().group ? t('matchesPage.group', { group: match().group }) : t('matchesPage.stages.' + match().stage) }}
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="max-w-full rounded-full bg-[var(--atlas-surface)] px-3 py-1 text-xs font-semibold leading-tight text-[var(--atlas-muted)]">
+      {{ match().group ? t('matchCard.group', { group: match().group }) : t(stageTranslationKey()) }}
     </span>
+    @if (match().status !== 'SCHEDULED') {
+      <span class="rounded-full bg-[var(--atlas-surface)] px-3 py-1 text-xs font-bold text-[var(--atlas-accent)]">
+        {{ t(statusTranslationKey()) }}
+      </span>
+    }
   </div>
 
-  <div class="my-7 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-    <div class="flex min-w-0 flex-col items-center gap-3 text-center">
-      <app-avatar
-        [src]="homeFlagUrl()"
-        [displayName]="match().homeTeam?.name ?? t('matchDetailPage.toBeDecided')"
-        [alt]="t('matchDetailPage.teamFlagAlt', { team: match().homeTeam?.name ?? t('matchDetailPage.toBeDecided') })"
-        [size]="56"
-        [eager]="false" />
-      <span class="w-full break-words text-sm font-bold">
-        {{ match().homeTeam?.name ?? t('matchDetailPage.toBeDecided') }}
+  <div class="mt-5 grid grid-cols-2 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-4">
+    <div class="col-start-1 row-start-2 flex min-w-0 flex-col items-center gap-2 text-center sm:col-start-1 sm:row-start-1">
+      <span class="inline-flex aspect-[3/2] w-12 items-center justify-center overflow-hidden rounded bg-[var(--atlas-surface)]" aria-hidden="true">
+        @if (homeFlagUrl(); as flagUrl) {
+          @if (failedHomeFlagUrl() === flagUrl) {
+            <mat-icon class="!m-0 !size-5 !text-xl !leading-5 text-[var(--atlas-muted)]" aria-hidden="true">flag</mat-icon>
+          } @else {
+            <img class="h-full w-full object-contain" [src]="flagUrl" alt="" (error)="onHomeFlagError(flagUrl)" />
+          }
+        } @else {
+          <mat-icon class="!m-0 !size-5 !text-xl !leading-5 text-[var(--atlas-muted)]" aria-hidden="true">flag</mat-icon>
+        }
       </span>
+      <span class="w-full break-words text-sm font-bold">{{ homeTeamName() }}</span>
+      @if (match().score; as score) {
+        <span class="font-[var(--atlas-display-font)] text-2xl font-bold leading-none text-[var(--atlas-text)]">{{ score.home }}</span>
+      }
     </div>
 
-    <span class="text-xs font-bold text-[var(--atlas-muted)]">
-      {{ scoreText() }}
-    </span>
+    <div class="col-span-2 row-start-1 flex min-w-0 flex-col items-center justify-center text-center sm:col-span-1 sm:col-start-2 sm:row-start-1">
+      @switch (match().status) {
+        @case ('SCHEDULED') {
+          <time class="font-[var(--atlas-display-font)] text-lg font-bold leading-tight text-[var(--atlas-accent)] sm:text-xl" [attr.datetime]="match().kickoffAt">
+            {{ kickoffTime() }}
+          </time>
+          <span class="mt-1 text-xs text-[var(--atlas-muted)]">{{ kickoffDate() }}</span>
+        }
+        @case ('ONGOING') {
+          <span class="inline-flex items-center gap-2 text-xs font-bold uppercase text-[var(--atlas-accent)]">
+            <span class="relative inline-flex size-2">
+              <span class="absolute inline-flex size-full rounded-full bg-[var(--atlas-accent)] opacity-60 motion-safe:animate-ping motion-reduce:animate-none"></span>
+              <span class="relative inline-flex size-2 rounded-full bg-[var(--atlas-accent)]"></span>
+            </span>
+            {{ t('matchCard.status.live') }}
+          </span>
+        }
+        @case ('COMPLETED') {
+          <span class="text-xs font-semibold text-[var(--atlas-muted)]">{{ t('matchCard.status.fullTime') }}</span>
+        }
+        @case ('POSTPONED') {
+          <span class="text-xs font-semibold text-[var(--atlas-muted)]">{{ t('matchCard.status.postponed') }}</span>
+        }
+        @case ('CANCELLED') {
+          <span class="text-xs font-semibold text-[var(--atlas-muted)]">{{ t('matchCard.status.cancelled') }}</span>
+        }
+      }
+    </div>
 
-    <div class="flex min-w-0 flex-col items-center gap-3 text-center">
-      <app-avatar
-        [src]="awayFlagUrl()"
-        [displayName]="match().awayTeam?.name ?? t('matchDetailPage.toBeDecided')"
-        [alt]="t('matchDetailPage.teamFlagAlt', { team: match().awayTeam?.name ?? t('matchDetailPage.toBeDecided') })"
-        [size]="56"
-        [eager]="false" />
-      <span class="w-full break-words text-sm font-bold">
-        {{ match().awayTeam?.name ?? t('matchDetailPage.toBeDecided') }}
+    <div class="col-start-2 row-start-2 flex min-w-0 flex-col items-center gap-2 text-center sm:col-start-3 sm:row-start-1">
+      <span class="inline-flex aspect-[3/2] w-12 items-center justify-center overflow-hidden rounded bg-[var(--atlas-surface)]" aria-hidden="true">
+        @if (awayFlagUrl(); as flagUrl) {
+          @if (failedAwayFlagUrl() === flagUrl) {
+            <mat-icon class="!m-0 !size-5 !text-xl !leading-5 text-[var(--atlas-muted)]" aria-hidden="true">flag</mat-icon>
+          } @else {
+            <img class="h-full w-full object-contain" [src]="flagUrl" alt="" (error)="onAwayFlagError(flagUrl)" />
+          }
+        } @else {
+          <mat-icon class="!m-0 !size-5 !text-xl !leading-5 text-[var(--atlas-muted)]" aria-hidden="true">flag</mat-icon>
+        }
       </span>
+      <span class="w-full break-words text-sm font-bold">{{ awayTeamName() }}</span>
+      @if (match().score; as score) {
+        <span class="font-[var(--atlas-display-font)] text-2xl font-bold leading-none text-[var(--atlas-text)]">{{ score.away }}</span>
+      }
     </div>
   </div>
 
-  <div class="border-t border-[var(--border)] pt-4 text-sm text-[var(--atlas-muted)]">
-    <p class="font-semibold text-[var(--atlas-text)]">{{ match().location.cityName }}</p>
-    <p class="mt-1">{{ match().location.stadiumName }}</p>
-  </div>
-</a>
+  @if (showLocation()) {
+    <div
+      class="mt-5 flex min-w-0 items-center gap-2 text-sm"
+      [class.match-card__location--interactive]="interactive()">
+      <mat-icon class="!m-0 !size-5 !text-xl !leading-5 text-[var(--atlas-muted)]" aria-hidden="true">location_on</mat-icon>
+      <div class="min-w-0 flex-1">
+        <p class="flex min-w-0 items-center gap-1 font-semibold text-[var(--atlas-text)]">
+          <span class="truncate">{{ match().location.cityName }}</span>
+          <mat-icon class="!m-0 !size-4 !text-base !leading-4 text-[var(--atlas-muted)] rtl:rotate-180" aria-hidden="true">chevron_right</mat-icon>
+        </p>
+        <p class="truncate text-xs text-[var(--atlas-muted)]">{{ match().location.stadiumName }}</p>
+      </div>
+    </div>
+  }
+</article>
