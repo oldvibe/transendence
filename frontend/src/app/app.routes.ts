@@ -20,6 +20,8 @@ import { ROUTE_PATTERNS } from './app-routes';
 import { Matches } from './features/matches/pages/matches/matches';
 import { MatchDetail } from './features/matches/pages/match-detail/match-detail';
 import { Admin } from './features/admin/pages/admin/admin';
+import { Catalog } from './features/catalog/catalog';
+import { Restaurants } from './features/restaurants/restaurants';
 import { Forbidden } from './errors/pages/forbidden/forbidden';
 import { LegalDocument } from './features/legal/legal-document/legal-document';
 import { roleGuard } from './core/guards/role.guard';
@@ -57,11 +59,13 @@ export const routes: Routes = [
     title: translatedTitle('titles.cities'),
     // canActivate: [authGuard],
   },
+  { path: 'catalog', component: Catalog, title: 'AtlasMatch | Catalog' },
+  { path: 'restaurants', component: Restaurants, title: 'AtlasMatch | Restaurants' },
   {
     path: ROUTE_PATTERNS.trips,
     component: Trips,
-    title: translatedTitle('titles.trips'),
-    // canActivate: [authGuard],
+    title: 'AtlasMatch | Trips',
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.community,

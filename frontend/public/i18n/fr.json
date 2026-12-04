@@ -127,269 +127,61 @@
       "agreementEnd": ".",
       "submit": "Créer un compte",
       "hasAccount": "Vous avez déjà un compte ?",
-      "signIn": "Se connecter",
-      "errors": {
-        "usernameTaken": "Ce nom d’utilisateur est déjà pris.",
-        "emailTaken": "Cette adresse e-mail est déjà enregistrée.",
-        "emailRequired": "L’adresse e-mail est requise.",
-        "emailInvalid": "Saisissez une adresse e-mail valide.",
-        "usernameRequired": "Le nom d’utilisateur est requis.",
-        "usernameBlank": "Le nom d’utilisateur ne peut pas être vide.",
-        "usernameLength": "Le nom d’utilisateur doit contenir au moins 3 caractères.",
-        "passwordBlank": "Le mot de passe ne peut pas être vide.",
-        "termsAccepted": "Vous devez accepter les conditions générales."
-      },
-      "password": {
-        "minLength": "Le mot de passe doit contenir au moins 8 caractères.",
-        "required": "Le mot de passe est requis.",
-        "uppercase": "Le mot de passe doit contenir au moins une lettre majuscule.",
-        "lowercase": "Le mot de passe doit contenir au moins une lettre minuscule.",
-        "number": "Le mot de passe doit contenir au moins un chiffre."
-      }
+      "signIn": "Se connecter"
     }
   },
-  "pages": {
-    "notFound": {
-      "eyebrow": "Page introuvable",
-      "title": "404",
-      "description": "Désolé, nous n’avons pas trouvé la page recherchée.",
-      "homeLink": "Retour à l’accueil"
-    },
-    "error": {
-      "eyebrow": "Une erreur est survenue",
-      "title": "Erreur",
-      "description": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard.",
-      "homeLink": "Retour à l’accueil"
-    },
-    "home": {
-      "title": "AtlasMatch - Maroc 2030",
-      "description": "Suivez les rencontres, trouvez votre ville et transformez chaque match en une histoire qui mérite le voyage."
-    },
-    "matches": {
-      "title": "Matchs",
-      "description": "Explorez les matchs et trouvez vos équipes préférées."
-    },
-    "cities": {
-      "title": "Villes",
-      "description": "Découvrez les villes qui accueillent les matchs et planifiez votre voyage."
-    },
-    "trip": {
-      "title": "Voyage",
-      "description": "Planifiez votre voyage au Maroc et profitez pleinement de votre expérience."
-    }
-  },
-  "account": {
-    "eyebrow": "Compte",
-    "description": "Modifiez les détails de votre compte.",
-    "displayName": "Nom d’affichage",
-    "email": "Adresse e-mail",
-    "emailPlaceholder": "vous@example.com",
-    "imageUrl": "URL de l’image",
-    "updating": "Mise à jour...",
-    "save": "Enregistrer les modifications",
-    "logout": "Se déconnecter",
-    "updated": "Votre compte a été mis à jour.",
-    "updateFailed": "La mise à jour du compte a échoué. Veuillez réessayer.",
-    "welcome": "Bienvenue",
-    "user": "Utilisateur",
-    "changeEmail": {
-      "title": "Changer l’adresse e-mail",
-      "newEmail": "Nouvelle adresse e-mail",
-      "newEmailPlaceholder": "Saisissez votre nouvelle adresse e-mail",
-      "password": "Mot de passe actuel",
-      "passwordPlaceholder": "Saisissez votre mot de passe actuel",
-      "change": "Mettre à jour l’adresse",
-      "cancel": "Annuler"
-    },
-    "changePassword": {
-      "title": "Changer le mot de passe",
-      "currentPassword": "Mot de passe actuel",
-      "currentPasswordPlaceholder": "Saisissez votre mot de passe actuel",
-      "newPassword": "Nouveau mot de passe",
-      "newPasswordPlaceholder": "Saisissez votre nouveau mot de passe",
-      "confirmPassword": "Confirmer le nouveau mot de passe",
-      "confirmPasswordPlaceholder": "Saisissez à nouveau votre nouveau mot de passe",
-      "change": "Mettre à jour le mot de passe",
-      "cancel": "Annuler"
-    },
-    "deleteAccount": {
-      "title": "Supprimer le compte",
-      "description": "Saisissez votre mot de passe actuel pour confirmer la suppression du compte.",
-      "password": "Mot de passe actuel",
-      "passwordPlaceholder": "Saisissez votre mot de passe actuel",
-      "confirm": "Supprimer le compte",
-      "cancel": "Annuler"
-    },
-    "profile": {
-      "title": "Informations du profil",
-      "description": "Mettez à jour les informations de votre profil."
-    },
-    "accountSecurity": {
-      "title": "Sécurité du compte",
-      "description": "Gérez les paramètres de sécurité de votre compte.",
-      "actions": {
-        "changePassword": {
-          "title": "Changer le mot de passe",
-          "detail": "Mettez à jour le mot de passe de votre compte pour le protéger."
-        },
-        "changeEmail": {
-          "title": "Changer l’adresse e-mail",
-          "detail": "Mettez à jour l’adresse e-mail de votre compte. Un e-mail de vérification sera envoyé à la nouvelle adresse."
-        }
-      }
-    },
-    "dangerZone": {
-      "title": "Zone sensible",
-      "description": "Gérez les paramètres sensibles de votre compte.",
-      "actions": {
-        "deleteAccount": {
-          "title": "Supprimer le compte",
-          "detail": "Supprimez définitivement votre compte et toutes les données associées. Cette action est irréversible."
-        }
-      }
-    },
-    "errors": {
-      "displayNameRequired": "Le nom d’affichage est requis.",
-      "displayNameBlank": "Le nom d’affichage ne peut pas être vide.",
-      "displayNameWhitespace": "Le nom d’affichage ne peut pas contenir uniquement des espaces.",
-      "displayNameLength": "Le nom d’affichage doit contenir au moins 3 caractères.",
-      "emailRequired": "L’adresse e-mail est requise.",
-      "emailInvalid": "Saisissez une adresse e-mail valide.",
-      "emailBlank": "L’adresse e-mail ne peut pas être vide.",
-      "emailWhitespace": "L’adresse e-mail ne peut pas contenir uniquement des espaces.",
-      "passwordRequired": "Le mot de passe est requis.",
-      "passwordBlank": "Le mot de passe ne peut pas être vide.",
-      "passwordMismatch": "Les mots de passe ne correspondent pas.",
-      "imageLength": "L’URL de l’image doit contenir au plus 1024 caractères."
-    }
-  },
-  "trips": {
-    "title": "Mes voyages",
-    "empty": "Commencez à créer des voyages!"
-  },
-  "citiesPage": {
-    "country": "Maroc",
-    "title": "Explorer les villes",
-    "description": "Découvrez les villes hôtes, les stades et les expériences autour de chaque match.",
-    "back": "Retour aux villes",
-    "capacity": "Capacité",
-    "unavailable": "Les détails de la ville sont indisponibles.",
-    "stadiumImageAlt": "{{stadium}} à {{city}}"
-  },
-  "matchCard": {
-    "toBeDecided": "À déterminer",
-    "linkText": "{{home}} contre {{away}}",
-    "group": "Groupe {{group}}",
-    "stages": {
-      "GROUP_STAGE": "Phase de groupes",
-      "ROUND_OF_32": "Seizièmes de finale",
-      "ROUND_OF_16": "Huitièmes de finale",
-      "QUARTER_FINAL": "Quart de finale",
-      "SEMI_FINAL": "Demi-finale",
-      "THIRD_PLACE": "Match pour la troisième place",
-      "FINAL": "Finale"
-    },
-    "status": {
-      "live": "En direct",
-      "fullTime": "Fin du match",
-      "postponed": "Reporté",
-      "cancelled": "Annulé"
-    }
-  },
-  "matchesPage": {
-    "country": "Maroc",
-    "title": "Explorer les matchs",
-    "description": "Découvrez chaque rencontre, ville hôte, stade et équipe du calendrier AtlasMatch.",
-    "cityFilter": "Ville",
-    "allCities": "Toutes les villes",
-    "dateFrom": "Du",
-    "dateTo": "Au",
-    "clearFilters": "Effacer les filtres",
-    "invalidDateRange": "La date de début doit être antérieure ou égale à la date de fin.",
-    "emptyTitle": "Aucun match trouvé",
-    "empty": "Aucun match n’est disponible pour le moment.",
-    "emptyFiltered": "Aucun match ne correspond à ces filtres. Modifiez votre sélection.",
-    "pagination": "Pages des matchs",
-    "previousPage": "Précédent",
-    "nextPage": "Suivant",
-    "pageIndicator": "Page {{current}} sur {{total}}",
-    "viewCityMatches": "Voir les matchs ({{count}})"
-  },
-  "matchDetailPage": {
-    "backToMatches": "Retour à tous les matchs",
-    "notFoundTitle": "Match introuvable",
-    "notFoundDescription": "Ce match n’est peut-être plus disponible ou le lien est incorrect.",
-    "toBeDecided": "À déterminer",
-    "browserTitle": "{{home}} contre {{away}} | AtlasMatch",
-    "otherMatches": "Autres matchs dans cette ville",
-    "otherMatchesErrorTitle": "Impossible de charger les autres matchs",
-    "otherMatchesErrorDescription": "Réessayez pour charger les matchs de cette ville.",
-    "viewAllCityMatches": "Voir tous les matchs de cette ville",
-    "openInMaps": "Ouvrir le lieu dans Maps",
-    "venueErrorTitle": "Impossible de charger les détails du lieu",
-    "venueErrorDescription": "Réessayez pour charger les détails du lieu."
-  },
-  "sessionCheck": {
-    "eyebrow": "Vérification de la session",
-    "title": "Nous n’avons pas pu vérifier votre session",
-    "description": "Votre session n’a pas pu être vérifiée car le serveur est peut-être inaccessible. Vous n’avez pas été déconnecté.",
-    "retryFailed": "Impossible de joindre le serveur, réessayez dans un instant.",
-    "retrying": "Nouvelle tentative...",
-    "retry": "Réessayer",
-    "confirmedEyebrow": "Session confirmée",
-    "confirmedTitle": "Votre session est confirmée",
-    "confirmedDescription": "Votre session a été confirmée. Continuez vers la page demandée initialement.",
-    "continue": "Continuer",
-    "accessEyebrow": "Accès au compte",
-    "signInTitle": "Connectez-vous pour continuer",
-    "signInDescription": "Connectez-vous pour continuer vers la page demandée initialement.",
-    "signIn": "Se connecter",
-    "alreadySignedIn": "Vous êtes déjà connecté.",
-    "alreadySignedInAs": "Vous êtes déjà connecté en tant que {{name}}.",
-    "currentSessionUnverified": "Nous n’avons pas pu vérifier votre session actuelle.",
-    "loadingSession": "Chargement de la session utilisateur"
-  },
-  "admin": {
-    "hello": "Bonjour administrateur"
-  },
-  "places": {
-    "placeholder": "Lieux"
-  },
-  "errors": {
-    "forbidden": "Vous n’avez pas l’autorisation d’accéder à cette page.",
-    "notFound": "Oups! La page recherchée n’existe pas. Elle a peut-être été déplacée ou supprimée.",
-    "notFoundLabel": "404 - Page introuvable",
-    "home": "Retour à l’accueil",
-    "closeNotification": "Fermer la notification",
-    "loading": "Chargement"
-  },
-  "notifications": {
-    "welcome": "Bienvenue sur Transcendence!",
-    "authRequired": "Vous devez vous connecter pour consulter cette page.",
-    "welcomeBack": "Bon retour, {{name}}!",
-    "registrationSuccess": "Inscription réussie! Vous pouvez maintenant vous connecter à votre compte.",
-    "invalidCredentials": "Adresse e-mail ou mot de passe invalide.",
-    "unknownError": "Une erreur inconnue s’est produite.",
-    "unauthorized": "Accès refusé. Veuillez vérifier vos identifiants.",
-    "emailExists": "Cette adresse e-mail existe déjà. Veuillez en utiliser une autre.",
-    "registrationFailed": "Échec de l’inscription. Veuillez réessayer."
-  },
-  "titles": {
-    "home": "AtlasMatch",
-    "matches": "AtlasMatch | Matchs",
-    "city": "AtlasMatch | Ville",
-    "cities": "AtlasMatch | Villes",
-    "trips": "AtlasMatch | Voyages",
-    "community": "AtlasMatch | Communauté",
-    "places": "AtlasMatch | Lieux",
-    "account": "AtlasMatch | Compte",
-    "admin": "AtlasMatch | Administration",
-    "login": "AtlasMatch | Connexion",
-    "register": "AtlasMatch | Inscription",
-    "sessionCheck": "AtlasMatch | Vérification de la session",
-    "legalTerms": "AtlasMatch | Conditions d’utilisation",
-    "legalPrivacy": "AtlasMatch | Politique de confidentialité",
-    "forbidden": "Accès refusé",
-    "notFound": "Page introuvable"
+  "m3": {
+    "restaurants": "Restaurants",
+    "city": "Ville",
+    "all": "Toutes",
+    "cuisine": "Cuisine",
+    "minRating": "Note minimale",
+    "sort": "Trier par",
+    "name": "Nom",
+    "rating": "Note",
+    "distance": "Distance du stade",
+    "search": "Rechercher",
+    "loading": "Chargement…",
+    "error": "La requête a échoué. Vérifiez les champs et réessayez.",
+    "results": "Résultats",
+    "empty": "Aucun résultat.",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "cities": "Villes",
+    "findRestaurants": "Trouver des restaurants",
+    "matches": "Matchs",
+    "tbd": "À déterminer",
+    "trips": "Mes voyages",
+    "title": "Titre du voyage",
+    "select": "Choisir une ville",
+    "start": "Date de début",
+    "end": "Date de fin",
+    "create": "Créer un voyage",
+    "noTrips": "Aucun voyage pour le moment.",
+    "items": "Éléments",
+    "deleteTrip": "Supprimer le voyage",
+    "date": "Date",
+    "note": "Note",
+    "addNote": "Ajouter une note",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "remove": "Supprimer",
+    "itemType": "Type",
+    "hotels": "Hôtels",
+    "places": "Lieux",
+    "item": "Élément",
+    "addItem": "Ajouter",
+    "confirmDelete": "Supprimer ce voyage et tous ses éléments ?",
+    "details": "Détails",
+    "goals": "Buts",
+    "lineups": "Compositions",
+    "save": "Enregistrer",
+    "catalog": "Hôtels, lieux et transports",
+    "category": "Catégorie",
+    "transport": "Transport",
+    "night": "nuit",
+    "editItem": "Modifier",
+    "time": "Heure",
+    "searchName": "Nom du restaurant"
   }
 }

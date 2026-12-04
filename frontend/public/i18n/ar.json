@@ -127,269 +127,61 @@
       "agreementEnd": ".",
       "submit": "إنشاء حساب",
       "hasAccount": "لديك حساب بالفعل؟",
-      "signIn": "تسجيل الدخول",
-      "errors": {
-        "usernameTaken": "اسم المستخدم هذا مستخدم بالفعل.",
-        "emailTaken": "هذا البريد الإلكتروني مسجل بالفعل.",
-        "emailRequired": "البريد الإلكتروني مطلوب.",
-        "emailInvalid": "أدخل عنوان بريد إلكتروني صالحًا.",
-        "usernameRequired": "اسم المستخدم مطلوب.",
-        "usernameBlank": "لا يمكن أن يكون اسم المستخدم فارغًا.",
-        "usernameLength": "يجب أن يتكون اسم المستخدم من 3 أحرف على الأقل.",
-        "passwordBlank": "لا يمكن أن تكون كلمة المرور فارغة.",
-        "termsAccepted": "يجب الموافقة على الشروط والأحكام."
-      },
-      "password": {
-        "minLength": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
-        "required": "كلمة المرور مطلوبة.",
-        "uppercase": "يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل.",
-        "lowercase": "يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل.",
-        "number": "يجب أن تحتوي كلمة المرور على رقم واحد على الأقل."
-      }
+      "signIn": "تسجيل الدخول"
     }
   },
-  "admin": {
-    "hello": "مرحبًا بالمسؤول"
-  },
-  "places": {
-    "placeholder": "الأماكن"
-  },
-  "pages": {
-    "notFound": {
-      "eyebrow": "الصفحة غير موجودة",
-      "title": "404",
-      "description": "عذرًا، لم نتمكن من العثور على الصفحة التي تبحث عنها.",
-      "homeLink": "العودة إلى الصفحة الرئيسية"
-    },
-    "error": {
-      "eyebrow": "حدث خطأ ما",
-      "title": "خطأ",
-      "description": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى لاحقًا.",
-      "homeLink": "العودة إلى الصفحة الرئيسية"
-    },
-    "home": {
-      "title": "AtlasMatch - المغرب 2030",
-      "description": "تابع المباريات، واعثر على مدينتك، وحوّل كل مباراة إلى قصة تستحق السفر من أجلها."
-    },
-    "matches": {
-      "title": "المباريات",
-      "description": "استكشف المباريات واعثر على فرقك المفضلة."
-    },
-    "cities": {
-      "title": "المدن",
-      "description": "اكتشف المدن التي تستضيف المباريات وخطط لرحلتك."
-    },
-    "trip": {
-      "title": "الرحلة",
-      "description": "خطط لرحلتك إلى المغرب واستمتع بتجربتك إلى أقصى حد."
-    }
-  },
-  "account": {
-    "eyebrow": "الحساب",
-    "description": "حدّث تفاصيل حسابك.",
-    "displayName": "اسم العرض",
-    "email": "البريد الإلكتروني",
-    "emailPlaceholder": "you@example.com",
-    "imageUrl": "رابط الصورة",
-    "updating": "جارٍ التحديث...",
+  "m3": {
+    "restaurants": "المطاعم",
+    "city": "المدينة",
+    "all": "الكل",
+    "cuisine": "المطبخ",
+    "minRating": "الحد الأدنى للتقييم",
+    "sort": "الترتيب حسب",
+    "name": "الاسم",
+    "rating": "التقييم",
+    "distance": "المسافة من الملعب",
+    "search": "بحث",
+    "loading": "جار التحميل…",
+    "error": "تعذر إتمام الطلب. تحقق من البيانات وحاول مجدداً.",
+    "results": "النتائج",
+    "empty": "لا توجد نتائج.",
+    "previous": "السابق",
+    "next": "التالي",
+    "cities": "المدن",
+    "findRestaurants": "ابحث عن مطاعم",
+    "matches": "المباريات",
+    "tbd": "لم يحدد بعد",
+    "trips": "رحلاتي",
+    "title": "عنوان الرحلة",
+    "select": "اختر مدينة",
+    "start": "تاريخ البداية",
+    "end": "تاريخ النهاية",
+    "create": "إنشاء رحلة",
+    "noTrips": "لا توجد رحلات بعد.",
+    "items": "العناصر",
+    "deleteTrip": "حذف الرحلة",
+    "date": "التاريخ",
+    "note": "ملاحظة",
+    "addNote": "إضافة ملاحظة",
+    "moveUp": "نقل لأعلى",
+    "moveDown": "نقل لأسفل",
+    "remove": "إزالة",
+    "itemType": "نوع العنصر",
+    "hotels": "الفنادق",
+    "places": "الأماكن",
+    "item": "العنصر",
+    "addItem": "إضافة",
+    "confirmDelete": "هل تريد حذف هذه الرحلة وجميع عناصرها؟",
+    "details": "التفاصيل",
+    "goals": "الأهداف",
+    "lineups": "التشكيلات",
     "save": "حفظ التغييرات",
-    "logout": "تسجيل الخروج",
-    "updated": "تم تحديث حسابك.",
-    "updateFailed": "فشل تحديث الحساب. يرجى المحاولة مرة أخرى.",
-    "welcome": "مرحبًا",
-    "user": "مستخدم",
-    "changeEmail": {
-      "title": "تغيير البريد الإلكتروني",
-      "newEmail": "البريد الإلكتروني الجديد",
-      "newEmailPlaceholder": "أدخل بريدك الإلكتروني الجديد",
-      "password": "كلمة المرور الحالية",
-      "passwordPlaceholder": "أدخل كلمة المرور الحالية",
-      "change": "تحديث البريد الإلكتروني",
-      "cancel": "إلغاء"
-    },
-    "changePassword": {
-      "title": "تغيير كلمة المرور",
-      "currentPassword": "كلمة المرور الحالية",
-      "currentPasswordPlaceholder": "أدخل كلمة المرور الحالية",
-      "newPassword": "كلمة المرور الجديدة",
-      "newPasswordPlaceholder": "أدخل كلمة المرور الجديدة",
-      "confirmPassword": "تأكيد كلمة المرور الجديدة",
-      "confirmPasswordPlaceholder": "أعد إدخال كلمة المرور الجديدة",
-      "change": "تحديث كلمة المرور",
-      "cancel": "إلغاء"
-    },
-    "deleteAccount": {
-      "title": "حذف الحساب",
-      "description": "أدخل كلمة المرور الحالية لتأكيد حذف الحساب.",
-      "password": "كلمة المرور الحالية",
-      "passwordPlaceholder": "أدخل كلمة المرور الحالية",
-      "confirm": "حذف الحساب",
-      "cancel": "إلغاء"
-    },
-    "profile": {
-      "title": "معلومات الملف الشخصي",
-      "description": "حدّث معلومات ملفك الشخصي."
-    },
-    "accountSecurity": {
-      "title": "أمان الحساب",
-      "description": "أدِر إعدادات أمان حسابك.",
-      "actions": {
-        "changePassword": {
-          "title": "تغيير كلمة المرور",
-          "detail": "حدّث كلمة مرور حسابك للحفاظ على أمانه."
-        },
-        "changeEmail": {
-          "title": "تغيير البريد الإلكتروني",
-          "detail": "حدّث عنوان البريد الإلكتروني لحسابك. سيتم إرسال رسالة تحقق إلى العنوان الجديد."
-        }
-      }
-    },
-    "dangerZone": {
-      "title": "منطقة الخطر",
-      "description": "أدِر إعدادات الحساب الحساسة.",
-      "actions": {
-        "deleteAccount": {
-          "title": "حذف الحساب",
-          "detail": "احذف حسابك وجميع البيانات المرتبطة به نهائيًا. لا يمكن التراجع عن هذا الإجراء."
-        }
-      }
-    },
-    "errors": {
-      "displayNameRequired": "اسم العرض مطلوب.",
-      "displayNameBlank": "لا يمكن أن يكون اسم العرض فارغًا.",
-      "displayNameWhitespace": "لا يمكن أن يتكون اسم العرض من مسافات فقط.",
-      "displayNameLength": "يجب أن يتكون اسم العرض من 3 أحرف على الأقل.",
-      "emailRequired": "البريد الإلكتروني مطلوب.",
-      "emailInvalid": "أدخل عنوان بريد إلكتروني صالحًا.",
-      "emailBlank": "لا يمكن أن يكون البريد الإلكتروني فارغًا.",
-      "emailWhitespace": "لا يمكن أن يتكون البريد الإلكتروني من مسافات فقط.",
-      "passwordRequired": "كلمة المرور مطلوبة.",
-      "passwordBlank": "لا يمكن أن تكون كلمة المرور فارغة.",
-      "passwordMismatch": "كلمتا المرور غير متطابقتين.",
-      "imageLength": "يجب ألا يزيد رابط الصورة عن 1024 حرفًا."
-    }
-  },
-  "trips": {
-    "title": "رحلاتي",
-    "empty": "ابدأ بإنشاء رحلاتك!"
-  },
-  "citiesPage": {
-    "country": "المغرب",
-    "title": "استكشف المدن",
-    "description": "اكتشف المدن المضيفة والملاعب والتجارب حول كل مباراة.",
-    "back": "العودة إلى المدن",
-    "capacity": "السعة",
-    "unavailable": "تفاصيل المدينة غير متاحة.",
-    "stadiumImageAlt": "{{stadium}} في {{city}}"
-  },
-  "matchCard": {
-    "toBeDecided": "لم يُحسم بعد",
-    "linkText": "{{home}} ضد {{away}}",
-    "group": "المجموعة {{group}}",
-    "stages": {
-      "GROUP_STAGE": "مرحلة المجموعات",
-      "ROUND_OF_32": "دور الـ32",
-      "ROUND_OF_16": "دور الـ16",
-      "QUARTER_FINAL": "ربع النهائي",
-      "SEMI_FINAL": "نصف النهائي",
-      "THIRD_PLACE": "مباراة المركز الثالث",
-      "FINAL": "النهائي"
-    },
-    "status": {
-      "live": "مباشر",
-      "fullTime": "نهاية المباراة",
-      "postponed": "مؤجلة",
-      "cancelled": "ملغاة"
-    }
-  },
-  "matchesPage": {
-    "country": "المغرب",
-    "title": "استكشف المباريات",
-    "description": "اكتشف كل مباراة ومدينة مضيفة وملعب وفريق في تقويم أطلس ماتش.",
-    "cityFilter": "المدينة",
-    "allCities": "كل المدن",
-    "dateFrom": "من",
-    "dateTo": "إلى",
-    "clearFilters": "مسح عوامل التصفية",
-    "invalidDateRange": "يجب أن يكون تاريخ البداية قبل تاريخ النهاية أو مساويًا له.",
-    "emptyTitle": "لم يتم العثور على مباريات",
-    "empty": "لا توجد مباريات لعرضها حاليًا.",
-    "emptyFiltered": "لا توجد مباريات تطابق عوامل التصفية. جرّب تغيير اختيارك.",
-    "pagination": "صفحات المباريات",
-    "previousPage": "السابق",
-    "nextPage": "التالي",
-    "pageIndicator": "الصفحة {{current}} من {{total}}",
-    "viewCityMatches": "عرض المباريات ({{count}})"
-  },
-  "matchDetailPage": {
-    "backToMatches": "العودة إلى جميع المباريات",
-    "notFoundTitle": "المباراة غير موجودة",
-    "notFoundDescription": "قد لا تكون هذه المباراة متاحة أو قد يكون الرابط غير صحيح.",
-    "toBeDecided": "لم يُحسم بعد",
-    "browserTitle": "{{home}} ضد {{away}} | AtlasMatch",
-    "otherMatches": "مباريات أخرى في هذه المدينة",
-    "otherMatchesErrorTitle": "تعذر تحميل المباريات الأخرى",
-    "otherMatchesErrorDescription": "حاول مرة أخرى لتحميل مباريات هذه المدينة.",
-    "viewAllCityMatches": "عرض جميع مباريات هذه المدينة",
-    "openInMaps": "افتح موقع المباراة على الخرائط",
-    "venueErrorTitle": "تعذر تحميل تفاصيل الملعب",
-    "venueErrorDescription": "حاول مرة أخرى لتحميل تفاصيل الملعب."
-  },
-  "sessionCheck": {
-    "eyebrow": "التحقق من الجلسة",
-    "title": "تعذر التحقق من جلستك",
-    "description": "تعذر التحقق من جلستك لأن الخادم قد لا يكون متاحًا. لم يتم تسجيل خروجك.",
-    "retryFailed": "لا يزال يتعذر الوصول إلى الخادم، حاول مرة أخرى بعد قليل.",
-    "retrying": "جارٍ إعادة المحاولة...",
-    "retry": "إعادة المحاولة",
-    "confirmedEyebrow": "تم تأكيد الجلسة",
-    "confirmedTitle": "تم تأكيد جلستك",
-    "confirmedDescription": "تم تأكيد جلستك. تابع إلى الصفحة التي طلبتها في الأصل.",
-    "continue": "متابعة",
-    "accessEyebrow": "الوصول إلى الحساب",
-    "signInTitle": "سجّل الدخول للمتابعة",
-    "signInDescription": "سجّل الدخول للمتابعة إلى الصفحة التي طلبتها في الأصل.",
-    "signIn": "تسجيل الدخول",
-    "alreadySignedIn": "أنت مسجّل الدخول بالفعل.",
-    "alreadySignedInAs": "أنت مسجّل الدخول بالفعل باسم {{name}}.",
-    "currentSessionUnverified": "تعذر التحقق من جلستك الحالية.",
-    "loadingSession": "جارٍ تحميل جلسة المستخدم الحالية"
-  },
-  "errors": {
-    "forbidden": "ليس لديك إذن للوصول إلى هذه الصفحة.",
-    "notFound": "عذرًا! الصفحة التي تبحث عنها غير موجودة. ربما تم نقلها أو حذفها.",
-    "notFoundLabel": "404 - الصفحة غير موجودة",
-    "home": "العودة إلى الصفحة الرئيسية",
-    "closeNotification": "إغلاق الإشعار",
-    "loading": "جارٍ التحميل"
-  },
-  "notifications": {
-    "welcome": "مرحبًا بك في ترانسندنس!",
-    "authRequired": "يجب تسجيل الدخول لعرض هذه الصفحة.",
-    "welcomeBack": "مرحبًا بعودتك، {{name}}!",
-    "registrationSuccess": "تم التسجيل بنجاح! يمكنك الآن تسجيل الدخول إلى حسابك.",
-    "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-    "unknownError": "حدث خطأ غير معروف.",
-    "unauthorized": "الوصول غير مصرح به. يرجى التحقق من بيانات الاعتماد الخاصة بك.",
-    "emailExists": "البريد الإلكتروني موجود بالفعل. يرجى استخدام بريد إلكتروني آخر.",
-    "registrationFailed": "فشل التسجيل. يرجى المحاولة مرة أخرى."
-  },
-  "titles": {
-    "home": "AtlasMatch",
-    "matches": "AtlasMatch | المباريات",
-    "city": "AtlasMatch | المدينة",
-    "cities": "AtlasMatch | المدن",
-    "trips": "AtlasMatch | الرحلات",
-    "community": "AtlasMatch | المجتمع",
-    "places": "AtlasMatch | الأماكن",
-    "account": "AtlasMatch | الحساب",
-    "admin": "AtlasMatch | الإدارة",
-    "login": "AtlasMatch | تسجيل الدخول",
-    "register": "AtlasMatch | إنشاء حساب",
-    "sessionCheck": "AtlasMatch | التحقق من الجلسة",
-    "legalTerms": "AtlasMatch | شروط الخدمة",
-    "legalPrivacy": "AtlasMatch | سياسة الخصوصية",
-    "forbidden": "تم رفض الوصول",
-    "notFound": "الصفحة غير موجودة"
+    "catalog": "الفنادق والأماكن والنقل",
+    "category": "الفئة",
+    "transport": "النقل",
+    "night": "ليلة",
+    "editItem": "تعديل العنصر",
+    "time": "الوقت",
+    "searchName": "اسم المطعم"
   }
 }

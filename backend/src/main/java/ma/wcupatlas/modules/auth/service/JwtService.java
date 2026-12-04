@@ -46,6 +46,10 @@ public class JwtService {
         return buildToken(user, "REFRESH", refreshExpirationMs);
     }
 
+    public String generateTwoFactorToken(User user) {
+        return buildToken(user, "2FA_PENDING", 300_000);
+    }
+
     public boolean validateToken(String token) {
         try {
             parseClaims(token);

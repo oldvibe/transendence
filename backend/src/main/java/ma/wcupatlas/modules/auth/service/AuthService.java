@@ -4,10 +4,15 @@ import java.util.Locale;
 import java.util.UUID;
 import java.time.Instant;
 import ma.wcupatlas.modules.auth.dto.LoginRequest;
+import ma.wcupatlas.modules.auth.dto.AuthResponse;
+import ma.wcupatlas.modules.auth.dto.GoogleLoginRequest;
 import ma.wcupatlas.modules.auth.dto.RefreshTokenRequest;
 import ma.wcupatlas.modules.auth.dto.RegisterRequest;
 import ma.wcupatlas.modules.auth.dto.RegisterResponse;
 import ma.wcupatlas.modules.auth.dto.TokenResponse;
+import ma.wcupatlas.modules.auth.dto.TwoFactorDisableRequest;
+import ma.wcupatlas.modules.auth.dto.TwoFactorEnableResponse;
+import ma.wcupatlas.modules.auth.dto.TwoFactorSetupResponse;
 import ma.wcupatlas.modules.auth.entity.RefreshToken;
 import ma.wcupatlas.modules.auth.repository.RefreshTokenRepository;
 import ma.wcupatlas.modules.auth.security.UserPrincipal;
@@ -22,10 +27,12 @@ import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 @Service
 public class AuthService {
@@ -36,6 +43,8 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final TwoFactorService twoFactorService;
+    private final GoogleIdentityService googleIdentityService;
 
     public AuthService(
         UserRepository userRepository,
@@ -43,7 +52,9 @@ public class AuthService {
         PasswordEncoder passwordEncoder,
         AuthenticationManager authenticationManager,
         JwtService jwtService,
-        RefreshTokenRepository refreshTokenRepository
+        RefreshTokenRepository refreshTokenRepository,
+        TwoFactorService twoFactorService,
+        GoogleIdentityService googleIdentityService
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -51,6 +62,8 @@ public class AuthService {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.refreshTokenRepository = refreshTokenRepository;
+        this.twoFactorService = twoFactorService;
+        this.googleIdentityService = googleIdentityService;
     }
 
     @Transactional
@@ -80,7 +93,12 @@ public class AuthService {
     }
 
     @Transactional
-    public TokenResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request) {
+        userRepository.findByEmailIgnoreCase(request.email())
+            .filter(user -> user.getPasswordHash() == null)
+            .ifPresent(user -> {
+                throw new BadCredentialsException("Invalid credentials");
+            });
         Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(request.email(), request.password())
         );
@@ -88,7 +106,66 @@ public class AuthService {
         User user = userRepository.findById(principal.userId())
             .orElseThrow(() -> new ResourceNotFoundException("User", principal.userId()));
 
-        return createTokenResponse(user);
+        return authenticationResponse(user);
+    }
+
+    @Transactional
+    public AuthResponse googleLogin(GoogleLoginRequest request) {
+        Jwt google = googleIdentityService.verify(request.idToken());
+        String googleId = google.getSubject();
+        String email = google.getClaimAsString("email").trim().toLowerCase(Locale.ROOT);
+        User user = userRepository.findByGoogleId(googleId).orElseGet(() -> {
+            User existing = userRepository.findByEmailIgnoreCase(email).orElse(null);
+            if (existing != null) {
+                if (existing.getGoogleId() != null && !existing.getGoogleId().equals(googleId)) {
+                    throw new BusinessException(LocalizedMessage.of("error.auth.googleInvalid"));
+                }
+                existing.setGoogleId(googleId);
+                return userRepository.save(existing);
+            }
+            Role userRole = roleRepository.findByName("USER")
+                .orElseGet(() -> roleRepository.save(new Role("USER")));
+            User created = new User();
+            created.setEmail(email);
+            created.setDisplayName(google.getClaimAsString("name") == null
+                ? email.substring(0, email.indexOf('@')) : google.getClaimAsString("name"));
+            created.setImage(google.getClaimAsString("picture"));
+            created.setGoogleId(googleId);
+            created.getRoles().add(userRole);
+            return userRepository.save(created);
+        });
+        return authenticationResponse(user);
+    }
+
+    @Transactional(noRollbackFor = BusinessException.class)
+    public AuthResponse verifyTwoFactor(String twoFactorToken, String code) {
+        if (!jwtService.validateToken(twoFactorToken)
+            || !"2FA_PENDING".equals(jwtService.extractTokenType(twoFactorToken))) {
+            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
+        }
+        UUID userId = parseUserId(twoFactorToken);
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new InvalidTokenException("ERROR_INVALID_OR_EXPIRED"));
+        if (!user.isTwoFactorEnabled()) {
+            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
+        }
+        twoFactorService.verifyLoginCode(userId, code);
+        return AuthResponse.tokens(createTokenResponse(user));
+    }
+
+    @Transactional
+    public TwoFactorSetupResponse setupTwoFactor(UUID userId) {
+        return twoFactorService.setup(userId);
+    }
+
+    @Transactional(noRollbackFor = BusinessException.class)
+    public TwoFactorEnableResponse enableTwoFactor(UUID userId, String code) {
+        return twoFactorService.enable(userId, code);
+    }
+
+    @Transactional(noRollbackFor = BusinessException.class)
+    public void disableTwoFactor(UUID userId, TwoFactorDisableRequest request) {
+        twoFactorService.disable(userId, request.currentPassword(), request.code());
     }
 
     @Transactional
@@ -127,6 +204,12 @@ public class AuthService {
         UUID tokenId = parseTokenId(refreshToken);
         refreshTokenRepository.save(new RefreshToken(tokenId, user.getId(), jwtService.extractExpiration(refreshToken)));
         return new TokenResponse(accessToken, refreshToken, jwtService.getAccessTokenValiditySeconds());
+    }
+
+    private AuthResponse authenticationResponse(User user) {
+        return user.isTwoFactorEnabled()
+            ? AuthResponse.twoFactor(jwtService.generateTwoFactorToken(user))
+            : AuthResponse.tokens(createTokenResponse(user));
     }
 
     private UUID parseTokenId(String token) {
