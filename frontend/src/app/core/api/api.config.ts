@@ -2,41 +2,64 @@
 
 const BASE_URL = '/api/v1';
 
+const withoutQueryOrFragment = (endpoint: string): string => endpoint.split(/[?#]/, 1)[0];
+
+const relativeApiPath = (endpoint: string): string => {
+    const path = withoutQueryOrFragment(endpoint);
+    return path.startsWith(BASE_URL) ? path.slice(BASE_URL.length) || '/' : path;
+};
+
 export const API_CONFIG = {
+    BASE_URL: BASE_URL,
     AUTH: {
-        REGISTER: `${BASE_URL}/auth/register`,
-        LOGIN: `${BASE_URL}/auth/login`,
-        LOGOUT: `${BASE_URL}/auth/logout`,
-        REFRESH: `${BASE_URL}/auth/refresh`,
-    },
+        REGISTER: '/auth/register' as const,
+        LOGIN: '/auth/login' as const,
+        LOGOUT: '/auth/logout' as const,
+        REFRESH: '/auth/refresh' as const,
+    } as const,
     USERS: {
-        ME: `${BASE_URL}/users/me`,
-    },
-    CITIES: `${BASE_URL}/cities`,
-    HOTELS: `${BASE_URL}/hotels`,
-    RESTAURANTS: `${BASE_URL}/restaurants`,
-    TRANSPORT: `${BASE_URL}/transport`,
-    PLACES: `${BASE_URL}/places`,
-    TRIPS: `${BASE_URL}/trips`,
-    REVIEWS: `${BASE_URL}/reviews`,
-    COMMUNITY: `${BASE_URL}/community`,
-    CHAT: `${BASE_URL}/chat`,
-    ADMIN: `${BASE_URL}/admin`,
+        ME: '/users/me',
+    } as const,
+    CITIES: '/cities' as const,
+    MATCHES: '/matches' as const,
+    HOTELS: '/hotels' as const,
+    RESTAURANTS: '/restaurants' as const,
+    TRANSPORT: '/transport' as const,
+    PLACES: '/places' as const,
+    TRIPS: '/trips' as const,
+    COMMUNITY: '/community' as const,
+    CHAT: '/chat' as const,
+    ADMIN: '/admin' as const,
     PUBLIC: [] as string[],
 
     isPublicEndpoint(endpoint: string): boolean {
-        return API_CONFIG.PUBLIC.some((PUBLICEndpoint) => endpoint.startsWith(PUBLICEndpoint));
+        const path = relativeApiPath(endpoint);
+        return API_CONFIG.PUBLIC.some((publicEndpoint) =>
+            path === publicEndpoint || path.startsWith(`${publicEndpoint}/`));
     },
     isAuthEndpoint(endpoint: string): boolean {
-        return endpoint.startsWith(API_CONFIG.AUTH.REGISTER)
-            || endpoint.startsWith(API_CONFIG.AUTH.LOGIN)
-            || endpoint.startsWith(API_CONFIG.AUTH.LOGOUT)
-            || endpoint.startsWith(API_CONFIG.AUTH.REFRESH);
+        const path = relativeApiPath(endpoint);
+        return Object.values(API_CONFIG.AUTH).some((authEndpoint) => path === authEndpoint);
     },
-    isApiEndpoint(endpoint: string): boolean {
-        return endpoint.startsWith(BASE_URL);
-    }
 
+    isApiEndpoint(endpoint: string): boolean {
+        const path = withoutQueryOrFragment(endpoint);
+        return path === BASE_URL || path.startsWith(`${BASE_URL}/`);
+    },
+
+    matchesApiRoute(endpoint: string, route: string): boolean {
+        return relativeApiPath(endpoint) === route;
+    },
+
+    joinPaths(...paths: string[]): string {
+        return paths.map((path, index) => {
+            if (index === 0) {
+                return path.replace(/\/+$/, ''); // Remove trailing slashes from the first path
+            } else {
+                return path.replace(/^\/+|\/+$/g, ''); // Remove leading and trailing slashes from subsequent paths
+            }
+        }).join('');
+    }
 };
 
 API_CONFIG.PUBLIC = [
@@ -44,10 +67,10 @@ API_CONFIG.PUBLIC = [
     API_CONFIG.AUTH.LOGIN,
     API_CONFIG.AUTH.REFRESH,
     API_CONFIG.CITIES,
+    API_CONFIG.MATCHES,
     API_CONFIG.HOTELS,
     API_CONFIG.RESTAURANTS,
     API_CONFIG.TRANSPORT,
     API_CONFIG.PLACES,
-    API_CONFIG.REVIEWS,
     API_CONFIG.COMMUNITY,
 ];

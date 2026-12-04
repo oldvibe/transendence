@@ -6,7 +6,7 @@ spring:
   # SPRING_PROFILES_ACTIVE=prod. Everything environment-specific — datasource,
   # logging, secrets — lives in application-dev.yml / application-prod.yml.
   messages:
-    basename: i18n/messages
+    basename: messages,i18n/messages
   # Local development default. `dev` keeps the datasource/flyway overrides in
   # application-dev.yml active; set SPRING_PROFILES_ACTIVE=prod in production.
   profiles:

@@ -6,6 +6,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import ma.wcupatlas.modules.CatalogDataJpaTest;
 import ma.wcupatlas.modules.TestData;
+import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
+import ma.wcupatlas.modules.catalog.localization.CatalogTranslationRepository;
+import ma.wcupatlas.modules.catalog.localization.TranslatableResource;
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.restaurants.dto.RestaurantQuery;
@@ -22,8 +25,7 @@ import org.springframework.data.domain.Sort;
 
 /**
  * T7.1 — restaurant filter specifications against real Postgres 17: each
- * filter alone, combined, all-nulls, pagination, sort, empty. cuisine is a
- * case-insensitive contains-query (T6.1).
+ * filter alone, combined, all-nulls, pagination, sort and empty results.
  */
 class RestaurantRepositoryTest extends CatalogDataJpaTest {
 
@@ -31,6 +33,8 @@ class RestaurantRepositoryTest extends CatalogDataJpaTest {
 	private RestaurantRepository restaurantRepository;
 	@Autowired
 	private CityRepository cityRepository;
+	@Autowired
+	private CatalogTranslationRepository translations;
 
 	private City casablanca;
 	private City rabat;
@@ -40,7 +44,7 @@ class RestaurantRepositoryTest extends CatalogDataJpaTest {
 		casablanca = persist(cityRepository, TestData.city("Casablanca", "casablanca"));
 		rabat = persist(cityRepository, TestData.city("Rabat", "rabat"));
 
-		persist(restaurantRepository, TestData.restaurant(casablanca, "Tanjia House", "Moroccan", PriceRange.MID, "4.40", "1.20"));
+		persist(restaurantRepository, TestData.restaurant(casablanca, "Tanjia House", "Moroccan", PriceRange.MODERATE, "4.40", "1.20"));
 		persist(restaurantRepository, TestData.restaurant(casablanca, "Pasta Corner", "Italian", PriceRange.BUDGET, "4.10", "2.50"));
 		persist(restaurantRepository, TestData.restaurant(casablanca, "Sushi Ryu", "Japanese", PriceRange.PREMIUM, "4.80", "6.00"));
 		persist(restaurantRepository, TestData.restaurant(rabat, "Rabat Tagine", "Moroccan", PriceRange.BUDGET, "3.90", "0.80"));
@@ -58,26 +62,17 @@ class RestaurantRepositoryTest extends CatalogDataJpaTest {
 	}
 
 	@Test
-	void cuisineContainsIsCaseInsensitive() {
-		var upper = names(RestaurantQuery.of(null, "MOROCCAN", null, null));
+	void cuisineCodeIsCaseInsensitive() {
+		var upper = names(RestaurantQuery.of(null, RestaurantQuery.CuisineParam.of("moroccan"), null, null));
 		assertThat(upper).containsExactly("Rabat Tagine", "Tanjia House");
 
-		var partial = names(RestaurantQuery.of(null, "ital", null, null));
-		assertThat(partial).containsExactly("Pasta Corner");
+		var international = names(RestaurantQuery.of(null, RestaurantQuery.CuisineParam.of("international"), null, null));
+		assertThat(international).containsExactly("Pasta Corner", "Sushi Ryu");
 	}
 
 	@Test
-	void cuisineContainsTreatsSqlLikeWildcardsAndEscapeCharacterAsLiteralText() {
-		persist(restaurantRepository, TestData.restaurant(casablanca, "Percent Kitchen", "100% fresh",
-				PriceRange.MID, "4.20", "1.00"));
-		persist(restaurantRepository, TestData.restaurant(casablanca, "Underscore Kitchen", "farm_to_table",
-				PriceRange.MID, "4.20", "1.00"));
-		persist(restaurantRepository, TestData.restaurant(casablanca, "Backslash Kitchen", "east\\west",
-				PriceRange.MID, "4.20", "1.00"));
-
-		assertThat(names(RestaurantQuery.of(null, "%", null, null))).containsExactly("Percent Kitchen");
-		assertThat(names(RestaurantQuery.of(null, "_", null, null))).containsExactly("Underscore Kitchen");
-		assertThat(names(RestaurantQuery.of(null, "\\", null, null))).containsExactly("Backslash Kitchen");
+	void cuisineWithNoRowsYieldsEmptyResult() {
+		assertThat(names(RestaurantQuery.of(null, RestaurantQuery.CuisineParam.of("SEAFOOD"), null, null))).isEmpty();
 	}
 
 	@Test
@@ -97,7 +92,7 @@ class RestaurantRepositoryTest extends CatalogDataJpaTest {
 
 	@Test
 	void combinedFilters() {
-		var result = names(RestaurantQuery.of(casablanca.getId(), "Moroccan", PriceRangeParam.of("MID"),
+		var result = names(RestaurantQuery.of(casablanca.getId(), RestaurantQuery.CuisineParam.of("Moroccan"), PriceRangeParam.of("MODERATE"),
 				new BigDecimal("4.00")));
 		assertThat(result).containsExactly("Tanjia House");
 	}
@@ -110,7 +105,7 @@ class RestaurantRepositoryTest extends CatalogDataJpaTest {
 	@Test
 	void noMatchYieldsEmptyResult() {
 		var result = restaurantRepository.findAll(
-				RestaurantSpecifications.of(RestaurantQuery.of(null, "vietnamese", null, null)));
+				RestaurantSpecifications.of(RestaurantQuery.of(null, RestaurantQuery.CuisineParam.of("SEAFOOD"), null, null)));
 		assertThat(result).isEmpty();
 	}
 
@@ -132,5 +127,32 @@ class RestaurantRepositoryTest extends CatalogDataJpaTest {
 				RestaurantSpecifications.of(RestaurantQuery.of(null, null, null, null)),
 				Sort.by(Sort.Direction.DESC, "ratingAvg"));
 		assertThat(ratingDesc).extracting(Restaurant::getName).first().isEqualTo("Sushi Ryu");
+	}
+
+	@Test
+	void textSearchCombinesFiltersAndTreatsWildcardsAsLiteral() {
+		var query = RestaurantQuery.of(casablanca.getId(), RestaurantQuery.CuisineParam.of("moroccan"),
+				null, null, null, "  HOUSE  ");
+		assertThat(names(query)).containsExactly("Tanjia House");
+		assertThat(names(RestaurantQuery.of(null, null, null, null, null, "%"))).isEmpty();
+		assertThat(names(RestaurantQuery.of(null, null, null, null, null, "_"))).isEmpty();
+		assertThat(names(RestaurantQuery.of(null, null, null, null, null, "   "))).hasSize(4);
+	}
+
+	@Test
+	void searchUsesRequestedTranslationAndPreservesPagination() {
+		Restaurant original = restaurantRepository.findAll().stream()
+				.filter(r -> r.getName().equals("Tanjia House")).findFirst().orElseThrow();
+		CatalogTranslation translation = new CatalogTranslation();
+		translation.setResourceType(TranslatableResource.RESTAURANT);
+		translation.setResourceId(original.getId());
+		translation.setLanguage("fr");
+		translation.setName("Maison des saveurs");
+		translations.saveAndFlush(translation);
+		var q = RestaurantQuery.of(null, null, null, null, null, "saveurs");
+		Page<Restaurant> french = restaurantRepository.findAll(RestaurantSpecifications.of(q, "fr"), PageRequest.of(0, 1));
+		assertThat(french.getContent()).extracting(Restaurant::getName).containsExactly("Tanjia House");
+		assertThat(french.getTotalElements()).isEqualTo(1);
+		assertThat(restaurantRepository.findAll(RestaurantSpecifications.of(q, "ar"))).isEmpty();
 	}
 }

@@ -1,0 +1,12 @@
+<main *transloco="let t" class="mx-auto max-w-6xl space-y-6 px-4 py-10">
+  <h1 class="text-3xl font-bold">{{ t('m3.matches') }}</h1>
+  @if (loading()) { <p role="status">{{ t('m3.loading') }}</p> }
+  @if (error()) { <p role="alert">{{ t('m3.error') }}</p> }
+  @if (!loading() && !error() && result(); as data) {
+    @if (!data.content.length) { <p>{{ t('m3.empty') }}</p> }
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">@for (match of data.content; track match.id) { <article class="rounded border p-4"><h2 class="text-xl font-bold">{{ match.homeTeam?.name ?? t('m3.tbd') }} — {{ match.awayTeam?.name ?? t('m3.tbd') }}</h2><p>{{ match.kickoffAt | date:'medium' }}</p><p>{{ match.location.cityName }} · {{ match.location.stadiumName }}</p><p>{{ match.stage }} · {{ match.status }}</p><button (click)="open(match.id)" class="underline">{{ t('m3.details') }}</button></article> }</div>
+    <div class="flex gap-4"><button [disabled]="page === 0" (click)="load(page - 1)">{{ t('m3.previous') }}</button><span>{{ page + 1 }} / {{ data.totalPages || 1 }}</span><button [disabled]="page + 1 >= data.totalPages" (click)="load(page + 1)">{{ t('m3.next') }}</button></div>
+  }
+  @if (detailError()) { <p role="alert">{{ t('m3.error') }}</p> }
+  @if (detail(); as d) { <section class="space-y-2 rounded border p-4"><h2 class="text-2xl font-bold">{{ d.match.homeTeam?.name ?? t('m3.tbd') }} — {{ d.match.awayTeam?.name ?? t('m3.tbd') }}</h2><p>{{ d.match.location.stadiumName }} · {{ d.match.location.cityName }}</p><p>{{ d.match.kickoffAt | date:'medium' }} · {{ d.match.status }}</p>@if (d.match.score; as score) { <p>{{ score.home }} — {{ score.away }}</p> }<p>{{ t('m3.goals') }}: {{ d.goals.length }}</p>@for (goal of d.goals; track $index) { <p>{{ goal.minute }}′ {{ goal.type }}</p> }<p>{{ t('m3.lineups') }}: {{ d.lineups.length }}</p></section> }
+</main>

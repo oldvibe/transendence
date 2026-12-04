@@ -45,13 +45,11 @@ public class RestaurantService {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
-		Page<ma.wcupatlas.modules.restaurants.entity.Restaurant> restaurants = restaurantRepository.findAll(RestaurantSpecifications.of(query), pageable);
+		Page<ma.wcupatlas.modules.restaurants.entity.Restaurant> restaurants = restaurantRepository.findAll(RestaurantSpecifications.of(query, language), pageable);
 		Map<UUID, CatalogTranslation> restaurantTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.RESTAURANT, restaurants.getContent().stream().map(ma.wcupatlas.modules.restaurants.entity.Restaurant::getId).toList(), language);
-		Map<UUID, CatalogTranslation> cityTranslations = catalogLocalizationService.forResources(
-				TranslatableResource.CITY, restaurants.getContent().stream().map(restaurant -> restaurant.getCity().getId()).toList(), language);
 		Page<RestaurantDto> page = restaurants.map(restaurant -> RestaurantMapper.toDto(restaurant,
-				restaurantTranslations.get(restaurant.getId()), cityTranslations.get(restaurant.getCity().getId())));
+				restaurantTranslations.get(restaurant.getId())));
 		return PageResponse.from(page);
 	}
 
@@ -59,8 +57,7 @@ public class RestaurantService {
 	public RestaurantDetailDto get(UUID restaurantId, String language) {
 		return restaurantRepository.findById(restaurantId)
 				.map(restaurant -> RestaurantMapper.toDetailDto(restaurant,
-						catalogLocalizationService.forResources(TranslatableResource.RESTAURANT, Collections.singletonList(restaurant.getId()), language).get(restaurant.getId()),
-						catalogLocalizationService.forResources(TranslatableResource.CITY, Collections.singletonList(restaurant.getCity().getId()), language).get(restaurant.getCity().getId())))
+						catalogLocalizationService.forResources(TranslatableResource.RESTAURANT, Collections.singletonList(restaurant.getId()), language).get(restaurant.getId())))
 				.orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));
 	}
 }

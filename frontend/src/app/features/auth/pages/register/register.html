@@ -10,74 +10,55 @@
     }
     
     <form class="space-y-5" [formGroup]="form" (ngSubmit)="register()">
-        <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="email">{{ t('auth.fields.email') }}</label>
-            <input
-                class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
-                id="email"
-                name="email"
-                type="email"
+        <app-text-field
+            class="space-y-2"
+                [label]="t('auth.fields.email')"
+                [type]="'email'"
+                [id]="'email'"
+                [placeholder]="'you@example.com'"
+                [errorMessages]="emailErrorMessages"
+                [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
                 autocomplete="email"
-                placeholder="you@example.com"
                 formControlName="email"
                 (input)="clearServerFeedback('email')"
                 (blur)="updateFieldErrors()"
-                required
-            />
-            @if (fieldErrors.email) {
-                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.email }}</p>
-            }
-    
-        </div>
-
-        <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="username">{{ t('auth.fields.username') }}</label>
-            <input
-                class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
-                id="username"
-                name="username"
-                type="text"
-                autocomplete="username"
+        />
+        <app-text-field
+                class="space-y-2"
+                [label]="t('auth.fields.username')"
+                [id]="'username'"
                 [placeholder]="t('auth.fields.usernamePlaceholder')"
+                [errorMessages]="usernameErrorMessages"
+                [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+                autocomplete="username"
                 formControlName="displayName"
                 (input)="clearServerFeedback('username')"
                 (blur)="updateFieldErrors()"
-                required
-            />
-            @if (fieldErrors.username) {
-                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.username }}</p>
-            }
-        </div>
-
-        <div class="space-y-2">
-            <label class="block text-sm font-bold text-[var(--atlas-text)]" for="password">{{ t('auth.fields.password') }}</label>
-            <input
-                class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
-                id="password"
-                name="password"
-                type="password"
-                autocomplete="new-password"
+        />
+        <app-text-field
+                class="space-y-2"
+                [label]="t('auth.fields.password')"
+                [type]="'password'"
+                [id]="'password'"
                 [placeholder]="t('auth.fields.passwordRegisterPlaceholder')"
-                minlength="8"
+                [errorMessages]="passwordErrorMessages"
+                [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+                autocomplete="new-password"
                 formControlName="password"
                 (input)="clearServerFeedback('password')"
                 (blur)="updateFieldErrors()"
-                required
-            />
-            @if (fieldErrors.password) {
-                <p class="text-sm text-[var(--atlas-error)]">{{ fieldErrors.password }}</p>
-            }
-        </div>
-
+        />
         <label class="flex items-start gap-3 text-sm leading-6 text-[var(--atlas-muted)]">
-            <input
-                class="mt-1 size-4 shrink-0 input-border-[var(--primary)]"
-                name="termsAccepted"
-                type="checkbox"
+            <app-text-field
+                class="contents"
+                [label]="''"
+                [type]="'checkbox'"
+                [id]="'termsAccepted'"
+                [errorMessages]="termsErrorMessages"
+                [className]="'mt-1 size-4 shrink-0 input-border-[var(--primary)]'"
                 formControlName="termsAccepted"
                 (change)="clearServerFeedback('termsAccepted')"
                 (blur)="updateFieldErrors()"
-                required
             />
             <span>
                 {{ t('auth.register.agreePrefix') }}
@@ -106,6 +87,6 @@
 
     <p class="text-center text-sm text-[var(--atlas-muted)]">
         {{ t('auth.register.hasAccount') }}
-        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" routerLink="/login">{{ t('auth.register.signIn') }}</a>
+        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" [routerLink]="loginUrl">{{ t('auth.register.signIn') }}</a>
     </p>
 </div>

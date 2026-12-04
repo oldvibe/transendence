@@ -7,6 +7,6 @@ package ma.wcupatlas.modules.restaurants.entity;
  */
 public enum PriceRange {
 	BUDGET,
-	MID,
+	MODERATE,
 	PREMIUM
 }

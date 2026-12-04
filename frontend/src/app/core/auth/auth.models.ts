@@ -6,7 +6,7 @@ export interface RegisterRequest {
 }
 
 export interface RegisterResponse {
-    userId: string;
+    id: string;
     email: string;
     displayName: string;
 }
@@ -17,7 +17,6 @@ export interface LoginRequest {
 }
 
 export interface TokenResponse {
-    userId: string;
     accessToken: string;
     refreshToken: string;
     expiresIn: number;
@@ -29,7 +28,9 @@ export interface User {
     id: string;
     email: string;
     displayName: string;
-    role: Role;
+    image: string | null;
+    anonymous: boolean;
+    roles: Role[];
 }
 
 // This interface represents the structure of an error response returned by the backend API.

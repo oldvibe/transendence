@@ -8,32 +8,62 @@ import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
 import { authGuard } from './core/guards/auth.guard';
-import { guestGuard } from './core/guards/guest.guard';
+// import { guestGuard } from './core/guards/guest.guard';
+import { SessionCheck } from './features/auth/pages/session-check/session-check';
+import { Account } from './features/account/account';
+import { ROUTE_PATTERNS } from './app-routes';
+import { Matches } from './features/matches/pages/matches/matches';
+import { Admin } from './features/admin/pages/admin/admin';
+import { Catalog } from './features/catalog/catalog';
+import { Restaurants } from './features/restaurants/restaurants';
+import { Forbidden } from './errors/pages/forbidden/forbidden';
+import { roleGuard } from './core/guards/role.guard';
+
 export const routes: Routes = [
   {
-    path: '',
+    path: ROUTE_PATTERNS.home,
     component: Home,
     title: 'AtlasMatch',
   },
   {
-    path: 'cities',
+    path: ROUTE_PATTERNS.matches,
+    component: Matches,
+    title: 'AtlasMatch | Matches',
+    // canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.cities,
     component: Cities,
     title: 'AtlasMatch | Cities',
     // canActivate: [authGuard],
   },
+  { path: 'catalog', component: Catalog, title: 'AtlasMatch | Catalog' },
+  { path: 'restaurants', component: Restaurants, title: 'AtlasMatch | Restaurants' },
   {
-    path: 'trip',
+    path: ROUTE_PATTERNS.trips,
     component: Trips,
     title: 'AtlasMatch | Trips',
-    // canActivate: [authGuard],
+    canActivate: [authGuard],
   },
   {
-    path: 'community',
+    path: ROUTE_PATTERNS.community,
     component: Community,
     title: 'AtlasMatch | Community',
   },
   {
-    path: 'login',
+    path: ROUTE_PATTERNS.account,
+    component: Account,
+    title: 'AtlasMatch | Account',
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.admin,
+    component: Admin,
+    title: 'AtlasMatch | Admin',
+    canActivate: [authGuard, roleGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.login,
     component: AuthLayout,
     children: [
       {
@@ -44,7 +74,7 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'register',
+    path: ROUTE_PATTERNS.register,
     component: AuthLayout,
     children: [
       {
@@ -53,6 +83,16 @@ export const routes: Routes = [
         title: 'AtlasMatch | Register',
       },
     ],
+  },
+  {
+    path: ROUTE_PATTERNS.sessionCheck,
+    component: SessionCheck,
+    title: 'AtlasMatch | Session Check',
+  },
+  {
+    path: ROUTE_PATTERNS.forbidden,
+    component: Forbidden,
+    title: 'Access Denied',
   },
   {
     path: '**',
