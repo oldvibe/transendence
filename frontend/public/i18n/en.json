@@ -192,6 +192,7 @@
     "transport": "Transport",
     "night": "night",
     "editItem": "Edit item",
-    "time": "Time"
+    "time": "Time",
+    "searchName": "Restaurant name"
   }
 }

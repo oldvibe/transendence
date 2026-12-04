@@ -142,6 +142,7 @@
     "transport": "Transport",
     "night": "nuit",
     "editItem": "Modifier",
-    "time": "Heure"
+    "time": "Heure",
+    "searchName": "Nom du restaurant"
   }
 }
