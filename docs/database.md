@@ -68,7 +68,7 @@ cities ──< places
 
 See seed strategy below.
 
-### V16 — chat conversations (phase 4)
+### V17 — chat conversations (phase 4)
 
 ```
 users ──< conversations
