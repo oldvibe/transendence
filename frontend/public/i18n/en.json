@@ -283,7 +283,46 @@
   "matchesPage": {
     "country": "Morocco",
     "title": "Explore matches",
-    "description": "Discover every fixture, host city, stadium, and team in the AtlasMatch calendar."
+    "description": "Discover every fixture, host city, stadium, and team in the AtlasMatch calendar.",
+    "cityFilter": "City",
+    "allCities": "All cities",
+    "dateFrom": "From",
+    "dateTo": "To",
+    "clearFilters": "Clear filters",
+    "invalidDateRange": "The start date must be on or before the end date.",
+    "emptyTitle": "No matches found",
+    "empty": "There are no matches to show yet.",
+    "emptyFiltered": "No matches match these filters. Try changing your selection.",
+    "pagination": "Match pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "pageIndicator": "Page {{current}} of {{total}}",
+    "viewCityMatches": "View matches ({{count}})",
+    "group": "Group {{group}}",
+    "stages": {
+      "GROUP_STAGE": "Group stage",
+      "ROUND_OF_32": "Round of 32",
+      "ROUND_OF_16": "Round of 16",
+      "QUARTER_FINAL": "Quarter-final",
+      "SEMI_FINAL": "Semi-final",
+      "THIRD_PLACE": "Third-place match",
+      "FINAL": "Final"
+    }
+  },
+  "matchDetailPage": {
+    "backToMatches": "Back to all matches",
+    "notFoundTitle": "Match not found",
+    "notFoundDescription": "This match may no longer be available, or the link may be incorrect.",
+    "toBeDecided": "To be decided",
+    "teamFlagAlt": "{{team}} flag",
+    "browserTitle": "{{home}} vs {{away}} | AtlasMatch",
+    "otherMatches": "More matches in this city",
+    "otherMatchesErrorTitle": "Other matches could not be loaded",
+    "otherMatchesErrorDescription": "Try again to load the matches in this city.",
+    "viewAllCityMatches": "View all matches in this city",
+    "openInMaps": "Open venue in maps",
+    "venueErrorTitle": "Venue details could not be loaded",
+    "venueErrorDescription": "Try again to load the venue details."
   },
   "sessionCheck": {
     "eyebrow": "Session check",

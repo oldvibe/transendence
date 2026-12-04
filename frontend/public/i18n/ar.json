@@ -285,7 +285,46 @@
   "matchesPage": {
     "country": "المغرب",
     "title": "استكشف المباريات",
-    "description": "اكتشف كل مباراة ومدينة مضيفة وملعب وفريق في تقويم أطلس ماتش."
+    "description": "اكتشف كل مباراة ومدينة مضيفة وملعب وفريق في تقويم أطلس ماتش.",
+    "cityFilter": "المدينة",
+    "allCities": "كل المدن",
+    "dateFrom": "من",
+    "dateTo": "إلى",
+    "clearFilters": "مسح عوامل التصفية",
+    "invalidDateRange": "يجب أن يكون تاريخ البداية قبل تاريخ النهاية أو مساويًا له.",
+    "emptyTitle": "لم يتم العثور على مباريات",
+    "empty": "لا توجد مباريات لعرضها حاليًا.",
+    "emptyFiltered": "لا توجد مباريات تطابق عوامل التصفية. جرّب تغيير اختيارك.",
+    "pagination": "صفحات المباريات",
+    "previousPage": "السابق",
+    "nextPage": "التالي",
+    "pageIndicator": "الصفحة {{current}} من {{total}}",
+    "viewCityMatches": "عرض المباريات ({{count}})",
+    "group": "المجموعة {{group}}",
+    "stages": {
+      "GROUP_STAGE": "مرحلة المجموعات",
+      "ROUND_OF_32": "دور الـ32",
+      "ROUND_OF_16": "دور الـ16",
+      "QUARTER_FINAL": "ربع النهائي",
+      "SEMI_FINAL": "نصف النهائي",
+      "THIRD_PLACE": "مباراة المركز الثالث",
+      "FINAL": "النهائي"
+    }
+  },
+  "matchDetailPage": {
+    "backToMatches": "العودة إلى جميع المباريات",
+    "notFoundTitle": "المباراة غير موجودة",
+    "notFoundDescription": "قد لا تكون هذه المباراة متاحة أو قد يكون الرابط غير صحيح.",
+    "toBeDecided": "لم يُحسم بعد",
+    "teamFlagAlt": "علم {{team}}",
+    "browserTitle": "{{home}} ضد {{away}} | AtlasMatch",
+    "otherMatches": "مباريات أخرى في هذه المدينة",
+    "otherMatchesErrorTitle": "تعذر تحميل المباريات الأخرى",
+    "otherMatchesErrorDescription": "حاول مرة أخرى لتحميل مباريات هذه المدينة.",
+    "viewAllCityMatches": "عرض جميع مباريات هذه المدينة",
+    "openInMaps": "افتح موقع المباراة على الخرائط",
+    "venueErrorTitle": "تعذر تحميل تفاصيل الملعب",
+    "venueErrorDescription": "حاول مرة أخرى لتحميل تفاصيل الملعب."
   },
   "sessionCheck": {
     "eyebrow": "التحقق من الجلسة",

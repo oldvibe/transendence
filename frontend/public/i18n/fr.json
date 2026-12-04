@@ -279,7 +279,46 @@
   "matchesPage": {
     "country": "Maroc",
     "title": "Explorer les matchs",
-    "description": "Découvrez chaque rencontre, ville hôte, stade et équipe du calendrier AtlasMatch."
+    "description": "Découvrez chaque rencontre, ville hôte, stade et équipe du calendrier AtlasMatch.",
+    "cityFilter": "Ville",
+    "allCities": "Toutes les villes",
+    "dateFrom": "Du",
+    "dateTo": "Au",
+    "clearFilters": "Effacer les filtres",
+    "invalidDateRange": "La date de début doit être antérieure ou égale à la date de fin.",
+    "emptyTitle": "Aucun match trouvé",
+    "empty": "Aucun match n’est disponible pour le moment.",
+    "emptyFiltered": "Aucun match ne correspond à ces filtres. Modifiez votre sélection.",
+    "pagination": "Pages des matchs",
+    "previousPage": "Précédent",
+    "nextPage": "Suivant",
+    "pageIndicator": "Page {{current}} sur {{total}}",
+    "viewCityMatches": "Voir les matchs ({{count}})",
+    "group": "Groupe {{group}}",
+    "stages": {
+      "GROUP_STAGE": "Phase de groupes",
+      "ROUND_OF_32": "Seizièmes de finale",
+      "ROUND_OF_16": "Huitièmes de finale",
+      "QUARTER_FINAL": "Quart de finale",
+      "SEMI_FINAL": "Demi-finale",
+      "THIRD_PLACE": "Match pour la troisième place",
+      "FINAL": "Finale"
+    }
+  },
+  "matchDetailPage": {
+    "backToMatches": "Retour à tous les matchs",
+    "notFoundTitle": "Match introuvable",
+    "notFoundDescription": "Ce match n’est peut-être plus disponible ou le lien est incorrect.",
+    "toBeDecided": "À déterminer",
+    "teamFlagAlt": "Drapeau de {{team}}",
+    "browserTitle": "{{home}} contre {{away}} | AtlasMatch",
+    "otherMatches": "Autres matchs dans cette ville",
+    "otherMatchesErrorTitle": "Impossible de charger les autres matchs",
+    "otherMatchesErrorDescription": "Réessayez pour charger les matchs de cette ville.",
+    "viewAllCityMatches": "Voir tous les matchs de cette ville",
+    "openInMaps": "Ouvrir le lieu dans Maps",
+    "venueErrorTitle": "Impossible de charger les détails du lieu",
+    "venueErrorDescription": "Réessayez pour charger les détails du lieu."
   },
   "sessionCheck": {
     "eyebrow": "Vérification de la session",
