@@ -1,50 +1,173 @@
-import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
-import { MatchesService } from '../../matches.service';
-import { MatchCard } from '../../components/match-card/match-card';
-import { GridPlaceholder } from '@/features/cities/components/grid-placeholder/grid-placeholder';
-import { ErrorMessage } from '@/shared/components/error-message/error-message';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Params, Router } from '@angular/router';
+import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { QueryParams } from '@/core/api/client/api-client.service';
+import { LanguageService } from '@/core/services/language.service';
+import { CitiesService } from '@/features/cities/cities.service';
+import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
+import { Placeholder } from '@/shared/components/placeholder/placeholder';
+import { PageResponse } from '@/shared/models/page-response';
+import { MatchCard } from '../../components/match-card/match-card';
+import { Match } from '../../models/match.model';
+import { MatchesService } from '../../matches.service';
+
+const PAGE_SIZE = 12;
+const MATCH_SORT = 'kickoffAt,asc';
+
+interface MatchPageSuccess {
+  status: 'success';
+  page: PageResponse<Match>;
+}
+
+type MatchPageState =
+  | { status: 'loading' }
+  | MatchPageSuccess
+  | { status: 'error'; error: unknown };
+
+const emptyPage = (page: number): PageResponse<Match> => ({
+  content: [],
+  page,
+  size: PAGE_SIZE,
+  totalElements: 0,
+  totalPages: 0,
+});
 
 @Component({
   selector: 'app-matches',
-  imports: [MatchCard, GridPlaceholder, ErrorMessage, TranslocoDirective],
+  imports: [MatchCard, EmptyMessage, ErrorMessage, Placeholder, TranslocoDirective],
   templateUrl: './matches.html',
   styleUrl: './matches.scss',
 })
-
-export class Matches implements OnInit, OnDestroy {
+export class Matches {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly matchesService = inject(MatchesService);
-  private loadTimer: ReturnType<typeof setTimeout> | null = null;
-  readonly matches = this.matchesService.matches;
-  readonly hasMatches = computed(() => this.matches().length > 0);
-  readonly showLoadError = signal(false);
+  private readonly citiesService = inject(CitiesService);
+  private readonly language = inject(LanguageService);
+  private readonly retryCount = signal(0);
+  private readonly queryParamMap = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
 
-  ngOnInit() {
-    this.startLoadTimer();
-  }
+  readonly cities = computed(() => this.citiesService.cities());
+  readonly filters = computed(() => {
+    const params = this.queryParamMap();
+    const pageValue = params.get('page');
+    const parsedPage = pageValue && /^\d+$/.test(pageValue) ? Number(pageValue) : 0;
+    const page = Number.isSafeInteger(parsedPage) ? parsedPage : 0;
 
-  private startLoadTimer() {
-    if (this.loadTimer !== null) {
-      clearTimeout(this.loadTimer);
+    return {
+      cityId: params.get('cityId') ?? '',
+      dateFrom: params.get('dateFrom') ?? '',
+      dateTo: params.get('dateTo') ?? '',
+      page,
+    };
+  });
+  readonly hasFilters = computed(() => {
+    const { cityId, dateFrom, dateTo } = this.filters();
+    return Boolean(cityId || dateFrom || dateTo);
+  });
+  readonly dateRangeInvalid = computed(() => {
+    const { dateFrom, dateTo } = this.filters();
+    return Boolean(dateFrom && dateTo && dateFrom > dateTo);
+  });
+
+  private readonly request = computed(() => {
+    const filters = this.filters();
+    const locale = this.language.locale();
+    const retry = this.retryCount();
+    const params: QueryParams = {
+      size: PAGE_SIZE,
+      sort: MATCH_SORT,
+    };
+
+    if (filters.page > 0) {
+      params['page'] = filters.page;
+    }
+    if (filters.cityId) {
+      params['cityId'] = filters.cityId;
+    }
+    if (filters.dateFrom) {
+      params['dateFrom'] = filters.dateFrom;
+    }
+    if (filters.dateTo) {
+      params['dateTo'] = filters.dateTo;
     }
 
-    this.loadTimer = setTimeout(() => {
-      this.loadTimer = null;
-      if (this.matchesService.isLoading() || this.matchesService.loadError()) {
-        this.showLoadError.set(true);
-      }
-    }, 5000);
-  }
+    return {
+      params,
+      page: filters.page,
+      invalidDateRange: this.dateRangeInvalid(),
+      locale,
+      retry,
+    };
+  });
 
-  ngOnDestroy() {
-    if (this.loadTimer !== null) {
-      clearTimeout(this.loadTimer);
+  readonly state = toSignal(
+    toObservable(this.request).pipe(
+      switchMap(({ params, page, invalidDateRange }) => {
+        if (invalidDateRange) {
+          return of<MatchPageState>({ status: 'success', page: emptyPage(page) });
+        }
+
+        return this.matchesService.getPage(params).pipe(
+          map((response): MatchPageState => ({ status: 'success', page: response })),
+          startWith<MatchPageState>({ status: 'loading' }),
+          catchError((error: unknown) =>
+            of<MatchPageState>({ status: 'error', error }),
+          ),
+        );
+      }),
+    ),
+    { initialValue: { status: 'loading' } as MatchPageState },
+  );
+  readonly isLoading = computed(() => this.state().status === 'loading');
+  readonly pageResponse = computed(() => {
+    const state = this.state();
+    return state.status === 'success' ? state.page : null;
+  });
+  readonly matches = computed(() =>
+    [...(this.pageResponse()?.content ?? [])].sort((first, second) =>
+      first.kickoffAt.localeCompare(second.kickoffAt),
+    ),
+  );
+  readonly skeletons = Array.from({ length: 6 });
+  readonly retry = () => this.retryCount.update((count) => count + 1);
+
+  onCityChange(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement) {
+      this.updateFilters({ cityId: target.value || null });
     }
   }
 
-  retry() {
-    this.showLoadError.set(false);
-    this.matchesService.reload();
-    this.startLoadTimer();
+  onDateChange(event: Event, field: 'dateFrom' | 'dateTo'): void {
+    const target = event.target;
+    if (target instanceof HTMLInputElement) {
+      this.updateFilters({ [field]: target.value || null });
+    }
+  }
+
+  clearFilters(): void {
+    this.updateFilters({ cityId: null, dateFrom: null, dateTo: null });
+  }
+
+  goToPage(page: number): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page: page > 0 ? page : null },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  private updateFilters(queryParams: Params): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { ...queryParams, page: null },
+      queryParamsHandling: 'merge',
+    });
   }
 }
