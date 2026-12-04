@@ -30,7 +30,6 @@ PostgreSQL 17 (port 5432)
 | `cities`, `matches` | World Cup context: host cities, stadiums, fixtures | — |
 | `hotels`, `restaurants`, `transport`, `places` | catalog + list filters | — |
 | `trips` | personal day-by-day planner | `user`, catalog (read-only) |
-| `reviews` | multi-criteria ratings + comments | `user`, catalog (read-only) |
 | `community` | channels, discussions, reactions, reports | `user` |
 | `chat` | WebSocket adapter (STOMP topics, presence) | `community`, `auth` |
 | `admin` | admin operations on any resource | everything (read) |
@@ -57,7 +56,7 @@ modules/<name>/
 3. **Cross-module reads go through services or repositories of the owning module**, not
    by copying entities. A "later" refactor to services-per-module must stay possible:
    no module reaches into another module's entities directly.
-4. **Catalog is read-only from other modules' perspective** (trips/reviews reference
+4. **Catalog is read-only from other modules' perspective** (trips reference
    hotel/restaurant/match ids; they don't modify catalog rows).
 5. **`shared/` has no dependencies on any module** — it is the bottom layer:
    `AuditableEntity`, `PageResponse`, `GlobalExceptionHandler`, error codes, JWT wiring.

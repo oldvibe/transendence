@@ -3,6 +3,7 @@ package ma.wcupatlas.modules.transport.dto;
 import java.util.Locale;
 import java.util.UUID;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.LocalizedMessage;
 
 /**
  * Transport list filters — T6.2. Contract: GET /api/v1/transport

@@ -8,6 +8,7 @@ import ma.wcupatlas.modules.trips.dto.TripRequests;
 import ma.wcupatlas.modules.trips.service.TripService;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.pagination.WebPageables;
+import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -17,18 +18,21 @@ import org.springframework.web.bind.annotation.*;
 public class TripController {
 
     private final TripService tripService;
+    private final ApiLanguageResolver languageResolver;
 
-    public TripController(TripService tripService) {
+    public TripController(TripService tripService, ApiLanguageResolver languageResolver) {
         this.tripService = tripService;
+        this.languageResolver = languageResolver;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TripDtos.Detail createTrip(
         @AuthenticationPrincipal UserPrincipal principal,
-        @Valid @RequestBody TripRequests.Create request
+        @Valid @RequestBody TripRequests.Create request,
+        @RequestParam(required = false) String lang
     ) {
-        return tripService.create(principal.userId(), request);
+        return tripService.create(principal.userId(), request, languageResolver.resolve(lang));
     }
 
     @GetMapping
@@ -36,30 +40,34 @@ public class TripController {
         @AuthenticationPrincipal UserPrincipal principal,
         @RequestParam(required = false) UUID cityId,
         @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "20") int size
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(required = false) String lang
     ) {
         return tripService.list(
             principal.userId(),
             cityId,
-            WebPageables.of(page, size, null)
+            WebPageables.of(page, size, null),
+            languageResolver.resolve(lang)
         );
     }
 
     @GetMapping("/{tripId}")
     public TripDtos.Detail getTrip(
         @AuthenticationPrincipal UserPrincipal principal,
-        @PathVariable UUID tripId
+        @PathVariable UUID tripId,
+        @RequestParam(required = false) String lang
     ) {
-        return tripService.get(principal.userId(), tripId);
+        return tripService.get(principal.userId(), tripId, languageResolver.resolve(lang));
     }
 
     @PatchMapping("/{tripId}")
     public TripDtos.Detail updateTrip(
         @AuthenticationPrincipal UserPrincipal principal,
         @PathVariable UUID tripId,
-        @Valid @RequestBody TripRequests.Update request
+        @Valid @RequestBody TripRequests.Update request,
+        @RequestParam(required = false) String lang
     ) {
-        return tripService.update(principal.userId(), tripId, request);
+        return tripService.update(principal.userId(), tripId, request, languageResolver.resolve(lang));
     }
 
     @DeleteMapping("/{tripId}")
@@ -76,9 +84,10 @@ public class TripController {
     public TripDtos.Item addItem(
         @AuthenticationPrincipal UserPrincipal principal,
         @PathVariable UUID tripId,
-        @Valid @RequestBody TripRequests.AddItem request
+        @Valid @RequestBody TripRequests.AddItem request,
+        @RequestParam(required = false) String lang
     ) {
-        return tripService.addItem(principal.userId(), tripId, request);
+        return tripService.addItem(principal.userId(), tripId, request, languageResolver.resolve(lang));
     }
 
     @PatchMapping("/{tripId}/items/{itemId}")
@@ -86,13 +95,15 @@ public class TripController {
         @AuthenticationPrincipal UserPrincipal principal,
         @PathVariable UUID tripId,
         @PathVariable UUID itemId,
-        @Valid @RequestBody TripRequests.UpdateItem request
+        @Valid @RequestBody TripRequests.UpdateItem request,
+        @RequestParam(required = false) String lang
     ) {
         return tripService.updateItem(
             principal.userId(),
             tripId,
             itemId,
-            request
+            request,
+            languageResolver.resolve(lang)
         );
     }
 

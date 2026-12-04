@@ -104,6 +104,25 @@ class CatalogLocalizationIntegrationTest {
     }
 
     @Test
+    void searchesTranslatedAndOriginalNamesWithFiltersAndPagination() throws Exception {
+        mockMvc.perform(get("/api/v1/restaurants")
+                        .param("lang", "ar")
+                        .param("search", "دادا")
+                        .param("cityId", casablanca.getId().toString())
+                        .param("cuisine", "MOROCCAN")
+                        .param("sort", "name,asc")
+                        .param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].name").value("دار دادا"));
+
+        mockMvc.perform(get("/api/v1/restaurants").param("lang", "fr").param("search", "FALLBACK"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].name").value("Fallback Cafe"));
+    }
+
+    @Test
     void defaultAndMissingTranslationsFallBackToEnglishWithoutChangingPaginationOrFilters() throws Exception {
         mockMvc.perform(get("/api/v1/restaurants/{id}", untranslatedRestaurant.getId()).param("lang", "fr"))
                 .andExpect(status().isOk())

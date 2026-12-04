@@ -30,6 +30,21 @@ public class User extends AuditableEntity {
     @Column(name = "is_anonymous", nullable = false)
     private boolean anonymous = false;
 
+    @Column(name = "google_id", unique = true, length = 255)
+    private String googleId;
+
+    @Column(name = "two_factor_enabled", nullable = false)
+    private boolean twoFactorEnabled = false;
+
+    @Column(name = "two_factor_secret", columnDefinition = "text")
+    private String twoFactorSecret;
+
+    @Column(name = "two_factor_failed_attempts", nullable = false)
+    private int twoFactorFailedAttempts = 0;
+
+    @Column(name = "two_factor_locked_until")
+    private java.time.Instant twoFactorLockedUntil;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "user_roles",
