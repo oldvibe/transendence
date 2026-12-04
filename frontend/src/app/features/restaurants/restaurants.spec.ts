@@ -24,9 +24,10 @@ describe('restaurant search', () => {
     expect(initial.request.params.get('cityId')).toBe('city-1');
     expect(initial.request.params.get('lang')).toBe('fr');
     initial.flush({ content: [], page: 0, totalPages: 2, totalElements: 10 });
-    page.cuisine = 'MOROCCAN'; page.minRating = '4'; page.sort = 'ratingAvg,desc'; page.search(1);
+    page.text = '  tagine  '; page.cuisine = 'MOROCCAN'; page.minRating = '4'; page.sort = 'ratingAvg,desc'; page.search(1);
     const request = http.expectOne(r => r.url === '/api/v1/restaurants');
     expect(request.request.params.get('cuisine')).toBe('MOROCCAN');
+    expect(request.request.params.get('search')).toBe('tagine');
     expect(request.request.params.get('minRating')).toBe('4');
     expect(request.request.params.get('sort')).toBe('ratingAvg,desc');
     expect(request.request.params.get('page')).toBe('1');
@@ -38,5 +39,23 @@ describe('restaurant search', () => {
     http.expectOne(r => r.url === '/api/v1/restaurants').flush({}, { status: 500, statusText: 'Error' });
     expect(page.error()).toBe(true);
     expect(page.loading()).toBe(false);
+  });
+  it('omits a blank search and resets to the first page', () => {
+    page.text = '   ';
+    page.page = 3;
+    page.search();
+    const request = http.expectOne(r => r.url === '/api/v1/restaurants');
+    expect(request.request.params.has('search')).toBe(false);
+    expect(request.request.params.get('page')).toBe('0');
+    request.flush({ content: [], page: 0, totalPages: 0, totalElements: 0 });
+  });
+  it('cancels an older search when a newer search starts', () => {
+    page.text = 'old'; page.search();
+    const old = http.expectOne(r => r.url === '/api/v1/restaurants');
+    page.text = 'new'; page.search();
+    expect(old.cancelled).toBe(true);
+    const current = http.expectOne(r => r.url === '/api/v1/restaurants');
+    current.flush({ content: [{ id: '1', name: 'New' }], page: 0, totalPages: 1, totalElements: 1 });
+    expect(page.result()?.content[0].name).toBe('New');
   });
 });

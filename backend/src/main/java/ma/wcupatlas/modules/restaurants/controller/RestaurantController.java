@@ -64,12 +64,13 @@ public class RestaurantController {
 			@Parameter(description = "Optional — one of BUDGET, MODERATE, PREMIUM; anything else → 400") @RequestParam(required = false) String priceRange,
 			@Parameter(description = "Optional 0–5, inclusive") @RequestParam(required = false) BigDecimal minRating,
 			@Parameter(description = "Optional straight-line km to the city's primary stadium, inclusive") @RequestParam(required = false) BigDecimal maxDistanceToStadiumKm,
+			@Parameter(description = "Optional case-insensitive literal substring of the restaurant name, up to 120 characters; searches original and selected-language names") @RequestParam(required = false) String search,
 			@Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") int page,
 			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
 			@Parameter(description = "Allowed fields: name, ratingAvg, distanceToStadiumKm") @RequestParam(required = false) String sort,
 			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
 		RestaurantQuery query = RestaurantQuery.of(cityId, RestaurantQuery.CuisineParam.of(cuisine),
-				RestaurantQuery.PriceRangeParam.of(priceRange), minRating, maxDistanceToStadiumKm);
+				RestaurantQuery.PriceRangeParam.of(priceRange), minRating, maxDistanceToStadiumKm, search);
 		return restaurantService.list(query, WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));
 	}
 
