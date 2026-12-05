@@ -60,6 +60,7 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.admin,
     component: Admin,
     title: 'AtlasMatch | Admin',
+    data: { roles: ['ADMIN'] },
     canActivate: [authGuard, roleGuard],
   },
   {

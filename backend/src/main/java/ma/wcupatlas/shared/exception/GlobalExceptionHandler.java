@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 /**
  * Single producer of the standard error shape (docs/api-conventions.md):
@@ -187,6 +189,16 @@ public class GlobalExceptionHandler {
 	}
 
 	/** Last resort: never leak exception details or stack traces to clients. */
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ApiError> handleUploadTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
+		return build(ErrorCode.PAYLOAD_TOO_LARGE, "Image upload exceeds the allowed size", request, null);
+	}
+
+	@ExceptionHandler(MissingServletRequestPartException.class)
+	public ResponseEntity<ApiError> handleMissingPart(MissingServletRequestPartException ex, HttpServletRequest request) {
+		return build(ErrorCode.VALIDATION_ERROR, ex.getRequestPartName() + ": is required", request, null);
+	}
+
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
 		log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);

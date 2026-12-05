@@ -53,6 +53,21 @@ Accept-Language: fr-MA
 - Media fields contain a path beginning with `/`, not an environment-specific
   host name. The client uses that value unchanged.
 - A missing image is represented as `null`; it is never omitted.
+- `POST /api/v1/users/me/avatar` uploads the signed-in user's image using a
+  `multipart/form-data` part named `file`; it returns `UserDto` with an `image`
+  path. `DELETE /api/v1/users/me/avatar` removes the current image and returns
+  the updated `UserDto`.
+- `POST /api/v1/admin/media/{type}/{id}` uploads a catalog image and returns
+  `{ "imageUrl": "/api/v1/media/uploads/<uuid>" }`. `DELETE` on the same path
+  removes the image. Both require an ADMIN role. `type` is `cities`, `hotels`,
+  `restaurants`, or `places`.
+- Uploads accept JPEG or PNG up to 5 MiB, at most 4096 pixels per side and 16
+  million pixels total. The server checks the image contents and decodes it;
+  the filename and claimed MIME type are not trusted. Invalid images return
+  400; requests over the configured multipart limit return 413.
+- Uploaded images are stored in PostgreSQL and served publicly by their opaque
+  URLs. Replacing or deleting an uploaded image invalidates its former URL.
+  Profile images are removed when their owning account is deleted.
 
 ## Authentication
 
