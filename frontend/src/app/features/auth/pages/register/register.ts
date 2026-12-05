@@ -17,6 +17,12 @@ import { LEGAL_DOCUMENT_METADATA } from '@/features/legal/legal-document/legal-d
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
+interface TermsAcceptedContract {
+    version: string; // Semantic version string, e.g. "1.0.0"
+    acceptedAt: string; // ISO 8601 date string
+}
+
+
 const passwordRules = [
     {
         key: 'minLength',
