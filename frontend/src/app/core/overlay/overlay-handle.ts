@@ -20,7 +20,7 @@ export class OverlayHandle<R> implements OverlayHandleBase {
   close(result?: R, reason: CloseReason = 'programmatic'): boolean {
     if (this.isClosed) return false;
 
-    const gated = reason === 'user';
+    const gated = reason === 'user' || reason === 'escape';
     if (gated && (this.busy() || this.profile.beforeClose?.(reason) === false)) return false;
 
     this.isClosed = true;

@@ -14,20 +14,53 @@ export const modalProfile = (): OverlayProfile => ({
   closeOnNavigation: true,
 });
 
-export const dropdownProfile = (origin: ElementRef<HTMLElement>): OverlayProfile => ({
+export const dropdownProfile = (
+  origin: ElementRef<HTMLElement>,
+  alignment: 'start' | 'end' = 'start',
+  panelClass: string[] = [],
+): OverlayProfile => ({
   config: overlay => ({
     hasBackdrop: false,
+    panelClass: ['app-dropdown-overlay-pane', ...panelClass],
     positionStrategy: overlay
       .position()
       .flexibleConnectedTo(origin)
       .withPositions([
-        { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
-        { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
-      ]),
+        {
+          originX: alignment,
+          originY: 'bottom',
+          overlayX: alignment,
+          overlayY: 'top',
+          offsetY: 8,
+        },
+        {
+          originX: alignment === 'start' ? 'end' : 'start',
+          originY: 'bottom',
+          overlayX: alignment === 'start' ? 'end' : 'start',
+          overlayY: 'top',
+          offsetY: 8,
+        },
+        {
+          originX: alignment,
+          originY: 'top',
+          overlayX: alignment,
+          overlayY: 'bottom',
+          offsetY: -8,
+        },
+        {
+          originX: alignment === 'start' ? 'end' : 'start',
+          originY: 'top',
+          overlayX: alignment === 'start' ? 'end' : 'start',
+          overlayY: 'bottom',
+          offsetY: -8,
+        },
+      ])
+      .withPush(true),
     scrollStrategy: overlay.scrollStrategies.reposition(),
   }),
   dismissOn: ['escape', 'outside'],
   closeOnNavigation: true,
+  ignoreOutsidePointer: event => event.composedPath().includes(origin.nativeElement),
 });
 
 export const toastProfile = (): OverlayProfile => ({

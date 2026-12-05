@@ -2,13 +2,14 @@
 import { InjectionToken, WritableSignal } from '@angular/core';
 import { Overlay, OverlayConfig } from '@angular/cdk/overlay';
 
-export type CloseReason = 'user' | 'programmatic' | 'navigation' | 'session';
+export type CloseReason = 'user' | 'escape' | 'programmatic' | 'navigation' | 'session';
 export type Trigger = 'escape' | 'backdrop' | 'outside';
 
 export interface OverlayProfile {
   readonly config: (overlay: Overlay) => OverlayConfig;
   readonly dismissOn: readonly Trigger[];
   readonly closeOnNavigation: boolean;
+  readonly ignoreOutsidePointer?: (event: MouseEvent) => boolean;
   readonly beforeClose?: (reason: CloseReason) => boolean;
 }
 

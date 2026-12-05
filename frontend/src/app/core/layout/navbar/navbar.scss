@@ -1,46 +1,6 @@
 @reference "tailwindcss";
 
-.nav-dropdown-trigger {
-    anchor-name: --discover-trigger;
-}
-
-.nav-dropdown-target {
-    position: absolute;
-    position-anchor: --discover-trigger;
-    top: anchor(bottom);
-    left: anchor(left);
-}
-
 .nav-link {
     @apply flex items-center justify-center gap-2 px-3 py-2 text-[.885rem]
     rounded font-bold transition-transform hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
-}
-
-
-.profile-dropdown-trigger {
-    anchor-name: --profile-trigger;
-}
-
-.profile-dropdown-target {
-    position: absolute;
-    position-anchor: --profile-trigger;
-    top: anchor(bottom);
-    right: anchor(right);
-    justify-self: center;
-    margin-block-start: .5rem;
-}
-
-@media (min-width: 1024px) {
-    .profile-dropdown-target {
-        top: 60px;
-    }
-}
-
-.mobile-dropdown-target {
-    position: absolute;
-    position-anchor: --discover-trigger;
-    top: anchor(bottom);
-    left: anchor(left);
-    width: min(25rem, calc(100vw - 2rem));
-    position-try-fallbacks: flip-inline;  // flips to right-align if it would overflow
 }

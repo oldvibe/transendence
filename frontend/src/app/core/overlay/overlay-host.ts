@@ -1,7 +1,7 @@
 // core/overlay/overlay-host.ts
-import { Injectable, Injector, inject } from '@angular/core';
-import { Overlay } from '@angular/cdk/overlay';
-import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
+import { Injectable, Injector, TemplateRef, ViewContainerRef, inject } from '@angular/core';
+import { Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { ComponentPortal, ComponentType, TemplatePortal } from '@angular/cdk/portal';
 import { NavigationStart, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { OverlayHandle } from './overlay-handle';
@@ -31,29 +31,7 @@ export class OverlayHost {
     profile: OverlayProfile,
     data: DataOf<C>,
   ): OverlayHandle<ResultOf<C>> {
-    const ref = this.directionalOverlay.create(profile.config(this.overlay));
-    const handle = new OverlayHandle<ResultOf<C>>(ref, profile, done => {
-      this.stack = this.stack.filter(h => h !== done);
-    });
-    this.stack.push(handle);
-
-    const enabled = (trigger: Trigger) => profile.dismissOn.includes(trigger);
-
-    if (enabled('backdrop')) {
-      ref.backdropClick().subscribe(() => handle.close(undefined, 'user'));
-    }
-    if (enabled('outside')) {
-      ref.outsidePointerEvents().subscribe(() => handle.close(undefined, 'user'));
-    }
-    if (enabled('escape')) {
-      ref.keydownEvents()
-        .pipe(filter(event => event.key === 'Escape'))
-        .subscribe(event => {
-          event.preventDefault();
-          handle.close(undefined, 'user');
-        });
-    }
-
+    const { ref, handle } = this.create<ResultOf<C>>(profile);
     const injector = Injector.create({
       parent: this.injector,
       providers: [
@@ -64,6 +42,47 @@ export class OverlayHost {
     ref.attach(new ComponentPortal(component, null, injector));
 
     return handle;
+  }
+
+  openTemplate<T>(
+    template: TemplateRef<T>,
+    viewContainerRef: ViewContainerRef,
+    profile: OverlayProfile,
+  ): OverlayHandle<void> {
+    const { ref, handle } = this.create<void>(profile);
+    ref.attach(new TemplatePortal(template, viewContainerRef));
+    return handle;
+  }
+
+  private create<R>(profile: OverlayProfile): { ref: OverlayRef; handle: OverlayHandle<R> } {
+    const ref = this.directionalOverlay.create(profile.config(this.overlay));
+    const handle = new OverlayHandle<R>(ref, profile, done => {
+      this.stack = this.stack.filter(h => h !== done);
+    });
+    this.stack.push(handle);
+
+    const enabled = (trigger: Trigger) => profile.dismissOn.includes(trigger);
+
+    if (enabled('backdrop')) {
+      ref.backdropClick().subscribe(() => handle.close(undefined, 'user'));
+    }
+    if (enabled('outside')) {
+      ref.outsidePointerEvents().subscribe(event => {
+        if (!profile.ignoreOutsidePointer?.(event)) {
+          handle.close(undefined, 'user');
+        }
+      });
+    }
+    if (enabled('escape')) {
+      ref.keydownEvents()
+        .pipe(filter(event => event.key === 'Escape'))
+        .subscribe(event => {
+          event.preventDefault();
+          handle.close(undefined, 'escape');
+        });
+    }
+
+    return { ref, handle };
   }
 
   closeAll(reason: CloseReason, only?: (handle: OverlayHandleBase) => boolean): void {

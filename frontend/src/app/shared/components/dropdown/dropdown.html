@@ -1,15 +1,21 @@
 <ng-template #dropdownPanel>
-  <div class="dropdown w-full">
+  <div
+    class="dropdown w-full"
+    [id]="panelId"
+    role="menu"
+    (keydown)="onPanelKeydown($event)">
     @if (links().length) {
       <ul
         *transloco="let t"
+        role="none"
         class="dropdown-menu flex flex-col justify-around gap-2
         py-2 px-2"
       >
         @for (link of links(); track link.key) {
-          <li class="flex-1">
+          <li class="flex-1" role="none">
             <a
               class="flex items-center gap-1 rounded-md p-2"
+              role="menuitem"
               [routerLink]="link.url"
               (click)="toggle()"
             >
@@ -21,9 +27,7 @@
           </li>
         }
       </ul> 
-    } @else {
-      <ng-content>
-      </ng-content>
     }
+    <ng-content></ng-content>
   </div>
 </ng-template>
