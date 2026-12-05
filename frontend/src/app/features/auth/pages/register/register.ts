@@ -18,35 +18,6 @@ import { GoogleAuthButton } from '../../components/google-auth-button/google-aut
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
-interface TermsAcceptedContract {
-    version: string; // Semantic version string, e.g. "1.0.0"
-    acceptedAt: string; // ISO 8601 date string
-}
-
-
-const passwordRules = [
-    {
-        key: 'minLength',
-        test: (password: string) => password.length >= 8,
-        message: 'auth.register.password.minLength'
-    },
-    {
-        key: 'uppercase',
-        test: (password: string) => /[A-Z]/.test(password),
-        message: 'auth.register.password.uppercase'
-    },
-    {
-        key: 'lowercase',
-        test: (password: string) => /[a-z]/.test(password),
-        message: 'auth.register.password.lowercase'
-    },
-    {
-        key: 'digit',
-        test: (password: string) => /\d/.test(password),
-        message: 'auth.register.password.number'
-    }
-]
-
 @Component({
     selector: 'app-register',
     imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule, TextFieldComponent, GoogleAuthButton],

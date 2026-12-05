@@ -11,14 +11,15 @@
     </p>
   }
 
-  <div
+  <button
     #googleButtonHost
     class="flex min-h-10 justify-center"
     [class.opacity-50]="disabled()"
     [class.pointer-events-none]="disabled()"
     [attr.inert]="disabled() ? '' : null"
     [attr.aria-disabled]="disabled()">
-  </div>
+
+  </button>
 
   @if (errorKey(); as messageKey) {
     <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ t(messageKey) }}</p>
