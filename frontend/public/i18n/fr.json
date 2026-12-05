@@ -116,6 +116,15 @@
         "passwordBlank": "Le mot de passe ne peut pas être vide."
       }
     },
+    "google": {
+      "divider": "Ou continuer avec",
+      "loading": "Chargement de la connexion Google...",
+      "notConfigured": "La connexion Google n’est pas configurée pour cette interface.",
+      "loadError": "Impossible de charger la connexion Google. Veuillez réessayer.",
+      "signInError": "La connexion Google a échoué. Veuillez réessayer.",
+      "signUpError": "L’inscription avec Google a échoué. Veuillez réessayer.",
+      "twoFactorPending": "Ce compte nécessite une vérification à deux facteurs, qui n’est pas encore disponible dans ce parcours. Vous n’êtes pas connecté."
+    },
     "register": {
       "eyebrow": "Créez votre compte",
       "title": "Rejoignez le match.",
@@ -127,7 +136,8 @@
       "agreementEnd": ".",
       "submit": "Créer un compte",
       "hasAccount": "Vous avez déjà un compte ?",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "acceptTermsForGoogle": "Acceptez les conditions et la politique de confidentialité pour continuer avec Google."
     }
   },
   "citiesPage": {

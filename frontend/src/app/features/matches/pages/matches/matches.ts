@@ -1,5 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -13,6 +14,7 @@ import { PageResponse } from '@/shared/models/page-response';
 import { MatchCard } from '../../components/match-card/match-card';
 import { Match } from '../../models/match.model';
 import { MatchesService } from '../../matches.service';
+import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 
 const PAGE_SIZE = 12;
 const MATCH_SORT = 'kickoffAt,asc';
@@ -37,13 +39,14 @@ const emptyPage = (page: number): PageResponse<Match> => ({
 
 @Component({
   selector: 'app-matches',
-  imports: [MatchCard, EmptyMessage, ErrorMessage, Placeholder, TranslocoDirective],
+  imports: [MatchCard, EmptyMessage, ErrorMessage, Placeholder, TextFieldComponent, TranslocoDirective, ReactiveFormsModule],
   templateUrl: './matches.html',
   styleUrl: './matches.scss',
 })
 export class Matches {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly matchesService = inject(MatchesService);
   private readonly citiesService = inject(CitiesService);
   private readonly language = inject(LanguageService);
@@ -73,6 +76,10 @@ export class Matches {
   readonly dateRangeInvalid = computed(() => {
     const { dateFrom, dateTo } = this.filters();
     return Boolean(dateFrom && dateTo && dateFrom > dateTo);
+  });
+  readonly filterForm = new FormGroup({
+    dateFrom: new FormControl(this.filters().dateFrom, { nonNullable: true }),
+    dateTo: new FormControl(this.filters().dateTo, { nonNullable: true }),
   });
 
   private readonly request = computed(() => {
@@ -137,17 +144,28 @@ export class Matches {
   readonly skeletons = Array.from({ length: 6 });
   readonly retry = () => this.retryCount.update((count) => count + 1);
 
+  constructor() {
+    effect(() => {
+      const filters = this.filters();
+      this.filterForm.patchValue({
+        dateFrom: filters.dateFrom,
+        dateTo: filters.dateTo,
+      }, { emitEvent: false });
+    });
+
+    this.filterForm.controls.dateFrom.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.updateFilters({ dateFrom: value || null }));
+
+    this.filterForm.controls.dateTo.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.updateFilters({ dateTo: value || null }));
+  }
+
   onCityChange(event: Event): void {
     const target = event.target;
     if (target instanceof HTMLSelectElement) {
       this.updateFilters({ cityId: target.value || null });
-    }
-  }
-
-  onDateChange(event: Event, field: 'dateFrom' | 'dateTo'): void {
-    const target = event.target;
-    if (target instanceof HTMLInputElement) {
-      this.updateFilters({ [field]: target.value || null });
     }
   }
 
