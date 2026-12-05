@@ -7,7 +7,10 @@
     </p>
   </header>
 
-  <form class="mb-8 grid grid-cols-1 items-end gap-4 rounded-lg border border-[var(--atlas-border)] bg-[var(--atlas-card)] p-4 sm:grid-cols-2 lg:grid-cols-4" (submit)="$event.preventDefault()">
+  <form
+    class="mb-16 grid grid-cols-1 items-end gap-4 rounded-lg border border-[var(--atlas-border)] bg-[var(--atlas-card)] p-4 sm:grid-cols-2 lg:grid-cols-4"
+    [formGroup]="filterForm"
+    (submit)="$event.preventDefault()">
     <div class="flex flex-col gap-2">
       <label for="matches-city" class="text-sm font-semibold text-[var(--atlas-text)]">{{ t('matchesPage.cityFilter') }}</label>
       <select
@@ -22,29 +25,25 @@
       </select>
     </div>
 
-    <div class="flex flex-col gap-2">
-      <label for="matches-date-from" class="text-sm font-semibold text-[var(--atlas-text)]">{{ t('matchesPage.dateFrom') }}</label>
-      <input
-        id="matches-date-from"
-        class="min-h-11 rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-3 text-[var(--atlas-text)] focus-visible:outline-2 focus-visible:outline-[var(--atlas-accent)]"
-        type="date"
-        [value]="filters().dateFrom"
-        [attr.aria-invalid]="dateRangeInvalid()"
-        [attr.aria-describedby]="dateRangeInvalid() ? 'matches-date-range-error' : null"
-        (change)="onDateChange($event, 'dateFrom')" />
-    </div>
+    <app-text-field
+      [label]="t('matchesPage.dateFrom')"
+      [type]="'date'"
+      [id]="'matches-date-from'"
+      [ariaInvalid]="dateRangeInvalid()"
+      [ariaDescribedBy]="dateRangeInvalid() ? 'matches-date-range-error' : null"
+      [className]="'min-h-11 w-full rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-3 text-[var(--atlas-text)] focus-visible:outline-2 focus-visible:outline-[var(--atlas-accent)]'"
+      formControlName="dateFrom"
+    />
 
-    <div class="flex flex-col gap-2">
-      <label for="matches-date-to" class="text-sm font-semibold text-[var(--atlas-text)]">{{ t('matchesPage.dateTo') }}</label>
-      <input
-        id="matches-date-to"
-        class="min-h-11 rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-3 text-[var(--atlas-text)] focus-visible:outline-2 focus-visible:outline-[var(--atlas-accent)]"
-        type="date"
-        [value]="filters().dateTo"
-        [attr.aria-invalid]="dateRangeInvalid()"
-        [attr.aria-describedby]="dateRangeInvalid() ? 'matches-date-range-error' : null"
-        (change)="onDateChange($event, 'dateTo')" />
-    </div>
+    <app-text-field
+      [label]="t('matchesPage.dateTo')"
+      [type]="'date'"
+      [id]="'matches-date-to'"
+      [ariaInvalid]="dateRangeInvalid()"
+      [ariaDescribedBy]="dateRangeInvalid() ? 'matches-date-range-error' : null"
+      [className]="'min-h-11 w-full rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-3 text-[var(--atlas-text)] focus-visible:outline-2 focus-visible:outline-[var(--atlas-accent)]'"
+      formControlName="dateTo"
+    />
 
     @if (hasFilters()) {
       <button

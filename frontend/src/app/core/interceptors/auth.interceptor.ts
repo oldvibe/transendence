@@ -51,9 +51,8 @@ const isLogoutRequest = (url: string) => API_CONFIG.matchesApiRoute(url, API_CON
 
 const isRefreshRequest = (url: string) => API_CONFIG.matchesApiRoute(url, API_CONFIG.AUTH.REFRESH);
 
-const isProtectedEndpoint = (url: string, method: string) => {
-    const isPublic = API_CONFIG.isPublicEndpoint(url);
-    return !isPublic || (isPublic && method !== 'GET');
+const isProtectedEndpoint = (url: string) => {
+    return !API_CONFIG.isPublicEndpoint(url);
 }
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -131,7 +130,7 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
       // console.log('is not a logout request, session is still alive');
       // [5] NO RECOVERY APPLIES: public GETs, register, login.
       //     A 401 on login means wrong credentials: it belongs to the form.
-      if (!isProtectedEndpoint(req.url, req.method)) {
+      if (!isProtectedEndpoint(req.url)) {
         return throwError(() => error);
       }
 

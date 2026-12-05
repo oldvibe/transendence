@@ -96,6 +96,17 @@
         </button>
     </form>
 
+    @if (!form.controls.termsAccepted.value) {
+        <p class="text-center text-sm text-[var(--atlas-muted)]">
+            {{ t('auth.register.acceptTermsForGoogle') }}
+        </p>
+    }
+    <app-google-auth-button
+        [mode]="'register'"
+        [disabled]="!form.controls.termsAccepted.value || state === 'submitting' || state === 'loading'"
+        (credential)="registerWithGoogle($event)"
+    />
+
     <div class="space-y-3 border-t border-[var(--border)] pt-5 text-center">
         <p class="text-sm text-[var(--atlas-muted)]">{{ t('auth.register.hasAccount') }}</p>
         <a
