@@ -9,7 +9,8 @@ The five implementation files separate the system into contracts, profiles, host
 This file defines the shared TypeScript contracts.
 
 - `CloseReason` identifies why an overlay closed:
-  - `user` — backdrop, outside click, or Escape
+  - `user` — backdrop or outside click
+  - `escape` — Escape key
   - `programmatic` — application code explicitly closed it
   - `navigation` — Angular router navigation began
   - `session` — application/session lifecycle, such as logout
@@ -21,6 +22,7 @@ This file defines the shared TypeScript contracts.
   - `config` creates the Angular CDK `OverlayConfig`
   - `dismissOn` lists enabled dismissal triggers
   - `closeOnNavigation` controls router cleanup
+  - `ignoreOutsidePointer` can exempt an origin event from outside-click dismissal
   - `beforeClose` optionally prevents a user close
 - `OverlayContract<TData, TResult>` documents the input and output types of an overlay component.
 - `OverlayComponent` is the structural contract requiring a `contract` property.
@@ -52,6 +54,7 @@ Typical uses include confirmation dialogs, forms, account settings, and destruct
 
 - It has no backdrop.
 - It closes on Escape or outside pointer events.
+- It ignores pointer events on its origin so clicking the trigger toggles the menu.
 - It repositions when the page scrolls or layout changes.
 - It usually prefers placement below the origin, then flips above.
 - It closes automatically on navigation.
@@ -85,6 +88,10 @@ It:
 8. Returns the handle to the caller.
 9. Closes overlays during navigation.
 10. Removes disposed handles from the stack.
+
+`openTemplate()` attaches a `TemplatePortal` into the same managed overlay
+lifecycle. Use it when the panel is already declared in a component template,
+especially when the template needs to render projected `ng-content`.
 
 The child injector provides two values to the opened component:
 
@@ -151,8 +158,7 @@ For example:
 
 ## Relationship to existing modal and dropdown components
 
-The existing `shared/components/modal/modal.ts` and `shared/components/dropdown/dropdown.ts` directly use Angular CDK themselves with templates and local state.
-
-The `core/overlay` implementation appears to be a newer, centralized abstraction. Search results show no current call sites for `OverlayHost`, the overlay profile factories, or the typed injection helpers, so this infrastructure is currently mostly isolated from the direct modal and dropdown implementations.
-
-The practical benefit of adopting it would be consistent behavior across dialogs and popups: typed results, shared dismissal rules, router cleanup, busy-state guards, and a central stack instead of repeated CDK setup in every component.
+The modal and dropdown components use Angular CDK portals with their own
+component templates. The dropdown attaches its template through
+`OverlayHost.openTemplate()` and the dropdown profile, preserving projected
+content while sharing dismissal and navigation cleanup with managed overlays.
