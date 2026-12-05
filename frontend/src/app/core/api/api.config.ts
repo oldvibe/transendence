@@ -14,6 +14,11 @@ export const API_CONFIG = {
     AUTH: {
         REGISTER: '/auth/register' as const,
         LOGIN: '/auth/login' as const,
+        GOOGLE: '/auth/google' as const,
+        TWO_FACTOR_SETUP: '/auth/2fa/setup' as const,
+        TWO_FACTOR_ENABLE: '/auth/2fa/enable' as const,
+        TWO_FACTOR_DISABLE: '/auth/2fa/disable' as const,
+        TWO_FACTOR_VERIFY: '/auth/2fa/verify' as const,
         LOGOUT: '/auth/logout' as const,
         REFRESH: '/auth/refresh' as const,
     } as const,
@@ -65,7 +70,9 @@ export const API_CONFIG = {
 API_CONFIG.PUBLIC = [
     API_CONFIG.AUTH.REGISTER,
     API_CONFIG.AUTH.LOGIN,
+    API_CONFIG.AUTH.GOOGLE,
     API_CONFIG.AUTH.REFRESH,
+    API_CONFIG.AUTH.TWO_FACTOR_VERIFY,
     API_CONFIG.CITIES,
     API_CONFIG.MATCHES,
     API_CONFIG.HOTELS,
