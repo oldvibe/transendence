@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Dialog } from '@angular/cdk/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '@/core/auth/auth.service';
@@ -18,8 +17,7 @@ import { ChangePasswordForm } from './components/change-password/change-password
 import { DeleteAccountForm } from './components/delete-account/delete-account';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
-
-type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
+type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | 'ENABLE_2FA' | 'DISABLE_2FA' | null;
 
 @Component({
   selector: 'app-account',
@@ -36,12 +34,16 @@ type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
   styleUrl: './account.scss'
 })
 export class Account implements OnInit {
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
   private readonly navigation = inject(NavigationService);
-  private readonly dialog = inject(Dialog);
   readonly modalState = signal<ActiveModal>(null);
-  readonly welcome = 'Welcome, ' + this.auth.currentUser()?.displayName + '!';
+  readonly twoFactorSetup = signal<{ secret: string; otpauthUri: string } | null>(null);
+  readonly recoveryCodes = signal<string[]>([]);
+  readonly twoFactorError = signal<string | null>(null);
+  readonly twoFactorSubmitting = signal(false);
+
+  readonly welcome = this.auth.currentUser()?.displayName ? 'Welcome, ' + this.auth.currentUser()?.displayName + '!' : 'Welcome!';
 
   private _state: AccountState = 'idle';
   get state(): AccountState { return this._state; }
@@ -70,6 +72,24 @@ export class Account implements OnInit {
     email: null as string | null,
     image: null as string | null
   };
+
+  readonly enableTwoFactorForm = new FormGroup({
+    code: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(/^\d{6}$/)]
+    })
+  });
+
+  readonly disableTwoFactorForm = new FormGroup({
+    currentPassword: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, notBlank]
+    }),
+    code: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(/^\d{6}$/)]
+    })
+  });
 
   ngOnInit() {
     const user = this.auth.currentUser();
@@ -157,11 +177,80 @@ export class Account implements OnInit {
   }
 
   openModal(modalType: ActiveModal) {
+    this.twoFactorError.set(null);
+    if (modalType === 'ENABLE_2FA') {
+      this.recoveryCodes.set([]);
+      this.enableTwoFactorForm.reset();
+      this.auth.setupTwoFactor().subscribe({
+        next: (setup) => this.twoFactorSetup.set(setup),
+        error: (error: HttpErrorResponse) => this.setTwoFactorError(error)
+      });
+    }
+    if (modalType === 'DISABLE_2FA') {
+      this.disableTwoFactorForm.reset();
+    }
     this.modalState.set(modalType);
-    console.log('Opening modal:', modalType);
   }
 
   closeModal() {
     this.modalState.set(null);
+    this.twoFactorSetup.set(null);
+    this.recoveryCodes.set([]);
+    this.twoFactorError.set(null);
+  }
+
+  enableTwoFactor() {
+    if (this.enableTwoFactorForm.invalid || this.twoFactorSubmitting()) {
+      this.enableTwoFactorForm.markAllAsTouched();
+      return;
+    }
+    
+    this.twoFactorSubmitting.set(true);
+    this.twoFactorError.set(null);
+    this.auth.enableTwoFactor(this.enableTwoFactorForm.getRawValue()).subscribe({
+      next: (response) => {
+        this.twoFactorSubmitting.set(false);
+        this.recoveryCodes.set(response.recoveryCodes);
+        this.twoFactorSetup.set(null);
+        this.auth.loadCurrentUser().subscribe({
+          next: () => this.notification.success('account.accountSecurity.twoFactor.enabled'),
+          error: (error: HttpErrorResponse) => this.setTwoFactorError(error)
+        });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.twoFactorSubmitting.set(false);
+        this.setTwoFactorError(error);
+      }
+    });
+  }
+
+  disableTwoFactor() {
+    if (this.disableTwoFactorForm.invalid || this.twoFactorSubmitting()) {
+      this.disableTwoFactorForm.markAllAsTouched();
+      return;
+    }
+    this.twoFactorSubmitting.set(true);
+    this.twoFactorError.set(null);
+    this.auth.disableTwoFactor(this.disableTwoFactorForm.getRawValue()).subscribe({
+      next: () => {
+        this.twoFactorSubmitting.set(false);
+        this.auth.loadCurrentUser().subscribe({
+          next: () => {
+            this.notification.success('account.accountSecurity.twoFactor.disabled');
+            this.closeModal();
+          },
+          error: (error: HttpErrorResponse) => this.setTwoFactorError(error)
+        });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.twoFactorSubmitting.set(false);
+        this.setTwoFactorError(error);
+      }
+    });
+  }
+
+  private setTwoFactorError(error: HttpErrorResponse) {
+    const backendError = readBackendError(error);
+    this.twoFactorError.set(backendError?.message || 'account.accountSecurity.twoFactor.error');
   }
 }

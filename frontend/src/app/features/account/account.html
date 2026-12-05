@@ -116,6 +116,31 @@
               </button>
             </div>
 
+          <!-- TWO-FACTOR AUTHENTICATION -->
+          <div class="flex flex-col p-3 md:p-4 md:flex-row md:items-center justify-between gap-6 md:gap-2 border-b border-b-[var(--atlas-text)]/20 pb-4 last:border-b-0">
+            <div class="flex flex-col gap-1 justify-center">
+              <p>{{ t('account.accountSecurity.twoFactor.title') }}</p>
+              <p class="max-w-[40ch] text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">
+                {{ auth.currentUser()?.twoFactorEnabled
+                  ? t('account.accountSecurity.twoFactor.enabledDetail')
+                  : t('account.accountSecurity.twoFactor.disabledDetail') }}
+              </p>
+            </div>
+            @if (auth.currentUser()?.twoFactorEnabled) {
+              <button
+                class="danger p-3 rounded-[5px] w-full md:w-auto"
+                (click)="openModal('DISABLE_2FA')">
+                {{ t('account.accountSecurity.twoFactor.disable') }}
+              </button>
+            } @else {
+              <button
+                class="secondary p-3 rounded-[5px] w-full md:w-auto"
+                (click)="openModal('ENABLE_2FA')">
+                {{ t('account.accountSecurity.twoFactor.enable') }}
+              </button>
+            }
+          </div>
+
         </div>
       </div>
       
@@ -144,10 +169,10 @@
     </div>
 </div>
 
-@switch (modalState()) {
-  @case ('CHANGE_EMAIL') {
-  
-    <app-modal
+<ng-container *transloco="let t">
+  @switch (modalState()) {
+    @case ('CHANGE_EMAIL') {
+      <app-modal
       [ariaLabel]="'Change Email Confirmation'"
       (close)="closeModal()"
     >
@@ -170,4 +195,131 @@
       <app-delete-account (cancel)="closeModal()" />
     </app-modal>
   }
+  @case ('ENABLE_2FA') {
+    <app-modal
+      [ariaLabel]="t('account.accountSecurity.twoFactor.enable')"
+      (close)="closeModal()"
+    >
+      <section class="account-form">
+        <p class="text-[var(--atlas-text)] text-[20px] sm:text-[24px] mb-2">
+          {{ t('account.accountSecurity.twoFactor.enable') }}
+        </p>
+
+        @if (twoFactorError()) {
+          <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ twoFactorError() }}</p>
+        }
+
+        @if (recoveryCodes().length > 0) {
+          <div class="space-y-4">
+            <p class="text-[var(--atlas-muted)]">
+              {{ t('account.accountSecurity.twoFactor.recoveryWarning') }}
+            </p>
+            <ul class="grid grid-cols-2 gap-2 rounded-md border border-[var(--atlas-border)] p-4 font-mono">
+              @for (code of recoveryCodes(); track code) {
+                <li>{{ code }}</li>
+              }
+            </ul>
+            <button
+              type="button"
+              class="btn primary w-full p-3 rounded-[3px]"
+              (click)="closeModal()">
+              {{ t('account.accountSecurity.twoFactor.saved') }}
+            </button>
+          </div>
+        } @else {
+          @if (twoFactorSetup(); as setup) {
+            <div class="space-y-4">
+              <p class="text-[var(--atlas-muted)]">
+                {{ t('account.accountSecurity.twoFactor.setupInstruction') }}
+              </p>
+              <div>
+                <p class="text-sm font-semibold">{{ t('account.accountSecurity.twoFactor.manualSecret') }}</p>
+                <code class="mt-2 block break-all rounded-md border border-[var(--atlas-border)] p-3">{{ setup.secret }}</code>
+              </div>
+              <form [formGroup]="enableTwoFactorForm" (ngSubmit)="enableTwoFactor()" class="space-y-4">
+                <app-text-field
+                  [label]="t('account.accountSecurity.twoFactor.code')"
+                  [id]="'enable-2fa-code'"
+                  [placeholder]="'123456'"
+                  [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+                  autocomplete="one-time-code"
+                  formControlName="code"
+                />
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <button
+                    type="submit"
+                    class="btn primary flex-1 p-3 rounded-[3px]"
+                    [disabled]="enableTwoFactorForm.invalid || twoFactorSubmitting()">
+                    {{ t('account.accountSecurity.twoFactor.confirm') }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn secondary flex-1 p-3 rounded-[3px]"
+                    [disabled]="twoFactorSubmitting()"
+                    (click)="closeModal()">
+                    {{ t('account.accountSecurity.twoFactor.cancel') }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          } @else {
+            <p class="text-[var(--atlas-muted)]">{{ t('account.accountSecurity.twoFactor.loading') }}</p>
+          }
+        }
+      </section>
+    </app-modal>
+  }
+  @case ('DISABLE_2FA') {
+    <app-modal
+      [ariaLabel]="t('account.accountSecurity.twoFactor.disable')"
+      (close)="closeModal()"
+    >
+      <form
+        *transloco="let t"
+        class="account-form"
+        [formGroup]="disableTwoFactorForm"
+        (ngSubmit)="disableTwoFactor()"
+      >
+        <p class="text-[var(--atlas-text)] text-[20px] sm:text-[24px] mb-2">
+          {{ t('account.accountSecurity.twoFactor.disable') }}
+        </p>
+        @if (twoFactorError()) {
+          <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ twoFactorError() }}</p>
+        }
+        <app-text-field
+          [label]="t('account.accountSecurity.twoFactor.password')"
+          [type]="'password'"
+          [id]="'disable-2fa-password'"
+          [placeholder]="t('account.accountSecurity.twoFactor.passwordPlaceholder')"
+          [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+          autocomplete="current-password"
+          formControlName="currentPassword"
+        />
+        <app-text-field
+          [label]="t('account.accountSecurity.twoFactor.code')"
+          [id]="'disable-2fa-code'"
+          [placeholder]="'123456'"
+          [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+          autocomplete="one-time-code"
+          formControlName="code"
+        />
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button
+            type="submit"
+            class="btn danger flex-1 p-3 rounded-[3px]"
+            [disabled]="disableTwoFactorForm.invalid || twoFactorSubmitting()">
+            {{ t('account.accountSecurity.twoFactor.disable') }}
+          </button>
+          <button
+            type="button"
+            class="btn secondary flex-1 p-3 rounded-[3px]"
+            [disabled]="twoFactorSubmitting()"
+            (click)="closeModal()">
+            {{ t('account.accountSecurity.twoFactor.cancel') }}
+          </button>
+        </div>
+      </form>
+    </app-modal>
+  }
 }
+</ng-container>

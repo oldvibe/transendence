@@ -13,4 +13,10 @@ describe('API_CONFIG route classification', () => {
     expect(API_CONFIG.matchesApiRoute('/api/v1/auth/refresh?retry=1', API_CONFIG.AUTH.REFRESH)).toBe(true);
     expect(API_CONFIG.matchesApiRoute('/api/v1/auth/login', API_CONFIG.AUTH.REFRESH)).toBe(false);
   });
+
+  it('keeps Google login and 2FA verification public, but protects 2FA setup', () => {
+    expect(API_CONFIG.isPublicEndpoint('/api/v1/auth/google')).toBe(true);
+    expect(API_CONFIG.isPublicEndpoint('/api/v1/auth/2fa/verify')).toBe(true);
+    expect(API_CONFIG.isPublicEndpoint('/api/v1/auth/2fa/setup')).toBe(false);
+  });
 });

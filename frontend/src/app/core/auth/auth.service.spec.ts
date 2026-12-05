@@ -241,8 +241,11 @@ it('login success: the user is set before the state flips to authenticated', () 
 
   auth.login({ email: 'a@b.c', password: 'secret' }).subscribe({
     next: (response) => {
-      expect(response.accessToken).toBeTruthy();
-      expect(response.refreshToken).toBeTruthy();
+      expect('accessToken' in response).toBe(true);
+      if ('accessToken' in response) {
+        expect(response.accessToken).toBeTruthy();
+        expect(response.refreshToken).toBeTruthy();
+      }
       auth.getUser().subscribe(({
         next: (user) => {
           auth.setCurrentUser(user);
@@ -263,6 +266,33 @@ it('login success: the user is set before the state flips to authenticated', () 
   http.expectOne(me).flush(user);
 
   expect(seen).toEqual([true]);
+});
+
+it('Google login exchanges the ID token and stores only a completed session', () => {
+  const auth = setup();
+  auth.googleLogin({ idToken: 'google-id-token' }).subscribe();
+
+  const request = http.expectOne(at('/auth/google'));
+  expect(request.request.method).toBe('POST');
+  expect(request.request.body).toEqual({ idToken: 'google-id-token' });
+  request.flush(tokens(1));
+
+  expect(JSON.parse(localStorage.getItem('tokenStorage') ?? '{}')).toEqual({
+    accessToken: 'a1',
+    refreshToken: 'r1',
+  });
+});
+
+it('Google login challenge does not store a session or the pending challenge token', () => {
+  const auth = setup();
+  auth.googleLogin({ idToken: 'google-id-token' }).subscribe();
+
+  http.expectOne(at('/auth/google')).flush({
+    twoFactorRequired: true,
+    twoFactorToken: 'pending-token',
+  });
+
+  expect(localStorage.getItem('tokenStorage')).toBeNull();
 });
 
 it('login failure: stays unauthenticated with no readLogoutReason', () => {
