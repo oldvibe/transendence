@@ -112,6 +112,7 @@ public class SecurityConfig {
 				.requestMatchers(PUBLIC_DOCS).permitAll()
 				.requestMatchers(PUBLIC_OPS).permitAll()
 				.requestMatchers(PUBLIC_WEBSOCKET).permitAll()
+				.requestMatchers("/api/v1/admin/media/**").hasRole("ADMIN")
 				.requestMatchers(HttpMethod.POST,
 					"/api/v1/auth/register",
 					"/api/v1/auth/login",
