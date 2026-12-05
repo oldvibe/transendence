@@ -1,5 +1,5 @@
 import { AuthService } from '@/core/auth/auth.service';
-import { LoginRequest } from '@/core/auth/auth.models';
+import { AuthResponse, isTokenResponse, LoginRequest } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Component, inject, signal } from '@angular/core';
@@ -12,13 +12,14 @@ import { APP_ROUTES } from '@/app-routes';
 import { REASONS, RETURN_URL_PARAM, REASON_PARAM } from '@/core/utils/url.utils';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
+import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
 
 
 type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, TextFieldComponent],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, TextFieldComponent, GoogleAuthButton],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -92,28 +93,9 @@ export class Login {
 
     const request = this.form.getRawValue() as LoginRequest;
     this.authService.login(request).subscribe({
-      next: (response) => {
-        console.log('Login successful:', response);
-        this.authService.getUser().subscribe({
-          next: (user) => {
-            console.log('Current user loaded:', user);
-            this.authService.setCurrentUser(user);
-            console.log('Current user set in AuthService:', this.authService.currentUser());
-            this.navigation.goto(this.navigation.readReturnUrl());
-            this.notificationService.success(this.transloco.translate('notifications.welcomeBack', { name: user.displayName }));
-            this.state = 'success';
-          },
-          error: (error) => {
-            this.state = 'error';
-            console.error('Failed to load current user:', error);
-            const backendError = readBackendError(error);
-            this.serverError.set(backendError);
-          }
-        });
-      },
+      next: (response) => this.completeAuthentication(response),
       error: (error) => {
         this.state = 'error';
-        console.error('Login failed:', error);
         const backendError = readBackendError(error);
         if (backendError?.code == 'VALIDATION_ERROR' && backendError.fieldErrors) {
           this.updateServerFieldErrors(backendError.fieldErrors);
@@ -125,6 +107,53 @@ export class Login {
         }
 
         this.serverError.set({ code: backendError?.code || 'UNKNOWN_ERROR', message: backendError?.message || this.transloco.translate('notifications.unknownError') });
+      }
+    });
+  }
+
+  googleLogin(idToken: string) {
+    if (this.state === 'submitting' || this.state === 'loading') {
+      return;
+    }
+    this.state = 'submitting';
+    this.serverError.set(null);
+    this.authService.googleLogin({ idToken }).subscribe({
+      next: (response) => this.completeAuthentication(response),
+      error: (error) => {
+        this.state = 'error';
+        const backendError = readBackendError(error);
+        this.serverError.set({
+          code: backendError?.code || 'UNKNOWN_ERROR',
+          message: backendError?.message || this.transloco.translate('auth.google.signInError'),
+        });
+      }
+    });
+  }
+
+  private completeAuthentication(response: AuthResponse) {
+    if (!isTokenResponse(response)) {
+      this.state = 'error';
+      this.serverError.set({
+        code: 'TWO_FACTOR_REQUIRED',
+        message: this.transloco.translate('auth.google.twoFactorPending'),
+      });
+      return;
+    }
+
+    this.authService.getUser().subscribe({
+      next: (user) => {
+        this.authService.setCurrentUser(user);
+        void this.navigation.goto(this.navigation.readReturnUrl());
+        this.notificationService.success(this.transloco.translate('notifications.welcomeBack', { name: user.displayName }));
+        this.state = 'success';
+      },
+      error: (error) => {
+        this.state = 'error';
+        const backendError = readBackendError(error);
+        this.serverError.set({
+          code: backendError?.code || 'UNKNOWN_ERROR',
+          message: backendError?.message || this.transloco.translate('notifications.unknownError'),
+        });
       }
     });
   }

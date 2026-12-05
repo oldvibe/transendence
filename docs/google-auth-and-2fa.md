@@ -7,20 +7,22 @@ frontend. All routes below are relative to `/api/v1`.
 
 ## Current frontend status
 
-The backend endpoints are implemented, but the frontend does not yet expose
-Google sign-in or 2FA:
-
-- The login page is `frontend/src/app/features/auth/pages/login/`.
-- `AuthService` and auth response types are in `frontend/src/app/core/auth/`.
-- The account page already has an **Account Security** section in
-  `frontend/src/app/features/account/account.html`; 2FA controls belong there.
-- The frontend currently has no Google or 2FA endpoint constants or methods.
-- Its `AuthService.login()` currently treats every successful response as a
-  token response and stores the tokens immediately. That must change before
-  handling a 2FA challenge.
-- The current `/users/me` response (`UserDto`) does not include
-  `twoFactorEnabled`. Add an explicit status field or a dedicated status
-  endpoint before expecting the account UI to show the persisted 2FA state.
+- Login and registration share the `GoogleAuthButton` component, which uses
+  Google Identity Services to obtain an ID token and adapts its button for
+  sign-in or sign-up.
+- The frontend posts the credential to `POST /auth/google`. Normal session
+  tokens are stored only when the response is a complete token response.
+- Configure `googleClientId` in both frontend environment files to the same
+  OAuth client ID as backend `GOOGLE_CLIENT_ID`. The Google Identity Services
+  script is loaded from `accounts.google.com`.
+- The registration Google button is unavailable until the user accepts the
+  terms and privacy policy.
+- A Google or password login response requiring 2FA is not yet completed by a
+  frontend challenge screen; the frontend reports that verification is needed
+  and does not store a session or pending challenge token.
+- The account page's **Account Security** section is in
+  `frontend/src/app/features/account/account.html`. Its 2FA setup, enable, and
+  disable calls use the protected backend endpoints.
 
 ## Backend API
 
@@ -66,9 +68,12 @@ Authorization: Bearer <accessToken>
 The backend verifies Google's token signature, expiry, issuer, audience, and
 verified-email claim. It uses Google's `sub` as the account identity. If the
 verified email matches an existing account, that Google identity is linked to
-that account; otherwise a user account is created. Configure `GOOGLE_CLIENT_ID`
-for the backend, and configure the frontend Google button with the matching
-client ID. The backend rejects Google sign-in while its client ID is unset.
+that account; otherwise a user account is created. Configure `GOOGLE_CLIENT_ID` for the backend and `googleClientId` in
+`frontend/src/environments/environment.ts` and
+`frontend/src/environments/environment.development.ts` with the same OAuth
+client ID. The backend rejects Google sign-in while its client ID is unset;
+the frontend hides the button and reports missing configuration when its value
+is unset.
 
 ### Enroll or disable 2FA
 
@@ -152,7 +157,8 @@ success, cancellation, or expiry. Do not mark the user authenticated or load
 
 | Frontend location | Recommended change |
 |---|---|
-| `frontend/src/app/features/auth/pages/login/login.html` and `login.ts` | Add a Google sign-in button. On email/password or Google response, route to the 2FA challenge when `twoFactorRequired` is true; otherwise finish the normal login flow. |
+| `frontend/src/app/features/auth/pages/login/login.html` and `login.ts` | Use the shared Google auth component and complete normal token responses. Add a challenge screen to finish responses where `twoFactorRequired` is true. |
+| `frontend/src/app/features/auth/pages/register/register.html` and `register.ts` | Reuse the Google auth component in sign-up mode and require terms acceptance before starting Google sign-up. |
 | `frontend/src/app/features/auth/pages/` | Add a focused 2FA challenge page/component for the challenge token and code/recovery-code input. Add a route alongside login/register. |
 | `frontend/src/app/core/auth/auth.models.ts` | Model the auth result as a union of token success and 2FA challenge responses; model setup and recovery-code responses. |
 | `frontend/src/app/core/auth/auth.service.ts` | Add Google and 2FA API methods. Store session tokens only for a complete token response; keep the pending token transiently for the challenge only. |

@@ -23,6 +23,8 @@ export class TextFieldComponent implements ControlValueAccessor {
     readonly autocomplete = input<string>('off');
     readonly className = input<string>();
     readonly id = input<string>();
+    readonly ariaInvalid = input<boolean | null>(null);
+    readonly ariaDescribedBy = input<string | null>(null);
     readonly errorMessages = input<Record<string, string>>({});
     readonly blur = output<void>();
     readonly inputId = computed(() => this.id() ?? this.uid);
@@ -31,7 +33,7 @@ export class TextFieldComponent implements ControlValueAccessor {
     private onTouched: () => void = () => {};
 
     constructor() {
-        this.ngControl.valueAccessor = this;
+      this.ngControl.valueAccessor = this;
     }
 
     writeValue(value: string | boolean | null): void { this.value.set(value ?? ''); }

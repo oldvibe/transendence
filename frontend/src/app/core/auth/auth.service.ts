@@ -6,7 +6,20 @@ import { finalize, shareReplay, filter, take } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
-import { LoginRequest, RegisterRequest, RegisterResponse, TokenResponse, User } from './auth.models';
+import {
+    LoginRequest,
+    AuthResponse,
+    GoogleLoginRequest,
+    isTokenResponse,
+    RegisterRequest,
+    RegisterResponse,
+    TokenResponse,
+    TwoFactorCodeRequest,
+    TwoFactorDisableRequest,
+    TwoFactorEnableResponse,
+    TwoFactorSetupResponse,
+    User,
+} from './auth.models';
 import { API_CONFIG } from '../api/api.config';
 import { signal } from '@angular/core';
 import { TokenStorage } from '../services/token-storage.service';
@@ -14,6 +27,10 @@ import { TokenStorage } from '../services/token-storage.service';
 const AUTH_ENDPOINTS = {
     REGISTER: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REGISTER}`,
     LOGIN: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGIN}`,
+    GOOGLE: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.GOOGLE}`,
+    TWO_FACTOR_SETUP: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_SETUP}`,
+    TWO_FACTOR_ENABLE: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_ENABLE}`,
+    TWO_FACTOR_DISABLE: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_DISABLE}`,
     LOGOUT: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGOUT}`,
     REFRESH: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REFRESH}`,
     USERS: {
@@ -82,24 +99,47 @@ export class AuthService {
         return this.http.post<RegisterResponse>(AUTH_ENDPOINTS.REGISTER, request);
     }
 
-    login(request: LoginRequest): Observable<TokenResponse> {
+    login(request: LoginRequest): Observable<AuthResponse> {
         this.cancelInFlightRequests();
-        return this.http.post<TokenResponse>(AUTH_ENDPOINTS.LOGIN, request)
+        return this.http.post<AuthResponse>(AUTH_ENDPOINTS.LOGIN, request)
         .pipe(
-            tap((response: TokenResponse) => {
-                this.updateTokens(response.accessToken, response.refreshToken);
+            tap((response) => {
+                if (isTokenResponse(response)) {
+                    this.updateTokens(response.accessToken, response.refreshToken);
+                }
             }),
         );
     }
 
-    // logout to the user always succeeds
+    googleLogin(request: GoogleLoginRequest): Observable<AuthResponse> {
+        this.cancelInFlightRequests();
+        return this.http.post<AuthResponse>(AUTH_ENDPOINTS.GOOGLE, request).pipe(
+            tap((response) => {
+                if (isTokenResponse(response)) {
+                    this.updateTokens(response.accessToken, response.refreshToken);
+                }
+            }),
+        );
+    }
+
+    setupTwoFactor(): Observable<TwoFactorSetupResponse> {
+        return this.http.post<TwoFactorSetupResponse>(AUTH_ENDPOINTS.TWO_FACTOR_SETUP, {});
+    }
+
+    enableTwoFactor(request: TwoFactorCodeRequest): Observable<TwoFactorEnableResponse> {
+        return this.http.post<TwoFactorEnableResponse>(AUTH_ENDPOINTS.TWO_FACTOR_ENABLE, request);
+    }
+
+    disableTwoFactor(request: TwoFactorDisableRequest): Observable<void> {
+        return this.http.post<void>(AUTH_ENDPOINTS.TWO_FACTOR_DISABLE, request);
+    }
+
     logout(): void {
-        const refreshToken = this.tokenStorage.getRefreshToken();
-        if (refreshToken) {
-            this.http.post(AUTH_ENDPOINTS.LOGOUT, { refreshToken }).subscribe({      
-                error: (error) => console.error('Logout failed', error) });
-        }
-        this.clearSession();
+      const refreshToken = this.tokenStorage.getRefreshToken();
+      if (refreshToken) {
+        this.http.post(AUTH_ENDPOINTS.LOGOUT, { refreshToken }).subscribe();
+      }
+      this.clearSession();
     }
 
     refresh(): Observable<string> {

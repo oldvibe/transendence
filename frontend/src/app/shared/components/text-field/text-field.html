@@ -12,7 +12,8 @@
     [disabled]="disabled()"
     [attr.placeholder]="placeholder()"
     [attr.autocomplete]="autocomplete()"
-    [attr.aria-invalid]="isInvalid()"
+    [attr.aria-invalid]="ariaInvalid() ?? isInvalid()"
+    [attr.aria-describedby]="ariaDescribedBy()"
     (input)="onInput($any($event.target).value)"
     (blur)="onBlur()"
   />
@@ -25,7 +26,8 @@
     [class.text-field--invalid]="hasInvalidValue()"
     [class.text-field--valid]="hasValidValue()"
     [disabled]="disabled()"
-    [attr.aria-invalid]="isInvalid()"
+    [attr.aria-invalid]="ariaInvalid() ?? isInvalid()"
+    [attr.aria-describedby]="ariaDescribedBy()"
     (change)="onCheckboxChange($any($event.target).checked)"
     (blur)="onBlur()"
   />

@@ -1,5 +1,5 @@
 import { AuthService } from '@/core/auth/auth.service';
-import { RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
+import { isTokenResponse, RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Component, signal } from '@angular/core';
@@ -14,6 +14,7 @@ import { APP_ROUTES } from '@/app-routes';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
 import { LEGAL_DOCUMENT_METADATA } from '@/features/legal/legal-document/legal-document.metadata';
+import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
@@ -48,7 +49,7 @@ const passwordRules = [
 
 @Component({
     selector: 'app-register',
-    imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule, TextFieldComponent],
+    imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule, TextFieldComponent, GoogleAuthButton],
     templateUrl: './register.html',
     styleUrl: './register.scss',
 })
@@ -180,6 +181,61 @@ export class Register {
                     message: backendError?.message || this.transloco.translate('notifications.registrationFailed'),
                 });
                 console.log('Unknown error:', this.serverError());
+            }
+        });
+    }
+
+    registerWithGoogle(idToken: string) {
+        if (
+            !this.form.controls.termsAccepted.value
+            || this.state === 'submitting'
+            || this.state === 'loading'
+        ) {
+            return;
+        }
+
+        this.state = 'submitting';
+        this.serverError.set(null);
+        this.setFormBusy(true);
+        this.authService.googleLogin({ idToken }).subscribe({
+            next: (response) => {
+                if (!isTokenResponse(response)) {
+                    this.setFormBusy(false);
+                    this.state = 'error';
+                    this.serverError.set({
+                        code: 'TWO_FACTOR_REQUIRED',
+                        message: this.transloco.translate('auth.google.twoFactorPending'),
+                    });
+                    return;
+                }
+
+                this.state = 'loading';
+                this.authService.getUser().subscribe({
+                    next: (user) => {
+                        this.authService.setCurrentUser(user);
+                        this.state = 'success';
+                        this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
+                        void this.navigation.goto(this.navigation.readReturnUrl());
+                    },
+                    error: (error: HttpErrorResponse) => {
+                        this.setFormBusy(false);
+                        this.state = 'error';
+                        const backendError = this.readBackendError(error);
+                        this.serverError.set({
+                            code: backendError?.code || 'UNKNOWN_ERROR',
+                            message: backendError?.message || this.transloco.translate('notifications.registrationFailed'),
+                        });
+                    }
+                });
+            },
+            error: (error: HttpErrorResponse) => {
+                this.setFormBusy(false);
+                this.state = 'error';
+                const backendError = this.readBackendError(error);
+                this.serverError.set({
+                    code: backendError?.code || 'UNKNOWN_ERROR',
+                    message: backendError?.message || this.transloco.translate('auth.google.signUpError'),
+                });
             }
         });
     }

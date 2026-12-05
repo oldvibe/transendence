@@ -146,6 +146,15 @@
         "passwordBlank": "Password cannot be blank."
       }
     },
+    "google": {
+      "divider": "Or continue with",
+      "loading": "Loading Google sign-in...",
+      "notConfigured": "Google sign-in is not configured for this frontend.",
+      "loadError": "Google sign-in could not be loaded. Please try again.",
+      "signInError": "Google sign-in failed. Please try again.",
+      "signUpError": "Google sign-up failed. Please try again.",
+      "twoFactorPending": "This account requires two-factor verification, which is not available in this sign-in flow yet. You were not signed in."
+    },
     "register": {
       "eyebrow": "Create your account",
       "title": "Join the match.",
@@ -158,6 +167,7 @@
       "submit": "Create account",
       "hasAccount": "Already have an account?",
       "signIn": "Sign in",
+      "acceptTermsForGoogle": "Accept the terms and privacy policy to continue with Google.",
       "password": {
         "minLength": "Password must be at least 8 characters long.",
         "required": "Password is required.",
@@ -236,6 +246,26 @@
           "title": "Change email",
           "detail": "Update your account email address. A verification email will be sent to the new address."
         }
+      },
+      "twoFactor": {
+        "title": "Two-factor authentication",
+        "enabledDetail": "Two-factor authentication is enabled for your account.",
+        "disabledDetail": "Add a second verification step when signing in.",
+        "enable": "Enable",
+        "disable": "Disable",
+        "enabled": "Two-factor authentication enabled.",
+        "disabled": "Two-factor authentication disabled.",
+        "error": "Two-factor authentication could not be updated.",
+        "loading": "Preparing two-factor setup...",
+        "setupInstruction": "Scan the setup URI with your authenticator app or enter the secret manually.",
+        "manualSecret": "Manual setup secret",
+        "code": "Six-digit authentication code",
+        "confirm": "Enable two-factor authentication",
+        "password": "Current password",
+        "passwordPlaceholder": "Enter your current password",
+        "cancel": "Cancel",
+        "recoveryWarning": "Save these recovery codes now. They will not be shown again.",
+        "saved": "I saved my recovery codes"
       }
     },
     "dangerZone": {
