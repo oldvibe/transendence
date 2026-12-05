@@ -1,7 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, PLATFORM_ID, inject, input, output, signal, viewChild } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { environment } from '@/../environments/environment';
+import { environment } from '@/../environments/environment.development';
 
 export type GoogleAuthMode = 'login' | 'register';
 
