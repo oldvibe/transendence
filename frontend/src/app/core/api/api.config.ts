@@ -43,8 +43,8 @@ export const API_CONFIG = {
             path === publicEndpoint || path.startsWith(`${publicEndpoint}/`));
     },
     isAuthEndpoint(endpoint: string): boolean {
-        const path = relativeApiPath(endpoint);
-        return Object.values(API_CONFIG.AUTH).some((authEndpoint) => path === authEndpoint);
+      const path = relativeApiPath(endpoint);
+      return Object.values(API_CONFIG.AUTH).some((authEndpoint) => path === authEndpoint);
     },
 
     isApiEndpoint(endpoint: string): boolean {

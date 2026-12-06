@@ -102,9 +102,10 @@ export class NavbarComponent {
       this.document.documentElement.setAttribute('data-theme', 'light');
     }
   }
-// debug only !!!!!!!!!!!!!!!!!!!!!!!1
   logout() {
-    console.log('Logging out...');
+    this.auth.logout();
+    this.closeMenu();
+    void this.navigation.goto(APP_ROUTES.login);
   }
   
   constructor() {

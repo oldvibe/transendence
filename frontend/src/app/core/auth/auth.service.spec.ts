@@ -7,6 +7,7 @@ import { authInterceptor } from '../interceptors/auth.interceptor';
 import { authErrorInterceptor } from '@/core/interceptors/auth.interceptor';
 import { API_CONFIG } from '@/core/api/api.config';
 import { filter } from 'rxjs';
+import { LanguageService } from '@/core/services/language.service';
 
 
 describe('AuthService', () => {
@@ -21,6 +22,10 @@ function setup(opts: { token?: string } = {}) {
     providers: [
       provideHttpClient(withInterceptors([authErrorInterceptor, authInterceptor])),
       provideHttpClientTesting(),
+      {
+        provide: LanguageService,
+        useValue: { locale: () => 'en', languages: [{ code: 'en', region: 'US' }] },
+      },
     ],
   });
   http = TestBed.inject(HttpTestingController);
@@ -53,6 +58,18 @@ const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve));
     auth.init();
     expect(auth.authState()).toBe('unauthenticated');
     http.expectNone(me);
+  });
+
+  it('sends protected two-factor setup with the current language and no request body', () => {
+    const auth = setup({ token: 'a1' });
+    auth.setupTwoFactor().subscribe();
+
+    const request = http.expectOne(`${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_SETUP}`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    expect(request.request.headers.get('Accept-Language')).toBe('en-US');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer a1');
+    request.flush({ secret: 'test-secret', otpauthUri: 'otpauth://totp/test' });
   });
 
   it('token + 200: authenticated with the user loaded', () => {

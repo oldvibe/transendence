@@ -157,6 +157,7 @@ export class Register {
     }
 
     registerWithGoogle(idToken: string) {
+      console.log('Received Google ID token:', idToken);
         if (
             !this.form.controls.termsAccepted.value
             || this.state === 'submitting'
@@ -169,7 +170,7 @@ export class Register {
         this.serverError.set(null);
         this.setFormBusy(true);
         this.authService.googleLogin({ idToken }).subscribe({
-            next: (response) => {
+          next: (response) => {
                 if (!isTokenResponse(response)) {
                     this.setFormBusy(false);
                     this.state = 'error';
@@ -185,6 +186,7 @@ export class Register {
                     next: (user) => {
                         this.authService.setCurrentUser(user);
                         this.state = 'success';
+                        console.log('User registered and logged in with Google:', user);
                         this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
                         void this.navigation.goto(this.navigation.readReturnUrl());
                     },
@@ -192,6 +194,7 @@ export class Register {
                         this.setFormBusy(false);
                         this.state = 'error';
                         const backendError = this.readBackendError(error);
+                        console.error('Error fetching user after Google login:', backendError);
                         this.serverError.set({
                             code: backendError?.code || 'UNKNOWN_ERROR',
                             message: backendError?.message || this.transloco.translate('notifications.registrationFailed'),
@@ -203,6 +206,7 @@ export class Register {
                 this.setFormBusy(false);
                 this.state = 'error';
                 const backendError = this.readBackendError(error);
+                console.error('Error during Google login:', backendError);
                 this.serverError.set({
                     code: backendError?.code || 'UNKNOWN_ERROR',
                     message: backendError?.message || this.transloco.translate('auth.google.signUpError'),

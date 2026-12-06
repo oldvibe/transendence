@@ -41,6 +41,13 @@
       "admin": "لوحة الإدارة"
     }
   },
+  "account": {
+    "accountSecurity": {
+      "twoFactor": {
+        "copied": "تم النسخ"
+      }
+    }
+  },
   "footer": {
     "homeAria": "الصفحة الرئيسية لـ AtlasMatch",
     "description": "استكشف، تواصل، وخطط لتجربتك القادمة.",
@@ -117,6 +124,7 @@
       }
     },
     "google": {
+      "eyebrow": "تسجيل الدخول باستخدام Google",
       "divider": "أو المتابعة باستخدام",
       "loading": "جار تحميل تسجيل الدخول عبر Google...",
       "notConfigured": "تسجيل الدخول عبر Google غير مُعد لهذه الواجهة.",
