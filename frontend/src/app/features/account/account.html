@@ -5,6 +5,20 @@
       <h1 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">{{ welcome }}</h1>
     </header>
 
+    <section class="space-y-3" aria-labelledby="avatar-heading">
+        <h2 id="avatar-heading" class="text-xl font-bold">Profile image</h2>
+        @if (avatarPreview() || currentUser()?.image; as image) {
+            <img [src]="image" alt="Profile image" class="h-24 w-24 rounded-full object-cover">
+        } @else {
+            <div class="flex h-24 w-24 items-center justify-center rounded-full border" aria-label="No profile image">👤</div>
+        }
+        <label for="avatar-file" class="block">Choose a JPEG or PNG image (maximum 5 MiB)</label>
+        <input id="avatar-file" type="file" [disabled]="avatarBusy()" accept="image/jpeg,image/png" (change)="selectAvatar($event)">
+        @if (avatarError()) { <p role="alert">{{ avatarError() }}</p> }
+        <button type="button" [disabled]="!avatarPreview() || avatarBusy()" (click)="uploadAvatar()" class="block rounded px-4 py-2">{{ avatarBusy() ? 'Uploading…' : 'Upload image' }}</button>
+        @if (currentUser()?.image) { <button type="button" [disabled]="avatarBusy()" (click)="removeAvatar()" class="underline">Remove image</button> }
+    </section>
+
     @if (serverError()) {
       <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ serverError() }}</p>
     }
