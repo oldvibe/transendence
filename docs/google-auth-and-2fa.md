@@ -20,9 +20,11 @@ frontend. All routes below are relative to `/api/v1`.
 - A Google or password login response requiring 2FA is not yet completed by a
   frontend challenge screen; the frontend reports that verification is needed
   and does not store a session or pending challenge token.
-- The account page's **Account Security** section is in
-  `frontend/src/app/features/account/account.html`. Its 2FA setup, enable, and
-  disable calls use the protected backend endpoints.
+- The account page's **Account Security** section embeds the standalone
+  `TwoFactorSettingsComponent` from
+  `frontend/src/app/features/account/components/two-factor-settings/`. It
+  reads `twoFactorEnabled` through `/users/me` and uses the protected setup,
+  enable, and disable endpoints.
 
 ## Backend API
 
@@ -116,7 +118,10 @@ is unset.
 
    Success is `204 No Content`. This endpoint requires a password-backed
    account; a Google-only account without a password cannot disable 2FA through
-   this endpoint.
+   this endpoint. `/users/me` does not expose whether an account has a password
+   or is Google-only, and no separate Google-only disable contract is
+   documented. The settings UI therefore labels the password requirement and
+   does not attempt another authentication flow.
 
 TOTP uses six digits, a 30-second period, and SHA-1. The setup secret is
 encrypted at rest. Configure `APP_2FA_ENCRYPTION_KEY` as a base64-encoded
@@ -163,7 +168,7 @@ success, cancellation, or expiry. Do not mark the user authenticated or load
 | `frontend/src/app/core/auth/auth.models.ts` | Model the auth result as a union of token success and 2FA challenge responses; model setup and recovery-code responses. |
 | `frontend/src/app/core/auth/auth.service.ts` | Add Google and 2FA API methods. Store session tokens only for a complete token response; keep the pending token transiently for the challenge only. |
 | `frontend/src/app/core/api/api.config.ts` | Add route constants. Keep Google login and 2FA verification classified as public so a 401 is not treated as a protected request eligible for refresh. Setup, enable, and disable must remain protected and send the normal bearer token. |
-| `frontend/src/app/features/account/account.html` and `account.ts` | Add enable/setup, QR/manual-secret display, six-digit confirmation, one-time recovery-code display, and disable controls inside the existing **Account Security** section. |
+| `frontend/src/app/features/account/components/two-factor-settings/` and `frontend/src/app/features/account/account.html` | Keep setup, QR/manual-secret display, six-digit confirmation, one-time recovery-code display, and password-based disable controls in the standalone settings component embedded in **Account Security**. |
 | `frontend/src/app/app.routes.ts` | Register the challenge route and protect the account route before exposing 2FA settings. Its current `authGuard` is commented out. |
 
 Use the existing API base URL (`/api/v1`) and auth interceptor for requests.

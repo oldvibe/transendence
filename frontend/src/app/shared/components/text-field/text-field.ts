@@ -11,23 +11,23 @@ let nextId = 0;
 })
 export class TextFieldComponent implements ControlValueAccessor {
 
-    readonly value = signal<string | boolean>('');
-    readonly disabled = signal(false);
+  readonly value = signal<string | boolean>('');
+  readonly disabled = signal(false);
 
-    private readonly ngControl = inject(NgControl, { self: true });
-    private readonly uid = `text-field-${nextId++}`;
+  private readonly ngControl = inject(NgControl, { self: true });
+  private readonly uid = `text-field-${nextId++}`;
 
-    readonly label = input.required<string>();
-    readonly type = input<string>('text');
-    readonly placeholder = input<string>('');
-    readonly autocomplete = input<string>('off');
-    readonly className = input<string>();
-    readonly id = input<string>();
-    readonly ariaInvalid = input<boolean | null>(null);
-    readonly ariaDescribedBy = input<string | null>(null);
-    readonly errorMessages = input<Record<string, string>>({});
-    readonly blur = output<void>();
-    readonly inputId = computed(() => this.id() ?? this.uid);
+  readonly label = input.required<string>();
+  readonly type = input<string>('text');
+  readonly placeholder = input<string>('');
+  readonly autocomplete = input<string>('off');
+  readonly className = input<string>();
+  readonly id = input<string>();
+  readonly ariaInvalid = input<boolean | null>(null);
+  readonly ariaDescribedBy = input<string | null>(null);
+  readonly errorMessages = input<Record<string, string>>({});
+  readonly blur = output<void>();
+  readonly inputId = computed(() => this.id() ?? this.uid);
 
     private onChange: (value: string | boolean) => void = () => {};
     private onTouched: () => void = () => {};

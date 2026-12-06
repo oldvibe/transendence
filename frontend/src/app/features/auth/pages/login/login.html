@@ -46,8 +46,6 @@
     </form>
 
     <app-google-auth-button
-        [mode]="'login'"
-        [disabled]="state === 'submitting' || state === 'loading'"
         (credential)="googleLogin($event)"
     />
 

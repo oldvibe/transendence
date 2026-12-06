@@ -146,6 +146,9 @@
         "passwordBlank": "Mot de passe ma ymkench ibq yakhi."
       }
     },
+    "google": {
+      "eyebrow": "Dkhol b Google"
+    },
     "register": {
       "eyebrow": "Dkhul compte dyalk",
       "title": "Dkhul l-match.",
