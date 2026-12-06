@@ -73,11 +73,16 @@ class FriendRepositoryTest {
 
         friends.saveAndFlush(friend(alice, bob, FriendStatus.PENDING));
 
-        assertThat(friends.findBetweenUsers(alice.getId(), bob.getId())).isPresent();
-        assertThat(friends.findBetweenUsers(bob.getId(), alice.getId())).isPresent();
-        assertThat(friends.existsBetweenUsers(alice.getId(), bob.getId())).isTrue();
-        assertThat(friends.existsBetweenUsers(bob.getId(), alice.getId())).isTrue();
-        assertThat(friends.existsBetweenUsers(alice.getId(), carol.getId())).isFalse();
+        assertThat(friends.findByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(
+            alice.getId(), bob.getId(), bob.getId(), alice.getId())).isPresent();
+        assertThat(friends.findByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(
+            bob.getId(), alice.getId(), alice.getId(), bob.getId())).isPresent();
+        assertThat(friends.existsByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(
+            alice.getId(), bob.getId(), bob.getId(), alice.getId())).isTrue();
+        assertThat(friends.existsByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(
+            bob.getId(), alice.getId(), alice.getId(), bob.getId())).isTrue();
+        assertThat(friends.existsByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(
+            alice.getId(), carol.getId(), carol.getId(), alice.getId())).isFalse();
     }
 
     @Test
@@ -90,14 +95,17 @@ class FriendRepositoryTest {
         friends.saveAndFlush(friend(carol, alice, FriendStatus.ACCEPTED));
         friends.saveAndFlush(friend(bob, carol, FriendStatus.PENDING));
 
-        assertThat(friends.findAllForUser(alice.getId(), FriendStatus.ACCEPTED))
+        assertThat(friends.findByStatusAndRequesterIdOrStatusAndAddresseeIdOrderByCreatedAtDesc(
+            FriendStatus.ACCEPTED, alice.getId(), FriendStatus.ACCEPTED, alice.getId()))
             .extracting(f -> f.getRequester().getId(), f -> f.getAddressee().getId())
             .containsExactlyInAnyOrder(
                 tuple(alice.getId(), bob.getId()),
                 tuple(carol.getId(), alice.getId())
             );
-        assertThat(friends.findAllForUser(bob.getId(), FriendStatus.ACCEPTED)).hasSize(1);
-        assertThat(friends.findAllForUser(carol.getId(), FriendStatus.PENDING)).hasSize(1);
+        assertThat(friends.findByStatusAndRequesterIdOrStatusAndAddresseeIdOrderByCreatedAtDesc(
+            FriendStatus.ACCEPTED, bob.getId(), FriendStatus.ACCEPTED, bob.getId())).hasSize(1);
+        assertThat(friends.findByStatusAndRequesterIdOrStatusAndAddresseeIdOrderByCreatedAtDesc(
+            FriendStatus.PENDING, carol.getId(), FriendStatus.PENDING, carol.getId())).hasSize(1);
     }
 
     @Test
