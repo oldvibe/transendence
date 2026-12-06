@@ -41,6 +41,13 @@
       "admin": "Panneau d’administration"
     }
   },
+  "account": {
+    "accountSecurity": {
+      "twoFactor": {
+        "copied": "Copié"
+      }
+    }
+  },
   "home": {
     "hero": {
       "visualAlt": "Un stade de football illuminé sous le ciel nocturne du Maroc",
@@ -117,6 +124,7 @@
       }
     },
     "google": {
+      "eyebrow": "Se connecter avec Google",
       "divider": "Ou continuer avec",
       "loading": "Chargement de la connexion Google...",
       "notConfigured": "La connexion Google n’est pas configurée pour cette interface.",

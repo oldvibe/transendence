@@ -64,7 +64,7 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.trips,
     component: Trips,
     title: 'AtlasMatch | Trips',
-    // canActivate: [authGuard],
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.community,
@@ -96,7 +96,8 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.account,
     component: Account,
     title: translatedTitle('titles.account'),
-    // canActivate: [authGuard],
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.legalTerms,
