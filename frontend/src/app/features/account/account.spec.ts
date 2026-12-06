@@ -6,17 +6,21 @@ import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '@/core/auth/auth.service';
 import { NotificationService } from '@/core/services/notification.service';
+import { NavigationService } from '@/core/services/navigation.service';
 import { Account } from './account';
 
 describe('profile image upload', () => {
   let page: Account;
   let http: HttpTestingController;
+  let patchUser: ReturnType<typeof vi.fn>;
   beforeEach(() => {
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:preview') });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+    patchUser = vi.fn(() => of({}));
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
-      { provide: AuthService, useValue: { currentUser: signal({ image: null }), loadCurrentUser: () => of({}) } },
-      { provide: NotificationService, useValue: { success: vi.fn() } }] });
+      { provide: AuthService, useValue: { currentUser: signal({ image: '/api/v1/media/uploads/example', displayName: 'Alice', email: 'alice@example.test' }), loadCurrentUser: () => of({}), patchUser } },
+      { provide: NotificationService, useValue: { success: vi.fn() } },
+      { provide: NavigationService, useValue: {} }] });
     page = TestBed.runInInjectionContext(() => new Account());
     http = TestBed.inject(HttpTestingController);
   });
@@ -39,5 +43,11 @@ describe('profile image upload', () => {
     page.uploadAvatar();
     expect(page.avatarError()).toContain('JPEG or PNG');
     http.expectNone('/api/v1/users/me/avatar');
+  });
+  it('updates account details without overwriting an uploaded image', () => {
+    page.ngOnInit();
+    page.form.controls.displayName.setValue('Alice Updated');
+    page.updateAccount();
+    expect(patchUser).toHaveBeenCalledWith({ displayName: 'Alice Updated', email: 'alice@example.test' });
   });
 });
