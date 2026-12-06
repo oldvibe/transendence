@@ -171,7 +171,7 @@ export class AuthService {
       return this.http.get<User>(AUTH_ENDPOINTS.USERS.ME);
     }
     
-    patchUser(request: Pick<User, 'displayName' | 'email' | 'image'>): Observable<User> {
+    patchUser(request: Pick<User, 'displayName' | 'email'> & Partial<Pick<User, 'image'>>): Observable<User> {
       return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
     }
 
