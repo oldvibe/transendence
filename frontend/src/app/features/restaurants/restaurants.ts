@@ -9,7 +9,7 @@ import { City } from '../cities/city.model';
 import { PageResponse } from '@/shared/models/page-response';
 import { Subscription } from 'rxjs';
 
-interface Restaurant { id: string; name: string; cuisine: string; priceRange: string; ratingAvg: number | null; address: string; }
+interface Restaurant { id: string; name: string; cuisine: string; priceRange: string; ratingAvg: number | null; address: string; imageUrl: string | null; }
 
 @Component({ selector: 'app-restaurants', imports: [FormsModule, TranslocoDirective], templateUrl: './restaurants.html' })
 export class Restaurants implements OnInit {
