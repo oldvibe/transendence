@@ -25,6 +25,9 @@ server:
 app:
   terms:
     current-version: v1.0
+  admin:
+    email: ${APP_ADMIN_EMAIL:}
+    password: ${APP_ADMIN_PASSWORD:}
 # Swagger UI + /v3/api-docs. Scans feature modules only, so actuator internals
 # are never published in the API contract.
 springdoc:
