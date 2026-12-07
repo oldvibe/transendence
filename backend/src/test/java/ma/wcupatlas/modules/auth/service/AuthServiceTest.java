@@ -64,6 +64,8 @@ class AuthServiceTest {
     private TwoFactorService twoFactorService;
     @Mock
     private GoogleIdentityService googleIdentityService;
+    @Mock
+    private TermsService termsService;
 
     private AuthService authService;
 
@@ -71,7 +73,7 @@ class AuthServiceTest {
     void setUp() {
         authService = new AuthService(
             userRepository, roleRepository, passwordEncoder, authenticationManager, jwtService,
-            refreshTokenRepository, twoFactorService, googleIdentityService);
+            refreshTokenRepository, twoFactorService, googleIdentityService, termsService);
     }
 
     @Test
@@ -86,7 +88,8 @@ class AuthServiceTest {
             return saved;
         });
 
-        var response = authService.register(new RegisterRequest("ALICE@example.com", "StrongPass123!", " Alice "));
+        var response = authService.register(
+            new RegisterRequest("ALICE@example.com", "StrongPass123!", " Alice ", true), "198.51.100.10");
 
         assertThat(response.id()).isEqualTo(USER_ID);
         assertThat(response.email()).isEqualTo("alice@example.com");
@@ -95,6 +98,7 @@ class AuthServiceTest {
         verify(userRepository).save(savedUser.capture());
         assertThat(savedUser.getValue().getPasswordHash()).isEqualTo("bcrypt-hash");
         assertThat(savedUser.getValue().getRoles()).containsExactly(userRole);
+        verify(termsService).recordAcceptance(USER_ID, "198.51.100.10");
     }
 
     @Test
@@ -102,16 +106,18 @@ class AuthServiceTest {
         when(userRepository.existsByEmailIgnoreCase("alice@example.com")).thenReturn(true);
 
         assertThatThrownBy(() -> authService.register(
-            new RegisterRequest("alice@example.com", "StrongPass123!", "Alice")))
+            new RegisterRequest("alice@example.com", "StrongPass123!", "Alice", true), "198.51.100.10"))
             .isInstanceOf(ConflictException.class);
         verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
     void registerRejectsBlankEmailAndShortPassword() {
-        assertThatThrownBy(() -> authService.register(new RegisterRequest("   ", "StrongPass123!", "Alice")))
+        assertThatThrownBy(() -> authService.register(
+            new RegisterRequest("   ", "StrongPass123!", "Alice", true), "198.51.100.10"))
             .isInstanceOf(BusinessException.class);
-        assertThatThrownBy(() -> authService.register(new RegisterRequest("alice@example.com", "short", "Alice")))
+        assertThatThrownBy(() -> authService.register(
+            new RegisterRequest("alice@example.com", "short", "Alice", true), "198.51.100.10"))
             .isInstanceOf(BusinessException.class);
         verify(userRepository, never()).existsByEmailIgnoreCase(any());
     }
