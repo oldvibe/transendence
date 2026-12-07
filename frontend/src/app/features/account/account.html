@@ -2,33 +2,150 @@
   <div class="space-y-8">
     <header class="space-y-2">
       <p class="text-sm font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('account.eyebrow') }}</p>
-      <h1 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">{{ welcome }}</h1>
+      <h1 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">
+        {{ t('account.welcomeUser', { name: currentUser()?.displayName || t('account.user') }) }}
+      </h1>
     </header>
 
-    <section class="space-y-3" aria-labelledby="avatar-heading">
-        <h2 id="avatar-heading" class="text-xl font-bold">Profile image</h2>
-        @if (avatarPreview() || currentUser()?.image; as image) {
-            <img [src]="image" alt="Profile image" class="h-24 w-24 rounded-full object-cover">
-        } @else {
-            <div class="flex h-24 w-24 items-center justify-center rounded-full border" aria-label="No profile image">👤</div>
-        }
-        <label for="avatar-file" class="block">Choose a JPEG or PNG image (maximum 5 MiB)</label>
-        <input id="avatar-file" type="file" [disabled]="avatarBusy()" accept="image/jpeg,image/png" (change)="selectAvatar($event)">
-        @if (avatarError()) { <p role="alert">{{ avatarError() }}</p> }
-        <button type="button" [disabled]="!avatarPreview() || avatarBusy()" (click)="uploadAvatar()" class="block rounded px-4 py-2">{{ avatarBusy() ? 'Uploading…' : 'Upload image' }}</button>
-        @if (currentUser()?.image) { <button type="button" [disabled]="avatarBusy()" (click)="removeAvatar()" class="underline">Remove image</button> }
+    <section
+      class="rounded-xl border border-[var(--atlas-text)]/15 bg-[var(--atlas-surface)]/10 p-4 shadow-sm sm:p-6"
+      aria-labelledby="avatar-heading"
+    >
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+        <div class="relative mx-auto shrink-0 sm:mx-0">
+          @if (avatarPreview() || currentUser()?.image; as image) {
+            <img
+              [src]="image"
+              [alt]="t('account.avatar.imageAlt')"
+              class="h-24 w-24 rounded-full border-2 border-[var(--atlas-accent)] object-cover shadow-md ring-4 ring-[var(--atlas-accent)]/15 sm:h-28 sm:w-28"
+            >
+          } @else {
+            <div
+              class="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-[var(--atlas-accent)]/50 bg-[var(--atlas-surface)]/30 ring-4 ring-[var(--atlas-accent)]/10 sm:h-28 sm:w-28"
+              [attr.aria-label]="t('account.avatar.noImage')"
+            >
+              <mat-icon aria-hidden="true" class="!h-10 !w-10 !text-[40px] text-[var(--atlas-muted)]">person</mat-icon>
+            </div>
+          }
+          <span class="absolute bottom-0 end-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--atlas-surface)] bg-[var(--atlas-accent)] text-[var(--atlas-text)] shadow">
+            <mat-icon aria-hidden="true" class="!h-4 !w-4 !text-base">photo_camera</mat-icon>
+          </span>
+        </div>
+
+        <div class="min-w-0 flex-1 space-y-3 text-center sm:text-start">
+          <div class="space-y-1">
+            <h2 id="avatar-heading" class="text-xl font-bold text-[var(--atlas-text)]">{{ t('account.avatar.heading') }}</h2>
+            <p class="text-sm text-[var(--atlas-muted)]">{{ t('account.avatar.chooseFile') }}</p>
+          </div>
+
+          <input
+            id="avatar-file"
+            class="peer sr-only"
+            type="file"
+            [disabled]="avatarBusy()"
+            accept="image/jpeg,image/png"
+            (change)="selectAvatar($event)"
+          >
+          <div class="flex flex-wrap justify-center gap-3 sm:justify-start">
+            <label
+              for="avatar-file"
+              class="btn secondary inline-flex cursor-pointer items-center justify-center rounded-[5px] px-4 py-2.5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--atlas-accent)]"
+              [class.pointer-events-none]="avatarBusy()"
+              [class.opacity-60]="avatarBusy()"
+            >
+              {{ t('account.avatar.selectImage') }}
+            </label>
+            <button
+              type="button"
+              [disabled]="!avatarPreview() || avatarBusy()"
+              [attr.aria-busy]="avatarBusy()"
+              (click)="uploadAvatar()"
+              class="btn primary inline-flex items-center justify-center rounded-[5px] px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {{ avatarBusy() ? t('account.avatar.uploading') : t('account.avatar.upload') }}
+            </button>
+            @if (currentUser()?.image) {
+              <button
+                type="button"
+                [disabled]="avatarBusy()"
+                (click)="removeAvatar()"
+                class="btn danger inline-flex items-center justify-center rounded-[5px] px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {{ t('account.avatar.remove') }}
+              </button>
+            }
+          </div>
+
+          @if (avatarError()) {
+            <p class="text-sm font-medium text-[var(--atlas-error)]" role="alert">{{ t(avatarError()!) }}</p>
+          }
+        </div>
+      </div>
     </section>
 
     @if (serverError()) {
-      <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ serverError() }}</p>
+      <p class="text-sm text-[var(--atlas-error)]" role="alert">
+        {{ serverError() === 'account.updateFailed' ? t('account.updateFailed') : serverError() }}
+      </p>
     }
 
     <div class="flex flex-col gap-12">
       
       <!-- Quick Settings -->
-      <div class="w-full flex flex-col sm:flex-row border">
-        <p class="flex-1 p-4 text-[var(--atlas-text)]">{{ t('account.quickSettings.title') }}</p>
-      </div>
+      <section
+        class="space-y-5 rounded-xl border border-[var(--atlas-text)]/15 bg-[var(--atlas-surface)]/10 p-4 shadow-sm sm:p-6"
+        aria-labelledby="quick-settings-heading"
+      >
+        <header class="space-y-1">
+          <h2 id="quick-settings-heading" class="text-xl font-bold text-[var(--atlas-text)]">
+            {{ t('account.quickSettings.title') }}
+          </h2>
+          <p class="text-sm text-[var(--atlas-muted)]">{{ t('account.quickSettings.description') }}</p>
+        </header>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label for="quick-theme" class="flex flex-col gap-2 text-sm font-semibold text-[var(--atlas-text)]">
+            {{ t('account.quickSettings.theme') }}
+            <select
+              id="quick-theme"
+              [value]="theme.preference()"
+              (change)="changeTheme($event)"
+              class="w-full rounded-md border border-[var(--atlas-text)]/20 bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)] focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
+            >
+              <option value="light">{{ t('account.quickSettings.light') }}</option>
+              <option value="dark">{{ t('account.quickSettings.dark') }}</option>
+            </select>
+          </label>
+
+          <label for="quick-language" class="flex flex-col gap-2 text-sm font-semibold text-[var(--atlas-text)]">
+            {{ t('account.quickSettings.language') }}
+            <select
+              id="quick-language"
+              [value]="language.locale()"
+              (change)="changeLanguage($event)"
+              class="w-full rounded-md border border-[var(--atlas-text)]/20 bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)] focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
+            >
+              @for (option of language.languages; track option.code) {
+                <option [value]="option.code" [attr.lang]="option.code">{{ option.label }}</option>
+              }
+            </select>
+          </label>
+
+          <label for="quick-direction" class="flex flex-col gap-2 text-sm font-semibold text-[var(--atlas-text)]">
+            {{ t('account.quickSettings.direction') }}
+            <select
+              id="quick-direction"
+              [value]="language.directionPreference()"
+              (change)="changeDirection($event)"
+              class="w-full rounded-md border border-[var(--atlas-text)]/20 bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)] focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
+            >
+              <option value="auto">{{ t('account.quickSettings.followLanguage') }}</option>
+              <option value="ltr">{{ t('account.quickSettings.leftToRight') }}</option>
+              <option value="rtl">{{ t('account.quickSettings.rightToLeft') }}</option>
+            </select>
+          </label>
+        </div>
+      </section>
 
       <!-- Profile Information -->
       <div class="w-full flex flex-col gap-2">
@@ -156,17 +273,15 @@
   @switch (modalState()) {
     @case ('CHANGE_EMAIL') {
       <app-modal
-      [ariaLabel]="'Change Email Confirmation'"
+      [ariaLabel]="t('account.changeEmail.title')"
       (close)="closeModal()"
-    >thenticator app, choose to add an account, then scan this QR code.
-
-An authenticator application is required to gener
+    >
       <app-change-email />
     </app-modal>
   }
   @case ('CHANGE_PASSWORD') {
     <app-modal
-      [ariaLabel]="'Change Password Confirmation'"
+      [ariaLabel]="t('account.changePassword.title')"
       (close)="closeModal()"
     >
       <app-change-password (cancel)="closeModal()" />
@@ -174,7 +289,7 @@ An authenticator application is required to gener
   }
   @case ('DELETE_ACCOUNT') {
     <app-modal
-      [ariaLabel]="'Delete Account Confirmation'"
+      [ariaLabel]="t('account.dangerZone.actions.deleteAccount.title')"
       (close)="closeModal()"
     >
       <app-delete-account (cancel)="closeModal()" />

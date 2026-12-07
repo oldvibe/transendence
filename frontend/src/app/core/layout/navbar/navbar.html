@@ -97,10 +97,10 @@
           mat-icon-button
           type="button"
           class="!text-[var(--atlas-text)] hover:!bg-white/10"
-          [attr.aria-label]="isDarkTheme ? t('nav.theme.toLight') : t('nav.theme.toDark')"
-          (click)="toggleTheme()"
+          [attr.aria-label]="theme.preference() === 'dark' ? t('nav.theme.toLight') : t('nav.theme.toDark')"
+          (click)="theme.toggle()"
         >
-          <mat-icon>{{ isDarkTheme ? 'light_mode' : 'dark_mode' }}</mat-icon>
+          <mat-icon>{{ theme.preference() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
         </button>
       </div>
 

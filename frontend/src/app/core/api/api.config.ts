@@ -24,6 +24,7 @@ export const API_CONFIG = {
     } as const,
     USERS: {
         ME: '/users/me',
+        AVATAR: '/users/me/avatar',
     } as const,
     CITIES: '/cities' as const,
     MATCHES: '/matches' as const,

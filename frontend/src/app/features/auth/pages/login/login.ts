@@ -119,6 +119,7 @@ export class Login {
       error: (error) => {
         this.state = 'error';
         const backendError = readBackendError(error);
+        console.log('Login error:', backendError);
         if (backendError?.code == 'VALIDATION_ERROR' && backendError.fieldErrors) {
           this.updateServerFieldErrors(backendError.fieldErrors);
           return;
