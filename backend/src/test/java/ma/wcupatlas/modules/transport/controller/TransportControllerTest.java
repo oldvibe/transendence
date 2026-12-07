@@ -93,7 +93,7 @@ class TransportControllerTest {
 	void unknownModeValueIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/transport").param("mode", "SCOOTER"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("mode: must be one of TRAM, BUS, TRAIN, TAXI, WALKING"));
+				.andExpect(jsonPath("$.message").value("Choose a supported transport mode."));
 	}
 
 	@Test

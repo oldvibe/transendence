@@ -32,8 +32,7 @@ public record PlaceQuery(UUID cityId, TypeParam type) {
 				return ma.wcupatlas.modules.places.entity.PlaceType.valueOf(value.trim().toUpperCase(Locale.ROOT));
 			}
 			catch (IllegalArgumentException ex) {
-				throw new BusinessException(LocalizedMessage.of("error.validation.allowedValues",
-						"type", "ATTRACTION, FAN_ZONE, EVENT, STATION"));
+				throw new BusinessException("Choose a supported place type.");
 			}
 		}
 	}

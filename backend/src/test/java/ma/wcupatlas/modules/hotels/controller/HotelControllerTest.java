@@ -117,21 +117,21 @@ class HotelControllerTest {
 	void unknownSortKeyIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/hotels?sort=unknown"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("Unknown sort field: unknown"));
+				.andExpect(jsonPath("$.message").value("We could not find that sort option. Please choose an available one."));
 	}
 
 	@Test
 	void invalidMinStarsIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/hotels?minStars=6"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("minStars: must be between 1 and 5"));
+				.andExpect(jsonPath("$.message").value("Star rating must be between 1 and 5."));
 	}
 
 	@Test
 	void maxPriceBelowMinPriceIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/hotels").param("minPrice", "500").param("maxPrice", "100"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("maxPrice: must be >= minPrice"));
+				.andExpect(jsonPath("$.message").value("Maximum price must be equal to or higher than minimum price."));
 	}
 
 	@Test

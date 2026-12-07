@@ -15,17 +15,17 @@ class WebPageablesTest {
 	void rejectsNegativePagesAsClientValidationErrors() {
 		assertThatThrownBy(() -> WebPageables.of(-1, 20, null, "name"))
 				.isInstanceOf(BusinessException.class)
-				.hasMessage("page: must be >= 0");
+				.hasMessage("Page number must be zero or higher.");
 	}
 
 	@Test
 	void rejectsInvalidAndOverSpecifiedSortDirections() {
 		assertThatThrownBy(() -> WebPageables.of(0, 20, "name,sideways", "name"))
 				.isInstanceOf(BusinessException.class)
-				.hasMessage("sort: direction must be asc or desc");
+				.hasMessage("Choose ascending or descending sort order.");
 		assertThatThrownBy(() -> WebPageables.of(0, 20, "name,desc,extra", "name"))
 				.isInstanceOf(BusinessException.class)
-				.hasMessage("sort: expected field,asc or field,desc");
+				.hasMessage("Use a sort value like field,asc or field,desc.");
 	}
 
 	@Test
