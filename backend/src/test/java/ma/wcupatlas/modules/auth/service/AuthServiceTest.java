@@ -127,6 +127,7 @@ class AuthServiceTest {
         User user = userWithId();
         Authentication authentication = new UsernamePasswordAuthenticationToken(
             UserPrincipal.from(user), null, UserPrincipal.from(user).getAuthorities());
+        when(userRepository.findByEmailIgnoreCase("alice@example.com")).thenReturn(Optional.of(user));
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         stubTokenPair("access-token", "refresh-token", NEW_TOKEN_ID);
@@ -198,6 +199,8 @@ class AuthServiceTest {
 
     @Test
     void loginPropagatesInvalidCredentials() {
+        User user = userWithId();
+        when(userRepository.findByEmailIgnoreCase("alice@example.com")).thenReturn(Optional.of(user));
         when(authenticationManager.authenticate(any(Authentication.class)))
             .thenThrow(new BadCredentialsException("Invalid credentials"));
 

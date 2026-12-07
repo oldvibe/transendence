@@ -81,7 +81,7 @@ public class UserService {
 
     private void verifyCurrentPassword(User user, String currentPassword) {
         if (user.getPasswordHash() == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
-            throw new UnauthorizedException("Invalid credentials");
+            throw new UnauthorizedException("Incorrect password. Try again or reset it.");
         }
     }
 

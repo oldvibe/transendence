@@ -24,13 +24,13 @@ public final class ChatDtos {
      * exactly one other participant.
      */
     public record CreateConversation(
-        @NotNull(message = "type: is required") ConversationType type,
-        @Size(max = 120, message = "title: size must be at most 120") String title,
-        @NotEmpty(message = "participantIds: must not be empty") Set<UUID> participantIds
+        @NotNull(message = "Choose a conversation type.") ConversationType type,
+        @Size(max = 120, message = "Keep the title at 120 characters or fewer.") String title,
+        @NotEmpty(message = "Choose at least one participant.") Set<UUID> participantIds
     ) {
     }
 
-    public record AddParticipant(@NotNull(message = "userId: is required") UUID userId) {
+    public record AddParticipant(@NotNull(message = "Choose a participant to add.") UUID userId) {
     }
 
     public record Participant(
