@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules.auth.controller;
 
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import ma.wcupatlas.modules.auth.dto.AuthResponse;
 import ma.wcupatlas.modules.auth.dto.GoogleLoginRequest;
 import ma.wcupatlas.modules.auth.dto.LoginRequest;
@@ -35,8 +36,19 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public RegisterResponse register(@Valid @RequestBody RegisterRequest request) {
-        return authService.register(request);
+    public RegisterResponse register(@Valid @RequestBody RegisterRequest request, HttpServletRequest servletRequest) {
+        return authService.register(request, clientIpAddress(servletRequest));
+    }
+
+    private String clientIpAddress(HttpServletRequest request) {
+        String forwardedFor = request.getHeader("X-Forwarded-For");
+        if (forwardedFor != null && !forwardedFor.isBlank()) {
+            String clientAddress = forwardedFor.split(",", 2)[0].trim();
+            if (!clientAddress.isEmpty()) {
+                return clientAddress;
+            }
+        }
+        return request.getRemoteAddr();
     }
 
     @PostMapping("/login")
