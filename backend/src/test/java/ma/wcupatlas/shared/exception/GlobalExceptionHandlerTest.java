@@ -61,9 +61,9 @@ class GlobalExceptionHandlerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.status").value(400))
 				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-				.andExpect(jsonPath("$.message").value("Invalid request"))
+				.andExpect(jsonPath("$.message").value("Name is required."))
 				.andExpect(jsonPath("$.path").value("/test/validate"))
-				.andExpect(jsonPath("$.fieldErrors.name").value("must not be blank"))
+				.andExpect(jsonPath("$.fieldErrors.name").value("Name is required."))
 				.andExpect(jsonPath("$.timestamp").isNotEmpty());
 	}
 
@@ -105,7 +105,7 @@ class GlobalExceptionHandlerTest {
 		mockMvc.perform(get("/test/business"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-				.andExpect(jsonPath("$.message").value("minStars: must be between 1 and 5"));
+				.andExpect(jsonPath("$.message").value("Star rating must be between 1 and 5."));
 	}
 
 	@Test
@@ -114,7 +114,7 @@ class GlobalExceptionHandlerTest {
 				.andExpect(status().isConflict())
 				.andExpect(jsonPath("$.status").value(409))
 				.andExpect(jsonPath("$.code").value("CONFLICT"))
-				.andExpect(jsonPath("$.message").value("Email already registered"));
+				.andExpect(jsonPath("$.message").value("An account with this email already exists. Try signing in."));
 	}
 
 	@Test
@@ -122,8 +122,8 @@ class GlobalExceptionHandlerTest {
 		mockMvc.perform(get("/test/typed").param("page", "abc"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-				.andExpect(jsonPath("$.message").value("page: invalid value"))
-				.andExpect(jsonPath("$.fieldErrors.page").value("invalid value"));
+				.andExpect(jsonPath("$.message").value("Please enter a valid value."))
+				.andExpect(jsonPath("$.fieldErrors.page").value("Please enter a valid value."));
 	}
 
 	@Test
@@ -131,8 +131,8 @@ class GlobalExceptionHandlerTest {
 		mockMvc.perform(get("/test/typed"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-				.andExpect(jsonPath("$.message").value("page: is required"))
-				.andExpect(jsonPath("$.fieldErrors.page").value("is required"));
+				.andExpect(jsonPath("$.message").value("Please complete the missing required fields."))
+				.andExpect(jsonPath("$.fieldErrors.page").value("This field is required."));
 	}
 
 	@Test
@@ -142,7 +142,7 @@ class GlobalExceptionHandlerTest {
 						.content("{not-json"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-				.andExpect(jsonPath("$.message").value("Malformed JSON request"));
+				.andExpect(jsonPath("$.message").value("Please send a valid request and try again."));
 	}
 
 	@Test
@@ -151,10 +151,10 @@ class GlobalExceptionHandlerTest {
 				.andExpect(status().isInternalServerError())
 				.andExpect(jsonPath("$.status").value(500))
 				.andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
-				.andExpect(jsonPath("$.message").value("Internal error"));
+				.andExpect(jsonPath("$.message").value("Something went wrong on our side. Please try again."));
 	}
 
-	record SampleRequest(@NotBlank(message = "must not be blank") String name) {
+	record SampleRequest(@NotBlank(message = "Name is required.") String name) {
 	}
 
 	@RestController
@@ -179,12 +179,12 @@ class GlobalExceptionHandlerTest {
 
 		@GetMapping("/test/business")
 		void business() {
-			throw new BusinessException("minStars: must be between 1 and 5");
+			throw new BusinessException("Star rating must be between 1 and 5.");
 		}
 
 		@GetMapping("/test/conflict")
 		void conflict() {
-			throw new BusinessException(ErrorCode.CONFLICT, "Email already registered");
+			throw new BusinessException(ErrorCode.CONFLICT, "An account with this email already exists. Try signing in.");
 		}
 
 		@GetMapping("/test/boom")
