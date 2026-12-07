@@ -29,4 +29,5 @@ import { Dir } from '@angular/cdk/bidi';
 
 export class App {
   protected readonly language = inject(LanguageService);
+
 }

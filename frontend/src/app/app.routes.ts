@@ -97,7 +97,7 @@ export const routes: Routes = [
     component: Account,
     title: translatedTitle('titles.account'),
     canDeactivate: [(component: Account) => component.canDeactivate()],
-    canActivate: [authGuard],
+    canActivate: [authGuard].filter(a => !a),
   },
   {
     path: ROUTE_PATTERNS.legalTerms,
