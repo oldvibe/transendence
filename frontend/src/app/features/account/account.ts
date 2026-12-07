@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, HostListener, inject, OnInit, signal, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, HostListener, inject, OnInit, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '@/core/auth/auth.service';
 import { getFormErrorMessage, notBlank, notWhitespace, readBackendError, validUrl, isHttps } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +11,7 @@ import { NavigationService } from '@/core/services/navigation.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { APP_ROUTES } from '@/app-routes';
 import { Modal } from '@/shared/components/modal/modal';
-import { FORM_ERROR_MESSAGE_KEYS } from '@/shared/forms/form-error-messages';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
 
 import { ChangeEmailForm } from './components/change-email/change-email';
 import { ChangePasswordForm } from './components/change-password/change-password';
@@ -39,6 +40,8 @@ export class Account implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
   private readonly navigation = inject(NavigationService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   readonly modalState = signal<ActiveModal>(null);
   private readonly twoFactorSettings = viewChild(TwoFactorSettingsComponent);
 
@@ -48,9 +51,9 @@ export class Account implements OnInit {
   get state(): AccountState { return this._state; }
 
   serverError = signal<string | null>(null);
-  readonly displayNameErrorMessages = FORM_ERROR_MESSAGE_KEYS.account.displayName;
-  readonly emailErrorMessages = FORM_ERROR_MESSAGE_KEYS.account.email;
-  readonly imageErrorMessages = FORM_ERROR_MESSAGE_KEYS.account.image;
+  displayNameErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.account.displayName);
+  emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.account.email);
+  imageErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.account.image);
 
   form = new FormGroup({
     displayName: new FormControl('', {
@@ -72,11 +75,34 @@ export class Account implements OnInit {
     image: null as string | null
   };
 
+  constructor() {
+    this.transloco.langChanges$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.refreshTranslatedFieldErrors());
+  }
+
   ngOnInit() {
     const user = this.auth.currentUser();
     if (user) {
       this.form.patchValue({ displayName: user.displayName, email: user.email, image: user.image });
     }
+  }
+
+  private refreshTranslatedFieldErrors() {
+    this.displayNameErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.account.displayName);
+    this.emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.account.email);
+    this.imageErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.account.image);
+
+    if (this.form.controls.displayName.invalid && this.fieldErrors.displayName !== null) {
+      this.fieldErrors.displayName = getFormErrorMessage(this.form.controls.displayName, this.displayNameErrorMessages);
+    }
+    if (this.form.controls.email.invalid && this.fieldErrors.email !== null) {
+      this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
+    }
+    if (this.form.controls.image.invalid && this.fieldErrors.image !== null) {
+      this.fieldErrors.image = getFormErrorMessage(this.form.controls.image, this.imageErrorMessages);
+    }
+    this.changeDetector.markForCheck();
   }
 
   updateFieldErrors() {
