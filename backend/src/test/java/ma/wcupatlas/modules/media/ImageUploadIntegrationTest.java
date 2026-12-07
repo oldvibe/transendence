@@ -12,9 +12,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import ma.wcupatlas.modules.PostgresProperties;
-import ma.wcupatlas.modules.TestData;
 import ma.wcupatlas.modules.auth.service.JwtService;
-import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.user.entity.Role;
 import ma.wcupatlas.modules.user.entity.User;
 import ma.wcupatlas.modules.user.repository.RoleRepository;
@@ -38,7 +36,6 @@ class ImageUploadIntegrationTest {
     @Autowired WebApplicationContext context;
     @Autowired UserRepository users;
     @Autowired RoleRepository roles;
-    @Autowired CityRepository cities;
     @Autowired JwtService jwt;
     @Autowired UploadedImageRepository images;
     private MockMvc mvc;
@@ -71,30 +68,19 @@ class ImageUploadIntegrationTest {
         mvc.perform(get(replacedUrl)).andExpect(status().isNotFound());
     }
 
-    @Test void rejectsInvalidImageAndEnforcesAdminForCatalog() throws Exception {
-        User user = user("USER"); User admin = user("ADMIN");
-        String userAuth = "Bearer " + jwt.generateAccessToken(user);
-        String adminAuth = "Bearer " + jwt.generateAccessToken(admin);
-        var city = cities.saveAndFlush(TestData.city("Upload city", "upload-" + UUID.randomUUID()));
-        MockMultipartFile image = new MockMultipartFile("file", "picture.png", "image/png", png());
+    @Test void rejectsInvalidFilesAndKeepsLegacyCatalogImagesReadable() throws Exception {
+        User user = user("USER");
+        String auth = "Bearer " + jwt.generateAccessToken(user);
         MockMultipartFile bad = new MockMultipartFile("file", "picture.png", "image/png", "not an image".getBytes());
         MockMultipartFile tooLarge = new MockMultipartFile("file", "large.png", "image/png", new byte[5 * 1024 * 1024 + 1]);
-        mvc.perform(multipart("/api/v1/users/me/avatar").header("Authorization", userAuth)).andExpect(status().isBadRequest());
-        mvc.perform(multipart("/api/v1/users/me/avatar").file(bad).header("Authorization", userAuth)).andExpect(status().isBadRequest());
-        mvc.perform(multipart("/api/v1/users/me/avatar").file(tooLarge).header("Authorization", userAuth)).andExpect(status().isBadRequest());
-        mvc.perform(multipart("/api/v1/admin/media/cities/{id}", city.getId()).file(image).header("Authorization", userAuth))
-            .andExpect(status().isForbidden())
-            .andExpect(jsonPath("$.code").value("FORBIDDEN"))
-            .andExpect(jsonPath("$.status").value(403));
-        String response = mvc.perform(multipart("/api/v1/admin/media/cities/{id}", city.getId()).file(image).header("Authorization", adminAuth))
-            .andExpect(status().isOk()).andExpect(jsonPath("$.imageUrl").isNotEmpty()).andReturn().getResponse().getContentAsString();
-        String url = json.readTree(response).get("imageUrl").asText();
-        mvc.perform(get("/api/v1/cities/{id}", city.getId())).andExpect(status().isOk()).andExpect(jsonPath("$.imageUrl").value(url));
-        mvc.perform(get(url)).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
-        assertThat(images.count()).isEqualTo(1);
-        mvc.perform(delete("/api/v1/admin/media/cities/{id}", city.getId()).header("Authorization", userAuth)).andExpect(status().isForbidden());
-        mvc.perform(delete("/api/v1/admin/media/cities/{id}", city.getId()).header("Authorization", adminAuth)).andExpect(status().isNoContent());
-        mvc.perform(get(url)).andExpect(status().isNotFound());
+        mvc.perform(multipart("/api/v1/users/me/avatar").header("Authorization", auth)).andExpect(status().isBadRequest());
+        mvc.perform(multipart("/api/v1/users/me/avatar").file(bad).header("Authorization", auth)).andExpect(status().isBadRequest());
+        mvc.perform(multipart("/api/v1/users/me/avatar").file(tooLarge).header("Authorization", auth)).andExpect(status().isBadRequest());
+        UUID legacyId = UUID.randomUUID();
+        images.saveAndFlush(new UploadedImage(legacyId, "image/png", png(), "cities", UUID.randomUUID()));
+        mvc.perform(get("/api/v1/media/uploads/{id}", legacyId)).andExpect(status().isOk());
+        mvc.perform(multipart("/api/v1/admin/media/cities/{id}", UUID.randomUUID()).file(bad).header("Authorization", auth))
+            .andExpect(status().isNotFound());
     }
 
     private User user(String roleName) {

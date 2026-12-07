@@ -35,9 +35,9 @@ a verified or historical World Cup roster. An empty array means none stored.
 Legacy lineup IDs remain unchanged. Formation, starters, substitutes, captain
 availability, tactical coordinates and confirmed/predicted state have not yet
 been modelled in the database. Do not treat the new `UNAVAILABLE` status as a
-representation of a confirmed or predicted lineup. This draft is not a final
-frontend contract; integration should wait for those missing requirements and
-the full test suite to pass.
+representation of a confirmed or predicted lineup. The match detail page displays the data currently provided by the API and labels
+these limitations. A confirmed or predicted lineup needs additional modelling
+and a separately agreed contract.
 
 Errors follow the standard API contract: malformed UUID 400, unknown match 404,
 unexpected server error 500. Language selection uses `lang` or
