@@ -20,4 +20,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     Optional<User> findByIdForUpdate(@Param("userId") UUID userId);
 
     boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByRoles_Name(String roleName);
 }

@@ -1,15 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
 
-import { AuthService } from '@/core/auth/auth.service';
-
-@Component({
-    selector: 'app-admin',
-    templateUrl: './admin.html',
-    styleUrl: './admin.scss'
-})
-
-export class Admin {
-    private readonly authService = inject(AuthService);
-    
-
-}
+@Component({ selector: 'app-admin', imports: [TranslocoDirective], templateUrl: './admin.html', styleUrl: './admin.scss' })
+export class Admin {}

@@ -14,7 +14,7 @@ export class Catalog implements OnInit {
   private http = inject(HttpClient); private route = inject(ActivatedRoute); private language = inject(LanguageService);
   cities = signal<City[]>([]); result = signal<PageResponse<CatalogEntry> | null>(null); error = signal(false); loading = signal(false);
   category: Category = 'hotels'; cityId = ''; page = 0;
-  ngOnInit(): void { this.cityId = this.route.snapshot.queryParamMap.get('cityId') ?? ''; this.http.get<PageResponse<City>>('/api/v1/cities', { params: { size: 100, lang: this.language.locale() } }).subscribe({ next: page => this.cities.set(page.content), error: () => this.error.set(true) }); this.search(); }
+  ngOnInit(): void { const category = this.route.snapshot.data['category']; if (category === 'hotels' || category === 'places' || category === 'transport') this.category = category; this.cityId = this.route.snapshot.queryParamMap.get('cityId') ?? ''; this.http.get<PageResponse<City>>('/api/v1/cities', { params: { size: 100, lang: this.language.locale() } }).subscribe({ next: page => this.cities.set(page.content), error: () => this.error.set(true) }); this.search(); }
   search(page = 0): void {
     this.page = page; this.loading.set(true); this.error.set(false);
     let params = new HttpParams().set('page', page).set('size', 9).set('sort', 'name,asc').set('lang', this.language.locale());

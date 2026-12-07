@@ -7,6 +7,7 @@ import { authInterceptor } from '../interceptors/auth.interceptor';
 import { authErrorInterceptor } from '@/core/interceptors/auth.interceptor';
 import { API_CONFIG } from '@/core/api/api.config';
 import { filter } from 'rxjs';
+import { LanguageService } from '@/core/services/language.service';
 
 
 describe('AuthService', () => {
@@ -21,6 +22,10 @@ function setup(opts: { token?: string } = {}) {
     providers: [
       provideHttpClient(withInterceptors([authErrorInterceptor, authInterceptor])),
       provideHttpClientTesting(),
+      {
+        provide: LanguageService,
+        useValue: { locale: () => 'en', languages: [{ code: 'en', region: 'US' }] },
+      },
     ],
   });
   http = TestBed.inject(HttpTestingController);
@@ -53,6 +58,18 @@ const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve));
     auth.init();
     expect(auth.authState()).toBe('unauthenticated');
     http.expectNone(me);
+  });
+
+  it('sends protected two-factor setup with the current language and no request body', () => {
+    const auth = setup({ token: 'a1' });
+    auth.setupTwoFactor().subscribe();
+
+    const request = http.expectOne(`${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_SETUP}`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    expect(request.request.headers.get('Accept-Language')).toBe('en-US');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer a1');
+    request.flush({ secret: 'test-secret', otpauthUri: 'otpauth://totp/test' });
   });
 
   it('token + 200: authenticated with the user loaded', () => {
@@ -241,8 +258,11 @@ it('login success: the user is set before the state flips to authenticated', () 
 
   auth.login({ email: 'a@b.c', password: 'secret' }).subscribe({
     next: (response) => {
-      expect(response.accessToken).toBeTruthy();
-      expect(response.refreshToken).toBeTruthy();
+      expect('accessToken' in response).toBe(true);
+      if ('accessToken' in response) {
+        expect(response.accessToken).toBeTruthy();
+        expect(response.refreshToken).toBeTruthy();
+      }
       auth.getUser().subscribe(({
         next: (user) => {
           auth.setCurrentUser(user);
@@ -263,6 +283,33 @@ it('login success: the user is set before the state flips to authenticated', () 
   http.expectOne(me).flush(user);
 
   expect(seen).toEqual([true]);
+});
+
+it('Google login exchanges the ID token and stores only a completed session', () => {
+  const auth = setup();
+  auth.googleLogin({ idToken: 'google-id-token' }).subscribe();
+
+  const request = http.expectOne(at('/auth/google'));
+  expect(request.request.method).toBe('POST');
+  expect(request.request.body).toEqual({ idToken: 'google-id-token' });
+  request.flush(tokens(1));
+
+  expect(JSON.parse(localStorage.getItem('tokenStorage') ?? '{}')).toEqual({
+    accessToken: 'a1',
+    refreshToken: 'r1',
+  });
+});
+
+it('Google login challenge does not store a session or the pending challenge token', () => {
+  const auth = setup();
+  auth.googleLogin({ idToken: 'google-id-token' }).subscribe();
+
+  http.expectOne(at('/auth/google')).flush({
+    twoFactorRequired: true,
+    twoFactorToken: 'pending-token',
+  });
+
+  expect(localStorage.getItem('tokenStorage')).toBeNull();
 });
 
 it('login failure: stays unauthenticated with no readLogoutReason', () => {

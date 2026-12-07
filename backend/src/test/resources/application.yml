@@ -11,5 +11,7 @@ spring:
     hibernate:
       ddl-auto: create-drop
 app:
+  terms:
+    current-version: v1.0
   jwt:
     secret: test-signing-secret-with-at-least-256-bits
