@@ -98,14 +98,21 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        userRepository.findByEmailIgnoreCase(request.email())
-            .filter(user -> user.getPasswordHash() == null)
-            .ifPresent(user -> {
-                throw new BadCredentialsException("Invalid credentials");
-            });
-        Authentication authentication = authenticationManager.authenticate(
-            new UsernamePasswordAuthenticationToken(request.email(), request.password())
-        );
+        User existing = userRepository.findByEmailIgnoreCase(request.email().trim()).orElse(null);
+        if (existing == null) {
+            throw new BadCredentialsException("No account found with this email.");
+        }
+        if (existing.getPasswordHash() == null) {
+            throw new BadCredentialsException("This account uses Google sign-in. Please use 'Continue with Google'.");
+        }
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.email().trim(), request.password())
+            );
+        } catch (BadCredentialsException exception) {
+            throw new BadCredentialsException("Incorrect password. Try again or reset it.");
+        }
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         User user = userRepository.findById(principal.userId())
             .orElseThrow(() -> new ResourceNotFoundException("User", principal.userId()));

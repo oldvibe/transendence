@@ -79,7 +79,7 @@ public class MatchController {
 		try {
 			return LocalDate.parse(value).atStartOfDay(MOROCCO_TIME).toInstant();
 		} catch (DateTimeParseException e) {
-			throw new BusinessException(field + ": invalid ISO-8601 date (expected e.g. 2030-06-14)");
+			throw new BusinessException("Please enter a valid date in YYYY-MM-DD format.");
 		}
 	}
 
@@ -90,7 +90,7 @@ public class MatchController {
 		try {
 			return LocalDate.parse(value).plusDays(1).atStartOfDay(MOROCCO_TIME).toInstant();
 		} catch (DateTimeParseException e) {
-			throw new BusinessException(field + ": invalid ISO-8601 date (expected e.g. 2030-06-14)");
+			throw new BusinessException("Please enter a valid date in YYYY-MM-DD format.");
 		}
 	}
 }

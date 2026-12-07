@@ -9,7 +9,7 @@ public final class CommunityDtos {
     private CommunityDtos() {}
 
     public record CreateChannel(
-        @NotBlank @Size(max = 80) String name,
+        @NotBlank(message = "Channel name is required.") @Size(max = 80, message = "Keep the channel name at 80 characters or fewer.") String name,
         @Size(max = 500) String description,
         UUID cityId
     ) {}
@@ -26,11 +26,11 @@ public final class CommunityDtos {
     ) {}
 
     public record CreateDiscussion(
-        @NotBlank @Size(max = 160) String title,
-        @NotBlank @Size(max = 8000) String body
+        @NotBlank(message = "Discussion title is required.") @Size(max = 160, message = "Keep the title at 160 characters or fewer.") String title,
+        @NotBlank(message = "Discussion body is required.") @Size(max = 8000, message = "Keep the discussion at 8000 characters or fewer.") String body
     ) {}
 
-    public record CreateReply(@NotBlank @Size(max = 8000) String body) {}
+    public record CreateReply(@NotBlank(message = "Reply text is required.") @Size(max = 8000, message = "Keep the reply at 8000 characters or fewer.") String body) {}
 
     public record Discussion(
         UUID id,

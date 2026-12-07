@@ -61,7 +61,7 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
 		String message = ex.getResource() == null
 				? ex.resolveMessage(messageSource, java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request)))
-				: localized("error.not-found", request, ex.getResource(), ex.getResourceId());
+				: localized("error.notFound.resource", request);
 		return build(ErrorCode.NOT_FOUND, message, request, null);
 	}
 
@@ -94,17 +94,18 @@ public class GlobalExceptionHandler {
 	/** {@code @Valid} request bodies inside controllers. */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
-		String message = ex.getBindingResult().getFieldErrors().stream().findFirst()
-				.map(field -> messageSource.getMessage("error.validation.field", new Object[] {field.getField(), field.getDefaultMessage()},
-						"Invalid request", java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request))))
-				.orElse("Invalid request");
+		String message = ex.getBindingResult().getFieldErrors().stream()
+				.map(FieldError::getDefaultMessage)
+				.filter(value -> value != null && !value.isBlank())
+				.findFirst()
+				.orElse("Please check the highlighted fields.");
 		return validationError(message, ex.getBindingResult(), request);
 	}
 
 	/** Form/query-object binding failures that are not {@code MethodArgumentNotValidException}. */
 	@ExceptionHandler(BindException.class)
 	public ResponseEntity<ApiError> handleBinding(BindException ex, HttpServletRequest request) {
-		return validationError("Invalid request", ex.getBindingResult(), request);
+		return validationError("Please check the highlighted fields.", ex.getBindingResult(), request);
 	}
 
 	/** Validation of controller method parameters ({@code @Min}, {@code @Pattern}, …). */
@@ -119,7 +120,7 @@ public class GlobalExceptionHandler {
 		});
 		ex.getCrossParameterValidationResults()
 				.forEach(error -> putIfAbsent(fieldErrors, "request", messageOf(error)));
-		return build(ErrorCode.VALIDATION_ERROR, "Invalid request", request, fieldErrors);
+		return build(ErrorCode.VALIDATION_ERROR, "Please check the highlighted fields.", request, fieldErrors);
 	}
 
 	/** Bean validation outside MVC binding (e.g. service-level {@code @Validated}). */
@@ -129,7 +130,7 @@ public class GlobalExceptionHandler {
 		Map<String, String> fieldErrors = new LinkedHashMap<>();
 		ex.getConstraintViolations().forEach(violation -> putIfAbsent(
 				fieldErrors, violation.getPropertyPath().toString(), violation.getMessage()));
-		return build(ErrorCode.VALIDATION_ERROR, "Invalid request", request, fieldErrors);
+		return build(ErrorCode.VALIDATION_ERROR, "Please check the highlighted fields.", request, fieldErrors);
 	}
 
 	/**
@@ -140,7 +141,7 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
 			HttpServletRequest request) {
 		Map<String, String> fieldErrors = new LinkedHashMap<>();
-		fieldErrors.put(ex.getName(), "invalid value");
+		fieldErrors.put(ex.getName(), "Please enter a valid value.");
 		return build(ErrorCode.VALIDATION_ERROR,
 				localized("error.invalid-value", request, ex.getName()), request, fieldErrors);
 	}
@@ -149,14 +150,14 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ApiError> handleMissingParameter(MissingServletRequestParameterException ex,
 			HttpServletRequest request) {
 		Map<String, String> fieldErrors = new LinkedHashMap<>();
-		fieldErrors.put(ex.getParameterName(), "is required");
-		return build(ErrorCode.VALIDATION_ERROR, ex.getParameterName() + ": is required", request, fieldErrors);
+		fieldErrors.put(ex.getParameterName(), "This field is required.");
+		return build(ErrorCode.VALIDATION_ERROR, "Please complete the missing required fields.", request, fieldErrors);
 	}
 
 	@ExceptionHandler(HttpMessageNotReadableException.class)
 	public ResponseEntity<ApiError> handleUnreadableMessage(HttpMessageNotReadableException ex,
 			HttpServletRequest request) {
-		return build(ErrorCode.VALIDATION_ERROR, "Malformed JSON request", request, null);
+		return build(ErrorCode.VALIDATION_ERROR, "Please send a valid request and try again.", request, null);
 	}
 
 	@ExceptionHandler(NoResourceFoundException.class)
@@ -167,36 +168,40 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(AuthenticationException.class)
 	public ResponseEntity<ApiError> handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
-		return build(ErrorCode.UNAUTHORIZED, "Authentication required", request, null);
+		return build(ErrorCode.UNAUTHORIZED,
+				ex.getMessage() == null || ex.getMessage().isBlank()
+						? "Please sign in to continue."
+						: ex.getMessage(),
+				request, null);
 	}
 
 	@ExceptionHandler(AccessDeniedException.class)
 	public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
-		return build(ErrorCode.FORBIDDEN, "Access denied", request, null);
+		return build(ErrorCode.FORBIDDEN, "You don't have permission to do this.", request, null);
 	}
 
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	public ResponseEntity<ApiError> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex,
 			HttpServletRequest request) {
-		return build(ErrorCode.METHOD_NOT_ALLOWED, "HTTP method not supported: " + ex.getMethod(), request, null);
+		return build(ErrorCode.METHOD_NOT_ALLOWED, "This action is not available. Please use a supported option.", request, null);
 	}
 
 	@ExceptionHandler(HttpMediaTypeNotSupportedException.class)
 	public ResponseEntity<ApiError> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex,
 			HttpServletRequest request) {
 		return build(ErrorCode.UNSUPPORTED_MEDIA_TYPE,
-				"Unsupported media type: " + ex.getContentType(), request, null);
+				"Please choose a supported file type.", request, null);
 	}
 
 	/** Last resort: never leak exception details or stack traces to clients. */
 	@ExceptionHandler(MaxUploadSizeExceededException.class)
 	public ResponseEntity<ApiError> handleUploadTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
-		return build(ErrorCode.PAYLOAD_TOO_LARGE, "Image upload exceeds the allowed size", request, null);
+		return build(ErrorCode.PAYLOAD_TOO_LARGE, "The image is too large. Please choose one smaller than 5 MB.", request, null);
 	}
 
 	@ExceptionHandler(MissingServletRequestPartException.class)
 	public ResponseEntity<ApiError> handleMissingPart(MissingServletRequestPartException ex, HttpServletRequest request) {
-		return build(ErrorCode.VALIDATION_ERROR, ex.getRequestPartName() + ": is required", request, null);
+		return build(ErrorCode.VALIDATION_ERROR, "Please choose a file to upload.", request, null);
 	}
 
 	@ExceptionHandler(Exception.class)
@@ -214,9 +219,9 @@ public class GlobalExceptionHandler {
 	private static String fallbackMessage(String code, Object... arguments) {
 		return switch (code) {
 			case "error.not-found" -> arguments[0] + " not found: " + arguments[1];
-			case "error.invalid-value" -> arguments[0] + ": invalid value";
-			case "error.no-route" -> "No route for " + arguments[0];
-			case "error.internal" -> "Internal error";
+			case "error.invalid-value" -> "Please enter a valid value.";
+			case "error.no-route" -> "We couldn't find what you're looking for.";
+			case "error.internal" -> "Something went wrong on our side. Please try again.";
 			default -> code;
 		};
 	}
@@ -239,11 +244,11 @@ public class GlobalExceptionHandler {
 	}
 
 	private static void putIfAbsent(Map<String, String> target, String key, String value) {
-		target.putIfAbsent(key, value == null || value.isBlank() ? "invalid value" : value);
+		target.putIfAbsent(key, value == null || value.isBlank() ? "Please enter a valid value." : value);
 	}
 
 	private static String messageOf(MessageSourceResolvable error) {
 		String message = error.getDefaultMessage();
-		return message == null || message.isBlank() ? "invalid value" : message;
+		return message == null || message.isBlank() ? "Please enter a valid value." : message;
 	}
 }
