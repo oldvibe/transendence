@@ -1,6 +1,5 @@
 import { AuthService } from '@/core/auth/auth.service';
 import { LanguageService } from '@/core/services/language.service';
-import { DOCUMENT } from '@angular/common';
 import { Component, inject, computed, signal, viewChild } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,6 +14,7 @@ import { APP_ROUTES } from '@/app-routes';
 import { Dropdown } from '@/shared/components/dropdown/dropdown';
 import { NavLink } from '@/shared/models/nav.types';
 import { Avatar } from '@/shared/components/avatar/avatar';
+import { ThemeService } from '@/core/services/theme.service';
 
 @Component({
   selector: 'app-navbar',
@@ -35,9 +35,9 @@ import { Avatar } from '@/shared/components/avatar/avatar';
 
 export class NavbarComponent {
   readonly language = inject<LanguageService>(LanguageService);
+  readonly theme = inject(ThemeService);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly navigation = inject(NavigationService);
-  private readonly document = inject(DOCUMENT);
   readonly auth = inject(AuthService);
   readonly authState = this.auth.authState;
 
@@ -64,7 +64,6 @@ export class NavbarComponent {
     ),
     { initialValue: this.breakpointObserver.isMatched('(min-width: 1286px)') },
   );
-  isDarkTheme = localStorage.getItem('atlasmatch-theme') !== 'light';
   isDropdownOpen = signal(false);
 
   readonly to = computed(() => {
@@ -89,27 +88,10 @@ export class NavbarComponent {
   readonly toggleMenu = () => this.isCollapsed = !this.isCollapsed;
   readonly closeMenu = () => this.isCollapsed = true;
 
-  toggleTheme() {
-    this.isDarkTheme = !this.isDarkTheme;
-    localStorage.setItem('atlasmatch-theme', this.isDarkTheme ? 'dark' : 'light');
-    this.applyTheme();
-  }
-
-  private applyTheme() {
-    if (this.isDarkTheme) {
-      this.document.documentElement.removeAttribute('data-theme');
-    } else {
-      this.document.documentElement.setAttribute('data-theme', 'light');
-    }
-  }
   logout() {
     this.auth.logout();
     this.closeMenu();
     void this.navigation.goto(APP_ROUTES.login);
   }
   
-  constructor() {
-    this.applyTheme();
-  }
-
 }

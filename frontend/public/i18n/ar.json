@@ -42,6 +42,53 @@
     }
   },
   "account": {
+    "welcome": "مرحبًا",
+    "welcomeUser": "مرحبًا، {{name}}!",
+    "user": "مستخدم",
+    "avatar": {
+      "heading": "الصورة الشخصية",
+      "imageAlt": "الصورة الشخصية",
+      "noImage": "لا توجد صورة شخصية",
+      "chooseFile": "اختر صورة بصيغة JPEG أو PNG (بحد أقصى 5 ميبيبايت)",
+      "selectImage": "اختيار صورة",
+      "upload": "رفع الصورة",
+      "uploading": "جارٍ رفع الصورة...",
+      "remove": "إزالة الصورة",
+      "cancel": "إلغاء",
+      "confirmRemove": "هل تريد إزالة صورتك الشخصية؟",
+      "invalidFile": "اختر صورة بصيغة JPEG أو PNG لا يتجاوز حجمها 5 ميبيبايت.",
+      "uploadSuccess": "تم تحديث الصورة الشخصية.",
+      "uploadFailed": "تعذر رفع الصورة.",
+      "uploadRefreshFailed": "تم حفظ الصورة، لكن تعذر تحديث الملف الشخصي.",
+      "removeSuccess": "تمت إزالة الصورة الشخصية.",
+      "removeFailed": "تعذر إزالة الصورة الشخصية.",
+      "removeRefreshFailed": "تمت إزالة الصورة، لكن تعذر تحديث الملف الشخصي."
+    },
+    "quickSettings": {
+      "title": "الإعدادات السريعة",
+      "description": "تُطبَّق التفضيلات فورًا وتُحفظ على هذا الجهاز.",
+      "theme": "المظهر",
+      "light": "فاتح",
+      "dark": "داكن",
+      "language": "اللغة",
+      "direction": "اتجاه النص",
+      "followLanguage": "تلقائي (حسب اللغة)",
+      "leftToRight": "من اليسار إلى اليمين (LTR)",
+      "rightToLeft": "من اليمين إلى اليسار (RTL)"
+    },
+    "changeEmail": {
+      "title": "تغيير البريد الإلكتروني"
+    },
+    "changePassword": {
+      "title": "تغيير كلمة المرور"
+    },
+    "dangerZone": {
+      "actions": {
+        "deleteAccount": {
+          "title": "حذف الحساب"
+        }
+      }
+    },
     "accountSecurity": {
       "twoFactor": {
         "copied": "تم النسخ"

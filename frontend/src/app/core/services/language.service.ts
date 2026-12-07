@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 
 export type LanguageCode = 'en' | 'fr' | 'ar';
 export type LanguageRegion = 'US' | 'FR' | 'MA';
+export type DirectionPreference = 'auto' | 'ltr' | 'rtl';
 
 export interface Language {
 code: LanguageCode;
@@ -15,6 +16,7 @@ dir: 'ltr' | 'rtl';
 }
 
 const STORAGE_KEY = 'locale';
+const DIRECTION_STORAGE_KEY = 'atlasmatch-direction';
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
@@ -28,13 +30,16 @@ readonly languages: readonly Language[] = [
 
 readonly locale = signal<LanguageCode>(this.readSavedLocale());
 readonly current = computed(() => this.languages.find(lang => lang.code === this.locale())!);
-readonly dir = computed(() => this.current().dir);
+readonly directionPreference = signal<DirectionPreference>(this.readSavedDirection());
+readonly dir = computed(() => {
+    const preference = this.directionPreference();
+    return preference === 'auto' ? this.current().dir : preference;
+});
 
 constructor() {
     effect(() => {
-        const { code, dir } = this.current();
+        const code = this.locale();
         document.documentElement.lang = code;
-        document.documentElement.dir = dir;
         localStorage.setItem(STORAGE_KEY, code);
 
         void firstValueFrom(this.transloco.load(code)).then(() => {
@@ -43,9 +48,21 @@ constructor() {
             }
         });
     });
+
+    effect(() => {
+        const dir = this.dir();
+        document.documentElement.dir = dir;
+        localStorage.setItem(DIRECTION_STORAGE_KEY, this.directionPreference());
+    });
 }
 setLocale(locale: LanguageCode) {
     this.locale.set(locale);
+    localStorage.setItem(STORAGE_KEY, locale);
+}
+
+setDirection(preference: DirectionPreference): void {
+    this.directionPreference.set(preference);
+    localStorage.setItem(DIRECTION_STORAGE_KEY, preference);
 }
 
 private readSavedLocale(): LanguageCode {
@@ -54,5 +71,13 @@ private readSavedLocale(): LanguageCode {
         return saved;
     }
     return 'en';
+}
+
+private readSavedDirection(): DirectionPreference {
+    const saved = localStorage.getItem(DIRECTION_STORAGE_KEY);
+    if (saved === 'ltr' || saved === 'rtl') {
+        return saved;
+    }
+    return 'auto';
 }
 }

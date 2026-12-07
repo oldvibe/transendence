@@ -35,7 +35,8 @@ const AUTH_ENDPOINTS = {
     LOGOUT: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGOUT}`,
     REFRESH: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REFRESH}`,
     USERS: {
-        ME: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.ME}`
+        ME: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.ME}`,
+        AVATAR: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.AVATAR}`,
     }
 }   
 
@@ -173,6 +174,16 @@ export class AuthService {
     
     patchUser(request: Pick<User, 'displayName' | 'email'> & Partial<Pick<User, 'image'>>): Observable<User> {
       return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
+    }
+
+    uploadCurrentUserAvatar(file: File): Observable<void> {
+      const body = new FormData();
+      body.append('file', file);
+      return this.http.post<void>(AUTH_ENDPOINTS.USERS.AVATAR, body);
+    }
+
+    removeCurrentUserAvatar(): Observable<void> {
+      return this.http.delete<void>(AUTH_ENDPOINTS.USERS.AVATAR);
     }
 
     loadCurrentUser(): Observable<User> {
