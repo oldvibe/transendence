@@ -19,8 +19,8 @@ class FreshMigrationTest {
             .locations("classpath:db/migration")
             .load();
         var result = flyway.migrate();
-        assertThat(result.migrationsExecuted).isEqualTo(24);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("24");
+        assertThat(result.migrationsExecuted).isEqualTo(25);
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("25");
         assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
         UUID userId = UUID.randomUUID();
         try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());

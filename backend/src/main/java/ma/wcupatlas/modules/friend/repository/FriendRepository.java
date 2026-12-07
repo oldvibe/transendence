@@ -46,13 +46,22 @@ public interface FriendRepository extends JpaRepository<Friend, UUID> {
         UUID addresseeId
     );
 
+    /**
+     * Finds one request by id only when the given user is its addressee, so a
+     * user cannot act on a request that was sent to someone else.
+     */
     @EntityGraph(attributePaths = { "requester", "addressee" })
-    List<Friend> findByAddresseeIdAndStatus(
+    Optional<Friend> findByIdAndAddresseeId(UUID id, UUID addresseeId);
+
+    /** Requests received by a user in the given state, newest first. */
+    @EntityGraph(attributePaths = { "requester", "addressee" })
+    List<Friend> findByAddresseeIdAndStatusOrderByCreatedAtDesc(
         UUID addresseeId, FriendStatus status
     );
 
+    /** Requests sent by a user in the given state, newest first. */
     @EntityGraph(attributePaths = { "requester", "addressee" })
-    List<Friend> findByRequesterIdAndStatus(
+    List<Friend> findByRequesterIdAndStatusOrderByCreatedAtDesc(
         UUID requesterId, FriendStatus status
     );
 }

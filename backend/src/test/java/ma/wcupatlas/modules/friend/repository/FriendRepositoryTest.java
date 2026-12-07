@@ -118,12 +118,44 @@ class FriendRepositoryTest {
         friends.saveAndFlush(friend(alice, carol, FriendStatus.PENDING));
         friends.saveAndFlush(friend(bob, alice, FriendStatus.ACCEPTED));
 
-        assertThat(friends.findByAddresseeIdAndStatus(bob.getId(), FriendStatus.PENDING))
+        assertThat(friends.findByAddresseeIdAndStatusOrderByCreatedAtDesc(
+            bob.getId(), FriendStatus.PENDING))
             .extracting(f -> f.getRequester().getId())
             .containsExactly(alice.getId());
-        assertThat(friends.findByRequesterIdAndStatus(alice.getId(), FriendStatus.PENDING))
+        assertThat(friends.findByRequesterIdAndStatusOrderByCreatedAtDesc(
+            alice.getId(), FriendStatus.PENDING))
             .extracting(f -> f.getAddressee().getId())
             .containsExactlyInAnyOrder(bob.getId(), carol.getId());
+    }
+
+    @Test
+    void findsARequestOnlyForItsAddressee() {
+        User alice = users.saveAndFlush(user("alice@example.com", "Alice"));
+        User bob = users.saveAndFlush(user("bob@example.com", "Bob"));
+        User carol = users.saveAndFlush(user("carol@example.com", "Carol"));
+
+        UUID requestId = friends
+            .saveAndFlush(friend(alice, bob, FriendStatus.PENDING))
+            .getId();
+
+        assertThat(friends.findByIdAndAddresseeId(requestId, bob.getId())).isPresent();
+        assertThat(friends.findByIdAndAddresseeId(requestId, carol.getId())).isEmpty();
+        assertThat(friends.findByIdAndAddresseeId(requestId, alice.getId())).isEmpty();
+    }
+
+    @Test
+    void persistsRejectedRequests() {
+        User alice = users.saveAndFlush(user("alice@example.com", "Alice"));
+        User bob = users.saveAndFlush(user("bob@example.com", "Bob"));
+
+        UUID id = friends
+            .saveAndFlush(friend(alice, bob, FriendStatus.REJECTED))
+            .getId();
+
+        entityManager.clear();
+
+        assertThat(friends.findById(id).orElseThrow().getStatus())
+            .isEqualTo(FriendStatus.REJECTED);
     }
 
     private static User user(String email, String displayName) {

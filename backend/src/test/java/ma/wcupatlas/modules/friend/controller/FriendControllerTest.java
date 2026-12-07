@@ -45,7 +45,8 @@ import org.springframework.test.web.servlet.MockMvc;
 class FriendControllerTest {
 
     private static final UUID CURRENT_USER_ID = UUID.randomUUID();
-    private static final UUID FRIEND_ID = UUID.randomUUID();
+    private static final UUID OTHER_USER_ID = UUID.randomUUID();
+    private static final UUID REQUEST_ID = UUID.randomUUID();
 
     @Autowired
     private MockMvc mockMvc;
@@ -55,29 +56,182 @@ class FriendControllerTest {
 
     @Test
     @WithUserDetails("alice@example.com")
-    void getFriendsListsTheAuthenticatedUsersFriends() throws Exception {
-        when(friendService.getFriends(CURRENT_USER_ID))
-            .thenReturn(List.of(friendship(CURRENT_USER_ID, FRIEND_ID)));
+    void sendRequestReturnsCreatedWithThePendingRequest() throws Exception {
+        when(friendService.sendRequest(CURRENT_USER_ID, OTHER_USER_ID))
+            .thenReturn(request(CURRENT_USER_ID, OTHER_USER_ID, FriendStatus.PENDING));
 
-        mockMvc.perform(get("/api/friends"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].id").value(FRIEND_ID.toString()))
-            .andExpect(jsonPath("$[0].displayName").value("Bob"))
-            .andExpect(jsonPath("$[0].anonymous").value(false));
+        mockMvc.perform(post("/api/friends/requests/{userId}", OTHER_USER_ID))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.id").value(REQUEST_ID.toString()))
+            .andExpect(jsonPath("$.requester.id").value(CURRENT_USER_ID.toString()))
+            .andExpect(jsonPath("$.addressee.id").value(OTHER_USER_ID.toString()))
+            .andExpect(jsonPath("$.status").value("PENDING"));
 
-        verify(friendService).getFriends(CURRENT_USER_ID);
+        verify(friendService).sendRequest(CURRENT_USER_ID, OTHER_USER_ID);
     }
 
     @Test
     @WithUserDetails("alice@example.com")
-    void getFriendsResolvesTheOtherUserWhenTheFriendshipWasReceived() throws Exception {
+    void sendRequestRejectsYourselfWithBadRequest() throws Exception {
+        when(friendService.sendRequest(CURRENT_USER_ID, CURRENT_USER_ID))
+            .thenThrow(new BusinessException("userId: must not be the current user"));
+
+        mockMvc.perform(post("/api/friends/requests/{userId}", CURRENT_USER_ID))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void sendRequestReturnsConflictForADuplicateRequest() throws Exception {
+        when(friendService.sendRequest(CURRENT_USER_ID, OTHER_USER_ID))
+            .thenThrow(new ConflictException("userId: a friend request already exists"));
+
+        mockMvc.perform(post("/api/friends/requests/{userId}", OTHER_USER_ID))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("CONFLICT"));
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void sendRequestReturnsNotFoundForAnUnknownUser() throws Exception {
+        when(friendService.sendRequest(CURRENT_USER_ID, OTHER_USER_ID))
+            .thenThrow(new ResourceNotFoundException("User", OTHER_USER_ID));
+
+        mockMvc.perform(post("/api/friends/requests/{userId}", OTHER_USER_ID))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void sendRequestRejectsAMalformedUserId() throws Exception {
+        mockMvc.perform(post("/api/friends/requests/{userId}", "not-a-uuid"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void receivedRequestsDefaultToPending() throws Exception {
+        when(friendService.getReceivedRequests(CURRENT_USER_ID, null))
+            .thenReturn(List.of(request(OTHER_USER_ID, CURRENT_USER_ID, FriendStatus.PENDING)));
+
+        mockMvc.perform(get("/api/friends/requests/received"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].id").value(REQUEST_ID.toString()))
+            .andExpect(jsonPath("$[0].requester.id").value(OTHER_USER_ID.toString()))
+            .andExpect(jsonPath("$[0].status").value("PENDING"));
+
+        verify(friendService).getReceivedRequests(CURRENT_USER_ID, null);
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void receivedRequestsPassAnExplicitStatusThrough() throws Exception {
+        when(friendService.getReceivedRequests(CURRENT_USER_ID, FriendStatus.REJECTED))
+            .thenReturn(List.of(request(OTHER_USER_ID, CURRENT_USER_ID, FriendStatus.REJECTED)));
+
+        mockMvc.perform(get("/api/friends/requests/received").param("status", "REJECTED"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].status").value("REJECTED"));
+
+        verify(friendService).getReceivedRequests(CURRENT_USER_ID, FriendStatus.REJECTED);
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void receivedRequestsRejectAnUnknownStatus() throws Exception {
+        mockMvc.perform(get("/api/friends/requests/received").param("status", "NOPE"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void sentRequestsDefaultToPending() throws Exception {
+        when(friendService.getSentRequests(CURRENT_USER_ID, null))
+            .thenReturn(List.of(request(CURRENT_USER_ID, OTHER_USER_ID, FriendStatus.PENDING)));
+
+        mockMvc.perform(get("/api/friends/requests/sent"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].addressee.id").value(OTHER_USER_ID.toString()));
+
+        verify(friendService).getSentRequests(CURRENT_USER_ID, null);
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void acceptRequestReturnsTheNewFriend() throws Exception {
+        when(friendService.acceptRequest(CURRENT_USER_ID, REQUEST_ID))
+            .thenReturn(request(OTHER_USER_ID, CURRENT_USER_ID, FriendStatus.ACCEPTED));
+
+        mockMvc.perform(post("/api/friends/requests/{requestId}/accept", REQUEST_ID))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(OTHER_USER_ID.toString()))
+            .andExpect(jsonPath("$.displayName").value("Alice"));
+
+        verify(friendService).acceptRequest(CURRENT_USER_ID, REQUEST_ID);
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void acceptRequestReturnsNotFoundWhenItIsNotAddressedToTheCaller() throws Exception {
+        when(friendService.acceptRequest(CURRENT_USER_ID, REQUEST_ID))
+            .thenThrow(new ResourceNotFoundException("FriendRequest", REQUEST_ID));
+
+        mockMvc.perform(post("/api/friends/requests/{requestId}/accept", REQUEST_ID))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void acceptRequestRejectsANonPendingRequest() throws Exception {
+        when(friendService.acceptRequest(CURRENT_USER_ID, REQUEST_ID))
+            .thenThrow(new BusinessException("requestId: only a pending request can be accepted"));
+
+        mockMvc.perform(post("/api/friends/requests/{requestId}/accept", REQUEST_ID))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void rejectRequestReturnsTheRejectedRequest() throws Exception {
+        when(friendService.rejectRequest(CURRENT_USER_ID, REQUEST_ID))
+            .thenReturn(request(OTHER_USER_ID, CURRENT_USER_ID, FriendStatus.REJECTED));
+
+        mockMvc.perform(post("/api/friends/requests/{requestId}/reject", REQUEST_ID))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("REJECTED"));
+
+        verify(friendService).rejectRequest(CURRENT_USER_ID, REQUEST_ID);
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void rejectRequestReturnsNotFoundWhenItIsNotAddressedToTheCaller() throws Exception {
+        when(friendService.rejectRequest(CURRENT_USER_ID, REQUEST_ID))
+            .thenThrow(new ResourceNotFoundException("FriendRequest", REQUEST_ID));
+
+        mockMvc.perform(post("/api/friends/requests/{requestId}/reject", REQUEST_ID))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void getFriendsListsTheAuthenticatedUsersFriends() throws Exception {
         when(friendService.getFriends(CURRENT_USER_ID))
-            .thenReturn(List.of(friendship(FRIEND_ID, CURRENT_USER_ID)));
+            .thenReturn(List.of(friendship(CURRENT_USER_ID, OTHER_USER_ID)));
 
         mockMvc.perform(get("/api/friends"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].id").value(FRIEND_ID.toString()))
-            .andExpect(jsonPath("$[0].displayName").value("Alice"));
+            .andExpect(jsonPath("$[0].id").value(OTHER_USER_ID.toString()))
+            .andExpect(jsonPath("$[0].displayName").value("Bob"))
+            .andExpect(jsonPath("$[0].anonymous").value(false));
+
+        verify(friendService).getFriends(CURRENT_USER_ID);
     }
 
     @Test
@@ -93,81 +247,33 @@ class FriendControllerTest {
 
     @Test
     @WithUserDetails("alice@example.com")
-    void addFriendReturnsCreatedWithTheFriendSummary() throws Exception {
-        when(friendService.addFriend(CURRENT_USER_ID, FRIEND_ID))
-            .thenReturn(friendship(CURRENT_USER_ID, FRIEND_ID));
-
-        mockMvc.perform(post("/api/friends/{userId}", FRIEND_ID))
-            .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.id").value(FRIEND_ID.toString()))
-            .andExpect(jsonPath("$.displayName").value("Bob"));
-
-        verify(friendService).addFriend(CURRENT_USER_ID, FRIEND_ID);
-    }
-
-    @Test
-    @WithUserDetails("alice@example.com")
-    void addFriendRejectsAddingYourselfWithBadRequest() throws Exception {
-        when(friendService.addFriend(CURRENT_USER_ID, CURRENT_USER_ID))
-            .thenThrow(new BusinessException("friendId: must not be the current user"));
-
-        mockMvc.perform(post("/api/friends/{userId}", CURRENT_USER_ID))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
-    }
-
-    @Test
-    @WithUserDetails("alice@example.com")
-    void addFriendReturnsConflictForAnExistingFriendship() throws Exception {
-        when(friendService.addFriend(CURRENT_USER_ID, FRIEND_ID))
-            .thenThrow(new ConflictException("friendId: already a friend"));
-
-        mockMvc.perform(post("/api/friends/{userId}", FRIEND_ID))
-            .andExpect(status().isConflict())
-            .andExpect(jsonPath("$.code").value("CONFLICT"));
-    }
-
-    @Test
-    @WithUserDetails("alice@example.com")
-    void addFriendReturnsNotFoundForAnUnknownUser() throws Exception {
-        when(friendService.addFriend(CURRENT_USER_ID, FRIEND_ID))
-            .thenThrow(new ResourceNotFoundException("User", FRIEND_ID));
-
-        mockMvc.perform(post("/api/friends/{userId}", FRIEND_ID))
-            .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value("NOT_FOUND"));
-    }
-
-    @Test
-    @WithUserDetails("alice@example.com")
-    void addFriendRejectsAMalformedUserId() throws Exception {
-        mockMvc.perform(post("/api/friends/{userId}", "not-a-uuid"))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
-    }
-
-    @Test
-    @WithUserDetails("alice@example.com")
     void removeFriendReturnsNoContent() throws Exception {
-        mockMvc.perform(delete("/api/friends/{userId}", FRIEND_ID))
+        mockMvc.perform(delete("/api/friends/{userId}", OTHER_USER_ID))
             .andExpect(status().isNoContent());
 
-        verify(friendService).removeFriend(CURRENT_USER_ID, FRIEND_ID);
+        verify(friendService).removeFriend(CURRENT_USER_ID, OTHER_USER_ID);
     }
 
     @Test
     @WithUserDetails("alice@example.com")
     void removeFriendReturnsNotFoundWhenTheyAreNotFriends() throws Exception {
-        doThrow(new ResourceNotFoundException("Friend", FRIEND_ID))
-            .when(friendService).removeFriend(CURRENT_USER_ID, FRIEND_ID);
+        doThrow(new ResourceNotFoundException("Friend", OTHER_USER_ID))
+            .when(friendService).removeFriend(CURRENT_USER_ID, OTHER_USER_ID);
 
-        mockMvc.perform(delete("/api/friends/{userId}", FRIEND_ID))
+        mockMvc.perform(delete("/api/friends/{userId}", OTHER_USER_ID))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 
+    private static Friend request(UUID requesterId, UUID addresseeId, FriendStatus status) {
+        Friend request = friendship(requesterId, addresseeId);
+        request.setStatus(status);
+        return request;
+    }
+
     private static Friend friendship(UUID requesterId, UUID addresseeId) {
         Friend friendship = new Friend();
+        ReflectionTestUtils.setField(friendship, "id", REQUEST_ID);
         friendship.setRequester(user(requesterId, "Alice"));
         friendship.setAddressee(user(addresseeId, "Bob"));
         friendship.setStatus(FriendStatus.ACCEPTED);
