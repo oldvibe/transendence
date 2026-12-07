@@ -430,7 +430,21 @@
     "viewAllCityMatches": "View all matches in this city",
     "openInMaps": "Open venue in maps",
     "venueErrorTitle": "Venue details could not be loaded",
-    "venueErrorDescription": "Try again to load the venue details."
+    "venueErrorDescription": "Try again to load the venue details.",
+    "goalsTitle": "Goals",
+    "noGoals": "No goals are recorded for this match.",
+    "lineupsTitle": "Recorded lineups",
+    "lineupDisclaimer": "Lineup confirmation and starter/substitute status are not available.",
+    "captain": "Captain",
+    "noLineups": "No lineup has been recorded.",
+    "teamDetails": "Team details",
+    "historyDisclaimer": "History reflects only completed matches recorded in this database before this fixture and today. Squads are current records, not verified tournament lineups.",
+    "coach": "Coach",
+    "record": "Wins / draws / losses",
+    "matchesPlayed": "matches",
+    "squad": "Current squad",
+    "noSquad": "No players recorded.",
+    "teamUnavailable": "Team details not available yet."
   },
   "sessionCheck": {
     "eyebrow": "Session check",
@@ -496,7 +510,6 @@
     "notFound": "Page Not Found"
   },
   "defaults": {
-
     "dialogue": {
       "cancel": "Cancel",
       "confirm": "Confirm",
