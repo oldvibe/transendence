@@ -59,18 +59,18 @@ public class JwtStompAuthenticationInterceptor implements ChannelInterceptor {
 
     private UsernamePasswordAuthenticationToken authenticate(String authorization) {
         if (authorization == null || !authorization.startsWith(BEARER_PREFIX)) {
-            throw new AccessDeniedException("Authentication required");
+            throw new AccessDeniedException("Please sign in to continue.");
         }
 
         String token = authorization.substring(BEARER_PREFIX.length()).trim();
         if (!jwtService.validateToken(token)
             || !ACCESS_TOKEN_TYPE.equals(jwtService.extractTokenType(token))) {
-            throw new AccessDeniedException("Invalid or expired access token");
+            throw new AccessDeniedException("Your session has expired. Please sign in again.");
         }
 
         UUID userId = jwtService.extractUserId(token);
         User user = userRepository.findById(userId)
-            .orElseThrow(() -> new AccessDeniedException("Authentication required"));
+            .orElseThrow(() -> new AccessDeniedException("Please sign in to continue."));
         UserPrincipal principal = UserPrincipal.from(user);
         return new UsernamePasswordAuthenticationToken(
             principal,

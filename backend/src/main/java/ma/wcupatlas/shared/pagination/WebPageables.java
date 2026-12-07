@@ -92,7 +92,7 @@ public final class WebPageables {
 
 	private static void validatePage(int page) {
 		if (page < 0) {
-			throw new BusinessException("page: must be >= 0");
+			throw new BusinessException("Page number must be zero or higher.");
 		}
 	}
 
@@ -105,12 +105,12 @@ public final class WebPageables {
 			return Sort.Direction.ASC;
 		}
 		if (parts.length != 2) {
-			throw new BusinessException("sort: expected field,asc or field,desc");
+			throw new BusinessException("Use a sort value like field,asc or field,desc.");
 		}
 		return switch (parts[1].trim().toLowerCase(Locale.ROOT)) {
 			case "asc" -> Sort.Direction.ASC;
 			case "desc" -> Sort.Direction.DESC;
-			default -> throw new BusinessException("sort: direction must be asc or desc");
+			default -> throw new BusinessException("Choose ascending or descending sort order.");
 		};
 	}
 }

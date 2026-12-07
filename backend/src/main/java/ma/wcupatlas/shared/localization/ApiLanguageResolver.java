@@ -25,11 +25,11 @@ public class ApiLanguageResolver {
     public String resolve(String requestedLanguage, Locale headerLocale) {
         if (requestedLanguage != null) {
             if (requestedLanguage.isBlank()) {
-                throw new BusinessException("lang: must not be blank");
+                throw new BusinessException("Choose a language.");
             }
             String language = Locale.forLanguageTag(requestedLanguage.trim()).getLanguage().toLowerCase(Locale.ROOT);
             if (!SUPPORTED.contains(language)) {
-                throw new BusinessException("lang: supported languages are en, fr, ar");
+                throw new BusinessException("Choose English, French, or Arabic.");
             }
             return language;
         }

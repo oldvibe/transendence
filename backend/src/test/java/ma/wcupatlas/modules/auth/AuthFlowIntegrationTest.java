@@ -163,7 +163,7 @@ class AuthFlowIntegrationTest {
                 .header("Accept-Language", "fr"))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
-            .andExpect(jsonPath("$.message").value("Authentification requise"));
+            .andExpect(jsonPath("$.message").value("Veuillez vous connecter pour continuer."));
 
         mockMvc.perform(get("/api/v1/users/me")
                 .header("Authorization", "Bearer invalid-token"))
@@ -176,14 +176,14 @@ class AuthFlowIntegrationTest {
         mockMvc.perform(get("/api/v1/users/me")
                 .header("Accept-Language", "fr"))
             .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.message").value("Authentification requise"));
+            .andExpect(jsonPath("$.message").value("Veuillez vous connecter pour continuer."));
 
         mockMvc.perform(get("/api/v1/users/me")
                 .header("Accept-Language", "ar")
                 .header("Authorization", "Bearer invalid"))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("INVALID_TOKEN"))
-            .andExpect(jsonPath("$.message").value("رمز الوصول غير صالح أو منتهي الصلاحية"));
+            .andExpect(jsonPath("$.message").value("انتهت جلستك. يرجى تسجيل الدخول مرة أخرى."));
     }
 
     @Test

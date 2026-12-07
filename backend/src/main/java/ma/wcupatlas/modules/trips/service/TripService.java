@@ -133,7 +133,7 @@ public class TripService {
         );
         if (request.title() != null) {
             if (request.title().isBlank()) throw new BusinessException(
-                "title: must not be blank"
+                "Trip title is required."
             );
             trip.setTitle(request.title().trim());
         }
@@ -230,10 +230,10 @@ public class TripService {
 
     private void validateDates(LocalDate start, LocalDate end) {
         if (end.isBefore(start)) throw new BusinessException(
-            "endDate: must be on or after startDate"
+            "The end date must be on or after the start date."
         );
         if (ChronoUnit.DAYS.between(start, end) >= 366) throw new BusinessException(
-            "endDate: trip must not exceed 366 days"
+            "Choose a trip that is 366 days or shorter."
         );
     }
 
@@ -242,7 +242,7 @@ public class TripService {
             date.isBefore(trip.getStartDate()) ||
             date.isAfter(trip.getEndDate())
         ) throw new BusinessException(
-            "date: must be within the trip date range"
+            "Choose a date within the trip."
         );
     }
 
@@ -255,12 +255,12 @@ public class TripService {
         validateItemDate(trip, date);
         if (type == TripItemType.NOTE) {
             if (refId != null) throw new BusinessException(
-                "refId: must be null for NOTE"
+                "A note doesn't need a linked item."
             );
             return;
         }
         if (refId == null) throw new BusinessException(
-            "refId: is required for " + type
+            "Choose an item to add to this trip."
         );
         UUID cityId = trip.getCity().getId();
         boolean same = switch (type) {
@@ -291,7 +291,7 @@ public class TripService {
             case NOTE -> true;
         };
         if (!same) throw new BusinessException(
-            "refId: item must belong to the trip city"
+            "Choose an item from the city for this trip."
         );
     }
 
@@ -423,7 +423,7 @@ public class TripService {
 
     private void move(TripItem item, int requested) {
         if (requested < 0) throw new BusinessException(
-            "position: must be >= 0"
+            "Choose a position of zero or higher."
         );
         List<TripItem> day = new ArrayList<>(
             items.findByTripIdAndDateOrderByPositionAsc(

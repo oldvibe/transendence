@@ -8,5 +8,5 @@ import jakarta.validation.constraints.Size;
  * the authenticated user, so it is not part of the request.
  */
 public record ChatMessageRequest(
-		@NotBlank(message = "content: must not be blank") @Size(max = 2000, message = "content: size must be at most 2000") String content) {
+		@NotBlank(message = "Enter a message before sending.") @Size(max = 2000, message = "Keep the message at 2000 characters or fewer.") String content) {
 }

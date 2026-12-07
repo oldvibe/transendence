@@ -91,14 +91,14 @@ class RestaurantControllerTest {
 	void unknownPriceRangeValueIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/restaurants").param("priceRange", "LUXE"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("priceRange: must be one of BUDGET, MODERATE, PREMIUM"));
+				.andExpect(jsonPath("$.message").value("Choose Budget, Moderate, or Premium."));
 	}
 
 	@Test
 	void invalidMinRatingIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/restaurants").param("minRating", "5.5"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("minRating: must be between 0 and 5"));
+				.andExpect(jsonPath("$.message").value("Rating must be between 0 and 5."));
 	}
 
 	@Test
@@ -111,7 +111,7 @@ class RestaurantControllerTest {
 	void unknownSortKeyIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/restaurants").param("sort", "price"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("Unknown sort field: price"));
+				.andExpect(jsonPath("$.message").value("We could not find that sort option. Please choose an available one."));
 	}
 
 	@Test

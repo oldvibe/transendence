@@ -109,12 +109,12 @@ public class MessageService {
 
     private static String normalizeContent(String content) {
         if (content == null || content.isBlank()) {
-            throw new BusinessException("content: must not be blank");
+            throw new BusinessException("Enter a message before sending.");
         }
         String trimmed = content.trim();
         if (trimmed.length() > MAX_CONTENT_LENGTH) {
             throw new BusinessException(
-                "content: size must be at most " + MAX_CONTENT_LENGTH
+                "Keep the message at " + MAX_CONTENT_LENGTH + " characters or fewer."
             );
         }
         return trimmed;
