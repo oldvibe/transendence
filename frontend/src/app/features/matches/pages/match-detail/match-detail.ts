@@ -174,6 +174,15 @@ export class MatchDetail {
   readonly retryOtherMatches = () =>
     this.otherMatchesRetryCount.update((count) => count + 1);
 
+  playerName(detail: MatchDetails, playerId: string): string {
+    const players = [...(detail.homeTeamDetails?.squad ?? []), ...(detail.awayTeamDetails?.squad ?? [])];
+    return players.find((player) => player.id === playerId)?.name ?? playerId;
+  }
+
+  teamName(detail: MatchDetails, teamId: string): string {
+    return [detail.homeTeamDetails, detail.awayTeamDetails].find((team) => team?.id === teamId)?.name ?? teamId;
+  }
+
   constructor() {
     effect((onCleanup) => {
       const state = this.state();

@@ -149,7 +149,7 @@ public class CommunityService {
     private void requireJoined(UUID user, UUID channel) {
         if (
             !members.existsByIdChannelIdAndIdUserId(channel, user)
-        ) throw new ForbiddenException("Join the channel before participating");
+        ) throw new ForbiddenException("Join the channel before you can participate.");
     }
 
     private CommunityDtos.Channel channel(CommunityChannel c, UUID user) {

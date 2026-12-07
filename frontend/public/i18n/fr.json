@@ -589,5 +589,21 @@
     "editItem": "Modifier l'élément",
     "time": "Heure",
     "searchName": "Nom du restaurant"
+  },
+  "matchDetailPage": {
+    "goalsTitle": "Buts",
+    "noGoals": "Aucun but enregistré pour ce match.",
+    "lineupsTitle": "Compositions enregistrées",
+    "lineupDisclaimer": "La confirmation et le statut titulaire/remplaçant ne sont pas disponibles.",
+    "captain": "Capitaine",
+    "noLineups": "Aucune composition enregistrée.",
+    "teamDetails": "Détails des équipes",
+    "historyDisclaimer": "L’historique couvre uniquement les matchs terminés dans cette base avant ce match et aujourd’hui. Les effectifs sont actuels et ne constituent pas des compositions officielles.",
+    "coach": "Entraîneur",
+    "record": "Victoires / nuls / défaites",
+    "matchesPlayed": "matchs",
+    "squad": "Effectif actuel",
+    "noSquad": "Aucun joueur enregistré.",
+    "teamUnavailable": "Détails de l’équipe pas encore disponibles."
   }
 }

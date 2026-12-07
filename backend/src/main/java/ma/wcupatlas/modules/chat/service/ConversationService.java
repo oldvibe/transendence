@@ -52,11 +52,11 @@ public class ConversationService {
         ChatDtos.CreateConversation request
     ) {
         if (request.type() == null) {
-            throw new BusinessException("type: is required");
+            throw new BusinessException("Choose a conversation type.");
         }
         if (request.type() == ConversationType.GLOBAL) {
             throw new BusinessException(
-                "type: the global conversation already exists and cannot be created"
+                "The global conversation already exists, so it can't be created again."
             );
         }
         User creator = requireUser(creatorId);
@@ -131,7 +131,7 @@ public class ConversationService {
             );
         }
         if (participants.existsByConversationIdAndUserId(conversationId, userId)) {
-            throw new ConflictException("User is already a participant in this conversation");
+            throw new ConflictException("This person is already in the conversation.");
         }
         conversation.addParticipant(participant(requireUser(userId)));
         return response(conversations.save(conversation));
@@ -150,10 +150,10 @@ public class ConversationService {
         Conversation conversation = requireConversation(conversationId);
         requireParticipant(conversation, requesterId);
         if (!requesterId.equals(userId) && !requesterId.equals(conversation.getCreatedBy().getId())) {
-            throw new ForbiddenException("Only the creator can remove other participants");
+            throw new ForbiddenException("Only the conversation creator can remove other participants.");
         }
         if (userId.equals(conversation.getCreatedBy().getId())) {
-            throw new ConflictException("The creator cannot be removed from the conversation");
+            throw new ConflictException("The conversation creator can't be removed.");
         }
         ConversationParticipant target = conversation.getParticipants().stream()
             .filter(p -> p.getUser().getId().equals(userId))
@@ -166,7 +166,7 @@ public class ConversationService {
         Conversation conversation = requireConversation(conversationId);
         if (conversation.getCreatedBy() == null
             || !requesterId.equals(conversation.getCreatedBy().getId())) {
-            throw new ForbiddenException("Only the creator can delete the conversation");
+            throw new ForbiddenException("Only the conversation creator can delete it.");
         }
         conversations.delete(conversation);
     }
@@ -185,7 +185,7 @@ public class ConversationService {
         boolean member = conversation.getParticipants().stream()
             .anyMatch(p -> p.getUser().getId().equals(userId));
         if (!member) {
-            throw new ForbiddenException("You are not a participant in this conversation");
+            throw new ForbiddenException("Join the conversation before participating.");
         }
     }
 

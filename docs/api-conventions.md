@@ -58,10 +58,6 @@ Accept-Language: fr-MA
   `multipart/form-data` part named `file`; it returns `UserDto` with an `image`
   path. `DELETE /api/v1/users/me/avatar` removes the current image and returns
   the updated `UserDto`.
-- `POST /api/v1/admin/media/{type}/{id}` uploads a catalog image and returns
-  `{ "imageUrl": "/api/v1/media/uploads/<uuid>" }`. `DELETE` on the same path
-  removes the image. Both require an ADMIN role. `type` is `cities`, `hotels`,
-  `restaurants`, or `places`.
 - Uploads accept JPEG or PNG up to 5 MiB, at most 4096 pixels per side and 16
   million pixels total. The server checks the image contents and decodes it;
   the filename and claimed MIME type are not trusted. Invalid images return

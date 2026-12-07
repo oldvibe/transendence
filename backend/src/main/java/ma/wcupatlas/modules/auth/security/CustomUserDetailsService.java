@@ -19,7 +19,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmailIgnoreCase(email)
-            .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
+            .orElseThrow(() -> new UsernameNotFoundException("No account found with this email."));
         return UserPrincipal.from(user);
     }
 }

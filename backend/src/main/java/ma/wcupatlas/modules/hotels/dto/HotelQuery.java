@@ -33,19 +33,19 @@ public record HotelQuery(
 			throw new BusinessException(LocalizedMessage.of("error.validation.nonNegative", "maxPrice"));
 		}
 		if (minStars != null && (minStars < 1 || minStars > 5)) {
-			throw new BusinessException(LocalizedMessage.of("error.validation.between", "minStars", 1, 5));
+			throw new BusinessException("Star rating must be between 1 and 5.");
 		}
 		if (minRating != null && (minRating.signum() < 0 || minRating.compareTo(new BigDecimal("5")) > 0)) {
 			throw new BusinessException(LocalizedMessage.of("error.validation.between", "minRating", 0, 5));
 		}
 		if (maxDistanceToStadiumKm != null && maxDistanceToStadiumKm.signum() < 0) {
-			throw new BusinessException("maxDistanceToStadiumKm: must be >= 0");
+			throw new BusinessException("Distance to the stadium must be zero or higher.");
 		}
 		if (maxDistanceToTransportKm != null && maxDistanceToTransportKm.signum() < 0) {
-			throw new BusinessException("maxDistanceToTransportKm: must be >= 0");
+			throw new BusinessException("Distance to transport must be zero or higher.");
 		}
 		if (minPrice != null && maxPrice != null && maxPrice.compareTo(minPrice) < 0) {
-			throw new BusinessException(LocalizedMessage.of("error.validation.maxPriceAtLeastMinPrice"));
+			throw new BusinessException("Maximum price must be equal to or higher than minimum price.");
 		}
 		return new HotelQuery(cityId, minPrice, maxPrice, minStars, minRating,
 				maxDistanceToStadiumKm, maxDistanceToTransportKm, type);
@@ -71,7 +71,7 @@ public record HotelQuery(
 				return ma.wcupatlas.modules.hotels.entity.HotelType.valueOf(value.trim().toUpperCase(Locale.ROOT));
 			}
 			catch (IllegalArgumentException ex) {
-				throw new BusinessException("type: must be one of HOTEL, RIAD, APARTMENT, HOSTEL");
+				throw new BusinessException("Choose a supported hotel type.");
 			}
 		}
 	}
