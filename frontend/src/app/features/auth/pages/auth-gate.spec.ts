@@ -1,3 +1,4 @@
+import { translocoTesting } from '@/testing/transloco-testing';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
@@ -22,7 +23,7 @@ describe('AuthGate', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestHost],
+      imports: [TestHost, translocoTesting()],
       providers: [
         {
           provide: AuthService,
