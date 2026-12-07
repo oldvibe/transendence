@@ -424,9 +424,38 @@ button.secondary:hover,
   background-color: transparent;
 }
 
+.zellige-background {
+  position: relative;
+  isolation: isolate;
+}
 
+.zellige-background::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 
+  background-color: var(--match-red);
 
+  mask-image: url("/assets/images/zellige/bg.svg");
+  mask-repeat: repeat;
+  mask-size: 260px;
+
+  opacity: 0.15;
+  mask-image:
+  url("/assets/images/zellige/bg.svg"),
+  linear-gradient(
+    to right,
+    black 0%,
+    transparent 48%,
+    transparent 52%,
+    black 100%
+  );
+
+mask-composite: intersect;
+-webkit-mask-composite: source-in;
+}
 
 /* Breakpoints */
 
