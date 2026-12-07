@@ -12,13 +12,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import ma.wcupatlas.modules.PostgresProperties;
+import ma.wcupatlas.modules.auth.entity.TermsAcceptance;
+import ma.wcupatlas.modules.auth.repository.TermsAcceptanceRepository;
 import ma.wcupatlas.modules.user.entity.Role;
 import ma.wcupatlas.modules.user.repository.RoleRepository;
 import org.assertj.core.api.Assertions;
@@ -44,6 +48,9 @@ class AuthFlowIntegrationTest {
     @Autowired
     private RoleRepository roleRepository;
 
+    @Autowired
+    private TermsAcceptanceRepository termsAcceptanceRepository;
+
     private final ObjectMapper objectMapper = new ObjectMapper();
     private MockMvc mockMvc;
 
@@ -60,18 +67,29 @@ class AuthFlowIntegrationTest {
     @Test
     void registerLoginRefreshAndMeFlowWorks() throws Exception {
         String email = "alice-" + java.util.UUID.randomUUID() + "@example.com";
-        Map<String, String> register = Map.of(
+        Map<String, Object> register = Map.of(
             "email", email,
             "password", "StrongPass123!",
-            "displayName", "Alice"
+            "displayName", "Alice",
+            "termsAccepted", true
         );
 
-        mockMvc.perform(post("/api/v1/auth/register")
+        MvcResult registerResult = mockMvc.perform(post("/api/v1/auth/register")
+                .header("X-Forwarded-For", "203.0.113.7, 10.0.0.1")
                 .contentType(APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(register)))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.email").value(email))
-            .andExpect(jsonPath("$.displayName").value("Alice"));
+            .andExpect(jsonPath("$.displayName").value("Alice"))
+            .andReturn();
+
+        UUID userId = UUID.fromString(objectMapper.readTree(registerResult.getResponse().getContentAsString())
+            .get("id").asText());
+        List<TermsAcceptance> acceptances = termsAcceptanceRepository.findAllByUser_Id(userId);
+        assertThat(acceptances).hasSize(1);
+        assertThat(acceptances.get(0).getTermsVersion()).isEqualTo("v1.0");
+        assertThat(acceptances.get(0).getAcceptedAt()).isNotNull();
+        assertThat(acceptances.get(0).getIpAddress()).isEqualTo("203.0.113.7");
 
         Assertions.assertThat(roleRepository.findAll())
             .extracting(Role::getName)
@@ -184,7 +202,8 @@ class AuthFlowIntegrationTest {
                 .content(objectMapper.writeValueAsString(Map.of(
                     "email", email,
                     "password", "StrongPass123!",
-                    "displayName", "Delete Test"))))
+                    "displayName", "Delete Test",
+                    "termsAccepted", true))))
             .andExpect(status().isCreated());
 
         MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
@@ -211,10 +230,11 @@ class AuthFlowIntegrationTest {
     @Test
     void concurrentRefreshRequestsConsumeTokenOnlyOnce() throws Exception {
         String email = "race-" + java.util.UUID.randomUUID() + "@example.com";
-        Map<String, String> register = Map.of(
+        Map<String, Object> register = Map.of(
             "email", email,
             "password", "StrongPass123!",
-            "displayName", "Race Test"
+            "displayName", "Race Test",
+            "termsAccepted", true
         );
         mockMvc.perform(post("/api/v1/auth/register")
                 .contentType(APPLICATION_JSON)
