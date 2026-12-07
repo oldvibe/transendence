@@ -45,6 +45,7 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final TwoFactorService twoFactorService;
     private final GoogleIdentityService googleIdentityService;
+    private final TermsService termsService;
 
     public AuthService(
         UserRepository userRepository,
@@ -54,7 +55,8 @@ public class AuthService {
         JwtService jwtService,
         RefreshTokenRepository refreshTokenRepository,
         TwoFactorService twoFactorService,
-        GoogleIdentityService googleIdentityService
+        GoogleIdentityService googleIdentityService,
+        TermsService termsService
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -64,10 +66,11 @@ public class AuthService {
         this.refreshTokenRepository = refreshTokenRepository;
         this.twoFactorService = twoFactorService;
         this.googleIdentityService = googleIdentityService;
+        this.termsService = termsService;
     }
 
     @Transactional
-    public RegisterResponse register(RegisterRequest request) {
+    public RegisterResponse register(RegisterRequest request, String ipAddress) {
         String normalizedEmail = request.email().trim();
         if (normalizedEmail.isBlank()) {
             throw new BusinessException(LocalizedMessage.of("ERROR_NOT_BLANK", "email"));
@@ -89,6 +92,7 @@ public class AuthService {
         user.getRoles().add(userRole);
 
         User saved = userRepository.save(user);
+        termsService.recordAcceptance(saved.getId(), ipAddress);
         return new RegisterResponse(saved.getId(), saved.getEmail(), saved.getDisplayName());
     }
 
