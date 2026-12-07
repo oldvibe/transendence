@@ -1,2 +1,16 @@
-
-<div *transloco="let t">{{ t('admin.hello') }}</div>
+<main class="mx-auto max-w-3xl space-y-6 px-4 py-10">
+  <h1 class="text-3xl font-bold">Catalog images</h1>
+  <p>Select an item and upload a JPEG or PNG image up to 5 MiB.</p>
+  <div class="flex flex-wrap gap-4">
+    <label>Category <select [disabled]="busy()" name="category" [(ngModel)]="category" (ngModelChange)="load()" class="block rounded border p-2 text-black"><option value="cities">Cities</option><option value="hotels">Hotels</option><option value="restaurants">Restaurants</option><option value="places">Places</option></select></label>
+    <label>Item <select [disabled]="busy()" name="item" [(ngModel)]="selectedId" class="block rounded border p-2 text-black"><option value="">Choose an item</option>@for (entry of entries(); track entry.id) { <option [value]="entry.id">{{ entry.name }}</option> }</select></label>
+  </div>
+  <div class="flex gap-4"><button type="button" [disabled]="busy() || page === 0" (click)="load(page - 1)">Previous</button><span>{{ page + 1 }} / {{ pages || 1 }}</span><button type="button" [disabled]="busy() || page + 1 >= pages" (click)="load(page + 1)">Next</button></div>
+  <label for="catalog-image" class="block">Image file</label>
+  <input id="catalog-image" type="file" [disabled]="busy()" accept="image/jpeg,image/png" (change)="selectFile($event)">
+  @if (preview() || currentImage(); as image) { <img [src]="image" alt="Catalog image preview" class="max-h-48 max-w-full object-contain"> }
+  @if (error(); as message) { <p role="alert">{{ message }}</p> }
+  @if (success(); as message) { <p role="status">{{ message }}</p> }
+  <button type="button" [disabled]="!selectedId || !preview() || busy()" (click)="upload()" class="rounded bg-green-700 px-4 py-2 text-white">{{ busy() ? 'Uploading…' : 'Upload image' }}</button>
+  <button type="button" [disabled]="!selectedId || busy()" (click)="remove()" class="ms-3 underline">Remove image</button>
+</main>
