@@ -8,10 +8,7 @@ import { Trips } from './features/trips/pages/trips/trips';
 import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
-import { Places } from './features/explore/places/pages/places/places';
-import { Hotels } from './features/explore/hotels/pages/hotels/hotels';
-import { Restaurants } from './features/explore/restaurants/pages/restaurants/restaurants';
-import { Transport } from './features/explore/transport/pages/transport/transport';
+import { Restaurants } from './features/restaurants/restaurants';
 import { authGuard } from './core/guards/auth.guard';
 // import { guestGuard } from './core/guards/guest.guard';
 import { SessionCheck } from './features/auth/pages/session-check/session-check';
@@ -59,7 +56,7 @@ export const routes: Routes = [
     // canActivate: [authGuard],
   },
   { path: 'catalog', component: Catalog, title: 'AtlasMatch | Catalog' },
-  { path: 'restaurants', component: Restaurants, title: 'AtlasMatch | Restaurants' },
+  { path: 'restaurants', redirectTo: ROUTE_PATTERNS.restaurants, pathMatch: 'full' },
   {
     path: ROUTE_PATTERNS.trips,
     component: Trips,
@@ -73,13 +70,15 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATTERNS.places,
-    component: Places,
+    component: Catalog,
+    data: { category: 'places' },
     title: translatedTitle('titles.places'),
     // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.hotels,
-    component: Hotels,
+    component: Catalog,
+    data: { category: 'hotels' },
     title: translatedTitle('nav.links.hotels'),
   },
   {
@@ -89,7 +88,8 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATTERNS.transport,
-    component: Transport,
+    component: Catalog,
+    data: { category: 'transport' },
     title: translatedTitle('nav.links.transport'),
   },
   {
@@ -115,6 +115,7 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.admin,
     component: Admin,
     title: translatedTitle('titles.admin'),
+    data: { roles: ['ADMIN'] },
     canActivate: [authGuard, roleGuard],
   },
   {

@@ -6,8 +6,8 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.AssertTrue;
 
 public record RegisterRequest(
-    @NotBlank(message = "{validation.notBlank}") @Email(message = "{validation.email}") String email,
-    @NotBlank(message = "{validation.notBlank}") @Size(min = 8, max = 128, message = "{validation.size.range}") String password,
-    @NotBlank(message = "{validation.notBlank}") String displayName,
+    @NotBlank(message = "{login.emailRequired}") @Email(message = "{validation.email}") String email,
+    @NotBlank(message = "{login.passwordRequired}") @Size(min = 8, max = 128, message = "{validation.size.range}") String password,
+    @NotBlank(message = "{register.displayNameRequired}") String displayName,
     @AssertTrue(message = "You must accept the terms") boolean termsAccepted
 ) {}

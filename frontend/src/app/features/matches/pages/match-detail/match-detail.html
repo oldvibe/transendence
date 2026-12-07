@@ -92,6 +92,49 @@
       }
     </div>
 
+    <section class="mt-8 rounded-lg bg-[var(--atlas-card)] p-6" aria-labelledby="match-goals-title">
+      <h2 id="match-goals-title" class="text-2xl font-bold">{{ t('matchDetailPage.goalsTitle') }}</h2>
+      @if (detail.goals.length) {
+        <ul class="mt-4 space-y-2">
+          @for (goal of detail.goals; track $index) {
+            <li>{{ goal.minute }}@if (goal.addedTime) {+{{ goal.addedTime }}}′ · {{ playerName(detail, goal.scorerId) }} · {{ teamName(detail, goal.scoringTeamId) }} · {{ goal.type }}</li>
+          }
+        </ul>
+      } @else { <p class="mt-3 text-[var(--atlas-muted)]">{{ t('matchDetailPage.noGoals') }}</p> }
+    </section>
+
+    <section class="mt-8 rounded-lg bg-[var(--atlas-card)] p-6" aria-labelledby="match-lineups-title">
+      <h2 id="match-lineups-title" class="text-2xl font-bold">{{ t('matchDetailPage.lineupsTitle') }}</h2>
+      <p class="mt-2 text-sm text-[var(--atlas-muted)]">{{ t('matchDetailPage.lineupDisclaimer') }}</p>
+      @if (detail.lineups.length) {
+        @for (lineup of detail.lineups; track lineup.teamId) {
+          <div class="mt-4"><h3 class="font-semibold">{{ teamName(detail, lineup.teamId) }}</h3>
+            <p>{{ t('matchDetailPage.captain') }}: {{ playerName(detail, lineup.captainId) }}</p>
+            <ul>@for (playerId of lineup.playerIds; track playerId) { <li>{{ playerName(detail, playerId) }}</li> }</ul>
+          </div>
+        }
+      } @else { <p class="mt-3 text-[var(--atlas-muted)]">{{ t('matchDetailPage.noLineups') }}</p> }
+    </section>
+
+    <section class="mt-8" aria-labelledby="match-teams-title">
+      <h2 id="match-teams-title" class="text-2xl font-bold">{{ t('matchDetailPage.teamDetails') }}</h2>
+      <p class="mt-2 text-sm text-[var(--atlas-muted)]">{{ t('matchDetailPage.historyDisclaimer') }}</p>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        @for (team of [detail.homeTeamDetails, detail.awayTeamDetails]; track $index) {
+          @if (team) {
+            <article class="rounded-lg bg-[var(--atlas-card)] p-5">
+              <h3 class="text-xl font-bold">{{ team.name }}</h3>
+              @if (team.coach) { <p>{{ t('matchDetailPage.coach') }}: {{ team.coach }}</p> }
+              <p>{{ t('matchDetailPage.record') }}: {{ team.history.wins }} / {{ team.history.draws }} / {{ team.history.losses }} ({{ team.history.matchesPlayed }} {{ t('matchDetailPage.matchesPlayed') }})</p>
+              <h4 class="mt-4 font-semibold">{{ t('matchDetailPage.squad') }}</h4>
+              @if (team.squad.length) { <ul>@for (player of team.squad; track player.id) { <li>#{{ player.jerseyNumber }} {{ player.name }} · {{ player.position }}</li> }</ul> }
+              @else { <p class="text-[var(--atlas-muted)]">{{ t('matchDetailPage.noSquad') }}</p> }
+            </article>
+          } @else { <p class="rounded-lg bg-[var(--atlas-card)] p-5">{{ t('matchDetailPage.teamUnavailable') }}</p> }
+        }
+      </div>
+    </section>
+
     @if (otherMatchesState(); as otherMatches) {
       @if (otherMatches.status === 'loading') {
         <section class="mt-10" aria-busy="true">

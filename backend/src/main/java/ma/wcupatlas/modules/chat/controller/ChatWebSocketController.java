@@ -48,6 +48,6 @@ public class ChatWebSocketController {
             && authentication.getPrincipal() instanceof UserPrincipal userPrincipal) {
             return userPrincipal.userId();
         }
-        throw new AccessDeniedException("Authentication required");
+        throw new AccessDeniedException("Please sign in to continue.");
     }
 }
