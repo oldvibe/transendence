@@ -71,8 +71,8 @@ class AuthControllerTest {
                     {"email":"","password":"StrongPass123!","displayName":"Alice","termsAccepted":true}
                     """))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").value("email : ne doit pas être vide"))
-            .andExpect(jsonPath("$.fieldErrors.email").value("ne doit pas être vide"));
+            .andExpect(jsonPath("$.message").value("L'adresse e-mail est requise."))
+            .andExpect(jsonPath("$.fieldErrors.email").value("L'adresse e-mail est requise."));
     }
 
     @Test
@@ -155,7 +155,7 @@ class AuthControllerTest {
 
             @Test
             void refreshReturnsSpecificInvalidTokenError() throws Exception {
-                when(authService.refresh(any())).thenThrow(new InvalidTokenException("Invalid or expired refresh token"));
+                when(authService.refresh(any())).thenThrow(new InvalidTokenException("ERROR_INVALID_OR_EXPIRED"));
 
                 mockMvc.perform(post("/api/v1/auth/refresh")
                     .header("Accept-Language", "ar")
@@ -163,7 +163,7 @@ class AuthControllerTest {
                     .content("{\"refreshToken\":\"expired-token\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("INVALID_TOKEN"))
-                .andExpect(jsonPath("$.message").value("رمز التحديث غير صالح أو منتهي الصلاحية"));
+                .andExpect(jsonPath("$.message").value("انتهت جلستك. يرجى تسجيل الدخول مرة أخرى."));
             }
 
     @Test
