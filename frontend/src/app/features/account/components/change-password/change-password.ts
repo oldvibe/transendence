@@ -1,9 +1,10 @@
 import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
-import { Component, output } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { notBlank, getFormErrorMessage } from '@/shared/validators/form.validators';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { FORM_ERROR_MESSAGE_KEYS } from '@/shared/forms/form-error-messages';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
 
 type ChangePasswordFormState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -29,6 +30,8 @@ const passwordsMatch: ValidatorFn = (control) => {
   ]
 })
 export class ChangePasswordForm {
+  private readonly transloco = inject(TranslocoService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private _state: ChangePasswordFormState = 'idle';
 
   get state(): ChangePasswordFormState {
@@ -36,9 +39,9 @@ export class ChangePasswordForm {
   }
 
   readonly cancel = output<void>();
-  readonly currentPasswordErrorMessages = FORM_ERROR_MESSAGE_KEYS.changePassword.currentPassword;
-  readonly newPasswordErrorMessages = FORM_ERROR_MESSAGE_KEYS.changePassword.newPassword;
-  readonly confirmPasswordErrorMessages = FORM_ERROR_MESSAGE_KEYS.changePassword.confirmPassword;
+  currentPasswordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.changePassword.currentPassword);
+  newPasswordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.changePassword.newPassword);
+  confirmPasswordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.changePassword.confirmPassword);
   readonly passwordMismatchError = FORM_ERROR_MESSAGE_KEYS.changePassword.confirmPassword.passwordMismatch;
 
   readonly form = new FormGroup({
@@ -61,6 +64,32 @@ export class ChangePasswordForm {
     newPassword: null as string | null,
     confirmPassword: null as string | null
   };
+
+  constructor() {
+    this.transloco.langChanges$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.refreshTranslatedFieldErrors());
+  }
+
+  private refreshTranslatedFieldErrors() {
+    this.currentPasswordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.changePassword.currentPassword);
+    this.newPasswordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.changePassword.newPassword);
+    this.confirmPasswordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.changePassword.confirmPassword);
+
+    if (this.form.controls.currentPassword.invalid && this.fieldErrors.currentPassword !== null) {
+      this.fieldErrors.currentPassword = getFormErrorMessage(this.form.controls.currentPassword, this.currentPasswordErrorMessages);
+    }
+    if (this.form.controls.newPassword.invalid && this.fieldErrors.newPassword !== null) {
+      this.fieldErrors.newPassword = getFormErrorMessage(this.form.controls.newPassword, this.newPasswordErrorMessages);
+    }
+    if (this.form.controls.confirmPassword.invalid && this.fieldErrors.confirmPassword !== null) {
+      this.fieldErrors.confirmPassword = getFormErrorMessage(this.form.controls.confirmPassword, this.confirmPasswordErrorMessages)
+        ?? (this.form.hasError('passwordMismatch') && this.form.controls.confirmPassword.touched
+          ? this.passwordMismatchError
+          : null);
+    }
+    this.changeDetector.markForCheck();
+  }
 
   updateFieldErrors() {
     this.fieldErrors.currentPassword = getFormErrorMessage(this.form.controls.currentPassword, this.currentPasswordErrorMessages);

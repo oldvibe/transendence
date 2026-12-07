@@ -2,7 +2,8 @@ import { AuthService } from '@/core/auth/auth.service';
 import { AuthResponse, isTokenResponse, LoginRequest } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TranslocoService } from '@jsverse/transloco';
@@ -34,8 +35,9 @@ export class Login {
   private readonly transloco = inject(TranslocoService);
 
   readonly registerUrl = this.navigation.to(APP_ROUTES.register);
-  readonly emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
-  readonly passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
+  passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
   
   form = new FormGroup({
     email: new FormControl('', {
@@ -54,6 +56,26 @@ export class Login {
   };
 
   serverError = signal<{ code: string; message: string } | null>(null);
+
+  constructor() {
+    this.transloco.langChanges$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.refreshTranslatedFieldErrors());
+  }
+
+  private refreshTranslatedFieldErrors() {
+    this.emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
+    this.passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
+
+    if (this.form.controls.email.invalid && this.fieldErrors.email !== null) {
+      this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
+    }
+    if (this.form.controls.password.invalid && this.fieldErrors.password !== null) {
+      this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
+    }
+    this.changeDetector.markForCheck();
+  }
+
   ngOnInit() {
     const email = history['state']?.email;
     const reason = this.route.snapshot.queryParamMap.get(REASON_PARAM);
