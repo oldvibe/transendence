@@ -82,7 +82,10 @@ class ImageUploadIntegrationTest {
         mvc.perform(multipart("/api/v1/users/me/avatar").header("Authorization", userAuth)).andExpect(status().isBadRequest());
         mvc.perform(multipart("/api/v1/users/me/avatar").file(bad).header("Authorization", userAuth)).andExpect(status().isBadRequest());
         mvc.perform(multipart("/api/v1/users/me/avatar").file(tooLarge).header("Authorization", userAuth)).andExpect(status().isBadRequest());
-        mvc.perform(multipart("/api/v1/admin/media/cities/{id}", city.getId()).file(image).header("Authorization", userAuth)).andExpect(status().isForbidden());
+        mvc.perform(multipart("/api/v1/admin/media/cities/{id}", city.getId()).file(image).header("Authorization", userAuth))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.code").value("FORBIDDEN"))
+            .andExpect(jsonPath("$.status").value(403));
         String response = mvc.perform(multipart("/api/v1/admin/media/cities/{id}", city.getId()).file(image).header("Authorization", adminAuth))
             .andExpect(status().isOk()).andExpect(jsonPath("$.imageUrl").isNotEmpty()).andReturn().getResponse().getContentAsString();
         String url = json.readTree(response).get("imageUrl").asText();

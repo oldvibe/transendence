@@ -25,6 +25,7 @@ import ma.wcupatlas.modules.auth.entity.TermsAcceptance;
 import ma.wcupatlas.modules.auth.repository.TermsAcceptanceRepository;
 import ma.wcupatlas.modules.user.entity.Role;
 import ma.wcupatlas.modules.user.repository.RoleRepository;
+import ma.wcupatlas.modules.user.repository.UserRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,6 +50,9 @@ class AuthFlowIntegrationTest {
     private RoleRepository roleRepository;
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private TermsAcceptanceRepository termsAcceptanceRepository;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -71,7 +75,8 @@ class AuthFlowIntegrationTest {
             "email", email,
             "password", "StrongPass123!",
             "displayName", "Alice",
-            "termsAccepted", true
+            "termsAccepted", true,
+            "role", "ADMIN"
         );
 
         MvcResult registerResult = mockMvc.perform(post("/api/v1/auth/register")
@@ -85,15 +90,14 @@ class AuthFlowIntegrationTest {
 
         UUID userId = UUID.fromString(objectMapper.readTree(registerResult.getResponse().getContentAsString())
             .get("id").asText());
+        assertThat(userRepository.findById(userId).orElseThrow().getRoles())
+            .extracting(Role::getName)
+            .containsExactly("USER");
         List<TermsAcceptance> acceptances = termsAcceptanceRepository.findAllByUser_Id(userId);
         assertThat(acceptances).hasSize(1);
         assertThat(acceptances.get(0).getTermsVersion()).isEqualTo("v1.0");
         assertThat(acceptances.get(0).getAcceptedAt()).isNotNull();
         assertThat(acceptances.get(0).getIpAddress()).isEqualTo("203.0.113.7");
-
-        Assertions.assertThat(roleRepository.findAll())
-            .extracting(Role::getName)
-            .containsExactly("USER");
 
         Map<String, String> login = Map.of(
             "email", email,
