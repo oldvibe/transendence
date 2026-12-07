@@ -13,7 +13,7 @@
   @if (!loading() && !error() && result(); as data) {
     <p>{{ t('m3.results') }}: {{ data.totalElements }}</p>
     @if (!data.content.length) { <p>{{ t('m3.empty') }}</p> }
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">@for (r of data.content; track r.id) { <article class="rounded border p-4"><h2 class="text-xl font-bold">{{ r.name }}</h2><p>{{ r.cuisine }} · {{ r.priceRange }}</p><p>{{ t('m3.rating') }}: {{ r.ratingAvg ?? '—' }}</p><p>{{ r.address }}</p></article> }</div>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">@for (r of data.content; track r.id) { <article class="rounded border p-4">@if (r.imageUrl; as image) { <img [src]="image" [alt]="r.name" class="mb-3 h-40 w-full rounded object-cover"> }<h2 class="text-xl font-bold">{{ r.name }}</h2><p>{{ r.cuisine }} · {{ r.priceRange }}</p><p>{{ t('m3.rating') }}: {{ r.ratingAvg ?? '—' }}</p><p>{{ r.address }}</p></article> }</div>
     <div class="flex gap-4"><button type="button" [disabled]="page === 0" (click)="search(page - 1)">{{ t('m3.previous') }}</button><span>{{ page + 1 }} / {{ data.totalPages || 1 }}</span><button type="button" [disabled]="page + 1 >= data.totalPages" (click)="search(page + 1)">{{ t('m3.next') }}</button></div>
   }
 </main>

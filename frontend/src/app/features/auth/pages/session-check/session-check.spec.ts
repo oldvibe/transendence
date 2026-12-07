@@ -1,3 +1,4 @@
+import { translocoTesting } from '@/testing/transloco-testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { signal } from '@angular/core';
@@ -26,7 +27,7 @@ describe('SessionCheck', () => {
     parseUrl.mockClear();
 
     await TestBed.configureTestingModule({
-      imports: [SessionCheck],
+      imports: [SessionCheck, translocoTesting()],
       providers: [
         {
           provide: AuthService,
