@@ -1,22 +1,19 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { City } from '../../city.model';
 
 @Component({
   selector: 'app-city-card',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslocoDirective],
   templateUrl: './city-card.html',
   styleUrl: './city-card.scss',
   standalone: true
 })
 
 export class CityCard {
-  readonly citiesUrl = inject(NavigationService).to(APP_ROUTES.cities);
-
-  cityName = input.required<string>();
-  cityImage = input.required<string>();
-  imagePlace = input.required<string>();
-  description = input.required<string>();
-  isWorldCupHost = input.required<boolean>();
+  readonly city = input.required<City>();
+  readonly cityDetailUrl = () => APP_ROUTES.cityDetail(this.city().id);
+  readonly matchesUrl = APP_ROUTES.matches;
 }

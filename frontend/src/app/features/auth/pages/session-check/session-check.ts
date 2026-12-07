@@ -5,9 +5,11 @@ import { AuthRetryService } from '@/core/auth/auth-retry.service';
 import { RETURN_URL_PARAM } from '@/core/utils/url.utils';
 import { safeReturnUrl } from '@/core/utils/url.utils';
 import { NavigationService } from '@/core/services/navigation.service';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-session-check',
+  imports: [TranslocoDirective],
   templateUrl: './session-check.html',
 })
 export class SessionCheck {

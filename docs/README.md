@@ -25,6 +25,7 @@ Everything you need to read, in the order you should read it.
 |---|---|
 | [architecture.md](architecture.md) | Modular monolith, module map, dependency rules, deployment plan |
 | [api-conventions.md](api-conventions.md) | Endpoint catalog, auth, error & pagination shapes, WebSocket |
+| [google-auth-and-2fa.md](google-auth-and-2fa.md) | Google sign-in, TOTP 2FA API contracts, and Angular integration points |
 | [database.md](database.md) | ERD by migration, index rules, migration rules, seed strategy |
 | [DATABASE-INFRASTRUCTURE.md](DATABASE-INFRASTRUCTURE.md) | Docker + PostgreSQL + Spring Boot + Flyway wiring: startup, config, verification, reset, troubleshooting |
 | [uml/](uml/README.md) | PlantUML sources + rendered PNGs (class, use case, sequence, deployment) |

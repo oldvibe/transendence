@@ -3,18 +3,20 @@ import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '@/core/auth/auth.service';
 import { RETURN_URL_PARAM } from '@/core/utils/url.utils';
 import { NavigationService } from '@/core/services/navigation.service';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-already-signed-in',
+  imports: [TranslocoDirective],
   template: `
-    <section class="text-left max-lg:text-center" role="status" aria-live="polite">
-      <h1 class="font-[var(--atlas-display-font)] text-3xl leading-tight text-[var(--atlas-text)] sm:text-4xl">{{ name() ? 'You are already signed in as ' + name() + '.' : 'You are already signed in.' }}</h1>
+    <section *transloco="let t" class="text-left max-lg:text-center" role="status" aria-live="polite">
+      <h1 class="font-[var(--atlas-display-font)] text-3xl leading-tight text-[var(--atlas-text)] sm:text-4xl">{{ name() ? t('sessionCheck.alreadySignedInAs', { name: name() }) : t('sessionCheck.alreadySignedIn') }}</h1>
       <button
         class="mt-8 inline-flex min-h-12 min-w-32 items-center justify-center rounded-md bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] transition hover:-translate-y-0.5 hover:brightness-105 max-lg:mx-auto"
         type="button"
         (click)="continue()"
       >
-        Continue
+        {{ t('sessionCheck.continue') }}
       </button>
     </section>
   `,

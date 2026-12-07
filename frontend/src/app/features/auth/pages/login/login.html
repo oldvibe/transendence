@@ -23,14 +23,14 @@
             class="space-y-2"
             [label]="t('auth.fields.password')"
             [type]="'password'"
-            [placeholder]="'********'"
+            [placeholder]="t('auth.fields.passwordPlaceholder')"
             [errorMessages]="passwordErrorMessages"
             formControlName="password"
             (blur)="updateFieldErrors()"
             [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
         />
         <button
-            class="w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
+            class="btn w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
             type="submit"
             [disabled]="form.invalid || state === 'submitting' || state === 'loading'"
         >
@@ -45,8 +45,17 @@
 
     </form>
 
-    <p class="text-center text-sm text-[var(--atlas-muted)]">
-        {{ t('auth.login.noAccount') }}
-        <a class="font-bold text-[var(--atlas-accent)] underline decoration-transparent underline-offset-4 transition hover:decoration-current" [routerLink]="registerUrl">{{ t('auth.login.createAccount') }}</a>
-    </p>
+    <app-google-auth-button
+        (credential)="googleLogin($event)"
+    />
+
+    <div class="space-y-3 border-t border-[var(--border)] pt-5 text-center">
+        <p class="text-sm text-[var(--atlas-muted)]">{{ t('auth.login.noAccount') }}</p>
+        <a
+            class="btn secondary inline-flex w-full items-center justify-center rounded-md px-4 py-3 text-sm no-underline transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] focus-visible:ring-offset-2"
+            [routerLink]="registerUrl"
+        >
+            {{ t('auth.login.createAccount') }}
+        </a>
+    </div>
 </div>

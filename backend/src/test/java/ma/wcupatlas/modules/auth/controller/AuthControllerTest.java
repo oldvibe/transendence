@@ -38,13 +38,13 @@ class AuthControllerTest {
 
     @Test
     void registerReturnsCreatedUser() throws Exception {
-        when(authService.register(any())).thenReturn(
+        when(authService.register(any(), any())).thenReturn(
             new RegisterResponse(UUID.randomUUID(), "alice@example.com", "Alice"));
 
         mockMvc.perform(post("/api/v1/auth/register")
                 .contentType(APPLICATION_JSON)
                 .content("""
-                    {"email":"alice@example.com","password":"StrongPass123!","displayName":"Alice"}
+                    {"email":"alice@example.com","password":"StrongPass123!","displayName":"Alice","termsAccepted":true}
                     """))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.email").value("alice@example.com"));
@@ -55,7 +55,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/api/v1/auth/register")
                 .contentType(APPLICATION_JSON)
                 .content("""
-                    {"email":"not-an-email","password":"StrongPass123!","displayName":"Alice"}
+                    {"email":"not-an-email","password":"StrongPass123!","displayName":"Alice","termsAccepted":true}
                     """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
@@ -68,11 +68,23 @@ class AuthControllerTest {
                 .header("Accept-Language", "fr")
                 .contentType(APPLICATION_JSON)
                 .content("""
-                    {"email":"","password":"StrongPass123!","displayName":"Alice"}
+                    {"email":"","password":"StrongPass123!","displayName":"Alice","termsAccepted":true}
                     """))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.message").value("email : ne doit pas être vide"))
             .andExpect(jsonPath("$.fieldErrors.email").value("ne doit pas être vide"));
+    }
+
+    @Test
+    void registerRejectsWhenTermsAreNotAccepted() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                .contentType(APPLICATION_JSON)
+                .content("""
+                    {"email":"alice@example.com","password":"StrongPass123!","displayName":"Alice","termsAccepted":false}
+                    """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.fieldErrors.termsAccepted").value("You must accept the terms"));
     }
 
     @Test

@@ -1,35 +1,35 @@
-<div class="flex min-h-[calc(100vh-8rem)] w-full items-center justify-center bg-[var(--atlas-bg)] px-6 py-16 text-[var(--atlas-text)] sm:px-8">
+<div *transloco="let t" class="flex min-h-[calc(100vh-8rem)] w-full items-center justify-center bg-[var(--atlas-bg)] px-6 py-16 text-[var(--atlas-text)] sm:px-8">
 	@if (authState() === 'unverified') {
 		<section class="w-full max-w-xl rounded-lg border border-[var(--border)] bg-[var(--atlas-card)] p-8 text-center shadow-lg shadow-black/10 sm:p-10" role="status" aria-live="polite">
-			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">Session check</p>
-			<h1 class="font-[var(--atlas-display-font)] text-3xl leading-tight text-[var(--atlas-text)] sm:text-4xl">We couldn't verify your session</h1>
-			<p class="mx-auto mt-4 max-w-lg text-sm leading-6 text-[var(--atlas-muted)] sm:text-base">Your session could not be verified because the server may be unreachable. You have not been signed out.</p>
+			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('sessionCheck.eyebrow') }}</p>
+			<h1 class="font-[var(--atlas-display-font)] text-3xl leading-tight text-[var(--atlas-text)] sm:text-4xl">{{ t('sessionCheck.title') }}</h1>
+			<p class="mx-auto mt-4 max-w-lg text-sm leading-6 text-[var(--atlas-muted)] sm:text-base">{{ t('sessionCheck.description') }}</p>
 
 			@if (authRetry.retryFailed()) {
-				<p class="mt-5 rounded-md border border-[var(--atlas-accent)]/30 bg-[var(--atlas-accent)]/10 px-4 py-3 text-sm font-semibold text-[var(--atlas-accent)]" role="alert">Still can't reach the server, try again in a moment.</p>
+				<p class="mt-5 rounded-md border border-[var(--atlas-accent)]/30 bg-[var(--atlas-accent)]/10 px-4 py-3 text-sm font-semibold text-[var(--atlas-accent)]" role="alert">{{ t('sessionCheck.retryFailed') }}</p>
 			}
 
 			<button class="mt-8 inline-flex min-h-12 min-w-32 items-center justify-center rounded-md bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0" type="button" [disabled]="authRetry.retrying()" [attr.aria-busy]="authRetry.retrying()" (click)="authRetry.retry()">
-				{{ authRetry.retrying() ? 'Retrying...' : 'Retry' }}
+				{{ authRetry.retrying() ? t('sessionCheck.retrying') : t('sessionCheck.retry') }}
 			</button>
 		</section>
 	}
 
 	@else if (authState() === 'authenticated') {
 		<section class="w-full max-w-xl rounded-lg border border-[var(--border)] bg-[var(--atlas-card)] p-8 text-center shadow-lg shadow-black/10 sm:p-10" role="status" aria-live="polite">
-			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-primary)]">Session confirmed</p>
-			<h1 class="font-[var(--atlas-display-font)] text-3xl leading-tight text-[var(--atlas-text)] sm:text-4xl">Your session is confirmed</h1>
-			<p class="mx-auto mt-4 max-w-lg text-sm leading-6 text-[var(--atlas-muted)] sm:text-base">Your session has been confirmed. Continue to the page you originally requested.</p>
-			<button class="mt-8 inline-flex min-h-12 min-w-32 items-center justify-center rounded-md bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] transition hover:-translate-y-0.5 hover:brightness-105" type="button" (click)="continue()">Continue</button>
+			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-primary)]">{{ t('sessionCheck.confirmedEyebrow') }}</p>
+			<h1 class="font-[var(--atlas-display-font)] text-3xl leading-tight text-[var(--atlas-text)] sm:text-4xl">{{ t('sessionCheck.confirmedTitle') }}</h1>
+			<p class="mx-auto mt-4 max-w-lg text-sm leading-6 text-[var(--atlas-muted)] sm:text-base">{{ t('sessionCheck.confirmedDescription') }}</p>
+			<button class="mt-8 inline-flex min-h-12 min-w-32 items-center justify-center rounded-md bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] transition hover:-translate-y-0.5 hover:brightness-105" type="button" (click)="continue()">{{ t('sessionCheck.continue') }}</button>
 		</section>
 	}
 
 	@else if (authState() === 'unauthenticated') {
 		<section class="w-full max-w-xl rounded-lg border border-[var(--border)] bg-[var(--atlas-card)] p-8 text-center shadow-lg shadow-black/10 sm:p-10" role="status" aria-live="polite">
-			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">Account access</p>
-			<h1 class="font-[var(--atlas-display-font)] text-3xl leading-tight text-[var(--atlas-text)] sm:text-4xl">Sign in to continue</h1>
-			<p class="mx-auto mt-4 max-w-lg text-sm leading-6 text-[var(--atlas-muted)] sm:text-base">Sign in to continue to the page you originally requested.</p>
-			<button class="mt-8 inline-flex min-h-12 min-w-32 items-center justify-center rounded-md bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] transition hover:-translate-y-0.5 hover:brightness-105" type="button" (click)="signIn()">Sign in</button>
+			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('sessionCheck.accessEyebrow') }}</p>
+			<h1 class="font-[var(--atlas-display-font)] text-3xl leading-tight text-[var(--atlas-text)] sm:text-4xl">{{ t('sessionCheck.signInTitle') }}</h1>
+			<p class="mx-auto mt-4 max-w-lg text-sm leading-6 text-[var(--atlas-muted)] sm:text-base">{{ t('sessionCheck.signInDescription') }}</p>
+			<button class="mt-8 inline-flex min-h-12 min-w-32 items-center justify-center rounded-md bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] transition hover:-translate-y-0.5 hover:brightness-105" type="button" (click)="signIn()">{{ t('sessionCheck.signIn') }}</button>
 		</section>
 	}
 </div>

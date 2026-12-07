@@ -7,14 +7,21 @@ export const ROUTE_PATTERNS = {
   home: '',
   login: 'login',
   register: 'register',
-  sessionCheck: 'session-check',
+  matches: 'matches',
+  matchDetail: 'matches/:matchId',
   cities: 'cities',
+  cityDetail: 'cities/:cityId',
   trips: 'trips',
   community: 'community',
-  cityDetail: 'cities/:cityId',
-  matches: 'matches',
+  places: 'explore/places',
+  hotels: 'explore/hotels',
+  restaurants: 'explore/restaurants',
+  transport: 'explore/transport',
   account: 'account',
   admin: 'admin',
+  legalTerms: 'legal/terms',
+  legalPrivacy: 'legal/privacy',
+  sessionCheck: 'session-check',
   forbidden: 'forbidden'
 } as const;
 
@@ -28,10 +35,17 @@ export const APP_ROUTES = {
   matches: `/${ROUTE_PATTERNS.matches}`,
   trips: `/${ROUTE_PATTERNS.trips}`,
   community: `/${ROUTE_PATTERNS.community}`,
+  places: `/${ROUTE_PATTERNS.places}`,
+  hotels: `/${ROUTE_PATTERNS.hotels}`,
+  restaurants: `/${ROUTE_PATTERNS.restaurants}`,
+  transport: `/${ROUTE_PATTERNS.transport}`,
   account: `/${ROUTE_PATTERNS.account}`,
   admin: `/${ROUTE_PATTERNS.admin}`,
+  legalTerms: `/${ROUTE_PATTERNS.legalTerms}`,
+  legalPrivacy: `/${ROUTE_PATTERNS.legalPrivacy}`,
   forbidden: `/${ROUTE_PATTERNS.forbidden}`,
+  matchDetail: (matchId: string) =>
+    `/${ROUTE_PATTERNS.matchDetail.replace(':matchId', encodeURIComponent(matchId))}`,
   cityDetail: (cityId: string) =>
     `/${ROUTE_PATTERNS.cityDetail.replace(':cityId', encodeURIComponent(cityId))}`,
 } as const;
-

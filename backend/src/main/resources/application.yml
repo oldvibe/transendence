@@ -7,6 +7,10 @@ spring:
   # logging, secrets — lives in application-dev.yml / application-prod.yml.
   messages:
     basename: messages,i18n/messages
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 6MB
   # Local development default. `dev` keeps the datasource/flyway overrides in
   # application-dev.yml active; set SPRING_PROFILES_ACTIVE=prod in production.
   profiles:
@@ -18,6 +22,12 @@ spring:
     locations: classpath:db/migration
 server:
   port: ${SERVER_PORT:8080}
+app:
+  terms:
+    current-version: v1.0
+  admin:
+    email: ${APP_ADMIN_EMAIL:}
+    password: ${APP_ADMIN_PASSWORD:}
 # Swagger UI + /v3/api-docs. Scans feature modules only, so actuator internals
 # are never published in the API contract.
 springdoc:

@@ -1,5 +1,5 @@
 import { AuthService } from '@/core/auth/auth.service';
-import { RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
+import { isTokenResponse, RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Component, signal } from '@angular/core';
@@ -7,60 +7,20 @@ import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
+import { LEGAL_DOCUMENT_METADATA } from '@/features/legal/legal-document/legal-document.metadata';
+import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
-const REGISTER_EMAIL_ERROR_MESSAGES: Record<string, string> = {
-    required: 'Email is required.',
-    email: 'Enter a valid email address.'
-};
-
-const REGISTER_USERNAME_ERROR_MESSAGES: Record<string, string> = {
-    required: 'Username is required.',
-    notBlank: 'Username cannot be blank.',
-    minlength: 'Username must be at least 3 characters.'
-};
-
-const REGISTER_PASSWORD_ERROR_MESSAGES: Record<string, string> = {
-    required: 'Password is required.',
-    minlength: 'Password must be at least 8 characters.',
-    notBlank: 'Password cannot be blank.'
-};
-
-const REGISTER_TERMS_ERROR_MESSAGES: Record<string, string> = {
-    required: 'You must accept the terms and conditions.'
-};
-
-const passwordRules = [
-    {
-        key: 'minLength',
-        test: (password: string) => password.length >= 8,
-        message: 'auth.register.password.minLength'
-    },
-    {
-        key: 'uppercase',
-        test: (password: string) => /[A-Z]/.test(password),
-        message: 'auth.register.password.uppercase'
-    },
-    {
-        key: 'lowercase',
-        test: (password: string) => /[a-z]/.test(password),
-        message: 'auth.register.password.lowercase'
-    },
-    {
-        key: 'digit',
-        test: (password: string) => /\d/.test(password),
-        message: 'auth.register.password.number'
-    }
-]
-
 @Component({
     selector: 'app-register',
-    imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule, TextFieldComponent],
+    imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule, TextFieldComponent, GoogleAuthButton],
     templateUrl: './register.html',
     styleUrl: './register.scss',
 })
@@ -71,12 +31,14 @@ export class Register {
     private readonly authService = inject(AuthService);
     private readonly notificationService = inject(NotificationService);
     private readonly navigation = inject(NavigationService);
+    private readonly transloco = inject(TranslocoService);
 
     readonly loginUrl = this.navigation.to(APP_ROUTES.login);
-    readonly emailErrorMessages = REGISTER_EMAIL_ERROR_MESSAGES;
-    readonly usernameErrorMessages = REGISTER_USERNAME_ERROR_MESSAGES;
-    readonly passwordErrorMessages = REGISTER_PASSWORD_ERROR_MESSAGES;
-    readonly termsErrorMessages = REGISTER_TERMS_ERROR_MESSAGES;
+    readonly legalMetadata = LEGAL_DOCUMENT_METADATA;
+    readonly emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.email);
+    readonly usernameErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.username);
+    readonly passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.password);
+    readonly termsErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.terms);
 
     serverError = signal<{ code: string; message: string } | null>(null);
 
@@ -107,26 +69,10 @@ export class Register {
     });
 
     updateFieldErrors() {
-        this.fieldErrors.username = getFormErrorMessage(this.form.controls.displayName, {
-            required: 'Username is required.',
-            notBlank: 'Username cannot be blank.',
-            minlength: 'Username must be at least 3 characters.'
-        });
-
-        this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, {
-            required: 'Email is required.',
-            email: 'Enter a valid email address.'
-        });
-
-        this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, {
-            required: 'Password is required.',
-            minlength: 'Password must be at least 8 characters.',
-            notBlank: 'Password cannot be blank.'
-        });
-
-        this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, {
-            required: 'You must accept the terms and conditions.'
-        });
+        this.fieldErrors.username = getFormErrorMessage(this.form.controls.displayName, this.usernameErrorMessages);
+        this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
+        this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
+        this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, this.termsErrorMessages);
     }
 
     updateServerFieldErrors(fieldErrors: Record<string, string>) {
@@ -167,7 +113,7 @@ export class Register {
                 this.setFormBusy(false);
                 this.state = 'success';
                 this.navigation.goToLoginWithEmail(this.form.controls.email.value);
-                this.notificationService.success('Registration successful! You can now log in to your account.');
+                this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
             },
             error: (error: HttpErrorResponse) => {
                 this.setFormBusy(false);
@@ -185,7 +131,7 @@ export class Register {
                 if (backendError?.status == 401 && backendError?.code === 'UNAUTHORIZED') {
                     this.serverError.set({
                         code: backendError.code,
-                        message: backendError.message || 'Unauthorized access. Please check your credentials.'
+                        message: backendError.message || this.transloco.translate('notifications.unauthorized')
                     });
                     console.log('Unauthorized error:', this.serverError());
                     return;
@@ -194,7 +140,7 @@ export class Register {
                 if (backendError?.code === 'CONFLICT' || error.status === 409) {
                     this.serverError.set({
                         code: backendError?.code || 'CONFLICT',
-                        message: backendError?.message || 'Email already exists. Please use a different email.'
+                        message: backendError?.message || this.transloco.translate('notifications.emailExists')
                     });
                     console.log('Conflict error:', this.serverError());
                     return;
@@ -203,9 +149,68 @@ export class Register {
                 // Security failures can currently bypass the canonical envelope, so keep a safe fallback.
                 this.serverError.set({
                     code: backendError?.code || 'UNKNOWN_ERROR',
-                    message: backendError?.message || 'Registration failed. Please try again.',
+                    message: backendError?.message || this.transloco.translate('notifications.registrationFailed'),
                 });
                 console.log('Unknown error:', this.serverError());
+            }
+        });
+    }
+
+    registerWithGoogle(idToken: string) {
+      console.log('Received Google ID token:', idToken);
+        if (
+            !this.form.controls.termsAccepted.value
+            || this.state === 'submitting'
+            || this.state === 'loading'
+        ) {
+            return;
+        }
+
+        this.state = 'submitting';
+        this.serverError.set(null);
+        this.setFormBusy(true);
+        this.authService.googleLogin({ idToken }).subscribe({
+          next: (response) => {
+                if (!isTokenResponse(response)) {
+                    this.setFormBusy(false);
+                    this.state = 'error';
+                    this.serverError.set({
+                        code: 'TWO_FACTOR_REQUIRED',
+                        message: this.transloco.translate('auth.google.twoFactorPending'),
+                    });
+                    return;
+                }
+
+                this.state = 'loading';
+                this.authService.getUser().subscribe({
+                    next: (user) => {
+                        this.authService.setCurrentUser(user);
+                        this.state = 'success';
+                        console.log('User registered and logged in with Google:', user);
+                        this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
+                        void this.navigation.goto(this.navigation.readReturnUrl());
+                    },
+                    error: (error: HttpErrorResponse) => {
+                        this.setFormBusy(false);
+                        this.state = 'error';
+                        const backendError = this.readBackendError(error);
+                        console.error('Error fetching user after Google login:', backendError);
+                        this.serverError.set({
+                            code: backendError?.code || 'UNKNOWN_ERROR',
+                            message: backendError?.message || this.transloco.translate('notifications.registrationFailed'),
+                        });
+                    }
+                });
+            },
+            error: (error: HttpErrorResponse) => {
+                this.setFormBusy(false);
+                this.state = 'error';
+                const backendError = this.readBackendError(error);
+                console.error('Error during Google login:', backendError);
+                this.serverError.set({
+                    code: backendError?.code || 'UNKNOWN_ERROR',
+                    message: backendError?.message || this.transloco.translate('auth.google.signUpError'),
+                });
             }
         });
     }
