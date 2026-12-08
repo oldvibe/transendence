@@ -122,16 +122,16 @@ class CityControllerTest {
 	void listRejectsNegativePageInStandardErrorShape() throws Exception {
 		mockMvc.perform(get("/api/v1/cities?page=-1"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-				.andExpect(jsonPath("$.message").value("page: must be >= 0"));
+				.andExpect(jsonPath("$.code").value("INVALID_PAGE"))
+				.andExpect(jsonPath("$.message").value("Page number must be zero or higher."));
 	}
 
 	@Test
 	void listRejectsInvalidSortDirectionInStandardErrorShape() throws Exception {
 		mockMvc.perform(get("/api/v1/cities?sort=slug,sideways"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-				.andExpect(jsonPath("$.message").value("sort: direction must be asc or desc"));
+				.andExpect(jsonPath("$.code").value("INVALID_SORT"))
+				.andExpect(jsonPath("$.message").value("Choose ascending or descending sort order."));
 	}
 
 	@Test

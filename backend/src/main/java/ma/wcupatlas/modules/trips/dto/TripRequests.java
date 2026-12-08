@@ -13,14 +13,14 @@ public final class TripRequests {
     private TripRequests() {}
 
     public record Create(
-        @NotBlank @Size(max = 120) String title,
+        @NotBlank(message = "Trip title is required.") @Size(max = 120, message = "Keep the trip title at 120 characters or fewer.") String title,
         @NotNull UUID cityId,
         @NotNull LocalDate startDate,
         @NotNull LocalDate endDate
     ) {}
 
     public record Update(
-        @Size(max = 120) String title,
+        @Size(max = 120, message = "Keep the trip title at 120 characters or fewer.") String title,
         LocalDate startDate,
         LocalDate endDate
     ) {}

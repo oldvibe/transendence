@@ -3,6 +3,6 @@ package ma.wcupatlas.modules.auth.dto;
 import jakarta.validation.constraints.NotBlank;
 
 public record LoginRequest(
-    @NotBlank(message = "{validation.notBlank}") String email,
-    @NotBlank(message = "{validation.notBlank}") String password
+    @NotBlank(message = "{login.emailRequired}") String email,
+    @NotBlank(message = "{login.passwordRequired}") String password
 ) {}

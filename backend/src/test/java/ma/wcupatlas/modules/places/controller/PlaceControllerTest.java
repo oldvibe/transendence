@@ -89,7 +89,7 @@ class PlaceControllerTest {
 	void unknownTypeValueIs400() throws Exception {
 		mockMvc.perform(get("/api/v1/places").param("type", "MUSEUM"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("type: must be one of ATTRACTION, FAN_ZONE, EVENT, STATION"));
+				.andExpect(jsonPath("$.message").value("Choose a supported place type."));
 	}
 
 	@Test

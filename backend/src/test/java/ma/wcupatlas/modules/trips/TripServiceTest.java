@@ -20,6 +20,7 @@ import ma.wcupatlas.modules.trips.service.TripService;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 
 class TripServiceTest {
@@ -41,9 +42,11 @@ class TripServiceTest {
     void rejectsReversedAndUnboundedTripDatesBeforeSaving() {
         LocalDate start = LocalDate.of(2030, 6, 1);
         assertThatThrownBy(() -> service.create(user, new TripRequests.Create("Trip", UUID.randomUUID(), start, start.minusDays(1)), "en"))
-            .isInstanceOf(BusinessException.class);
+            .isInstanceOf(BusinessException.class)
+            .extracting("code").isEqualTo(ErrorCode.INVALID_TRIP_DATES);
         assertThatThrownBy(() -> service.create(user, new TripRequests.Create("Trip", UUID.randomUUID(), start, start.plusDays(366)), "en"))
-            .isInstanceOf(BusinessException.class);
+            .isInstanceOf(BusinessException.class)
+            .extracting("code").isEqualTo(ErrorCode.TRIP_TOO_LONG);
         verifyNoInteractions(trips);
     }
 
@@ -54,9 +57,11 @@ class TripServiceTest {
         trip.setEndDate(LocalDate.of(2030, 6, 5));
         when(trips.findOwnedForUpdate(tripId, user)).thenReturn(Optional.of(trip));
         assertThatThrownBy(() -> service.addItem(user, tripId, new TripRequests.AddItem(TripItemType.NOTE, null, LocalDate.of(2030, 6, 6), null, null), "en"))
-            .isInstanceOf(BusinessException.class);
+            .isInstanceOf(BusinessException.class)
+            .extracting("code").isEqualTo(ErrorCode.TRIP_ITEM_OUTSIDE_DATES);
         assertThatThrownBy(() -> service.addItem(user, tripId, new TripRequests.AddItem(TripItemType.NOTE, UUID.randomUUID(), LocalDate.of(2030, 6, 2), null, null), "en"))
-            .isInstanceOf(BusinessException.class);
+            .isInstanceOf(BusinessException.class)
+            .extracting("code").isEqualTo(ErrorCode.NOTE_WITH_LINKED_ITEM);
         verifyNoInteractions(items);
     }
 }

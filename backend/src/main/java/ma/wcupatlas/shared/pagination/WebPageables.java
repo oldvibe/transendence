@@ -3,6 +3,7 @@ package ma.wcupatlas.shared.pagination;
 import java.util.Locale;
 import java.util.Map;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -92,7 +93,7 @@ public final class WebPageables {
 
 	private static void validatePage(int page) {
 		if (page < 0) {
-			throw new BusinessException("page: must be >= 0");
+			throw new BusinessException(ErrorCode.INVALID_PAGE, "Page number must be zero or higher.");
 		}
 	}
 
@@ -105,12 +106,12 @@ public final class WebPageables {
 			return Sort.Direction.ASC;
 		}
 		if (parts.length != 2) {
-			throw new BusinessException("sort: expected field,asc or field,desc");
+			throw new BusinessException(ErrorCode.INVALID_SORT, "Use a sort value like field,asc or field,desc.");
 		}
 		return switch (parts[1].trim().toLowerCase(Locale.ROOT)) {
 			case "asc" -> Sort.Direction.ASC;
 			case "desc" -> Sort.Direction.DESC;
-			default -> throw new BusinessException("sort: direction must be asc or desc");
+			default -> throw new BusinessException(ErrorCode.INVALID_SORT, "Choose ascending or descending sort order.");
 		};
 	}
 }
