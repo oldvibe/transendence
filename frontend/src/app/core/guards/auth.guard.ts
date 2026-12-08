@@ -1,14 +1,12 @@
-
-// auth.guard.ts
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn } from '@angular/router';
 import { map } from 'rxjs';
 import { AuthService } from '@/core/auth/auth.service';
-
+import { NavigationService } from '@/core/services/navigation.service';
 
 export const authGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
-  const router = inject(Router);
+  const navigation = inject(NavigationService);
 
   return auth.ready$.pipe(
     map((s) => {
@@ -16,11 +14,9 @@ export const authGuard: CanActivateFn = (_route, state) => {
       if (s === 'authenticated') {
         return true;
       } else if (s === 'unauthenticated') {
-        return router.createUrlTree(['/login'], {
-            queryParams: {
-              returnUrl: state.url
-            }
-          });
+        return navigation.toLogin({ returnUrl: state.url, reason: 'AUTH_REQUIRED' });
+      } else if (s === 'unverified') {
+        return navigation.toSessionCheck(state.url);
       }
       return false;
     })

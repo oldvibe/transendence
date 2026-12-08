@@ -2,9 +2,12 @@ package ma.wcupatlas.modules.auth.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.AssertTrue;
 
 public record RegisterRequest(
-    @NotBlank(message = "email: must not be blank") String email,
-    @NotBlank(message = "password: must not be blank") @Size(min = 8, max = 128, message = "password: size must be between 8 and 128") String password,
-    @NotBlank(message = "displayName: must not be blank") String displayName
+    @NotBlank(message = "{login.emailRequired}") @Email(message = "{validation.email}") String email,
+    @NotBlank(message = "{login.passwordRequired}") @Size(min = 8, max = 128, message = "{validation.size.range}") String password,
+    @NotBlank(message = "{register.displayNameRequired}") String displayName,
+    @AssertTrue(message = "You must accept the terms") boolean termsAccepted
 ) {}

@@ -1,0 +1,23 @@
+<span
+  class="avatar-frame"
+  [style.width.px]="sizeInPixels()"
+  [style.height.px]="sizeInPixels()"
+>
+  @if (effectiveSrc(); as imageSource) {
+    <img
+      [src]="imageSource"
+      [attr.width]="sizeInPixels()"
+      [attr.height]="sizeInPixels()"
+      [attr.loading]="resolvedLoading()"
+      decoding="async"
+      [attr.alt]="alt()"
+      [attr.referrerpolicy]="'no-referrer'"
+      [title]="displayName()"
+      (error)="onImageError()"
+    />
+  } @else {
+    <span class="avatar-initials" aria-hidden="true">
+      {{ initials() }}
+    </span>
+  }
+</span>

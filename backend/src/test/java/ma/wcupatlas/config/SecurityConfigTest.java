@@ -7,6 +7,8 @@ import ma.wcupatlas.modules.user.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 class SecurityConfigTest {
 
@@ -14,6 +16,7 @@ class SecurityConfigTest {
             .withUserConfiguration(SecurityConfig.class)
             .withBean(UserRepository.class, () -> null)
             .withBean(CustomUserDetailsService.class, () -> new CustomUserDetailsService(null))
+            .withBean(CorsConfigurationSource.class, UrlBasedCorsConfigurationSource::new)
             .withBean(BCryptPasswordEncoder.class, BCryptPasswordEncoder::new);
 
     @Test

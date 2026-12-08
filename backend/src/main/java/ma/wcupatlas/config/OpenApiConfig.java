@@ -33,7 +33,7 @@ public class OpenApiConfig {
 
 		return new OpenAPI()
 				.info(new Info()
-						.title("WCup Atlas API")
+						.title("AtlasMatch API")
 						.description("World Cup 2030 travel platform. Public catalog endpoints support "
 								+ "English, French, and Arabic; protected account endpoints require a JWT. "
 								+ "Responses use the documented pagination and error shapes.")

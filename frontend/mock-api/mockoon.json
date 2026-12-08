@@ -39,6 +39,42 @@
     },
   
   {
+    "uuid": "01234567-89ab-4cde-0123-456789012345",
+    "type": "http",
+    "documentation": "Login success",
+    "method": "post",
+    "endpoint": "auth/login",
+    "responses": [
+      {
+        "uuid": "12345678-9abc-4def-0123-456789012345",
+        "body": "{\"userId\":\"1\",\"accessToken\":\"mock-access-token\",\"refreshToken\":\"mock-refresh-token\",\"expiresIn\":900}",
+        "statusCode": 200,
+        "label": "Login success (success@example.com)",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [
+          {
+            "target": "body",
+            "modifier": "email",
+            "value": "success@example.com",
+            "operator": "equals",
+            "context": "all"
+          }
+        ],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      }
+    ],
+    "enabled": true,
+    "responseMode": "mock"
+  },
+  {
     "uuid": "e8f90123-4567-4890-abcd-123456789012",
     "type": "http",
     "documentation": "Login",
@@ -92,6 +128,62 @@
     "responseMode": "mock"
   },
   {
+    "uuid": "b1234567-89ab-4cde-0123-456789012345",
+    "type": "http",
+    "documentation": "Refresh token",
+    "method": "post",
+    "endpoint": "auth/refresh",
+    "responses": [
+      {
+        "uuid": "c2345678-9abc-4def-0123-456789012345",
+        "body": "{\"timestamp\":\"2026-10-28T12:00:00Z\",\"status\":401,\"code\":\"UNAUTHORIZED\",\"message\":\"Invalid or expired refresh token\",\"path\":\"/api/v1/auth/refresh\"}",
+        "statusCode": 401,
+        "label": "Refresh unauthorized",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      }
+    ],
+    "enabled": true,
+    "responseMode": "mock"
+  },
+  {
+    "uuid": "d3456789-abcd-4ef0-1234-567890123456",
+    "type": "http",
+    "documentation": "Current user",
+    "method": "get",
+    "endpoint": "users/me",
+    "responses": [
+      {
+        "uuid": "e456789a-bcde-4f01-2345-678901234567",
+        "body": "{\"timestamp\":\"2026-10-28T12:00:00Z\",\"status\":401,\"code\":\"UNAUTHORIZED\",\"message\":\"Access token is invalid or expired\",\"path\":\"/api/v1/users/me\"}",
+        "statusCode": 401,
+        "label": "Current user unauthorized",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "filePath": "",
+        "sendFileAsBody": false,
+        "rules": [],
+        "rulesOperator": "OR",
+        "disableTemplating": false
+      }
+    ],
+    "enabled": true,
+    "responseMode": "mock"
+  },
+  {
     "uuid": "a0123456-789a-4bcd-9012-345678901234",
     "type": "http",
     "documentation": "Register",
@@ -137,7 +229,19 @@
     },
     {
       "type": "route",
+      "uuid": "01234567-89ab-4cde-0123-456789012345"
+    },
+    {
+      "type": "route",
       "uuid": "e8f90123-4567-4890-abcd-123456789012"
+    },
+    {
+      "type": "route",
+      "uuid": "b1234567-89ab-4cde-0123-456789012345"
+    },
+    {
+      "type": "route",
+      "uuid": "d3456789-abcd-4ef0-1234-567890123456"
     },
     {
       "type": "route",

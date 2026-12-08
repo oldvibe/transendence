@@ -1,4 +1,12 @@
 {
+  "language": "English",
+  "errorMessage": {
+    "title": "We couldn’t load the cities",
+    "description": "Check your connection and try again",
+    "matchesTitle": "We couldn’t load the matches",
+    "matchesDescription": "Check your connection and try again",
+    "retry": "Retry"
+  },
   "pages": {
     "notFound": {
       "eyebrow": "Page not found",
@@ -35,7 +43,18 @@
     "mobile": "Mobile navigation",
     "toggleMenu": "Toggle navigation menu",
     "changeLanguage": "Change language",
-    "signUp": "Sign up",
+    "signUp": "Register",
+    "signIn": "Login",
+    "account": {
+      "account": "My account",
+      "settings": "Settings",
+      "updateInfo": "Update your account information",
+      "unverified": "Unverified account",
+      "logout": "Logout",
+      "trips": "My trips",
+      "admin": "Admin panel"
+    },
+    "profile": "Profile",
     "theme": {
       "toLight": "Switch to light theme",
       "toDark": "Switch to dark theme"
@@ -44,7 +63,12 @@
       "matches": "Matches",
       "cities": "Cities",
       "trip": "Trip",
-      "community": "Community"
+      "community": "Community",
+      "discover": "Discover",
+      "places": "Places",
+      "transport": "Transport",
+      "hotels": "Hotels",
+      "restaurants": "Restaurants"
     }
   },
   "footer": {
@@ -56,6 +80,20 @@
       "privacyPolicy": "Privacy Policy",
       "termsOfService": "Terms of Service"
     }
+  },
+  "legal": {
+    "terms": {
+      "title": "Terms of Service"
+    },
+    "privacy": {
+      "title": "Privacy Policy"
+    },
+    "backToHome": "Back to home",
+    "versionLabel": "Version",
+    "effectiveDateLabel": "effective",
+    "loading": "Loading document...",
+    "pending": "This document is being prepared.",
+    "loadError": "This document could not be loaded. Please try again later."
   },
   "home": {
     "hero": {
@@ -100,7 +138,23 @@
       "description": "Sign in to keep up with your community and the game.",
       "submit": "Sign in",
       "noAccount": "New to AtlasMatch?",
-      "createAccount": "Create an account"
+      "createAccount": "Create an account",
+      "errors": {
+        "emailRequired": "Email is required.",
+        "emailInvalid": "Enter a valid email address.",
+        "passwordRequired": "Password is required.",
+        "passwordBlank": "Password cannot be blank."
+      }
+    },
+    "google": {
+      "eyebrow": "Sign in with Google",
+      "divider": "Or continue with",
+      "loading": "Loading Google sign-in...",
+      "notConfigured": "Google sign-in is not configured for this frontend.",
+      "loadError": "Google sign-in could not be loaded. Please try again.",
+      "signInError": "Google sign-in failed. Please try again.",
+      "signUpError": "Google sign-up failed. Please try again.",
+      "twoFactorPending": "This account requires two-factor verification, which is not available in this sign-in flow yet. You were not signed in."
     },
     "register": {
       "eyebrow": "Create your account",
@@ -114,6 +168,7 @@
       "submit": "Create account",
       "hasAccount": "Already have an account?",
       "signIn": "Sign in",
+      "acceptTermsForGoogle": "Accept the terms and privacy policy to continue with Google.",
       "password": {
         "minLength": "Password must be at least 8 characters long.",
         "required": "Password is required.",
@@ -124,8 +179,397 @@
       "errors": {
         "usernameTaken": "This username is already taken.",
         "emailTaken": "This email is already registered.",
-        "termsAccepted": "You must accept the terms and privacy policy."
+        "termsAccepted": "You must accept the terms and conditions.",
+        "emailRequired": "Email is required.",
+        "emailInvalid": "Enter a valid email address.",
+        "usernameRequired": "Username is required.",
+        "usernameBlank": "Username cannot be blank.",
+        "usernameLength": "Username must be at least 3 characters.",
+        "passwordBlank": "Password cannot be blank.",
+        "unknown": "An unknown error occurred. Please try again."
       }
     }
+  },
+  "account": {
+    "eyebrow": "Account",
+    "description": "Update your account details.",
+    "displayName": "Display name",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "imageUrl": "Image URL",
+    "updating": "Updating...",
+    "save": "Save changes",
+    "logout": "Logout",
+    "updated": "Your account has been updated.",
+    "updateFailed": "Account update failed. Please try again.",
+    "welcome": "Welcome",
+    "user": "User",
+    "changeEmail": {
+      "title": "Change email address",
+      "newEmail": "New email address",
+      "newEmailPlaceholder": "Enter your new email address",
+      "password": "Current password",
+      "passwordPlaceholder": "Enter your current password",
+      "change": "Update email",
+      "cancel": "Cancel"
+    },
+    "changePassword": {
+      "title": "Change password",
+      "currentPassword": "Current password",
+      "currentPasswordPlaceholder": "Enter your current password",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "Enter your new password",
+      "confirmPassword": "Confirm new password",
+      "confirmPasswordPlaceholder": "Re-enter your new password",
+      "change": "Update password",
+      "cancel": "Cancel"
+    },
+    "deleteAccount": {
+      "title": "Delete account",
+      "description": "Enter your current password to confirm account deletion.",
+      "password": "Current password",
+      "passwordPlaceholder": "Enter your current password",
+      "confirm": "Delete account",
+      "cancel": "Cancel"
+    },
+    "profile": {
+      "title": "Profile information",
+      "description": "Update your profile information."
+    },
+    "accountSecurity": {
+      "title": "Account security",
+      "description": "Manage your account security settings.",
+      "actions": {
+        "changePassword": {
+          "title": "Change password",
+          "detail": "Update your account password to keep your account secure."
+        },
+        "changeEmail": {
+          "title": "Change email",
+          "detail": "Update your account email address. A verification email will be sent to the new address."
+        }
+      },
+      "twoFactor": {
+        "title": "Two-factor authentication",
+        "description": "Add a second verification step to help protect your account when you sign in.",
+        "enabledDetail": "Two-factor authentication is enabled for your account.",
+        "disabledDetail": "Add a second verification step when signing in.",
+        "statusLoading": "Checking your two-factor authentication status...",
+        "statusLoadError": "Your two-factor authentication status could not be loaded.",
+        "retry": "Retry",
+        "enable": "Enable",
+        "disable": "Disable",
+        "enabled": "Two-factor authentication enabled.",
+        "disabled": "Two-factor authentication disabled.",
+        "error": "Two-factor authentication could not be updated.",
+        "loading": "Preparing two-factor setup...",
+        "setupTitle": "Set up an authenticator app",
+        "setupInstruction": "Open your authenticator app, choose to add an account, then scan this QR code.",
+        "authenticatorRequired": "An authenticator application is required to generate your sign-in codes.",
+        "qrAlt": "QR code for setting up two-factor authentication",
+        "qrLoading": "Generating your setup QR code...",
+        "qrUnavailable": "The QR code could not be generated. You can still add the account using the secret below.",
+        "manualSecret": "Manual setup secret",
+        "copySecret": "Copy setup secret",
+        "copied": "Copied",
+        "secretCopied": "Setup secret copied.",
+        "clipboardError": "Could not copy to the clipboard. Please select and copy the text manually.",
+        "code": "Six-digit authentication code",
+        "codeHint": "Enter the current six-digit code from your authenticator application.",
+        "invalidCode": "Enter exactly six digits.",
+        "confirm": "Enable two-factor authentication",
+        "enabling": "Enabling...",
+        "password": "Current password",
+        "passwordPlaceholder": "Enter your current password",
+        "cancel": "Cancel",
+        "recoveryTitle": "Save your recovery codes",
+        "recoveryWarning": "Save these recovery codes now. They will not be shown again.",
+        "recoveryOneTime": "Each recovery code can be used only once.",
+        "recoveryHashed": "The backend stores only code hashes. These codes cannot be retrieved after you leave this screen.",
+        "copyRecovery": "Copy all codes",
+        "downloadRecovery": "Download as .txt",
+        "recoveryCopied": "Recovery codes copied.",
+        "recoveryCodesMissing": "The server enabled two-factor authentication but did not return recovery codes. Contact support before continuing.",
+        "saved": "I saved my recovery codes",
+        "saveBeforeLeaving": "Save or download these recovery codes, then confirm that you saved them before leaving this screen.",
+        "disableTitle": "Disable two-factor authentication",
+        "disableConsequences": "Disabling this removes the extra sign-in protection for your account.",
+        "passwordOnly": "This disable operation requires your current account password and an authenticator code.",
+        "googleOnlyUnavailable": "Google-only accounts do not yet have a documented disable process. Do not use this form unless your account has a password.",
+        "confirmDisableCheckbox": "I understand that disabling two-factor authentication removes this extra protection.",
+        "confirmDisable": "Confirm and disable",
+        "disabling": "Disabling...",
+        "lockoutActive": "Too many attempts. Try again in {{seconds}} seconds."
+      }
+    },
+    "dangerZone": {
+      "title": "Danger zone",
+      "description": "Manage sensitive account settings.",
+      "actions": {
+        "deleteAccount": {
+          "title": "Delete account",
+          "detail": "Permanently delete your account and all associated data. This action cannot be undone.",
+          "dialogue": {
+            "prompt": "Are you sure?",
+            "description": "This action is irreversible. Please confirm that you want to delete your account."
+          }
+        }
+      }
+    },
+    "errors": {
+      "displayNameRequired": "Display name is required.",
+      "displayNameBlank": "Display name cannot be blank.",
+      "displayNameWhitespace": "Display name cannot contain only whitespace.",
+      "displayNameLength": "Display name must be at least 3 characters.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "emailBlank": "Email cannot be blank.",
+      "emailWhitespace": "Email cannot contain only whitespace.",
+      "passwordRequired": "Password is required.",
+      "passwordBlank": "Password cannot be blank.",
+      "passwordMismatch": "Passwords do not match.",
+      "imageLength": "Image URL must be at most 1024 characters."
+    }
+  },
+  "trips": {
+    "title": "My Trips",
+    "empty": "Start creating trips!"
+  },
+  "citiesPage": {
+    "country": "Morocco",
+    "title": "Explore cities",
+    "description": "Discover the host cities, stadiums, and experiences around every match.",
+    "back": "Back to cities",
+    "capacity": "Capacity",
+    "unavailable": "City details are unavailable.",
+    "stadiumImageAlt": "{{stadium}} in {{city}}",
+    "cityImageAlt": "View of {{city}}",
+    "exploreCity": "Explore {{city}}",
+    "hostedMatches": "{{count}} hosted matches",
+    "loading": "Loading city",
+    "unavailableEyebrow": "City unavailable",
+    "atGlance": "City at a glance",
+    "stadium": "Host stadium",
+    "matches": "Hosted matches",
+    "onTheCalendar": "On the calendar",
+    "stadiumMatches": "Stadium and matches",
+    "viewAllMatches": "View all matches",
+    "exploreTheCity": "Explore the city",
+    "cityMap": "City map",
+    "mapFilters": "Map categories",
+    "selectLocation": "Select a location on the map",
+    "viewDetails": "View details",
+    "mapCategories": {
+      "all": "All",
+      "stadium": "Stadium",
+      "attraction": "Places",
+      "fan-zone": "Fan zones",
+      "event": "Events",
+      "transport": "Transport",
+      "hotel": "Hotels",
+      "restaurant": "Restaurants"
+    },
+    "getAround": "Getting around",
+    "exploreTransport": "Explore transport",
+    "cityLife": "City life",
+    "explorePlaces": "Explore places",
+    "matchDay": "Match day",
+    "fanZonesAndEvents": "Fan zones and events",
+    "planYourVisit": "Plan your visit",
+    "stayAndDine": "Stay and dine",
+    "viewAll": "View all"
+  },
+  "matchCard": {
+    "toBeDecided": "To be decided",
+    "linkText": "{{home}} versus {{away}}",
+    "group": "Group {{group}}",
+    "stages": {
+      "GROUP_STAGE": "Group stage",
+      "ROUND_OF_32": "Round of 32",
+      "ROUND_OF_16": "Round of 16",
+      "QUARTER_FINAL": "Quarter-final",
+      "SEMI_FINAL": "Semi-final",
+      "THIRD_PLACE": "Third-place match",
+      "FINAL": "Final"
+    },
+    "status": {
+      "live": "Live",
+      "fullTime": "Full time",
+      "postponed": "Postponed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "matchesPage": {
+    "country": "Morocco",
+    "title": "Explore matches",
+    "description": "Discover every fixture, host city, stadium, and team in the AtlasMatch calendar.",
+    "cityFilter": "City",
+    "allCities": "All cities",
+    "dateFrom": "From",
+    "dateTo": "To",
+    "clearFilters": "Clear filters",
+    "invalidDateRange": "The start date must be on or before the end date.",
+    "emptyTitle": "No matches found",
+    "empty": "There are no matches to show yet.",
+    "emptyFiltered": "No matches match these filters. Try changing your selection.",
+    "pagination": "Match pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "pageIndicator": "Page {{current}} of {{total}}",
+    "viewCityMatches": "View matches ({{count}})"
+  },
+  "matchDetailPage": {
+    "backToMatches": "Back to all matches",
+    "notFoundTitle": "Match not found",
+    "notFoundDescription": "This match may no longer be available, or the link may be incorrect.",
+    "toBeDecided": "To be decided",
+    "browserTitle": "{{home}} vs {{away}} | AtlasMatch",
+    "otherMatches": "More matches in this city",
+    "otherMatchesErrorTitle": "Other matches could not be loaded",
+    "otherMatchesErrorDescription": "Try again to load the matches in this city.",
+    "viewAllCityMatches": "View all matches in this city",
+    "openInMaps": "Open venue in maps",
+    "venueErrorTitle": "Venue details could not be loaded",
+    "venueErrorDescription": "Try again to load the venue details.",
+    "goalsTitle": "Goals",
+    "noGoals": "No goals are recorded for this match.",
+    "lineupsTitle": "Recorded lineups",
+    "lineupDisclaimer": "Lineup confirmation and starter/substitute status are not available.",
+    "captain": "Captain",
+    "noLineups": "No lineup has been recorded.",
+    "teamDetails": "Team details",
+    "historyDisclaimer": "History reflects only completed matches recorded in this database before this fixture and today. Squads are current records, not verified tournament lineups.",
+    "coach": "Coach",
+    "record": "Wins / draws / losses",
+    "matchesPlayed": "matches",
+    "squad": "Current squad",
+    "noSquad": "No players recorded.",
+    "teamUnavailable": "Team details not available yet."
+  },
+  "sessionCheck": {
+    "eyebrow": "Session check",
+    "title": "We couldn't verify your session",
+    "description": "Your session could not be verified because the server may be unreachable. You have not been signed out.",
+    "retryFailed": "Still can't reach the server, try again in a moment.",
+    "retrying": "Retrying...",
+    "retry": "Retry",
+    "confirmedEyebrow": "Session confirmed",
+    "confirmedTitle": "Your session is confirmed",
+    "confirmedDescription": "Your session has been confirmed. Continue to the page you originally requested.",
+    "continue": "Continue",
+    "accessEyebrow": "Account access",
+    "signInTitle": "Sign in to continue",
+    "signInDescription": "Sign in to continue to the page you originally requested.",
+    "signIn": "Sign in",
+    "alreadySignedIn": "You are already signed in.",
+    "alreadySignedInAs": "You are already signed in as {{name}}.",
+    "currentSessionUnverified": "We couldn't verify your current session.",
+    "loadingSession": "Loading current user session"
+  },
+  "admin": {
+    "hello": "Hello admin"
+  },
+  "places": {
+    "placeholder": "Places"
+  },
+  "errors": {
+    "forbidden": "You do not have permission to access this page.",
+    "notFound": "Oops! The page you are looking for does not exist. It might have been moved or deleted.",
+    "notFoundLabel": "404 - Page Not Found",
+    "home": "Go back to Home",
+    "closeNotification": "Close notification",
+    "loading": "Loading"
+  },
+  "notifications": {
+    "welcome": "Welcome to Transcendence!",
+    "authRequired": "You must sign in to view this page.",
+    "welcomeBack": "Welcome back, {{name}}!",
+    "registrationSuccess": "Registration successful! You can now log in to your account.",
+    "invalidCredentials": "Invalid email or password.",
+    "unknownError": "An unknown error occurred.",
+    "unauthorized": "Unauthorized access. Please check your credentials.",
+    "emailExists": "Email already exists. Please use a different email.",
+    "registrationFailed": "Registration failed. Please try again."
+  },
+  "titles": {
+    "home": "AtlasMatch",
+    "matches": "AtlasMatch | Matches",
+    "city": "AtlasMatch | City",
+    "cities": "AtlasMatch | Cities",
+    "trips": "AtlasMatch | Trips",
+    "community": "AtlasMatch | Community",
+    "places": "AtlasMatch | Places",
+    "account": "AtlasMatch | Account",
+    "admin": "AtlasMatch | Admin",
+    "login": "AtlasMatch | Login",
+    "register": "AtlasMatch | Register",
+    "sessionCheck": "AtlasMatch | Session Check",
+    "legalTerms": "AtlasMatch | Terms of Service",
+    "legalPrivacy": "AtlasMatch | Privacy Policy",
+    "forbidden": "Access Denied",
+    "notFound": "Page Not Found"
+  },
+  "defaults": {
+    "dialogue": {
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "typedDialogue": {
+        "prompt": "Please type '{{confirmationText}}' to confirm."
+      }
+    }
+  },
+  "m3": {
+    "restaurants": "Restaurants",
+    "city": "City",
+    "all": "All",
+    "cuisine": "Cuisine",
+    "minRating": "Minimum rating",
+    "sort": "Sort by",
+    "name": "Name",
+    "rating": "Rating",
+    "distance": "Distance to stadium",
+    "search": "Search",
+    "loading": "Loading…",
+    "error": "Could not complete the request. Check your input and try again.",
+    "results": "Results",
+    "empty": "No results found.",
+    "previous": "Previous",
+    "next": "Next",
+    "cities": "Cities",
+    "findRestaurants": "Find restaurants",
+    "matches": "Matches",
+    "tbd": "To be determined",
+    "trips": "My trips",
+    "title": "Trip title",
+    "select": "Choose a city",
+    "start": "Start date",
+    "end": "End date",
+    "create": "Create trip",
+    "noTrips": "No trips yet.",
+    "items": "Items",
+    "deleteTrip": "Delete trip",
+    "date": "Date",
+    "note": "Note",
+    "addNote": "Add note",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "itemType": "Item type",
+    "hotels": "Hotels",
+    "places": "Places",
+    "item": "Item",
+    "addItem": "Add item",
+    "confirmDelete": "Delete this trip and all its items?",
+    "details": "Details",
+    "goals": "Goals",
+    "lineups": "Lineups",
+    "save": "Save changes",
+    "catalog": "Hotels, places and transport",
+    "category": "Category",
+    "transport": "Transport",
+    "night": "night",
+    "editItem": "Edit item",
+    "time": "Time",
+    "searchName": "Restaurant name"
   }
 }

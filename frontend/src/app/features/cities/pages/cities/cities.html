@@ -1,11 +1,19 @@
-<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-  @for (city of cities(); track city.name) {
-    <app-city-card
-      [cityName]="city.name"
-      [cityImage]="city.image"
-      [imagePlace]="city.country"
-      [description]="city.description"
-      [isWorldCupHost]="city.isWorldCupHost"
-    />
+<main *transloco="let t" class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <header class="mb-8">
+    <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('citiesPage.country') }}</p>
+    <h1 class="text-4xl font-bold text-[var(--atlas-text)]">{{ t('citiesPage.title') }}</h1>
+    <p class="mt-2 max-w-2xl text-[var(--atlas-muted)]">
+      {{ t('citiesPage.description') }}
+    </p>
+  </header>
+
+  @if (hasCities()) {
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      @for (city of cities(); track city.id) {
+        <app-city-card [city]="city" />
+      }
+    </div>
+  } @else {
+    <app-grid-placeholder />
   }
-</div>
+</main>

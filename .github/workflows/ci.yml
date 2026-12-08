@@ -53,6 +53,29 @@ jobs:
         working-directory: frontend
         run: npm ci                   # clean install from the npm lockfile
 
+      # setup-java caches Maven dependencies, but not the wrapper distribution.
+      # Cache it separately and retry bootstrap in case Maven Central is temporarily unavailable.
+      - name: Cache Maven wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper/dists
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Bootstrap Maven wrapper
+        working-directory: backend
+        run: |
+          for attempt in 1 2 3; do
+            if ./mvnw -v; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Maven bootstrap failed (attempt $attempt); retrying..."
+              sleep "$((attempt * 5))"
+            fi
+          done
+          echo "Maven bootstrap failed after 3 attempts."
+          exit 1
+
       - name: Build backend (compile, test, package)
         working-directory: backend
         run: ./mvnw -B verify         # tests use Testcontainers (Docker is preinstalled on ubuntu-latest)

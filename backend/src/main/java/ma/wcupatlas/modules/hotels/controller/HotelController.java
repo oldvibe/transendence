@@ -23,8 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Hotels endpoints — contract: docs/api-conventions.md "Catalog — M3".
  * GETs are public (no token) — SecurityConfig whitelists GET /api/v1/hotels/**.
  *
- * Sort whitelist uses the frozen contract keys ({@code price},
- * {@code rating_avg}, {@code distance_km}) translated to entity properties —
+	 * Sort whitelist uses public contract keys translated to entity properties —
  * unknown key → 400 VALIDATION_ERROR.
  */
 @RestController
@@ -34,9 +33,11 @@ public class HotelController {
 
 	/** api-conventions.md sort whitelist → entity properties (T5.3). */
 	private static final Map<String, String> SORT_ALIASES = Map.of(
-			"rating_avg", "ratingAvg",
-			"price", "pricePerNight",
-			"distance_km", "distanceKm");
+			"pricepernight", "pricePerNight",
+			"ratingavg", "ratingAvg",
+			"stars", "stars",
+			"distancetostadiumkm", "distanceKm",
+			"name", "name");
 
 	private final HotelService hotelService;
 	private final ApiLanguageResolver apiLanguageResolver;
@@ -47,7 +48,7 @@ public class HotelController {
 	}
 
 	/**
-	 * GET /api/v1/hotels?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceKm=&page=&size=&sort=
+	 * GET /api/v1/hotels?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceToStadiumKm=&maxDistanceToTransportKm=&type=&page=&size=&sort=
 	 * → 200 Page&lt;HotelDto&gt;. Unparseable numbers/UUID → 400 via shared handler.
 	 */
 	@Operation(summary = "Search hotels",
@@ -62,12 +63,15 @@ public class HotelController {
 			@Parameter(description = "Optional max price per night, MAD, inclusive; must be >= minPrice") @RequestParam(required = false) BigDecimal maxPrice,
 			@Parameter(description = "Optional 1–5, inclusive; hotels without stars are excluded when set") @RequestParam(required = false) Integer minStars,
 			@Parameter(description = "Optional 0–5, inclusive") @RequestParam(required = false) BigDecimal minRating,
-			@Parameter(description = "Optional straight-line km to the city's primary stadium, inclusive") @RequestParam(required = false) BigDecimal maxDistanceKm,
+			@Parameter(description = "Optional straight-line km to the city's primary stadium, inclusive") @RequestParam(required = false) BigDecimal maxDistanceToStadiumKm,
+			@Parameter(description = "Optional straight-line km to a transport option, inclusive") @RequestParam(required = false) BigDecimal maxDistanceToTransportKm,
+			@Parameter(description = "Optional hotel type: HOTEL, RIAD, APARTMENT, HOSTEL") @RequestParam(required = false) String type,
 			@Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") int page,
 			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
-			@Parameter(description = "Frozen snake_case keys: price, rating_avg, distance_km — e.g. sort=rating_avg,desc") @RequestParam(required = false) String sort,
+			@Parameter(description = "Allowed fields: pricePerNight, ratingAvg, stars, distanceToStadiumKm, name") @RequestParam(required = false) String sort,
 			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
-		HotelQuery query = HotelQuery.of(cityId, minPrice, maxPrice, minStars, minRating, maxDistanceKm);
+		HotelQuery query = HotelQuery.of(cityId, minPrice, maxPrice, minStars, minRating,
+				maxDistanceToStadiumKm, maxDistanceToTransportKm, HotelQuery.HotelTypeParam.of(type));
 		return hotelService.list(query, WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));
 	}
 

@@ -1,0 +1,321 @@
+<section
+  *transloco="let t"
+  class="flex flex-col gap-4 p-3 md:p-4"
+  aria-labelledby="two-factor-title"
+  [attr.aria-busy]="statusLoading() || operation() !== null"
+>
+  <div class="space-y-1">
+    <h3 id="two-factor-title" class="font-semibold text-[var(--atlas-text)]">
+      {{ t('account.accountSecurity.twoFactor.title') }}
+    </h3>
+    <p class="max-w-[60ch] text-sm text-[var(--atlas-muted)]">
+      {{ t('account.accountSecurity.twoFactor.description') }}
+    </p>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ t(errorMessage()!) }}</p>
+  }
+  @if (copyFeedback()) {
+    <p class="text-sm text-[var(--atlas-success)]" role="status">{{ t(copyFeedback()!) }}</p>
+  }
+  @if (lockoutSeconds() > 0) {
+    <p class="text-sm text-[var(--atlas-error)]" role="status">
+      {{ t('account.accountSecurity.twoFactor.lockoutActive', { seconds: lockoutSeconds() }) }}
+    </p>
+  }
+
+  @if (statusLoading()) {
+    <p class="text-sm text-[var(--atlas-muted)]" role="status" aria-live="polite">
+      {{ t('account.accountSecurity.twoFactor.statusLoading') }}
+    </p>
+  } @else if (!statusReady()) {
+    <button
+      type="button"
+      class="btn secondary self-start rounded-[5px] p-3"
+      (click)="refreshStatus()"
+    >
+      {{ t('account.accountSecurity.twoFactor.retry') }}
+    </button>
+  } @else if (view() === 'recovery') {
+    <div class="space-y-4" aria-labelledby="two-factor-recovery-title">
+      <h4 id="two-factor-recovery-title" class="font-semibold text-[var(--atlas-text)]">
+        {{ t('account.accountSecurity.twoFactor.recoveryTitle') }}
+      </h4>
+      <p class="text-sm text-[var(--atlas-muted)]">
+        {{ t('account.accountSecurity.twoFactor.recoveryWarning') }}
+      </p>
+      <ul class="grid grid-cols-1 gap-2 rounded-md border border-[var(--atlas-text)]/20 p-4 font-mono sm:grid-cols-2">
+        @for (code of recoveryCodes(); track $index) {
+          <li class="break-all rounded bg-[var(--atlas-surface)]/10 px-3 py-2">{{ code }}</li>
+        }
+      </ul>
+      <p class="text-sm text-[var(--atlas-muted)]">
+        {{ t('account.accountSecurity.twoFactor.recoveryOneTime') }}
+      </p>
+      <p class="text-sm text-[var(--atlas-muted)]">
+        {{ t('account.accountSecurity.twoFactor.recoveryHashed') }}
+      </p>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          class="btn secondary inline-flex items-center gap-2 rounded-[5px] p-3"
+          [disabled]="copyCooldown()"
+          (click)="copyRecoveryCodes()"
+        >
+          @if (copyFeedback() === 'account.accountSecurity.twoFactor.recoveryCopied') {
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+              <path d="m5 12 4 4L19 6" />
+            </svg>
+            {{ t('account.accountSecurity.twoFactor.copied') }}
+          } @else {
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+              <rect x="8" y="8" width="12" height="12" rx="2" />
+              <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+            </svg>
+            {{ t('account.accountSecurity.twoFactor.copyRecovery') }}
+          }
+        </button>
+        <button
+          type="button"
+          class="btn secondary rounded-[5px] p-3"
+          (click)="downloadRecoveryCodes()"
+        >
+          {{ t('account.accountSecurity.twoFactor.downloadRecovery') }}
+        </button>
+      </div>
+      <button
+        type="button"
+        class="btn primary w-full rounded-[5px] p-3"
+        (click)="acknowledgeRecoveryCodes()"
+      >
+        {{ t('account.accountSecurity.twoFactor.saved') }}
+      </button>
+    </div>
+  } @else if (view() === 'setup') {
+    @if (setupData(); as setup) {
+      <div class="space-y-4">
+        <h4 class="font-semibold text-[var(--atlas-text)]">
+          {{ t('account.accountSecurity.twoFactor.setupTitle') }}
+        </h4>
+        <p class="text-sm text-[var(--atlas-muted)]">
+          {{ t('account.accountSecurity.twoFactor.setupInstruction') }}
+        </p>
+        <p class="text-sm text-[var(--atlas-muted)]">
+          {{ t('account.accountSecurity.twoFactor.authenticatorRequired') }}
+        </p>
+
+        @if (qrImage()) {
+          <div class="mx-auto flex w-fit max-w-full justify-center rounded-md bg-white p-3 sm:mx-0 sm:justify-start">
+            <img
+              class="h-auto w-60 max-w-full"
+              [src]="qrImage()!"
+              [alt]="t('account.accountSecurity.twoFactor.qrAlt')"
+            />
+          </div>
+        } @else if (operation() === 'setup') {
+          <p class="text-sm text-[var(--atlas-muted)]" role="status" aria-live="polite">
+            {{ t('account.accountSecurity.twoFactor.qrLoading') }}
+          </p>
+        } @else if (qrUnavailable()) {
+          <p class="text-sm text-[var(--atlas-error)]" role="alert">
+            {{ t('account.accountSecurity.twoFactor.qrUnavailable') }}
+          </p>
+        }
+
+        <div class="space-y-2">
+          <p class="text-sm font-semibold text-[var(--atlas-text)]">
+            {{ t('account.accountSecurity.twoFactor.manualSecret') }}
+          </p>
+          <code class="block break-all rounded-md border border-[var(--atlas-text)]/20 p-3">{{ setup.secret }}</code>
+          <button
+            type="button"
+            class="btn secondary inline-flex items-center gap-2 rounded-[5px] p-3"
+            [disabled]="copyCooldown()"
+            (click)="copySecret()"
+          >
+            @if (copyFeedback() === 'account.accountSecurity.twoFactor.secretCopied') {
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <path d="m5 12 4 4L19 6" />
+              </svg>
+              {{ t('account.accountSecurity.twoFactor.copied') }}
+            } @else {
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+              </svg>
+              {{ t('account.accountSecurity.twoFactor.copySecret') }}
+            }
+          </button>
+        </div>
+
+        <form [formGroup]="enableForm" (ngSubmit)="enableTwoFactor()" class="space-y-4">
+          <div class="space-y-2">
+            <label for="enable-2fa-code" class="block text-sm font-bold text-[var(--atlas-text)]">
+              {{ t('account.accountSecurity.twoFactor.code') }}
+            </label>
+            <input
+              id="enable-2fa-code"
+              class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              [attr.aria-invalid]="enableForm.controls.code.invalid && enableForm.controls.code.touched"
+              aria-describedby="enable-2fa-code-hint"
+              formControlName="code"
+            />
+            <p id="enable-2fa-code-hint" class="text-sm text-[var(--atlas-muted)]">
+              {{ t('account.accountSecurity.twoFactor.codeHint') }}
+            </p>
+            @if (enableForm.controls.code.touched && enableForm.controls.code.invalid) {
+              <p class="text-sm text-[var(--atlas-error)]" role="alert">
+                {{ t('account.accountSecurity.twoFactor.invalidCode') }}
+              </p>
+            }
+          </div>
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <button
+              type="submit"
+              class="btn primary flex-1 rounded-[5px] p-3"
+              [disabled]="enableForm.invalid || operation() !== null || lockoutSeconds() > 0"
+              [attr.aria-busy]="operation() === 'enable'"
+            >
+              {{ operation() === 'enable'
+                ? t('account.accountSecurity.twoFactor.enabling')
+                : t('account.accountSecurity.twoFactor.confirm') }}
+            </button>
+            <button
+              type="button"
+              class="btn secondary flex-1 rounded-[5px] p-3"
+              [disabled]="operation() !== null"
+              (click)="cancelSetup()"
+            >
+              {{ t('account.accountSecurity.twoFactor.cancel') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    } @else {
+      <p class="text-sm text-[var(--atlas-muted)]" role="status" aria-live="polite">
+        {{ t('account.accountSecurity.twoFactor.loading') }}
+      </p>
+    }
+  } @else if (view() === 'disable') {
+    <div class="space-y-4">
+      <h4 class="font-semibold text-[var(--atlas-text)]">
+        {{ t('account.accountSecurity.twoFactor.disableTitle') }}
+      </h4>
+      <p class="text-sm text-[var(--atlas-error)]">
+        {{ t('account.accountSecurity.twoFactor.disableConsequences') }}
+      </p>
+      <p class="text-sm text-[var(--atlas-muted)]">
+        {{ t('account.accountSecurity.twoFactor.passwordOnly') }}
+        {{ t('account.accountSecurity.twoFactor.googleOnlyUnavailable') }}
+      </p>
+
+      <form [formGroup]="disableForm" (ngSubmit)="disableTwoFactor()" class="space-y-4">
+        <app-text-field
+          [label]="t('account.accountSecurity.twoFactor.password')"
+          [type]="'password'"
+          [id]="'disable-2fa-password'"
+          [placeholder]="t('account.accountSecurity.twoFactor.passwordPlaceholder')"
+          [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
+          autocomplete="current-password"
+          formControlName="currentPassword"
+        />
+        <div class="space-y-2">
+          <label for="disable-2fa-code" class="block text-sm font-bold text-[var(--atlas-text)]">
+            {{ t('account.accountSecurity.twoFactor.code') }}
+          </label>
+          <input
+            id="disable-2fa-code"
+            class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            [attr.aria-invalid]="disableForm.controls.code.invalid && disableForm.controls.code.touched"
+            aria-describedby="disable-2fa-code-hint"
+            formControlName="code"
+          />
+          <p id="disable-2fa-code-hint" class="text-sm text-[var(--atlas-muted)]">
+            {{ t('account.accountSecurity.twoFactor.codeHint') }}
+          </p>
+          @if (disableForm.controls.code.touched && disableForm.controls.code.invalid) {
+            <p class="text-sm text-[var(--atlas-error)]" role="alert">
+              {{ t('account.accountSecurity.twoFactor.invalidCode') }}
+            </p>
+          }
+        </div>
+        <div>
+          <label for="confirm-disable-2fa" class="flex items-start gap-3 text-sm text-[var(--atlas-text)]">
+            <input
+              id="confirm-disable-2fa"
+              class="mt-1 accent-[var(--atlas-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              type="checkbox"
+              formControlName="confirmed"
+            />
+            <span>{{ t('account.accountSecurity.twoFactor.confirmDisableCheckbox') }}</span>
+          </label>
+        </div>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <button
+            type="submit"
+            class="btn danger flex-1 rounded-[5px] p-3"
+            [disabled]="disableForm.invalid || operation() !== null || lockoutSeconds() > 0"
+            [attr.aria-busy]="operation() === 'disable'"
+          >
+            {{ operation() === 'disable'
+              ? t('account.accountSecurity.twoFactor.disabling')
+              : t('account.accountSecurity.twoFactor.confirmDisable') }}
+          </button>
+          <button
+            type="button"
+            class="btn secondary flex-1 rounded-[5px] p-3"
+            [disabled]="operation() !== null"
+            (click)="cancelDisable()"
+          >
+            {{ t('account.accountSecurity.twoFactor.cancel') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  } @else if (twoFactorEnabled()) {
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-sm text-[var(--atlas-text)]">
+        <span aria-hidden="true">✓ </span>{{ t('account.accountSecurity.twoFactor.enabledDetail') }}
+      </p>
+      <button
+        type="button"
+        class="btn danger w-full rounded-[5px] p-3 sm:w-auto"
+        (click)="openDisable()"
+      >
+        {{ t('account.accountSecurity.twoFactor.disable') }}
+      </button>
+    </div>
+  } @else {
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-1">
+        <p class="text-sm text-[var(--atlas-text)]">
+          {{ t('account.accountSecurity.twoFactor.disabledDetail') }}
+        </p>
+        <p class="text-sm text-[var(--atlas-muted)]">
+          {{ t('account.accountSecurity.twoFactor.authenticatorRequired') }}
+        </p>
+      </div>
+      <button
+        type="button"
+        class="btn secondary w-full rounded-[5px] p-3 sm:w-auto"
+        [disabled]="operation() !== null || lockoutSeconds() > 0"
+        (click)="startSetup()"
+      >
+        {{ operation() === 'setup'
+          ? t('account.accountSecurity.twoFactor.loading')
+          : t('account.accountSecurity.twoFactor.enable') }}
+      </button>
+    </div>
+  }
+</section>

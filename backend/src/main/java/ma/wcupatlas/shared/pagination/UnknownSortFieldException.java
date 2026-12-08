@@ -9,6 +9,7 @@ import ma.wcupatlas.shared.exception.BusinessException;
 public class UnknownSortFieldException extends BusinessException {
 
 	public UnknownSortFieldException(String sort) {
-		super("Unknown sort field: " + sort);
+		super(ma.wcupatlas.shared.exception.ErrorCode.INVALID_SORT_FIELD,
+			ma.wcupatlas.shared.exception.LocalizedMessage.of("error.validation.unknownSortField", sort));
 	}
 }

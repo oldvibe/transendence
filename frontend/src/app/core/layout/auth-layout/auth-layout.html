@@ -9,15 +9,18 @@
 	>
 		<div class="w-full max-w-md">
 			<a
-				class="mb-12 inline-block font-['Audiowide'] text-xl tracking-[0.02em] text-[var(--atlas-brand-green)] no-underline max-md:mb-10"
-				routerLink="/"
+				class="mb-12 inline-block font-['Audiowide'] text-2xl tracking-[0.02em] text-[var(--atlas-brand-green)] no-underline max-md:mb-10"
+				[routerLink]="homeUrl"
 				[attr.aria-label]="t('nav.homeAria')"
 			>
 				Atlas<span class="text-[var(--atlas-brand-red)]">Match</span>
 			</a>
 
 			<div class="w-full">
-				<router-outlet></router-outlet>
+				<app-auth-gate>
+					<router-outlet>
+					</router-outlet>
+				</app-auth-gate>
 			</div>
 		</div>
 	</section>

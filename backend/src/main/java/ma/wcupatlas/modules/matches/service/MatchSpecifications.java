@@ -15,8 +15,8 @@ public final class MatchSpecifications {
 	private MatchSpecifications() {
 	}
 
-	public static Specification<Match> of(UUID cityId, Instant dateFrom, Instant dateTo) {
-		return hasCity(cityId).and(kickoffOnOrAfter(dateFrom)).and(kickoffOnOrBefore(dateTo));
+	public static Specification<Match> of(UUID cityId, Instant dateFrom, Instant dateToExclusive) {
+		return hasCity(cityId).and(kickoffOnOrAfter(dateFrom)).and(kickoffBefore(dateToExclusive));
 	}
 
 	private static Specification<Match> hasCity(UUID cityId) {
@@ -27,7 +27,8 @@ public final class MatchSpecifications {
 		return (root, query, cb) -> dateFrom == null ? null : cb.greaterThanOrEqualTo(root.get("kickoffAt"), dateFrom);
 	}
 
-	private static Specification<Match> kickoffOnOrBefore(Instant dateTo) {
-		return (root, query, cb) -> dateTo == null ? null : cb.lessThanOrEqualTo(root.get("kickoffAt"), dateTo);
+	private static Specification<Match> kickoffBefore(Instant dateToExclusive) {
+		return (root, query, cb) -> dateToExclusive == null ? null
+				: cb.lessThan(root.get("kickoffAt"), dateToExclusive);
 	}
 }

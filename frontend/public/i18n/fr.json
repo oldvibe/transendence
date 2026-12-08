@@ -1,4 +1,12 @@
 {
+  "language": "Français",
+  "errorMessage": {
+    "title": "Impossible de charger les villes",
+    "description": "Vérifiez votre connexion et réessayez",
+    "matchesTitle": "Impossible de charger les matchs",
+    "matchesDescription": "Vérifiez votre connexion et réessayez",
+    "retry": "Réessayer"
+  },
   "nav": {
     "homeAria": "Accueil AtlasMatch",
     "primary": "Navigation principale",
@@ -6,6 +14,8 @@
     "toggleMenu": "Afficher ou masquer le menu de navigation",
     "changeLanguage": "Changer de langue",
     "signUp": "S’inscrire",
+    "signIn": "Se connecter",
+    "profile": "Profil",
     "theme": {
       "toLight": "Passer au thème clair",
       "toDark": "Passer au thème sombre"
@@ -14,7 +24,28 @@
       "matches": "Matchs",
       "cities": "Villes",
       "trip": "Voyage",
-      "community": "Communauté"
+      "community": "Communauté",
+      "discover": "Découvrir",
+      "places": "Lieux",
+      "transport": "Transports",
+      "hotels": "Hôtels",
+      "restaurants": "Restaurants"
+    },
+    "account": {
+      "account": "Mon compte",
+      "settings": "Paramètres",
+      "updateInfo": "Modifier les informations de votre compte",
+      "unverified": "Compte non vérifié",
+      "logout": "Se déconnecter",
+      "trips": "Mes voyages",
+      "admin": "Panneau d’administration"
+    }
+  },
+  "account": {
+    "accountSecurity": {
+      "twoFactor": {
+        "copied": "Copié"
+      }
     }
   },
   "home": {
@@ -46,6 +77,20 @@
       "termsOfService": "Conditions d’utilisation"
     }
   },
+  "legal": {
+    "terms": {
+      "title": "Conditions d’utilisation"
+    },
+    "privacy": {
+      "title": "Politique de confidentialité"
+    },
+    "backToHome": "Retour à l’accueil",
+    "versionLabel": "Version",
+    "effectiveDateLabel": "en vigueur le",
+    "loading": "Chargement du document...",
+    "pending": "Ce document est en cours de préparation.",
+    "loadError": "Impossible de charger ce document. Veuillez réessayer plus tard."
+  },
   "auth": {
     "layout": {
       "accountAccess": "Accès au compte",
@@ -70,7 +115,23 @@
       "description": "Connectez-vous pour suivre votre communauté et le jeu.",
       "submit": "Se connecter",
       "noAccount": "Nouveau sur AtlasMatch ?",
-      "createAccount": "Créer un compte"
+      "createAccount": "Créer un compte",
+      "errors": {
+        "emailRequired": "L’adresse e-mail est requise.",
+        "emailInvalid": "Saisissez une adresse e-mail valide.",
+        "passwordRequired": "Le mot de passe est requis.",
+        "passwordBlank": "Le mot de passe ne peut pas être vide."
+      }
+    },
+    "google": {
+      "eyebrow": "Se connecter avec Google",
+      "divider": "Ou continuer avec",
+      "loading": "Chargement de la connexion Google...",
+      "notConfigured": "La connexion Google n’est pas configurée pour cette interface.",
+      "loadError": "Impossible de charger la connexion Google. Veuillez réessayer.",
+      "signInError": "La connexion Google a échoué. Veuillez réessayer.",
+      "signUpError": "L’inscription avec Google a échoué. Veuillez réessayer.",
+      "twoFactorPending": "Ce compte nécessite une vérification à deux facteurs, qui n’est pas encore disponible dans ce parcours. Vous n’êtes pas connecté."
     },
     "register": {
       "eyebrow": "Créez votre compte",
@@ -83,7 +144,122 @@
       "agreementEnd": ".",
       "submit": "Créer un compte",
       "hasAccount": "Vous avez déjà un compte ?",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "acceptTermsForGoogle": "Acceptez les conditions et la politique de confidentialité pour continuer avec Google."
     }
+  },
+  "citiesPage": {
+    "country": "Maroc",
+    "title": "Explorer les villes",
+    "description": "Découvrez les villes hôtes, les stades et les expériences autour de chaque match.",
+    "back": "Retour aux villes",
+    "capacity": "Capacité",
+    "unavailable": "Les détails de la ville ne sont pas disponibles.",
+    "stadiumImageAlt": "{{stadium}} à {{city}}",
+    "cityImageAlt": "Vue de {{city}}",
+    "exploreCity": "Explorer {{city}}",
+    "hostedMatches": "{{count}} matchs organisés",
+    "loading": "Chargement de la ville",
+    "unavailableEyebrow": "Ville indisponible",
+    "atGlance": "La ville en bref",
+    "stadium": "Stade hôte",
+    "matches": "Matchs organisés",
+    "onTheCalendar": "Au programme",
+    "stadiumMatches": "Stade et matchs",
+    "viewAllMatches": "Voir tous les matchs",
+    "exploreTheCity": "Explorer la ville",
+    "cityMap": "Carte de la ville",
+    "mapFilters": "Catégories de la carte",
+    "selectLocation": "Sélectionnez un lieu sur la carte",
+    "viewDetails": "Voir les détails",
+    "mapCategories": {
+      "all": "Tous",
+      "stadium": "Stade",
+      "attraction": "Lieux",
+      "fan-zone": "Fan zones",
+      "event": "Événements",
+      "transport": "Transports",
+      "hotel": "Hôtels",
+      "restaurant": "Restaurants"
+    },
+    "getAround": "Se déplacer",
+    "exploreTransport": "Explorer les transports",
+    "cityLife": "Vie urbaine",
+    "explorePlaces": "Explorer les lieux",
+    "matchDay": "Jour de match",
+    "fanZonesAndEvents": "Fan zones et événements",
+    "planYourVisit": "Préparer votre visite",
+    "stayAndDine": "Dormir et manger",
+    "viewAll": "Voir tout"
+  },
+  "m3": {
+    "restaurants": "Restaurants",
+    "city": "Ville",
+    "all": "Toutes",
+    "cuisine": "Cuisine",
+    "minRating": "Note minimale",
+    "sort": "Trier par",
+    "name": "Nom",
+    "rating": "Note",
+    "distance": "Distance du stade",
+    "search": "Rechercher",
+    "loading": "Chargement…",
+    "error": "La requête a échoué. Vérifiez les champs et réessayez.",
+    "results": "Résultats",
+    "empty": "Aucun résultat.",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "cities": "Villes",
+    "findRestaurants": "Trouver des restaurants",
+    "matches": "Matchs",
+    "tbd": "À déterminer",
+    "trips": "Mes voyages",
+    "title": "Titre du voyage",
+    "select": "Choisir une ville",
+    "start": "Date de début",
+    "end": "Date de fin",
+    "create": "Créer un voyage",
+    "noTrips": "Aucun voyage pour le moment.",
+    "items": "Éléments",
+    "deleteTrip": "Supprimer le voyage",
+    "date": "Date",
+    "note": "Note",
+    "addNote": "Ajouter une note",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "remove": "Supprimer",
+    "itemType": "Type",
+    "hotels": "Hôtels",
+    "places": "Lieux",
+    "item": "Élément",
+    "addItem": "Ajouter",
+    "confirmDelete": "Supprimer ce voyage et tous ses éléments ?",
+    "details": "Détails",
+    "goals": "Buts",
+    "lineups": "Compositions",
+    "save": "Enregistrer",
+    "catalog": "Hôtels, lieux et transports",
+    "category": "Catégorie",
+    "transport": "Transport",
+    "night": "nuit",
+    "editItem": "Modifier",
+    "time": "Heure",
+    "searchName": "Nom du restaurant"
+  },
+  "matchDetailPage": {
+    "goalsTitle": "Buts",
+    "noGoals": "Aucun but enregistré pour ce match.",
+    "lineupsTitle": "Compositions enregistrées",
+    "lineupDisclaimer": "La confirmation et le statut titulaire/remplaçant ne sont pas disponibles.",
+    "captain": "Capitaine",
+    "noLineups": "Aucune composition enregistrée.",
+    "teamDetails": "Détails des équipes",
+    "historyDisclaimer": "L’historique couvre uniquement les matchs terminés dans cette base avant ce match et aujourd’hui. Les effectifs sont actuels et ne constituent pas des compositions officielles.",
+    "coach": "Entraîneur",
+    "record": "Victoires / nuls / défaites",
+    "matchesPlayed": "matchs",
+    "squad": "Effectif actuel",
+    "noSquad": "Aucun joueur enregistré.",
+    "teamUnavailable": "Détails de l’équipe pas encore disponibles."
   }
 }

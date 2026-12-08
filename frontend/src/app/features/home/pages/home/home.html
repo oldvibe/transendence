@@ -1,61 +1,41 @@
 <div *transloco="let t" class="w-[100%] overflow-hidden bg-[var(--atlas-bg)] text-[var(--atlas-text)]">
-    <section class="mx-auto flex min-h-0 w-full flex-col items-stretch justify-center gap-8 px-4 pb-12 pt-6 sm:gap-12 sm:px-6 lg:w-[92%] xl:min-h-[80svh] xl:grid xl:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] xl:items-center xl:gap-[clamp(2rem,6vw,6rem)] xl:px-8 xl:py-8" aria-labelledby="home-hero-title">
-        
-        <div class="hero__visual xl:order-2" role="img" [attr.aria-label]="t('home.hero.visualAlt')">
-            
-        </div>
-        <div class="relative z-10 w-full min-w-0 max-w-2xl text-start xl:order-1 xl:-me-40">
-            <p class="flex items-center gap-2.5 text-[0.72rem] font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]"><span class="size-2 rounded-full bg-[var(--atlas-accent)] shadow-[0_0_0_0.3rem_color-mix(in_srgb,var(--atlas-accent)_16%,transparent)]" aria-hidden="true"></span>{{ t('home.hero.eyebrow') }}</p>
-            <h1 id="home-hero-title" class="my-5 max-w-[9ch] text-[clamp(3.2rem,15vw,5rem)] font-extrabold leading-[0.9] tracking-[-0.035em] text-[var(--atlas-text)] sm:text-[clamp(3.6rem,6.3vw,6.4rem)]">{{ t('home.hero.title') }}<br><em class="text-[var(--atlas-primary,var(--atlas-accent))] not-italic">{{ t('home.hero.titleAccent') }}</em></h1>
-            <p class="max-w-lg text-[0.95rem] leading-7 text-[var(--atlas-muted)] sm:text-base">{{ t('home.hero.description') }}</p>
-            <div class="mt-8 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
-                <a class="inline-flex min-h-13 w-full items-center justify-center gap-5 rounded border border-transparent bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] no-underline transition duration-200 hover:-translate-y-0.5 hover:bg-[var(--atlas-button-hover)] sm:w-auto" href="#featured-matches">{{ t('home.hero.exploreMatches') }} <span class="text-lg leading-none" aria-hidden="true">&#8599;</span></a>
-                <a class="inline-flex min-h-13 w-full items-center justify-center gap-5 rounded border border-[var(--border)] px-5 py-3 text-sm font-bold text-[var(--atlas-text)] no-underline transition duration-200 hover:-translate-y-0.5 hover:border-[var(--atlas-accent)] hover:bg-[color-mix(in_srgb,var(--atlas-accent)_10%,transparent)] sm:w-auto" href="#cities">{{ t('home.hero.discoverMorocco') }} <span class="text-lg leading-none" aria-hidden="true">&#8599;</span></a>
-            </div>
-        </div>
-    </section>
+<section class="mx-auto flex min-h-0 w-full flex-col items-stretch justify-center gap-8 px-4 pb-12 pt-6 sm:gap-12 sm:px-6 lg:w-[92%] xl:min-h-[80svh] xl:grid xl:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] xl:items-center xl:gap-[clamp(2rem,6vw,6rem)] xl:px-8 xl:py-8" aria-labelledby="home-hero-title">
 
-    <section id="featured-matches" class="mx-auto w-full px-4 pb-12 sm:px-6 lg:w-[92%] lg:px-8" aria-labelledby="featured-matches-title">
-        <div class="mb-6 flex items-end justify-between gap-4">
-            <div>
-                <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('home.matches.eyebrow') }}</p>
-                <h2 id="featured-matches-title" class="text-3xl font-bold text-[var(--atlas-text)] sm:text-4xl">{{ t('home.matches.title') }}</h2>
-            </div>
-        </div>
+<div class="hero__visual xl:order-2" role="img" [attr.aria-label]="t('home.hero.visualAlt')">
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            @for (featuredMatch of featuredMatches; track featuredMatch.homeTeam + featuredMatch.awayTeam) {
-                <app-match-card
-                    [homeTeam]="featuredMatch.homeTeam"
-                    [awayTeam]="featuredMatch.awayTeam"
-                    [homeImage]="featuredMatch.homeImage"
-                    [awayImage]="featuredMatch.awayImage"
-                    [matchDay]="featuredMatch.matchDay"
-                    [matchTime]="featuredMatch.matchTime"
-                    [city]="featuredMatch.city"
-                    [stadium]="featuredMatch.stadium"
-                ></app-match-card>
-            }
-        </div>
-    </section>
+</div>
+<div class="relative z-10 w-full min-w-0 max-w-2xl text-start xl:order-1 xl:-me-40">
+<p class="flex items-center gap-2.5 text-[0.72rem] font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]"><span class="size-2 rounded-full bg-[var(--atlas-accent)] shadow-[0_0_0_0.3rem_color-mix(in_srgb,var(--atlas-accent)_16%,transparent)]" aria-hidden="true"></span>{{ t('home.hero.eyebrow') }}</p>
+<h1 id="home-hero-title" class="my-5 max-w-[9ch] text-[clamp(3.2rem,15vw,5rem)] font-extrabold leading-[0.9] tracking-[-0.035em] text-[var(--atlas-text)] sm:text-[clamp(3.6rem,6.3vw,6.4rem)]">{{ t('home.hero.title') }}<br><em class="text-[var(--atlas-primary,var(--atlas-accent))] not-italic">{{ t('home.hero.titleAccent') }}</em></h1>
+<p class="max-w-lg text-[0.95rem] leading-7 text-[var(--atlas-muted)] sm:text-base">{{ t('home.hero.description') }}</p>
+<div class="mt-8 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
+<a class="inline-flex min-h-13 w-full items-center justify-center gap-5 rounded border border-transparent bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] no-underline transition duration-200 hover:-translate-y-0.5 hover:bg-[var(--atlas-button-hover)] sm:w-auto" href="#featured-matches">{{ t('home.hero.exploreMatches') }} <span class="text-lg leading-none" aria-hidden="true">&#8599;</span></a>
+<a class="inline-flex min-h-13 w-full items-center justify-center gap-5 rounded border border-[var(--border)] px-5 py-3 text-sm font-bold text-[var(--atlas-text)] no-underline transition duration-200 hover:-translate-y-0.5 hover:border-[var(--atlas-accent)] hover:bg-[color-mix(in_srgb,var(--atlas-accent)_10%,transparent)] sm:w-auto" href="#cities">{{ t('home.hero.discoverMorocco') }} <span class="text-lg leading-none" aria-hidden="true">&#8599;</span></a>
+</div>
+</div>
+</section>
 
-    <section id="cities" class="mx-auto w-full px-4 pb-12 pt-6 sm:px-6 lg:w-[92%] lg:px-8" aria-labelledby="cities-title">
-        <div class="mb-6">
-            <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('home.cities.eyebrow') }}</p>
-            <h2 id="cities-title" class="text-3xl font-bold text-[var(--atlas-text)] sm:text-4xl">{{ t('home.cities.title') }}</h2>
-        </div>
+<section id="featured-matches" class="mx-auto w-full px-4 pb-12 sm:px-6 lg:w-[92%] lg:px-8" aria-labelledby="featured-matches-title">
+<div class="mb-6 flex items-end justify-between gap-4">
+<div>
+<p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('home.matches.eyebrow') }}</p>
+<h2 id="featured-matches-title" class="text-3xl font-bold text-[var(--atlas-text)] sm:text-4xl">{{ t('home.matches.title') }}</h2>
+</div>
+</div>
 
-        <div class="grid grid-cols-1 gap-6 gap-y-8 lg:grid-cols-2">
-            @for (city of cityCards; track city.name) {
-                <app-city-card
-                    [cityName]="city.name"
-                    [cityImage]="city.image"
-                    [imagePlace]="city.place"
-                    [description]="city.description"
-                    [isWorldCupHost]="city.host"
-                ></app-city-card>
-            }
-        </div>
-    </section>
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
 
+</div>
+</section>
+
+<section id="cities" class="mx-auto w-full px-4 pb-12 pt-6 sm:px-6 lg:w-[92%] lg:px-8" aria-labelledby="cities-title">
+<div class="mb-6">
+<p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('home.cities.eyebrow') }}</p>
+<h2 id="cities-title" class="text-3xl font-bold text-[var(--atlas-text)] sm:text-4xl">{{ t('home.cities.title') }}</h2>
+</div>
+
+<div class="grid grid-cols-1 gap-6 gap-y-8 lg:grid-cols-2">
+ 
+</div>
+</section>
 </div>

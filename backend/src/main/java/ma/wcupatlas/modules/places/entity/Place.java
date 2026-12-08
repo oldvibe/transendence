@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -25,4 +26,13 @@ public class Place extends CatalogItem {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "type", nullable = false)
 	private PlaceType type;
+
+	@Column
+	private String address;
+
+	@Column(name = "starts_at")
+	private Instant startsAt;
+
+	@Column(name = "ends_at")
+	private Instant endsAt;
 }

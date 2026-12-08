@@ -13,6 +13,8 @@ public record CityDto(
 		String slug,
 		String stadiumName,
 		Integer stadiumCapacity,
+		long matchCount,
 		BigDecimal lat,
-		BigDecimal lon) {
+		BigDecimal lon,
+		String imageUrl) {
 }
