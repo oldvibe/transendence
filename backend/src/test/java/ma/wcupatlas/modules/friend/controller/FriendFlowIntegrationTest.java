@@ -180,7 +180,7 @@ class FriendFlowIntegrationTest {
 
         mockMvc.perform(post("/api/friends/requests/{userId}", bob.getId()))
             .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+            .andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
 
         mockMvc.perform(post("/api/friends/requests/{userId}", alice.getId())
                 .header("Authorization", "Bearer " + aliceToken))
