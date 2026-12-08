@@ -24,6 +24,11 @@ public class BusinessException extends LocalizedApiException {
 		this.code = code;
 	}
 
+	public BusinessException(ErrorCode code, LocalizedMessage message) {
+		super(message);
+		this.code = code;
+	}
+
 	public ErrorCode getCode() {
 		return code;
 	}

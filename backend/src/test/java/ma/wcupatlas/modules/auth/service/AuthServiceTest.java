@@ -26,6 +26,8 @@ import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.InvalidTokenException;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.exception.UnauthorizedException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -107,7 +109,9 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.register(
             new RegisterRequest("alice@example.com", "StrongPass123!", "Alice", true), "198.51.100.10"))
-            .isInstanceOf(ConflictException.class);
+            .isInstanceOf(ConflictException.class)
+            .extracting("code")
+            .isEqualTo(ErrorCode.EMAIL_ALREADY_EXISTS);
         verify(userRepository, never()).save(any(User.class));
     }
 
@@ -205,7 +209,9 @@ class AuthServiceTest {
             .thenThrow(new BadCredentialsException("Invalid credentials"));
 
         assertThatThrownBy(() -> authService.login(new LoginRequest("alice@example.com", "wrong-password")))
-            .isInstanceOf(BadCredentialsException.class);
+            .isInstanceOf(UnauthorizedException.class)
+            .extracting("code")
+            .isEqualTo(ErrorCode.WRONG_PASSWORD);
         verify(userRepository, never()).findById(any());
     }
 
@@ -236,7 +242,9 @@ class AuthServiceTest {
         when(refreshTokenRepository.revokeIfActive(eq(OLD_TOKEN_ID), any(Instant.class))).thenReturn(0);
 
         assertThatThrownBy(() -> authService.refresh(new RefreshTokenRequest("old-refresh")))
-            .isInstanceOf(InvalidTokenException.class);
+            .isInstanceOf(InvalidTokenException.class)
+            .extracting("code")
+            .isEqualTo(ErrorCode.TOKEN_EXPIRED);
         verify(userRepository, never()).findById(any());
     }
 
