@@ -87,6 +87,6 @@ class ChatControllerTest {
     void negativePageIs400InTheStandardErrorShape() throws Exception {
         mockMvc.perform(get("/api/v1/chat/global/messages").param("page", "-1"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+            .andExpect(jsonPath("$.code").value("INVALID_PAGE"));
     }
 }

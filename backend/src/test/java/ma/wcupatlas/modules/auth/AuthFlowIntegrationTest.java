@@ -146,7 +146,7 @@ class AuthFlowIntegrationTest {
                 .contentType(APPLICATION_JSON)
                 .content("{\"refreshToken\":\"" + refreshToken + "\"}"))
             .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+            .andExpect(jsonPath("$.code").value("TOKEN_EXPIRED"));
 
         mockMvc.perform(post("/api/v1/auth/logout")
                 .contentType(APPLICATION_JSON)
@@ -157,12 +157,12 @@ class AuthFlowIntegrationTest {
                 .contentType(APPLICATION_JSON)
                 .content("{\"refreshToken\":\"" + rotatedRefreshToken + "\"}"))
             .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+            .andExpect(jsonPath("$.code").value("TOKEN_EXPIRED"));
 
         mockMvc.perform(get("/api/v1/users/me")
                 .header("Accept-Language", "fr"))
             .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
+            .andExpect(jsonPath("$.code").value("AUTH_REQUIRED"))
             .andExpect(jsonPath("$.message").value("Veuillez vous connecter pour continuer."));
 
         mockMvc.perform(get("/api/v1/users/me")
@@ -195,7 +195,7 @@ class AuthFlowIntegrationTest {
                 .contentType(APPLICATION_JSON)
                 .content("{\"twoFactorToken\":\"invalid-token\",\"code\":\"123456\"}"))
             .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+            .andExpect(jsonPath("$.code").value("TOKEN_EXPIRED"));
     }
 
     @Test

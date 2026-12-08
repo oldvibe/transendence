@@ -11,6 +11,7 @@ import java.util.Map;
  *
  * <pre>{@code
  * {
+ *   "success": false,
  *   "timestamp": "2026-06-14T18:00:00Z",
  *   "status": 400,
  *   "code": "VALIDATION_ERROR",
@@ -35,6 +36,7 @@ import java.util.Map;
  * @param fieldErrors per-field validation messages, {@code null} for non-validation errors
  */
 public record ApiError(
+		boolean success,
 		OffsetDateTime timestamp,
 		int status,
 		ErrorCode code,
@@ -50,6 +52,7 @@ public record ApiError(
 	/** Error with per-field details (use for {@link ErrorCode#VALIDATION_ERROR}). */
 	public static ApiError of(ErrorCode code, String message, String path, Map<String, String> fieldErrors) {
 		return new ApiError(
+				false,
 				OffsetDateTime.now(ZoneOffset.UTC),
 				code.status().value(),
 				code,

@@ -11,6 +11,7 @@ import ma.wcupatlas.modules.auth.repository.TwoFactorRecoveryCodeRepository;
 import ma.wcupatlas.modules.user.entity.User;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,14 +46,18 @@ class TwoFactorServiceTest {
 
         for (int attempt = 1; attempt <= 5; attempt++) {
             assertThatThrownBy(() -> twoFactorService.enable(userId, "000000"))
-                .isInstanceOf(BusinessException.class);
+                .isInstanceOf(BusinessException.class)
+                .extracting("code")
+                .isEqualTo(ErrorCode.INVALID_TWO_FACTOR_CODE);
         }
 
         assertThat(user.getTwoFactorFailedAttempts()).isZero();
         assertThat(user.getTwoFactorLockedUntil()).isNotNull();
         verify(userRepository, org.mockito.Mockito.times(5)).save(user);
         assertThatThrownBy(() -> twoFactorService.enable(userId, "000000"))
-            .isInstanceOf(BusinessException.class);
+            .isInstanceOf(BusinessException.class)
+            .extracting("code")
+            .isEqualTo(ErrorCode.TWO_FACTOR_LOCKED);
     }
 
     @Test

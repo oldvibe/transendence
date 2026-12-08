@@ -27,6 +27,7 @@ import ma.wcupatlas.modules.auth.repository.TwoFactorRecoveryCodeRepository;
 import ma.wcupatlas.modules.user.entity.User;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Value;
@@ -68,7 +69,8 @@ public class TwoFactorService {
     public TwoFactorSetupResponse setup(UUID userId) {
         User user = findUserForUpdate(userId);
         if (user.isTwoFactorEnabled()) {
-            throw new BusinessException(LocalizedMessage.of("error.auth.twoFactorAlreadyEnabled"));
+            throw new BusinessException(ErrorCode.TWO_FACTOR_ALREADY_ENABLED,
+                LocalizedMessage.of("error.auth.twoFactorAlreadyEnabled"));
         }
         ensureNotLocked(user);
         String secret = secretGenerator.generate();
@@ -86,7 +88,8 @@ public class TwoFactorService {
     public TwoFactorEnableResponse enable(UUID userId, String code) {
         User user = findUserForUpdate(userId);
         if (user.isTwoFactorEnabled()) {
-            throw new BusinessException(LocalizedMessage.of("error.auth.twoFactorAlreadyEnabled"));
+            throw new BusinessException(ErrorCode.TWO_FACTOR_ALREADY_ENABLED,
+                LocalizedMessage.of("error.auth.twoFactorAlreadyEnabled"));
         }
         ensureNotLocked(user);
         String secret = user.getTwoFactorSecret() == null ? null : decrypt(user.getTwoFactorSecret());
@@ -113,7 +116,8 @@ public class TwoFactorService {
     public void disable(UUID userId, String currentPassword, String code) {
         User user = findUserForUpdate(userId);
         if (!user.isTwoFactorEnabled()) {
-            throw new BusinessException(LocalizedMessage.of("error.auth.twoFactorNotEnabled"));
+            throw new BusinessException(ErrorCode.TWO_FACTOR_NOT_ENABLED,
+                LocalizedMessage.of("error.auth.twoFactorNotEnabled"));
         }
         ensureNotLocked(user);
         String secret = user.getTwoFactorSecret() == null ? null : decrypt(user.getTwoFactorSecret());
@@ -163,7 +167,8 @@ public class TwoFactorService {
     private void ensureNotLocked(User user) {
         if (user.getTwoFactorLockedUntil() != null
             && user.getTwoFactorLockedUntil().isAfter(java.time.Instant.now())) {
-            throw new BusinessException(LocalizedMessage.of("error.auth.twoFactorLocked"));
+            throw new BusinessException(ErrorCode.TWO_FACTOR_LOCKED,
+                LocalizedMessage.of("error.auth.twoFactorLocked"));
         }
 
         if (user.getTwoFactorLockedUntil() != null) {
@@ -185,7 +190,8 @@ public class TwoFactorService {
             user.setTwoFactorFailedAttempts(failures);
         }
         userRepository.save(user);
-        throw new BusinessException(LocalizedMessage.of("error.auth.twoFactorInvalidCode"));
+        throw new BusinessException(ErrorCode.INVALID_TWO_FACTOR_CODE,
+            LocalizedMessage.of("error.auth.twoFactorInvalidCode"));
     }
 
     private void resetAttempts(User user) {
