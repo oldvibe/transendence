@@ -60,39 +60,47 @@
             </section>
           }
 
-          @if (mapMarkers().length > 0) {
-            <section class="mt-16" aria-labelledby="city-map-title">
+          @if (locations().length > 0) {
+            <section class="mt-16" aria-labelledby="city-locations-title">
               <p class="city-eyebrow">{{ t('citiesPage.exploreTheCity') }}</p>
-              <h2 id="city-map-title" class="city-section-title">{{ t('citiesPage.cityMap') }}</h2>
-              <div class="mt-6 flex flex-wrap gap-2" role="group" [attr.aria-label]="t('citiesPage.mapFilters')">
-                @for (category of ['all','stadium','attraction','fan-zone','event','transport','hotel','restaurant']; track category) {
-                  <button type="button" class="map-filter" [class.map-filter--active]="activeCategory() === category"
+              <h2 id="city-locations-title" class="city-section-title">{{ t('citiesPage.cityLocations') }}</h2>
+              <div class="mt-6 flex flex-wrap gap-2" role="group" [attr.aria-label]="t('citiesPage.locationFilters')">
+                @for (category of locationCategories; track category) {
+                  <button type="button" class="location-filter" [class.location-filter--active]="activeCategory() === category"
                     [attr.aria-pressed]="activeCategory() === category" (click)="setCategory(category)">
-                    {{ t('citiesPage.mapCategories.' + category) }}
+                    {{ t('citiesPage.locationCategories.' + category) }}
                   </button>
                 }
               </div>
-              <div class="mt-4 grid overflow-hidden rounded-2xl border border-[var(--atlas-border)] bg-[var(--atlas-card)] lg:grid-cols-[minmax(0,1fr)_22rem]">
-                <div class="city-map relative min-h-[25rem] overflow-hidden" role="region" [attr.aria-label]="t('citiesPage.cityMap')">
-                  @for (marker of filteredMarkers(); track marker.id) {
-                    <button type="button" class="map-marker" [class.map-marker--active]="selectedMarkerId() === marker.id"
-                      [attr.aria-label]="marker.name" [attr.aria-pressed]="selectedMarkerId() === marker.id"
-                      [style.left]="markerPosition(marker).left" [style.top]="markerPosition(marker).top" (click)="selectMarker(marker)">
-                      <span class="sr-only">{{ marker.name }}</span>
-                    </button>
+              @if (filteredLocations().length > 0) {
+                <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  @for (location of filteredLocations(); track location.id) {
+                    <article class="city-location">
+                      @if (location.imageUrl) {
+                        <img [src]="location.imageUrl" [alt]="location.name" />
+                      }
+                      <p class="text-xs font-bold uppercase tracking-[0.12em] text-[var(--atlas-accent)]">
+                        {{ t('citiesPage.locationCategories.' + location.category) }}
+                      </p>
+                      <div class="mt-2 flex items-center justify-between gap-3">
+                        <h3 class="min-w-0 text-xl font-bold text-[var(--atlas-text)]">{{ location.name }}</h3>
+                        <a class="secondary city-location-action inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-bold no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--atlas-accent)]"
+                          [href]="googleMapsUrl(location)" target="_blank" rel="noopener noreferrer">
+                          <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">map</mat-icon>
+                          <span class="whitespace-nowrap">{{ t('citiesPage.seeOnGoogleMaps') }}</span>
+                        </a>
+                      </div>
+                      @if (location.detail) {
+                        <p class="mt-2 text-sm leading-6 text-[var(--atlas-muted)]">{{ location.detail }}</p>
+                      }
+                    </article>
                   }
                 </div>
-                @if (selectedMarker(); as marker) {
-                  <aside class="map-preview border-t border-[var(--atlas-border)] p-5 lg:border-l lg:border-t-0" aria-live="polite">
-                    @if (marker.imageUrl) { <img class="h-40 w-full rounded-lg object-cover" [src]="marker.imageUrl" [alt]="marker.name" /> }
-                    <p class="mt-4 text-xs font-bold uppercase tracking-[0.12em] text-[var(--atlas-accent)]">{{ t('citiesPage.mapCategories.' + marker.category) }}</p>
-                    <h3 class="mt-2 text-xl font-bold text-[var(--atlas-text)]">{{ marker.name }}</h3>
-                    @if (marker.detail) { <p class="mt-2 text-sm leading-6 text-[var(--atlas-muted)]">{{ marker.detail }}</p> }
-                  </aside>
-                } @else {
-                  <aside class="hidden items-end border-l border-[var(--atlas-border)] p-5 text-sm text-[var(--atlas-muted)] lg:flex">{{ t('citiesPage.selectLocation') }}</aside>
-                }
-              </div>
+              } @else {
+                <p class="mt-4 rounded-xl border border-dashed border-[var(--atlas-card-border-soft)] p-6 text-[var(--atlas-muted)]">
+                  {{ t('citiesPage.noLocations') }}
+                </p>
+              }
             </section>
           }
 
@@ -133,7 +141,7 @@
                 @for (zone of fanZones(); track zone.id) {
                   <article class="fan-zone-preview">
                     @if (zone.imageUrl) { <img class="h-52 w-full rounded-lg object-cover" [src]="zone.imageUrl" [alt]="zone.name" /> }
-                    <p class="mt-4 text-xs font-bold uppercase text-[var(--atlas-accent)]">{{ t('citiesPage.mapCategories.' + (zone.type === 'FAN_ZONE' ? 'fan-zone' : 'event')) }}</p>
+                    <p class="mt-4 text-xs font-bold uppercase text-[var(--atlas-accent)]">{{ t('citiesPage.locationCategories.' + (zone.type === 'FAN_ZONE' ? 'fan-zone' : 'event')) }}</p>
                     <h3 class="mt-1 text-xl font-bold text-[var(--atlas-text)]">{{ zone.name }}</h3>
                   </article>
                 }

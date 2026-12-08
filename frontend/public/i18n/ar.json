@@ -215,16 +215,18 @@
     "stadiumMatches": "الملعب والمباريات",
     "viewAllMatches": "عرض كل المباريات",
     "exploreTheCity": "استكشف المدينة",
-    "cityMap": "خريطة المدينة",
-    "mapFilters": "فئات الخريطة",
-    "selectLocation": "اختر موقعًا على الخريطة",
+    "cityLocations": "مواقع المدينة",
+    "locationFilters": "تصفية المواقع",
+    "noLocations": "لا توجد مواقع ضمن هذه الفئة.",
+    "seeOnGoogleMaps": "عرض على خرائط Google",
     "viewDetails": "عرض التفاصيل",
-    "mapCategories": {
+    "locationCategories": {
       "all": "الكل",
       "stadium": "الملعب",
       "attraction": "الأماكن",
       "fan-zone": "مناطق المشجعين",
       "event": "الفعاليات",
+      "station": "المحطات",
       "transport": "النقل",
       "hotel": "الفنادق",
       "restaurant": "المطاعم"

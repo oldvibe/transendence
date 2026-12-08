@@ -48,8 +48,8 @@ $green-black:       #14201A; // light-mode text
 $surface-light:     #9be5d9ce;
 $border-light:      #E4DCCB;
 
+$dark-night:        #06060c;
 $stadium-night:     #040511;
-$dark-night:        #06060c;// (maybe later);
 $floodlight-green:  #3DD68C; // dark primary
 $terracotta-glow:   #7adf36; // dark accent
 $ivory-text:        #F3EEE3; // dark-mode text
@@ -108,6 +108,7 @@ $theme-light: (
   accent-on:       #FFFFFF,
   info:            $majorelle-blue,
   border:          $border-light,
+  filter-border:   #AFC9E7,
   border-width:    1px,
   button-bg:       $atlas-red,
   button-text:      #ffffffdc,
@@ -127,6 +128,7 @@ $theme-dark: (
   accent-on:       $stadium-night,
   info:            $majorelle-blue-dark,
   border:          $border-dark,
+  filter-border:   rgba(243, 238, 227, 0.3),
   border-width:    1px,
   zellige:         color.change($floodlight-green, $alpha: $zellige-opacity),
 );
@@ -203,6 +205,7 @@ html {
 :root {
   --atlas-brand-green: #1ec21e;
   --atlas-brand-red: #ff3030;
+  
   --atlas-bg: var(--bg);
   --atlas-link: #0a0606;
   --atlas-surface: var(--surface);
@@ -210,6 +213,7 @@ html {
   --atlas-text-hover: color-mix(in srgb, var(--text) 80%, transparent);
   --atlas-muted: var(--text-muted);
   --atlas-accent: var(--accent);
+  --atlas-filter-border: var(--filter-border);
   --atlas-button-bg: var(--button-bg);
   --atlas-button-text: var(--button-text);
   --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
@@ -219,6 +223,7 @@ html {
   --atlas-focus-line: 2px solid var(--atlas-primary);
   --atlas-card: $stadium-night;
   --atlas-border: var(--atlas-accent);
+  --atlas-card-border-soft: color-mix(in srgb, var(--atlas-border) 40%, transparent);
   --atlas-input-bg: var(--atlas-bg);
   --atlas-input-border: var(--atlas-border);
   --atlas-toast-success-bg: var(--atlas-bg);
@@ -272,7 +277,7 @@ html {
   --atlas-button-text: var(--button-text);
   --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
   --atlas-border: #0ccfcf8e;
-  --atlas-input-bg: rgba(24, 255, 197, 0.212);
+  --atlas-input-bg: rgba(180, 240, 225, 0.212);
   --atlas-input-border: #0b6880f5;
   --atlas-toast-success-border: #03050570;
   --atlas-toast-error-bg: var(--atlas-bg);
@@ -297,6 +302,57 @@ html {
   0 8px 20px rgb(35 55 48 / 14%),
   0 16px 36px rgb(35 55 48 / 8%),
   0 0 0 1px rgb(35 55 48 / 10%);
+}
+
+.zellige-bg {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    user-select: none;
+    opacity: $zellige-opacity;
+    background-image: url('/assets/images/zellige/zellige-light.svg');
+    background-position: center;
+    background-repeat: repeat;
+    background-size: 360px 360px;
+    mask-image: linear-gradient(
+      to right,
+      #000 0%,
+      #000 8%,
+      transparent 44%,
+      transparent 56%,
+      #000 92%,
+      #000 100%
+    );
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 0%,
+      #000 8%,
+      transparent 44%,
+      transparent 56%,
+      #000 92%,
+      #000 100%
+    );
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 100%;
+  }
+}
+
+:root[data-theme='dark'] .zellige-bg::before {
+  background-image: url('/assets/images/zellige/zellige-light.svg');
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .zellige-bg::before {
+    background-image: url('/assets/images/zellige/zellige-dark.svg');
+  }
 }
 
 body {
@@ -410,6 +466,7 @@ button.secondary:hover,
   --danger-hover-bg: rgba(248, 40, 40, 0.85);
   border-radius: 0.375rem;
   background-color: var(--danger-bg);
+  color: #ffffffb9;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -417,44 +474,11 @@ button.secondary:hover,
   background-color: var(--danger-hover-bg);
 }
 
-:root[data-theme='dark'] button.danger {
+:root[data-theme='light'] button.danger {
   color: rgb(212, 40, 40);
   border: 1px solid #ff00007e;
   border-radius: 0.375rem;
   background-color: transparent;
-}
-
-.zellige-background {
-  position: relative;
-  isolation: isolate;
-}
-
-.zellige-background::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-
-  background-color: var(--match-red);
-
-  mask-image: url("/assets/images/zellige/bg.svg");
-  mask-repeat: repeat;
-  mask-size: 260px;
-
-  opacity: 0.15;
-  mask-image:
-  url("/assets/images/zellige/bg.svg"),
-  linear-gradient(
-    to right,
-    black 0%,
-    transparent 48%,
-    transparent 52%,
-    black 100%
-  );
-
-mask-composite: intersect;
--webkit-mask-composite: source-in;
 }
 
 /* Breakpoints */

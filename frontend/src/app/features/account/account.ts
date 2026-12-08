@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, HostListener, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { Component, effect, HostListener, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '@/core/auth/auth.service';
+import { User } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank, notWhitespace, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@/core/services/notification.service';
@@ -16,11 +17,11 @@ import { APP_ROUTES } from '@/app-routes';
 import { Modal } from '@/shared/components/modal/modal';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
 import { ConfirmDialogue } from '@/shared/components/confirm-dialogue/confirm-dialogue';
-
 import { ChangeEmailForm } from './components/change-email/change-email';
 import { ChangePasswordForm } from './components/change-password/change-password';
 import { DeleteAccountForm } from './components/delete-account/delete-account';
 import { TwoFactorSettingsComponent } from './components/two-factor-settings/two-factor-settings';
+import { Avatar } from '@/shared/components/avatar/avatar';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
 type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
@@ -37,6 +38,7 @@ type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
     ChangePasswordForm,
     DeleteAccountForm,
     TwoFactorSettingsComponent,
+    Avatar
   ],
   templateUrl: './account.html',
   styleUrl: './account.scss'
@@ -68,10 +70,6 @@ export class Account implements OnInit, OnDestroy {
     displayName: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(3), notBlank, notWhitespace]
-    }),
-    email: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email, notBlank, notWhitespace]
     })
   });
 
@@ -81,16 +79,20 @@ export class Account implements OnInit, OnDestroy {
   };
 
   constructor() {
+    effect(() => this.syncDisplayName(this.auth.currentUser()));
+
     this.transloco.langChanges$
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.refreshTranslatedFieldErrors());
   }
 
   ngOnInit() {
-    const user = this.auth.currentUser();
-    if (user) {
-      this.form.patchValue({ displayName: user.displayName, email: user.email });
-    }
+    this.syncDisplayName(this.auth.currentUser());
+  }
+
+  private syncDisplayName(user: User | null): void {
+    if (!user || (this.form.dirty && !this.form.disabled)) return;
+    this.form.patchValue({ displayName: user.displayName });
   }
 
   ngOnDestroy(): void { this.clearPreview(); }
@@ -188,14 +190,10 @@ export class Account implements OnInit, OnDestroy {
     if (this.form.controls.displayName.invalid && this.fieldErrors.displayName !== null) {
       this.fieldErrors.displayName = getFormErrorMessage(this.form.controls.displayName, this.displayNameErrorMessages);
     }
-    if (this.form.controls.email.invalid && this.fieldErrors.email !== null) {
-      this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
-    }
   }
 
   updateFieldErrors() {
     this.fieldErrors.displayName = getFormErrorMessage(this.form.controls.displayName, this.displayNameErrorMessages);
-    this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
   }
 
   clearFeedback() {
@@ -227,10 +225,7 @@ export class Account implements OnInit, OnDestroy {
   hasChanges() {
     const user = this.auth.currentUser();
     const values = this.form.getRawValue();
-    return !!user && (
-      values.displayName.trim() !== user.displayName
-      || values.email.trim() !== user.email
-    );
+    return !!user && values.displayName.trim() !== user.displayName;
   }
 
   updateAccount() {
@@ -252,7 +247,6 @@ export class Account implements OnInit, OnDestroy {
     const values = this.form.getRawValue();
     this.auth.patchUser({
       displayName: values.displayName,
-      email: values.email
     }).subscribe({
       next: () => {
         this.auth.loadCurrentUser().subscribe({
@@ -267,6 +261,14 @@ export class Account implements OnInit, OnDestroy {
       },
       error: (error: HttpErrorResponse) => this.handleError(error)
     });
+  }
+
+  changeEmail() {
+    this.modalState.set('CHANGE_EMAIL');
+  }
+
+  changePassword() {
+    this.modalState.set('CHANGE_PASSWORD');
   }
 
   private handleError(error: HttpErrorResponse) {
