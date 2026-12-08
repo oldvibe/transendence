@@ -34,9 +34,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * Stateless security for the catalog, account API, CORS preflight, API docs,
- * health and Prometheus. Catalog reads are intentionally public; all writes
- * outside the auth entry points remain protected.
+ * Stateless security for the catalog, account API, CORS preflight, API docs
+ * and health. Catalog reads are intentionally public; all writes outside the
+ * auth entry points remain protected.
  */
 @Configuration
 @EnableWebSecurity
@@ -65,8 +65,7 @@ public class SecurityConfig {
 
 	private static final String[] PUBLIC_OPS = {
 			"/actuator/health",
-			"/actuator/health/**",
-			"/actuator/prometheus"
+			"/actuator/health/**"
 	};
 
 	/** STOMP handshake endpoint registered by WebSocketConfig. */
