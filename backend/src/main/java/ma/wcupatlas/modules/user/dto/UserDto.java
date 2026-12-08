@@ -12,11 +12,13 @@ public record UserDto(
     String image,
     boolean anonymous,
     boolean twoFactorEnabled,
+    boolean hasPassword,
+    boolean googleLinked,
     List<String> roles
 ) {
     public static UserDto from(User user) {
         return new UserDto(user.getId(), user.getEmail(), user.getDisplayName(), user.getImage(), user.isAnonymous(),
-                user.isTwoFactorEnabled(),
+                user.isTwoFactorEnabled(), user.getPasswordHash() != null, user.getGoogleId() != null,
                 user.getRoles().stream().map(Role::getName).sorted().toList());
     }
 }
