@@ -387,16 +387,18 @@
     "stadiumMatches": "Stade et matchs",
     "viewAllMatches": "Voir tous les matchs",
     "exploreTheCity": "Explorer la ville",
-    "cityMap": "Carte de la ville",
-    "mapFilters": "Catégories de la carte",
-    "selectLocation": "Sélectionnez un lieu sur la carte",
+    "cityLocations": "Lieux de la ville",
+    "locationFilters": "Filtrer les lieux",
+    "noLocations": "Aucun lieu dans cette catégorie.",
+    "seeOnGoogleMaps": "Voir sur Google Maps",
     "viewDetails": "Voir les détails",
-    "mapCategories": {
+    "locationCategories": {
       "all": "Tout",
       "stadium": "Stade",
       "attraction": "Lieux",
       "fan-zone": "Fan zones",
       "event": "Événements",
+      "station": "Stations",
       "transport": "Transport",
       "hotel": "Hôtels",
       "restaurant": "Restaurants"

@@ -280,16 +280,18 @@
     "stadiumMatches": "L-stade w l-matcheat",
     "viewAllMatches": "Chof kol l-matcheat",
     "exploreTheCity": "Stkshf l-mdina",
-    "cityMap": "Khrita dyal l-mdina",
-    "mapFilters": "Filtres dyal l-khrita",
-    "selectLocation": "Khtar blasa f l-khrita",
+    "cityLocations": "Blayes dyal l-mdina",
+    "locationFilters": "Saffi l-blayes",
+    "noLocations": "Ma kayn 7tta blasa f had l-fia.",
+    "seeOnGoogleMaps": "Chof f Google Maps",
     "viewDetails": "Chof l-tafasil",
-    "mapCategories": {
+    "locationCategories": {
       "all": "Kolchi",
       "stadium": "Stade",
       "attraction": "Blasyat",
       "fan-zone": "Fan zones",
       "event": "Tajareb",
+      "station": "Stasyonat",
       "transport": "Transport",
       "hotel": "L-hotels",
       "restaurant": "L-restaurants"

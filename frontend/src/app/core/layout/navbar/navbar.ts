@@ -55,6 +55,7 @@ export class NavbarComponent {
   readonly mobileProfileDropdown = viewChild<Dropdown>('mobileProfileDropdown');
 
   isCollapsed = true;
+  isDropdownOpen = signal(false);
   readonly isDesktop = toSignal(
     this.breakpointObserver.observe('(min-width: 1286px)').pipe(
       tap(({ matches }) => {
@@ -64,8 +65,6 @@ export class NavbarComponent {
     ),
     { initialValue: this.breakpointObserver.isMatched('(min-width: 1286px)') },
   );
-  isDropdownOpen = signal(false);
-
   readonly to = computed(() => {
     return this.authState() === 'authenticated'
       ? (this.auth.isAdmin() ? APP_ROUTES.admin : APP_ROUTES.account) : APP_ROUTES.register;
@@ -92,6 +91,5 @@ export class NavbarComponent {
     this.auth.logout();
     this.closeMenu();
     void this.navigation.goto(APP_ROUTES.login);
-  }
-  
+  }  
 }

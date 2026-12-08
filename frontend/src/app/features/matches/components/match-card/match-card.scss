@@ -4,7 +4,7 @@
 }
 
 .match-card--bordered {
-  border-color: var(--atlas-border);
+  border-color: color-mix(in srgb, var(--atlas-border) 40%, transparent);
 }
 
 .match-card--interactive {
@@ -13,7 +13,7 @@
 }
 
 .match-card--interactive.match-card--bordered:hover {
-  border-color: var(--atlas-card-border);
+  border-color: color-mix(in srgb, var(--atlas-card-border) 55%, transparent);
 }
 
 .match-card--interactive:hover {

@@ -45,8 +45,8 @@
   text-underline-offset: 0.35em;
 }
 
-.map-filter {
-  border: 1px solid var(--atlas-border);
+.location-filter {
+  border: 1px solid var(--atlas-filter-border);
   border-radius: 999px;
   background: var(--atlas-card);
   color: var(--atlas-muted);
@@ -60,45 +60,32 @@
   }
 }
 
-.map-filter--active {
-  border-color: var(--atlas-accent);
+.location-filter--active {
+  border-color: var(--atlas-filter-border);
   background: var(--atlas-accent);
   color: white;
 }
 
-.city-map {
-  background:
-    radial-gradient(circle at 25% 30%, color-mix(in srgb, var(--atlas-accent) 9%, transparent) 0 2px, transparent 3px),
-    linear-gradient(135deg, color-mix(in srgb, var(--atlas-surface) 92%, var(--atlas-accent)), var(--atlas-surface));
-  background-size: 28px 28px, auto;
-}
+.city-location {
+  border: 1px solid var(--atlas-card-border-soft);
+  border-radius: 0.75rem;
+  background: var(--atlas-card);
+  padding: 1.25rem;
 
-.map-marker {
-  position: absolute;
-  width: 1.15rem;
-  height: 1.15rem;
-  transform: translate(-50%, -50%);
-  border: 3px solid white;
-  border-radius: 999px;
-  background: var(--atlas-accent);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-
-  &:focus-visible {
-    outline: 3px solid var(--atlas-text);
-    outline-offset: 3px;
+  img {
+    height: 11rem;
+    width: 100%;
+    margin-bottom: 1rem;
+    border-radius: 0.5rem;
+    object-fit: cover;
   }
 }
 
-.map-marker--active {
-  width: 1.45rem;
-  height: 1.45rem;
-  background: white;
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--atlas-accent) 55%, transparent);
-}
-
-.map-preview {
-  min-height: 25rem;
-  background: var(--atlas-card);
+.city-location-action {
+  &:hover {
+    border-color: color-mix(in srgb, var(--atlas-text) 45%, transparent);
+    background-color: color-mix(in srgb, var(--atlas-text) 6%, transparent);
+  }
 }
 
 .transport-row {
@@ -122,7 +109,7 @@
   grid-template-columns: 7rem minmax(0, 1fr);
   min-height: 7rem;
   overflow: hidden;
-  border: 1px solid var(--atlas-border);
+  border: 1px solid var(--atlas-card-border-soft);
   border-radius: 0.75rem;
   background: var(--atlas-card);
 
@@ -145,15 +132,5 @@
     margin-top: 0.35rem;
     color: var(--atlas-muted);
     font-size: 0.875rem;
-  }
-}
-
-@media (max-width: 1023px) {
-  .map-preview {
-    min-height: 12rem;
-  }
-
-  .city-map {
-    min-height: 22rem;
   }
 }
