@@ -73,9 +73,18 @@ class ImageUploadIntegrationTest {
         String auth = "Bearer " + jwt.generateAccessToken(user);
         MockMultipartFile bad = new MockMultipartFile("file", "picture.png", "image/png", "not an image".getBytes());
         MockMultipartFile tooLarge = new MockMultipartFile("file", "large.png", "image/png", new byte[5 * 1024 * 1024 + 1]);
-        mvc.perform(multipart("/api/v1/users/me/avatar").header("Authorization", auth)).andExpect(status().isBadRequest());
-        mvc.perform(multipart("/api/v1/users/me/avatar").file(bad).header("Authorization", auth)).andExpect(status().isBadRequest());
-        mvc.perform(multipart("/api/v1/users/me/avatar").file(tooLarge).header("Authorization", auth)).andExpect(status().isBadRequest());
+        mvc.perform(multipart("/api/v1/users/me/avatar").header("Authorization", auth))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value("MISSING_FIELDS"));
+        mvc.perform(multipart("/api/v1/users/me/avatar").file(bad).header("Authorization", auth))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value("UNSUPPORTED_IMAGE_FORMAT"));
+        mvc.perform(multipart("/api/v1/users/me/avatar").file(tooLarge).header("Authorization", auth))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value("IMAGE_TOO_LARGE"));
         UUID legacyId = UUID.randomUUID();
         images.saveAndFlush(new UploadedImage(legacyId, "image/png", png(), "cities", UUID.randomUUID()));
         mvc.perform(get("/api/v1/media/uploads/{id}", legacyId)).andExpect(status().isOk());

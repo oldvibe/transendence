@@ -12,6 +12,7 @@ import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
 import ma.wcupatlas.shared.exception.UnauthorizedException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -47,7 +48,8 @@ public class UserService {
         if (request.email() != null && !request.email().isBlank()) {
             String email = request.email().trim().toLowerCase(Locale.ROOT);
             if (!email.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
-                throw new ConflictException(LocalizedMessage.of("error.conflict.emailRegistered", email));
+                throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS,
+                    LocalizedMessage.of("error.conflict.emailRegistered", email));
             }
             user.setEmail(email);
         }
@@ -81,7 +83,8 @@ public class UserService {
 
     private void verifyCurrentPassword(User user, String currentPassword) {
         if (user.getPasswordHash() == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
-            throw new UnauthorizedException("Invalid credentials");
+            throw new UnauthorizedException(ErrorCode.WRONG_PASSWORD,
+                "Incorrect password. Try again or reset it.");
         }
     }
 

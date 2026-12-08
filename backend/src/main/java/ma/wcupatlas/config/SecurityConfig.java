@@ -102,7 +102,7 @@ public class SecurityConfig {
 						request,
 						response,
 						HttpStatus.UNAUTHORIZED,
-						invalidToken ? "INVALID_TOKEN" : "UNAUTHORIZED",
+						invalidToken ? "INVALID_TOKEN" : "AUTH_REQUIRED",
 						invalidToken ? "error.auth.invalidAccessToken" : "error.auth.required");
 				})
 				.accessDeniedHandler((request, response, accessDeniedException) ->
@@ -143,6 +143,7 @@ public class SecurityConfig {
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 		String message = messageSource.getMessage(messageKey, null, messageKey, request.getLocale());
 		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("success", false);
 		body.put("timestamp", OffsetDateTime.now().toString());
 		body.put("status", status.value());
 		body.put("code", code);

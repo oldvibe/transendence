@@ -17,6 +17,8 @@ import ma.wcupatlas.modules.auth.service.AuthService;
 import ma.wcupatlas.shared.exception.GlobalExceptionHandler;
 import ma.wcupatlas.shared.exception.InvalidTokenException;
 import ma.wcupatlas.shared.exception.UnauthorizedException;
+import ma.wcupatlas.shared.exception.ErrorCode;
+import ma.wcupatlas.shared.exception.ConflictException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -58,7 +60,7 @@ class AuthControllerTest {
                     {"email":"not-an-email","password":"StrongPass123!","displayName":"Alice","termsAccepted":true}
                     """))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.code").value("INVALID_EMAIL"))
             .andExpect(jsonPath("$.fieldErrors.email").exists());
     }
 
@@ -71,8 +73,9 @@ class AuthControllerTest {
                     {"email":"","password":"StrongPass123!","displayName":"Alice","termsAccepted":true}
                     """))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").value("email : ne doit pas être vide"))
-            .andExpect(jsonPath("$.fieldErrors.email").value("ne doit pas être vide"));
+            .andExpect(jsonPath("$.code").value("MISSING_FIELDS"))
+            .andExpect(jsonPath("$.message").value("L'adresse e-mail est requise."))
+            .andExpect(jsonPath("$.fieldErrors.email").value("L'adresse e-mail est requise."));
     }
 
     @Test
@@ -83,7 +86,7 @@ class AuthControllerTest {
                     {"email":"alice@example.com","password":"StrongPass123!","displayName":"Alice","termsAccepted":false}
                     """))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.code").value("TERMS_NOT_ACCEPTED"))
             .andExpect(jsonPath("$.fieldErrors.termsAccepted").value("You must accept the terms"));
     }
 
@@ -120,7 +123,8 @@ class AuthControllerTest {
 
     @Test
     void loginReturnsStandardUnauthorizedError() throws Exception {
-        when(authService.login(any())).thenThrow(new UnauthorizedException("Invalid credentials"));
+        when(authService.login(any())).thenThrow(
+            new UnauthorizedException(ErrorCode.WRONG_PASSWORD, "Invalid credentials"));
 
         mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(APPLICATION_JSON)
@@ -128,7 +132,49 @@ class AuthControllerTest {
                     {"email":"alice@example.com","password":"wrong-password"}
                     """))
             .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+            .andExpect(jsonPath("$.code").value("WRONG_PASSWORD"));
+    }
+
+    @Test
+    void loginReturnsSpecificCauseCodes() throws Exception {
+        when(authService.login(any()))
+            .thenThrow(new UnauthorizedException(ErrorCode.USER_NOT_FOUND, "No account"))
+            .thenThrow(new UnauthorizedException(ErrorCode.WRONG_PASSWORD, "Wrong password"))
+            .thenThrow(new UnauthorizedException(ErrorCode.USE_GOOGLE_LOGIN, "Use Google"));
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(APPLICATION_JSON)
+                .content("{\"email\":\"missing@example.com\",\"password\":\"StrongPass123!\"}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value("USER_NOT_FOUND"));
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(APPLICATION_JSON)
+                .content("{\"email\":\"alice@example.com\",\"password\":\"wrong\"}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("WRONG_PASSWORD"));
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(APPLICATION_JSON)
+                .content("{\"email\":\"google@example.com\",\"password\":\"wrong\"}"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("USE_GOOGLE_LOGIN"));
+    }
+
+    @Test
+    void registerReturnsEmailAlreadyExistsCode() throws Exception {
+        when(authService.register(any(), any())).thenThrow(
+            new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS, "Email already registered"));
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                .contentType(APPLICATION_JSON)
+                .content("""
+                    {"email":"alice@example.com","password":"StrongPass123!","displayName":"Alice","termsAccepted":true}
+                    """))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value("EMAIL_ALREADY_EXISTS"));
     }
 
             @Test
@@ -149,13 +195,13 @@ class AuthControllerTest {
                 .contentType(APPLICATION_JSON)
                 .content("{\"refreshToken\":\" \"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.code").value("MISSING_FIELDS"))
                 .andExpect(jsonPath("$.fieldErrors.refreshToken").exists());
             }
 
             @Test
             void refreshReturnsSpecificInvalidTokenError() throws Exception {
-                when(authService.refresh(any())).thenThrow(new InvalidTokenException("Invalid or expired refresh token"));
+                when(authService.refresh(any())).thenThrow(new InvalidTokenException("ERROR_INVALID_OR_EXPIRED"));
 
                 mockMvc.perform(post("/api/v1/auth/refresh")
                     .header("Accept-Language", "ar")
@@ -163,7 +209,20 @@ class AuthControllerTest {
                     .content("{\"refreshToken\":\"expired-token\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("INVALID_TOKEN"))
-                .andExpect(jsonPath("$.message").value("رمز التحديث غير صالح أو منتهي الصلاحية"));
+                .andExpect(jsonPath("$.message").value("انتهت جلستك. يرجى تسجيل الدخول مرة أخرى."));
+            }
+
+            @Test
+            void refreshReturnsTokenExpiredCode() throws Exception {
+                when(authService.refresh(any())).thenThrow(
+                new InvalidTokenException(ErrorCode.TOKEN_EXPIRED, "ERROR_INVALID_OR_EXPIRED"));
+
+                mockMvc.perform(post("/api/v1/auth/refresh")
+                    .contentType(APPLICATION_JSON)
+                    .content("{\"refreshToken\":\"expired-token\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.code").value("TOKEN_EXPIRED"));
             }
 
     @Test

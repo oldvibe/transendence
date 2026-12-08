@@ -4,6 +4,7 @@ import java.util.Locale;
 import java.util.UUID;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
+import ma.wcupatlas.shared.exception.ErrorCode;
 
 /**
  * Place list filters — T6.3. Contract: GET /api/v1/places
@@ -32,8 +33,7 @@ public record PlaceQuery(UUID cityId, TypeParam type) {
 				return ma.wcupatlas.modules.places.entity.PlaceType.valueOf(value.trim().toUpperCase(Locale.ROOT));
 			}
 			catch (IllegalArgumentException ex) {
-				throw new BusinessException(LocalizedMessage.of("error.validation.allowedValues",
-						"type", "ATTRACTION, FAN_ZONE, EVENT, STATION"));
+				throw new BusinessException(ErrorCode.INVALID_PLACE_TYPE, "Choose a supported place type.");
 			}
 		}
 	}

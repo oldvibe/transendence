@@ -59,7 +59,7 @@ class UserControllerTest {
                 .contentType(APPLICATION_JSON)
             .content("{\"email\":\"not-an-email\"}"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.code").value("INVALID_EMAIL"))
             .andExpect(jsonPath("$.fieldErrors.email").exists());
     }
 
