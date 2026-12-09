@@ -1,20 +1,10 @@
-# AtlasMatch — full development stack: PostgreSQL + Spring Boot API + Angular dev
-# server.
-#
-#   make            # or: make up
-#
-# Everything is driven by optional environment variables with working development
-# defaults, so a fresh clone needs NO configuration. Copy .env.example to .env only
-# if you want to override a default (host ports, credentials, JWT secret, ...).
-#
-# Compose reads `.env` from this directory automatically when it exists — no file,
-# no problem: every value below has a `${VAR:-default}` fallback.
-#
-# Stable Compose project name so network/volume names don't depend on the folder name.
+
+# AtlasMatch — Development Stack
 name: atlasmatch
 
 services:
-  # ---------------------------------------------------------------- PostgreSQL
+
+  # ----------------------------- PostgreSQL
   db:
     image: postgres:17
     container_name: atlas-db
@@ -23,14 +13,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-atlas}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-atlas}
     ports:
-      # Host port only — used when you connect from your machine (psql, DBeaver).
-      # Inside the Compose network the API always talks to `db:5432`.
+      # Optional: access from host using DBeaver / psql
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - atlas_pgdata:/var/lib/postgresql/data
     healthcheck:
-      # Postgres is only "healthy" once it really accepts connections; the API waits
-      # for this before starting, so Flyway never races an uninitialised server.
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 5s
@@ -38,48 +25,47 @@ services:
       start_period: 10s
     restart: unless-stopped
 
-  # ------------------------------------------------------- Backend + migrations
-  # Flyway runs inside this container on startup and owns the schema, so a plain
-  # `docker compose up --build` produces a fully migrated database on every machine.
+  # ----------------------------- Spring Boot API
   api:
     build: ./backend
     container_name: backend
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
-      # `db` is the Compose service name — never `localhost` between containers.
-      # Credentials are derived from the same variables as the db service above so
-      # the two can never drift apart.
+
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-atlas}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-atlas}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-atlas}
+
       APP_JWT_SECRET: ${APP_JWT_SECRET:-change-me-to-a-256-bit-random-string}
-      APP_CORS_ORIGIN: ${APP_CORS_ORIGIN:-http://localhost:4200}
+      APP_CORS_ORIGIN: ${APP_CORS_ORIGIN:-https://localhost}
       APP_2FA_ENCRYPTION_KEY: ${APP_2FA_ENCRYPTION_KEY:-}
+
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
-    ports:
-      - "${API_PORT:-8080}:8080"
+
+    # No public ports. Caddy accesses api:8080 internally.
+    expose:
+      - "8080"
+
     depends_on:
       db:
         condition: service_healthy
+
     healthcheck:
-      # The JRE image has no curl/wget; bash's /dev/tcp proves the JVM is
-      # listening. Spring Boot's /actuator/health is the real check, run via the
-      # Makefile once the app answers.
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
       interval: 3s
       timeout: 5s
       retries: 20
       start_period: 15s
+
     restart: unless-stopped
 
-  # ---------------------------------------------------------------- Frontend
-  # Angular dev server with live reload. `src/` and `public/` are bind-mounted so
-  # edits on the host are picked up; node_modules stay inside the image.
+  # ----------------------------- Angular Frontend
   web:
     build: ./frontend
     container_name: frontend
+
     command:
       - npx
       - ng
@@ -92,19 +78,46 @@ services:
       - "1000"
       - --proxy-config
       - proxy.conf.docker.json
-    ports:
-      - "${WEB_PORT:-4200}:4200"
+
+    # No public ports. Caddy accesses web:4200 internally.
+    expose:
+      - "4200"
+
     volumes:
       - ./frontend/src:/app/src
       - ./frontend/public:/app/public
+
     depends_on:
       api:
         condition: service_started
+
     tty: true
     stdin_open: true
     restart: unless-stopped
 
+  # ----------------------------- Caddy HTTPS Proxy
+  caddy:
+    image: caddy:2
+    container_name: atlas-caddy
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+
 volumes:
-  # Persists the database across `make down` / `make up`.
-  # `make db-reset` removes it and recreates the schema from V1.
   atlas_pgdata:
+  caddy_data:
+  caddy_config:
