@@ -15,6 +15,7 @@ import { Dropdown } from '@/shared/components/dropdown/dropdown';
 import { NavLink } from '@/shared/models/nav.types';
 import { Avatar } from '@/shared/components/avatar/avatar';
 import { ThemeService } from '@/core/services/theme.service';
+import { ProfileDropdownComponent } from './components/profile-dropdown/profile-dropdown';
 
 @Component({
   selector: 'app-navbar',
@@ -27,6 +28,7 @@ import { ThemeService } from '@/core/services/theme.service';
     TranslocoDirective,
     Dropdown,
     Avatar,
+    ProfileDropdownComponent,
   ],
   
   templateUrl: './navbar.html',

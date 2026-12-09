@@ -1,489 +1,497 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
-
-// You can add global styles to this file, and also import other style files
-
 @use '@angular/material' as mat;
 @use 'tailwindcss';
 
-// =============================================================================
-//  MOROCCO 2030 · FAN GUIDE — COLOR PALETTE
-//  Pitch green + Atlas red + medina sand. Light / Dark / High-contrast.
-//
-//  Copy this file into your project. Two ways to use it:
-//    1. SCSS variables & maps:  background: pal(dark, bg);
-//    2. CSS custom properties (emitted at the bottom):  background: var(--bg);
-//
-//  Theme is chosen with <html data-theme="light | dark | contrast">.
-//  Every ratio below is measured (WCAG), not estimated.
-// =============================================================================
-
-@use "sass:map";
-@use "sass:color";
-@use "sass:math";
-
-@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Cairo:wght@200..1000&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap');
-@import '@angular/cdk/overlay-prebuilt.css';
-
-.app-modal-backdrop-blur {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-
-.cdk-overlay-backdrop.cdk-overlay-backdrop-showing.cdk-overlay-transparent-backdrop.app-modal-backdrop-blur {
-  opacity: 1;
-}
-
-// -----------------------------------------------------------------------------
-// 1. BRAND COLORS
-// -----------------------------------------------------------------------------
-$riad-ivory:        #fcfffeb5; // light background  — warm plaster / riad wall
-$pitch-green:       #366b0b; // light primary     — buttons, links, active tabs
-$atlas-red:         #070e11; // light accent      — live, book, favourite
-$green-black:       #14201A; // light-mode text
-$surface-light:     #9be5d9ce;
-$border-light:      #E4DCCB;
-
-$dark-night:        #06060c;
-$stadium-night:     #040511;
-$floodlight-green:  #3DD68C; // dark primary
-$terracotta-glow:   #7adf36; // dark accent
-$ivory-text:        #F3EEE3; // dark-mode text
-$surface-dark:      #17211C;
-$border-dark:       #021a14;
-
-// Optional extras
-$majorelle-blue:        #1F4FB8; // maps, transport lines, info tags (light)
-$majorelle-blue-dark:   #7FA2FF; // maps, transport lines, info tags (dark)
-$zellige-opacity:       0.06;    // faint zellige pattern in primary green
-
-// -----------------------------------------------------------------------------
-// 2. MEASURED CONTRAST (WCAG 2.1)
-// -----------------------------------------------------------------------------
-//  light   text  #14201A on #FAF6EE   15.57:1  AAA
-//  light   primary #0B6B3A on #FAF6EE  6.13:1  AAA
-//  light   accent  #C1272D on #FAF6EE  5.42:1  AA
-//  light   white on primary 6.61:1 · white on accent 5.84:1
-//  dark    text  #F3EEE3 on #0E1512   16.00:1  AAA
-//  dark    primary #3DD68C on #0E1512  9.87:1  AAA
-//  dark    accent  #FF6B5E on #0E1512  6.62:1  AAA
-//  dark    night on primary 9.87:1 · night on accent 6.62:1
-//  contrast text 21.00:1 · primary 10.03:1 · accent 8.29:1
-//  majorelle 6.79:1 (light) · 7.50:1 (dark)
-//  muted text (derived below) 4.64:1 (light) · 6.69:1 (dark)
-//
-//  Rules of thumb:
-//    · Green carries navigation. Red is reserved for action moments
-//      (live, book, favourite) so it keeps its meaning.
-//    · Never signal state by colour alone — pair "live" with an icon or label.
-//    · Light mode: white text on green/red. Dark mode: stadium-night text.
-// -----------------------------------------------------------------------------
-
-// -----------------------------------------------------------------------------
-// 3. THEME MAPS
-//     text-muted is derived from text + bg so it always stays legible.
-// -----------------------------------------------------------------------------
-// Blend text into the background, then snap to a clean hex value.
-@function muted($text, $bg, $pct: 62%) {
-  $blend: color.mix($text, $bg, $pct);
-  @return rgb(
-    math.round(color.channel($blend, "red", $space: rgb)),
-    math.round(color.channel($blend, "green", $space: rgb)),
-    math.round(color.channel($blend, "blue", $space: rgb))
-  );
-}
-
-$theme-light: (
-  bg:              $riad-ivory,
-  surface:         $surface-light,
-  text:            $green-black,
-  text-muted:      muted($green-black, $riad-ivory),
-  primary:         $pitch-green,
-  primary-on:      #FFFFFF,
-  accent:          $atlas-red,
-  accent-on:       #FFFFFF,
-  info:            $majorelle-blue,
-  border:          $border-light,
-  filter-border:   #AFC9E7,
-  border-width:    1px,
-  button-bg:       $atlas-red,
-  button-text:      #ffffffdc,
-  zellige:         color.change($pitch-green, $alpha: $zellige-opacity),
-);
-
-$theme-dark: (
-  bg:              $dark-night,
-  surface:         $surface-dark,
-  text:            $ivory-text,
-  text-muted:      muted($ivory-text, $stadium-night),
-  primary:         $floodlight-green,
-  primary-on:      $stadium-night,
-  button-bg:       $terracotta-glow,
-  button-text:     $stadium-night,
-  accent:          $terracotta-glow,
-  accent-on:       $stadium-night,
-  info:            $majorelle-blue-dark,
-  border:          $border-dark,
-  filter-border:   rgba(243, 238, 227, 0.3),
-  border-width:    1px,
-  zellige:         color.change($floodlight-green, $alpha: $zellige-opacity),
-);
-
-$themes: (
-  light:    $theme-light,
-  dark:     $theme-dark,
-);
-
-// -----------------------------------------------------------------------------
-// 4. HELPERS
-// -----------------------------------------------------------------------------
-// pal(dark, primary) -> #3DD68C
-@function pal($role, $theme: light) {
-  $map: map.get($themes, $theme);
-  @if not $map {
-    @error "Unknown theme `#{$theme}`. Use light or dark.";
-  }
-  $value: map.get($map, $role);
-  @if not $value {
-    @error "Unknown palette role `#{$role}`.";
-  }
-  @return $value;
-}
-
-// Emit the whole theme as CSS custom properties.
-@mixin emit-vars($theme) {
-  $map: map.get($themes, $theme);
-  @each $role, $value in $map {
-    --#{$role}: #{$value};
-  }
-}
-
-// -----------------------------------------------------------------------------
-// 5. OUTPUT — CSS custom properties per theme
-// -----------------------------------------------------------------------------
+/* ==========================================================================
+   1. DESIGN TOKENS — LIGHT THEME (Default)
+   ========================================================================== */
 :root,
 [data-theme="light"] {
-  @include emit-vars(light);
   color-scheme: light;
+
+  /* Brand Accents */
+  --am-brand-green: #1ec21e;
+  --am-brand-red: #ff3030;
+
+  /* Primary Interactive */
+  --am-primary: #006e05;
+  --am-on-primary: #ffffff;
+  --am-primary-container: #1ec21e;
+  --am-on-primary-container: #004802;
+
+  /* Secondary */
+  --am-secondary: #bb0013;
+  --am-on-secondary: #ffffff;
+  --am-secondary-container: #ffdad6;
+  --am-on-secondary-container: #690006;
+
+  /* Warm Neutral Surfaces */
+  --am-background: #faf9f5;
+  --am-on-background: #161e13;
+  --am-surface: #faf9f5;
+  --am-surface-container-lowest: #ffffff;
+  --am-surface-container-low: #f3f2ec;
+  --am-surface-container: #eceae2;
+  --am-surface-container-high: #e5e3da;
+  --am-surface-container-highest: #dddad0;
+
+  /* Text, Borders & Inverse */
+  --am-on-surface: #161e13;
+  --am-on-surface-variant: #454e41;
+  --am-outline: #70786b;
+  --am-outline-variant: #d5d3c9;
+  --am-inverse-surface: #161e13;
+  --am-inverse-on-surface: #faf9f5;
+
+  /* Semantic Error */
+  --am-error: #ba1a1a;
+  --am-on-error: #ffffff;
+  --am-error-container: #ffdad6;
+  --am-on-error-container: #93000a;
+
+  /* Typography */
+  --am-font-display: "Playfair", serif;
+  --am-font-body: "Alata", sans-serif;
+  --am-font-arabic: "Cairo", "Alata", sans-serif;
+  --am-font-mono: "Spline Sans Mono", monospace;
+
+  /* Radii & Motion */
+  --am-radius-sm: 4px;
+  --am-radius-default: 10px;
+  --am-radius-md: 12px;
+  --am-duration-state: 120ms;
 }
 
+/* ==========================================================================
+   2. DESIGN TOKENS — DARK THEME
+   ========================================================================== */
+:root.dark,
 [data-theme="dark"] {
-  @include emit-vars(dark);
   color-scheme: dark;
+
+  /* Brand Accents */
+  --am-brand-green: #1ec21e;
+  --am-brand-red: #ff3030;
+
+  /* Primary Interactive */
+  --am-primary: #4be340;
+  --am-on-primary: #003a01;
+  --am-primary-container: #1ec21e;
+  --am-on-primary-container: #004802;
+
+  /* Stadium Surfaces */
+  --am-background: #0d150b;
+  --am-surface: #0d150b;
+  --am-surface-container-lowest: #081007;
+  --am-surface-container-low: #161e13;
+  --am-surface-container: #1a2217;
+  --am-surface-container-high: #242c21;
+  --am-surface-container-highest: #2e372b;
+
+  /* Text & Borders */
+  --am-on-surface: #f2f6ee;
+  --am-on-surface-variant: #bccbb3;
+  --am-outline: #86957f;
+  --am-outline-variant: #2e372b;
+
+  /* Semantic Error */
+  --am-error: #ffb4ab;
+  --am-on-error: #690005;
+  --am-error-container: #93000a;
+  --am-on-error-container: #ffdad6;
+
+  /* Typography */
+  --am-font-display: "Playfair", serif;
+  --am-font-body: "Alata", sans-serif;
+  --am-font-arabic: "Cairo", "Alata", sans-serif;
+  --am-font-mono: "Spline Sans Mono", monospace;
+
+  /* Radii & Motion */
+  --am-radius-sm: 4px;
+  --am-radius-default: 10px;
+  --am-radius-md: 12px;
+  --am-duration-state: 120ms;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    @include emit-vars(dark);
-    color-scheme: dark;
-  }
+/* ==========================================================================
+   3. ARABIC RTL OVERRIDES
+   Placed after theme declarations so Cairo overrides Latin display/body defaults
+   ========================================================================== */
+:root[lang="ar"],
+[dir="rtl"] {
+  --am-font-display: "Cairo", "Playfair", sans-serif;
+  --am-font-body: "Cairo", "Alata", sans-serif;
 }
 
+/* ==========================================================================
+   4. TAILWIND CSS v4 THEME CONFIGURATION (@theme)
+   Maps semantic --am-* variables and light-* utilities into Tailwind
+   ========================================================================== */
+@theme inline {
+  /* Semantic Theme-Agnostic Tokens */
+  --color-brand-green: var(--am-brand-green);
+  --color-brand-red: var(--am-brand-red);
+
+  --color-primary: var(--am-primary);
+  --color-on-primary: var(--am-on-primary);
+  --color-primary-container: var(--am-primary-container);
+  --color-on-primary-container: var(--am-on-primary-container);
+
+  --color-secondary: var(--am-secondary);
+  --color-on-secondary: var(--am-on-secondary);
+  --color-secondary-container: var(--am-secondary-container);
+  --color-on-secondary-container: var(--am-on-secondary-container);
+
+  --color-background: var(--am-background);
+  --color-on-background: var(--am-on-background);
+  --color-surface: var(--am-surface);
+  --color-surface-container-lowest: var(--am-surface-container-lowest);
+  --color-surface-container-low: var(--am-surface-container-low);
+  --color-surface-container: var(--am-surface-container);
+  --color-surface-container-high: var(--am-surface-container-high);
+  --color-surface-container-highest: var(--am-surface-container-highest);
+
+  --color-on-surface: var(--am-on-surface);
+  --color-on-surface-variant: var(--am-on-surface-variant);
+  --color-outline: var(--am-outline);
+  --color-outline-variant: var(--am-outline-variant);
+  --color-inverse-surface: var(--am-inverse-surface);
+  --color-inverse-on-surface: var(--am-inverse-on-surface);
+
+  --color-error: var(--am-error);
+  --color-on-error: var(--am-on-error);
+  --color-error-container: var(--am-error-container);
+  --color-on-error-container: var(--am-on-error-container);
+
+  /* Explicit Light-Prefixed Utilities (per Section 2.5 convention) */
+  --color-light-primary: #006e05;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #1ec21e;
+  --color-light-on-primary-container: #004802;
+  --color-light-secondary: #bb0013;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #ffdad6;
+  --color-light-on-secondary-container: #690006;
+  --color-light-background: #faf9f5;
+  --color-light-on-background: #161e13;
+  --color-light-surface: #faf9f5;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #f3f2ec;
+  --color-light-surface-container: #eceae2;
+  --color-light-surface-container-high: #e5e3da;
+  --color-light-surface-container-highest: #dddad0;
+  --color-light-on-surface: #161e13;
+  --color-light-on-surface-variant: #454e41;
+  --color-light-outline: #70786b;
+  --color-light-outline-variant: #d5d3c9;
+  --color-light-error: #ba1a1a;
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: #ffdad6;
+  --color-light-on-error-container: #93000a;
+
+  /* Font Families */
+  --font-display: var(--am-font-display);
+  --font-body: var(--am-font-body);
+  --font-arabic: var(--am-font-arabic);
+  --font-mono: var(--am-font-mono);
+
+  /* Border Radii */
+  --radius-sm: var(--am-radius-sm);
+  --radius-default: var(--am-radius-default);
+  --radius-md: var(--am-radius-md);
+
+  /* Transition Durations */
+  --duration-state: var(--am-duration-state);
+}
+
+/* Support class/attribute-based dark mode in Tailwind */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+/* ==========================================================================
+   5. ANGULAR MATERIAL M3 THEME & SYSTEM TOKEN MAPPING
+   ========================================================================== */
 html {
-  height: 100%;
-  scroll-behavior: smooth;
-  scroll-padding-top: 4rem;
-  @include mat.theme(
-    (
-      color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
-      ),
-      typography: (
-        plain-family: 'DM Sans',
-        brand-family: 'Barlow Condensed',
-      ),
-      density: 0,
-    )
-  );
+  @include mat.theme((
+    color: (
+      primary: mat.$green-palette,
+      tertiary: mat.$red-palette,
+      theme-type: color-scheme,
+    ),
+    typography: (
+      plain-family: var(--am-font-body),
+      brand-family: var(--am-font-display),
+      bold-weight: 700,
+      medium-weight: 600,
+      regular-weight: 400,
+    ),
+    density: 0,
+  ));
+
+  /* Bind Angular Material M3 system variables directly to AtlasMatch tokens */
+  --mat-sys-primary: var(--am-primary);
+  --mat-sys-on-primary: var(--am-on-primary);
+  --mat-sys-primary-container: var(--am-primary-container);
+  --mat-sys-on-primary-container: var(--am-on-primary-container);
+
+  --mat-sys-secondary: var(--am-secondary);
+  --mat-sys-on-secondary: var(--am-on-secondary);
+  --mat-sys-secondary-container: var(--am-secondary-container);
+  --mat-sys-on-secondary-container: var(--am-on-secondary-container);
+
+  --mat-sys-background: var(--am-background);
+  --mat-sys-on-background: var(--am-on-background);
+  --mat-sys-surface: var(--am-surface);
+  --mat-sys-surface-container-lowest: var(--am-surface-container-lowest);
+  --mat-sys-surface-container-low: var(--am-surface-container-low);
+  --mat-sys-surface-container: var(--am-surface-container);
+  --mat-sys-surface-container-high: var(--am-surface-container-high);
+  --mat-sys-surface-container-highest: var(--am-surface-container-highest);
+
+  --mat-sys-on-surface: var(--am-on-surface);
+  --mat-sys-on-surface-variant: var(--am-on-surface-variant);
+  --mat-sys-outline: var(--am-outline);
+  --mat-sys-outline-variant: var(--am-outline-variant);
+  --mat-sys-inverse-surface: var(--am-inverse-surface);
+  --mat-sys-inverse-on-surface: var(--am-inverse-on-surface);
+
+  --mat-sys-error: var(--am-error);
+  --mat-sys-on-error: var(--am-on-error);
+  --mat-sys-error-container: var(--am-error-container);
+  --mat-sys-on-error-container: var(--am-on-error-container);
+
+  /* Typography & Shape Overrides for Angular Material */
+  --mat-sys-plain-font-family: var(--am-font-body);
+  --mat-sys-brand-font-family: var(--am-font-display);
+  --mat-sys-corner-extra-small: var(--am-radius-sm);
+  --mat-sys-corner-small: var(--am-radius-default);
+  --mat-sys-corner-medium: var(--am-radius-md);
+
+  /* Component-level Angular Material overrides for exact token alignment */
+  @include mat.button-overrides((
+    filled-container-color: var(--am-primary),
+    filled-label-text-color: var(--am-on-primary),
+    filled-container-shape: var(--am-radius-default),
+    outlined-outline-color: var(--am-outline-variant),
+    outlined-label-text-color: var(--am-on-surface),
+    outlined-container-shape: var(--am-radius-default),
+  ));
+
+  @include mat.form-field-overrides((
+    outlined-outline-color: var(--am-outline),
+    outlined-focus-outline-color: var(--am-primary),
+    outlined-error-outline-color: var(--am-error),
+    outlined-label-text-color: var(--am-on-surface-variant),
+    outlined-focus-label-text-color: var(--am-primary),
+    outlined-error-label-text-color: var(--am-error),
+    outlined-input-text-color: var(--am-on-surface),
+    outlined-container-shape: var(--am-radius-default),
+  ));
+
+  @include mat.checkbox-overrides((
+    selected-icon-color: var(--am-primary),
+    selected-checkmark-color: var(--am-on-primary),
+    unselected-icon-color: var(--am-outline),
+    unselected-hover-icon-color: var(--am-on-surface),
+  ));
 }
 
-:root {
-  --atlas-brand-green: #1ec21e;
-  --atlas-brand-red: #ff3030;
-  
-  --atlas-bg: var(--bg);
-  --atlas-link: #0a0606;
-  --atlas-surface: var(--surface);
-  --atlas-text: var(--text);
-  --atlas-text-hover: color-mix(in srgb, var(--text) 80%, transparent);
-  --atlas-muted: var(--text-muted);
-  --atlas-accent: var(--accent);
-  --atlas-filter-border: var(--filter-border);
-  --atlas-button-bg: var(--button-bg);
-  --atlas-button-text: var(--button-text);
-  --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
-  --atlas-nav-border: #ffffff;
-  --atlas-font: 'DM Sans', sans-serif;
-  --atlas-display-font: 'Barlow Condensed', sans-serif;
-  --atlas-focus-line: 2px solid var(--atlas-primary);
-  --atlas-card: $stadium-night;
-  --atlas-border: var(--atlas-accent);
-  --atlas-card-border-soft: color-mix(in srgb, var(--atlas-border) 40%, transparent);
-  --atlas-input-bg: var(--atlas-bg);
-  --atlas-input-border: var(--atlas-border);
-  --atlas-toast-success-bg: var(--atlas-bg);
-  --atlas-toast-success-border: #1096ad70;
-  --atlas-toast-error-bg: var(--atlas-bg);
-  --atlas-toast-error-border: #dc2626;
-  --atlas-toast-warning-bg: yellow;
-  --atlas-toast-warning-border: var(--atlas-accent);
-  --atlas-toast-info-bg: blue;
-  --atlas-toast-info-border: var(--atlas-accent);
-  --atlast-toast-text: var(--atlas-text);
-  --atlas-error: #69e2d2;
+/* ==========================================================================
+   6. BASE STYLES, TYPE SCALE & RTL RULES
+   ========================================================================== */
+@layer base {
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    background-color: var(--am-background);
+    color: var(--am-on-surface);
+    font-family: var(--am-font-body);
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
 
-  --atlas-border-success: #0d9740;
-  --atlas-border-error: rgba(255, 50, 50, 0.856);
-  --atlas-input-error-border: var(--atlas-border-error);
-  --atlas-card-border: #ffffffd5;
-  --atlas-card-bg: color-mix(in srgb, var(--atlas-card) 100%, transparent);
-  --atlas-card-shadow:
-  0 2px 8px rgba(0, 0, 0, 0.3),
-  0 8px 24px rgba(255, 190, 100, 0.08),
-  0 0 1px rgba(255, 210, 140, 0.15);
+  /* Wordmark Rule: Always Playfair and LTR even inside Arabic RTL layouts */
+  .am-wordmark {
+    font-family: "Playfair", serif !important;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-weight: 700;
+  }
 
-  --atlas-dropdown-bg: #141b19fb;
-  --atlas-dropdown-shadow:
-  0 2px 4px rgb(0 0 0 / 35%),
-  0 8px 24px rgb(0 0 0 / 45%),
-  0 0 0 1px rgb(255 255 255 / 8%);
+  /* Arabic RTL Safeguards */
+  :root[lang="ar"],
+  [dir="rtl"] {
+    * {
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+    }
 
-  --z-index-default: 0; // default stacking context
-  --z-index-backdrop: 500; // backdrop, overlay, modal background
-  --z-index-dropdown: 1000; // dropdowns, modals, popovers
-  --z-index-dialogue: 1500; // confirm dialogues, alerts, modals
-  --z-index-modal: 2000; // modals, dialogs, overlays
-  --z-index-toast: 3000; // toast notifications
-
-}
-
-:root[data-theme='light'] {
-  --atlas-brand-green: #55a755;
-  --atlas-brand-red: #b82626;
-  --atlas-link: #c3eeec;
-  --atlas-bg: var(--bg);
-  --atlas-surface: var(--surface);
-  --atlas-text: var(--text);
-  --atlas-text-hover: color-mix(in srgb, var(--text) 80%, transparent);
-  --atlas-nav-border: #000000;
-  --atlas-muted: var(--text-muted);
-  --atlas-accent: var(--accent);
-  --atlas-button-bg: var(--button-bg);
-  --atlas-button-text: var(--button-text);
-  --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
-  --atlas-border: #0ccfcf8e;
-  --atlas-input-bg: rgba(180, 240, 225, 0.212);
-  --atlas-input-border: #0b6880f5;
-  --atlas-toast-success-border: #03050570;
-  --atlas-toast-error-bg: var(--atlas-bg);
-  --atlas-toast-error-border: #dc2626;
-  --atlas-toast-warning-bg: yellow;
-  --atlas-toast-warning-border: var(--atlas-accent);
-  --atlas-toast-info-bg: blue;
-  --atlas-toast-info-border: var(--atlas-accent);
-  --atlast-toast-text: var(--atlas-text);
-  --atlas-error: #c71919;
-  
-  --atlas-border-success: #43ce20;
-  --atlas-border-error: rgba(245, 12, 12, 0.856);
-  --atlas-input-error-border: var(--atlas-border-error);
-
-  --atlas-card-border: #083b44ef;
-  --atlas-card-shadow: 0 2px 6px rgba(35, 45, 55, 0.08), 0 8px 20px rgba(35, 45, 55, 0.10), 0 0 1px rgba(35, 45, 55, 0.12);
-
-  --atlas-dropdown-bg: rgb(136, 219, 215);
-  --atlas-dropdown-shadow:
-  0 2px 4px rgb(35 55 48 / 10%),
-  0 8px 20px rgb(35 55 48 / 14%),
-  0 16px 36px rgb(35 55 48 / 8%),
-  0 0 0 1px rgb(35 55 48 / 10%);
-}
-
-.zellige-bg {
-  position: relative;
-  isolation: isolate;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    user-select: none;
-    opacity: $zellige-opacity;
-    background-image: url('/assets/images/zellige/zellige-light.svg');
-    background-position: center;
-    background-repeat: repeat;
-    background-size: 360px 360px;
-    mask-image: linear-gradient(
-      to right,
-      #000 0%,
-      #000 8%,
-      transparent 44%,
-      transparent 56%,
-      #000 92%,
-      #000 100%
-    );
-    mask-repeat: no-repeat;
-    mask-size: 100% 100%;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      #000 0%,
-      #000 8%,
-      transparent 44%,
-      transparent 56%,
-      #000 92%,
-      #000 100%
-    );
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-size: 100% 100%;
+    /* Keep email/numeric values readable LTR while labels align to RTL start */
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    .am-ltr-value {
+      direction: ltr;
+      text-align: end;
+    }
   }
 }
 
-:root[data-theme='dark'] .zellige-bg::before {
-  background-image: url('/assets/images/zellige/zellige-light.svg');
-}
+/* ==========================================================================
+   7. TYPOGRAPHY UTILITY CLASSES (Type Scale)
+   ========================================================================== */
+@layer utilities {
+  .am-display-lg {
+    font-family: var(--am-font-display);
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 54px;
+    letter-spacing: -0.5px;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .zellige-bg::before {
-    background-image: url('/assets/images/zellige/zellige-dark.svg');
+  .am-display-lg-mobile {
+    font-family: var(--am-font-display);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 38px;
+    letter-spacing: -0.25px;
+  }
+
+  .am-headline-lg {
+    font-family: var(--am-font-display);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 42px;
+    letter-spacing: -0.25px;
+  }
+
+  .am-headline-lg-mobile {
+    font-family: var(--am-font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 34px;
+    letter-spacing: -0.25px;
+  }
+
+  .am-headline-md {
+    font-family: var(--am-font-display);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 30px;
+    letter-spacing: 0px;
+  }
+
+  .am-title-lg {
+    font-family: var(--am-font-body);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 26px;
+    letter-spacing: 0px;
+
+    :root[lang="ar"] &,
+    [dir="rtl"] & {
+      font-weight: 600;
+    }
+  }
+
+  .am-body-lg {
+    font-family: var(--am-font-body);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+    letter-spacing: 0px;
+  }
+
+  .am-body-md {
+    font-family: var(--am-font-body);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+    letter-spacing: 0px;
+  }
+
+  .am-label-lg {
+    font-family: var(--am-font-body);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+
+    :root[lang="ar"] &,
+    [dir="rtl"] & {
+      font-weight: 600;
+      letter-spacing: 0px;
+    }
+  }
+
+  .am-label-md {
+    font-family: var(--am-font-body);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0.4px;
+
+    :root[lang="ar"] &,
+    [dir="rtl"] & {
+      letter-spacing: 0px;
+    }
+  }
+
+  .am-label-sm {
+    font-family: var(--am-font-body);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0.5px;
+
+    :root[lang="ar"] &,
+    [dir="rtl"] & {
+      letter-spacing: 0px;
+    }
+  }
+
+  .am-mono-sm {
+    font-family: var(--am-font-mono);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0px;
   }
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  background: var(--atlas-bg);
-  color: var(--atlas-text);
-  font-family: var(--atlas-font);
-  position: relative;
+/* ==========================================================================
+   8. SHARED COMPONENT PRIMITIVES (Alerts, Auth Containers, Touch Targets)
+   ========================================================================== */
+@layer components {
+  .am-form-alert-error {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--am-radius-default);
+    background-color: var(--am-error-container);
+    color: var(--am-on-error-container);
+    font-family: var(--am-font-body);
+    font-size: 14px;
+    line-height: 21px;
+  }
 
-}
+  .am-btn-google {
+    min-height: 48px;
+    border-radius: var(--am-radius-default);
+    border: 1px solid var(--am-outline-variant);
+    background-color: var(--am-surface-container-lowest);
+    color: var(--am-on-surface);
+    transition: background-color var(--am-duration-state) ease,
+                border-color var(--am-duration-state) ease;
+  }
 
-html:lang(ar) :not([translate="no"], [translate="no"] *) {
-  letter-spacing: 0;
-}
-
-html:lang(ar) h1 {
-  line-height: 1.05;
-}
-
-.btn {
-  background-color: var(--atlas-button-bg);
-  color: var(--atlas-button-text);
-  font: inherit;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.875rem;
-}
-
-
-.btn:hover {
-  background-color: var(--atlas-button-hover);
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--atlas-display-font);
-}
-
-a {
-  cursor: pointer;
-}
-
-/* toast notifications */
-
-.toast-snackbar {
-  background-color: var(--atlas-bg);
-}
-
-.success-snackbar {
-  background-color: red;
-
-  color: var(--atlas-button-text);
-  color: green;
-}
-
-.error-snackbar {
-  background-color: var(--atlas-brand-red);
-  color: var(--atlas-button-text);
-}
-
-.info-snackbar {
-  background-color: var(--atlas-accent);
-  color: var(--atlas-button-text);
-}
-
-.warning-snackbar {
-  background-color: var(--atlas-accent);
-  color: var(--atlas-button-text);
-}
-
-button {
-  cursor: pointer;
-}
-
-
-button.primary,
-a.btn.primary {
-  background-color: var(--atlas-button-bg);
-  color: var(--atlas-button-text);
-  transition: background-color 0.3s ease;
-}
-
-button.primary:hover,
-a.btn.primary:hover {
-  background-color: var(--atlas-button-hover);
-}
-
-
-button.secondary,
-.secondary {
-  background-color: transparent;
-  color: var(--atlas-text);
-  border: 1px solid color-mix(in srgb, var(--atlas-text) 28%, transparent);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-button.secondary:hover,
-.secondary:hover {
-  background-color: color-mix(in srgb, var(--atlas-accent) 10%, transparent);
-  border-color: var(--atlas-accent);
-}
-
-:root button.danger {
-  --danger-bg: rgba(248, 40, 40, 0.65);
-  --danger-hover-bg: rgba(248, 40, 40, 0.85);
-  border-radius: 0.375rem;
-  background-color: var(--danger-bg);
-  color: #ffffffb9;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-:root button.danger:hover {
-  background-color: var(--danger-hover-bg);
-}
-
-:root[data-theme='light'] button.danger {
-  color: rgb(212, 40, 40);
-  border: 1px solid #ff00007e;
-  border-radius: 0.375rem;
-  background-color: transparent;
-}
-
-/* Breakpoints */
-
-@theme {
-  --breakpoint-nav-md: 960px;
-  --breakpoint-lg: 1286px;
+  /* Ensure 48px minimum touch targets on mobile viewports */
+  @media (max-width: 767px) {
+    .am-touch-target,
+    button,
+    a[role="button"] {
+      min-height: 48px;
+    }
+  }
 }

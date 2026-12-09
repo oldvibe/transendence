@@ -1,11 +1,20 @@
 <div [dir]="language.dir()" class="flex min-h-screen flex-col">
-  <app-navbar />
-  <app-navigation-bar />
-  <app-splash />
-  <app-banner />
-  <main class="w-full flex-1 bg-[var(--atlas-bg)] items-center justify-center">
-    <app-toast-container />
-    <router-outlet />
-  </main>
-  <app-footer />
+  @if (!down) {
+
+    <app-navbar />
+    <app-navigation-bar />
+    <app-splash />
+    <app-banner />
+    <main class="w-full flex-1 bg-[var(--atlas-bg)] items-center justify-center">
+      <app-toast-container />
+      <router-outlet />
+    </main>
+    <app-footer />
+  } @else {
+    <div class="flex flex-col items-center justify-center w-full h-screen bg-[var(--atlas-bg)]">
+      <h1>
+        We're sorry. The app has been shutdown by authorities. Please contact the support team for more information.
+      </h1>      
+    </div>
+  }
 </div>
