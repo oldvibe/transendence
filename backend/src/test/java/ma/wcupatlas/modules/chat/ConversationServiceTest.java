@@ -26,6 +26,7 @@ import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.ForbiddenException;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -77,7 +78,8 @@ class ConversationServiceTest {
         assertThatThrownBy(() -> service.create(
             creatorId,
             new ChatDtos.CreateConversation(ConversationType.DIRECT, null, Set.of(otherId, UUID.randomUUID()))
-        )).isInstanceOf(BusinessException.class);
+        )).isInstanceOf(BusinessException.class)
+            .extracting("code").isEqualTo(ErrorCode.DIRECT_CONVERSATION_PARTICIPANTS_REQUIRED);
 
         assertThatThrownBy(() -> service.create(
             creatorId,
@@ -161,7 +163,8 @@ class ConversationServiceTest {
             .thenReturn(true);
 
         assertThatThrownBy(() -> service.addParticipant(creatorId, conversation.getId(), otherId))
-            .isInstanceOf(ConflictException.class);
+            .isInstanceOf(ConflictException.class)
+            .extracting("code").isEqualTo(ErrorCode.PARTICIPANT_ALREADY_EXISTS);
 
         verify(conversations, never()).save(any());
     }

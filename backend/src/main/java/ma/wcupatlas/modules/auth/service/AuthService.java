@@ -25,6 +25,8 @@ import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.InvalidTokenException;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.exception.UnauthorizedException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -73,13 +75,14 @@ public class AuthService {
     public RegisterResponse register(RegisterRequest request, String ipAddress) {
         String normalizedEmail = request.email().trim();
         if (normalizedEmail.isBlank()) {
-            throw new BusinessException(LocalizedMessage.of("ERROR_NOT_BLANK", "email"));
+            throw new BusinessException(ErrorCode.MISSING_FIELDS, "Email is required.");
         }
         if (request.password() == null || request.password().length() < 8) {
-            throw new BusinessException(LocalizedMessage.of("ERROR_PASSWORD_SIZE"));
+            throw new BusinessException(ErrorCode.PASSWORD_TOO_SHORT, "Password must be at least 8 characters.");
         }
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
-            throw new ConflictException(LocalizedMessage.of("ERROR_EMAIL_REGISTERED", normalizedEmail));
+            throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS,
+                LocalizedMessage.of("ERROR_EMAIL_REGISTERED", normalizedEmail));
         }
 
         Role userRole = roleRepository.findByName("USER")
@@ -100,10 +103,12 @@ public class AuthService {
     public AuthResponse login(LoginRequest request) {
         User existing = userRepository.findByEmailIgnoreCase(request.email().trim()).orElse(null);
         if (existing == null) {
-            throw new BadCredentialsException("No account found with this email.");
+            throw new UnauthorizedException(ErrorCode.USER_NOT_FOUND,
+                "No account found with this email.");
         }
         if (existing.getPasswordHash() == null) {
-            throw new BadCredentialsException("This account uses Google sign-in. Please use 'Continue with Google'.");
+            throw new UnauthorizedException(ErrorCode.USE_GOOGLE_LOGIN,
+                "This account uses Google sign-in. Please use 'Continue with Google'.");
         }
         Authentication authentication;
         try {
@@ -111,7 +116,8 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(request.email().trim(), request.password())
             );
         } catch (BadCredentialsException exception) {
-            throw new BadCredentialsException("Incorrect password. Try again or reset it.");
+            throw new UnauthorizedException(ErrorCode.WRONG_PASSWORD,
+                "Incorrect password. Try again or reset it.");
         }
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         User user = userRepository.findById(principal.userId())
@@ -129,7 +135,8 @@ public class AuthService {
             User existing = userRepository.findByEmailIgnoreCase(email).orElse(null);
             if (existing != null) {
                 if (existing.getGoogleId() != null && !existing.getGoogleId().equals(googleId)) {
-                    throw new BusinessException(LocalizedMessage.of("error.auth.googleInvalid"));
+                    throw new BusinessException(ErrorCode.INVALID_GOOGLE_TOKEN,
+                        LocalizedMessage.of("error.auth.googleInvalid"));
                 }
                 existing.setGoogleId(googleId);
                 return userRepository.save(existing);
@@ -152,13 +159,13 @@ public class AuthService {
     public AuthResponse verifyTwoFactor(String twoFactorToken, String code) {
         if (!jwtService.validateToken(twoFactorToken)
             || !"2FA_PENDING".equals(jwtService.extractTokenType(twoFactorToken))) {
-            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
+            throw new InvalidTokenException(ErrorCode.TOKEN_EXPIRED, "ERROR_INVALID_OR_EXPIRED");
         }
         UUID userId = parseUserId(twoFactorToken);
         User user = userRepository.findById(userId)
-            .orElseThrow(() -> new InvalidTokenException("ERROR_INVALID_OR_EXPIRED"));
+            .orElseThrow(() -> new InvalidTokenException(ErrorCode.TOKEN_EXPIRED, "ERROR_INVALID_OR_EXPIRED"));
         if (!user.isTwoFactorEnabled()) {
-            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
+            throw new InvalidTokenException(ErrorCode.TOKEN_EXPIRED, "ERROR_INVALID_OR_EXPIRED");
         }
         twoFactorService.verifyLoginCode(userId, code);
         return AuthResponse.tokens(createTokenResponse(user));
@@ -183,14 +190,14 @@ public class AuthService {
     public TokenResponse refresh(RefreshTokenRequest request) {
         String refreshToken = request.refreshToken();
         if (!jwtService.validateToken(refreshToken) || !"REFRESH".equals(jwtService.extractTokenType(refreshToken))) {
-            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
+            throw new InvalidTokenException(ErrorCode.TOKEN_EXPIRED, "ERROR_INVALID_OR_EXPIRED");
         }
 
         UUID tokenId = parseTokenId(refreshToken);
         UUID userId = parseUserId(refreshToken);
         Instant now = Instant.now();
         if (refreshTokenRepository.revokeIfActive(tokenId, now) != 1) {
-            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
+            throw new InvalidTokenException(ErrorCode.TOKEN_EXPIRED, "ERROR_INVALID_OR_EXPIRED");
         }
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new ResourceNotFoundException("User", userId));
@@ -202,10 +209,10 @@ public class AuthService {
     public void logout(RefreshTokenRequest request) {
         String refreshToken = request.refreshToken();
         if (!jwtService.validateToken(refreshToken) || !"REFRESH".equals(jwtService.extractTokenType(refreshToken))) {
-            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
+            throw new InvalidTokenException(ErrorCode.TOKEN_EXPIRED, "ERROR_INVALID_OR_EXPIRED");
         }
         if (refreshTokenRepository.revokeIfActive(parseTokenId(refreshToken), Instant.now()) != 1) {
-            throw new InvalidTokenException("ERROR_INVALID_OR_EXPIRED");
+            throw new InvalidTokenException(ErrorCode.TOKEN_EXPIRED, "ERROR_INVALID_OR_EXPIRED");
         }
     }
 
@@ -227,7 +234,7 @@ public class AuthService {
         try {
             return UUID.fromString(jwtService.extractTokenId(token));
         } catch (IllegalArgumentException | NullPointerException exception) {
-            throw new InvalidTokenException("ERROR_INVALID_TOKEN");
+            throw new InvalidTokenException(ErrorCode.INVALID_TOKEN, "ERROR_INVALID_TOKEN");
         }
     }
 
@@ -235,7 +242,7 @@ public class AuthService {
         try {
             return jwtService.extractUserId(token);
         } catch (IllegalArgumentException | NullPointerException exception) {
-            throw new InvalidTokenException("ERROR_INVALID_TOKEN");
+            throw new InvalidTokenException(ErrorCode.INVALID_TOKEN, "ERROR_INVALID_TOKEN");
         }
     }
 }

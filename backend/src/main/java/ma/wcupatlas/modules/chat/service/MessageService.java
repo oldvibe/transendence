@@ -14,6 +14,7 @@ import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ForbiddenException;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -91,7 +92,8 @@ public class MessageService {
 
     private void requireParticipant(UUID conversationId, UUID userId) {
         if (!participants.existsByConversationIdAndUserId(conversationId, userId)) {
-            throw new ForbiddenException("You are not a participant in this conversation");
+            throw new ForbiddenException(ErrorCode.JOIN_CONVERSATION_REQUIRED,
+                "You are not a participant in this conversation");
         }
     }
 
@@ -109,11 +111,12 @@ public class MessageService {
 
     private static String normalizeContent(String content) {
         if (content == null || content.isBlank()) {
-            throw new BusinessException("Enter a message before sending.");
+            throw new BusinessException(ErrorCode.MISSING_FIELDS, "Enter a message before sending.");
         }
         String trimmed = content.trim();
         if (trimmed.length() > MAX_CONTENT_LENGTH) {
             throw new BusinessException(
+                ErrorCode.MESSAGE_TOO_LONG,
                 "Keep the message at " + MAX_CONTENT_LENGTH + " characters or fewer."
             );
         }

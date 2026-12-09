@@ -15,6 +15,7 @@ import ma.wcupatlas.modules.matches.service.MatchService;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import ma.wcupatlas.shared.pagination.WebPageables;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -79,7 +80,7 @@ public class MatchController {
 		try {
 			return LocalDate.parse(value).atStartOfDay(MOROCCO_TIME).toInstant();
 		} catch (DateTimeParseException e) {
-			throw new BusinessException("Please enter a valid date in YYYY-MM-DD format.");
+			throw new BusinessException(ErrorCode.INVALID_DATE, "Please enter a valid date in YYYY-MM-DD format.");
 		}
 	}
 
@@ -90,7 +91,7 @@ public class MatchController {
 		try {
 			return LocalDate.parse(value).plusDays(1).atStartOfDay(MOROCCO_TIME).toInstant();
 		} catch (DateTimeParseException e) {
-			throw new BusinessException("Please enter a valid date in YYYY-MM-DD format.");
+			throw new BusinessException(ErrorCode.INVALID_DATE, "Please enter a valid date in YYYY-MM-DD format.");
 		}
 	}
 }

@@ -2,6 +2,7 @@ package ma.wcupatlas.modules.auth.service;
 
 import java.util.Set;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.core.OAuth2Error;
@@ -40,18 +41,21 @@ public class GoogleIdentityService {
 
     public Jwt verify(String idToken) {
         if (clientId.isBlank()) {
-            throw new BusinessException(LocalizedMessage.of("error.auth.googleNotConfigured"));
+            throw new BusinessException(ErrorCode.INVALID_GOOGLE_TOKEN,
+                LocalizedMessage.of("error.auth.googleNotConfigured"));
         }
         try {
             Jwt jwt = jwtDecoder.decode(idToken);
             if (!Boolean.TRUE.equals(jwt.getClaim("email_verified"))
                 || jwt.getSubject() == null || jwt.getSubject().isBlank()
                 || jwt.getClaimAsString("email") == null || jwt.getClaimAsString("email").isBlank()) {
-                throw new BusinessException(LocalizedMessage.of("error.auth.googleInvalid"));
+                throw new BusinessException(ErrorCode.INVALID_GOOGLE_TOKEN,
+                    LocalizedMessage.of("error.auth.googleInvalid"));
             }
             return jwt;
         } catch (JwtException exception) {
-            throw new BusinessException(LocalizedMessage.of("error.auth.googleInvalid"));
+            throw new BusinessException(ErrorCode.INVALID_GOOGLE_TOKEN,
+                LocalizedMessage.of("error.auth.googleInvalid"));
         }
     }
 }

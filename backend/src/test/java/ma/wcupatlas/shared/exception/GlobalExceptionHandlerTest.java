@@ -60,7 +60,8 @@ class GlobalExceptionHandlerTest {
 						.content("{\"name\":\"\"}"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.status").value(400))
-				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+				.andExpect(jsonPath("$.success").value(false))
+				.andExpect(jsonPath("$.code").value("MISSING_FIELDS"))
 				.andExpect(jsonPath("$.message").value("Name is required."))
 				.andExpect(jsonPath("$.path").value("/test/validate"))
 				.andExpect(jsonPath("$.fieldErrors.name").value("Name is required."))
@@ -130,7 +131,8 @@ class GlobalExceptionHandlerTest {
 	void missingQueryParamIs400WithFieldError() throws Exception {
 		mockMvc.perform(get("/test/typed"))
 				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+				.andExpect(jsonPath("$.success").value(false))
+				.andExpect(jsonPath("$.code").value("MISSING_FIELDS"))
 				.andExpect(jsonPath("$.message").value("Please complete the missing required fields."))
 				.andExpect(jsonPath("$.fieldErrors.page").value("This field is required."));
 	}
@@ -150,8 +152,19 @@ class GlobalExceptionHandlerTest {
 		mockMvc.perform(get("/test/boom"))
 				.andExpect(status().isInternalServerError())
 				.andExpect(jsonPath("$.status").value(500))
-				.andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+				.andExpect(jsonPath("$.code").value("SERVER_ERROR"))
 				.andExpect(jsonPath("$.message").value("Something went wrong on our side. Please try again."));
+	}
+
+	@Test
+	void everyErrorCodeUsesItsStableUpperSnakeCaseNameAndStatus() throws Exception {
+		for (ErrorCode code : ErrorCode.values()) {
+			mockMvc.perform(get("/test/code/" + code.name()))
+					.andExpect(status().is(code.status().value()))
+					.andExpect(jsonPath("$.success").value(false))
+					.andExpect(jsonPath("$.status").value(code.status().value()))
+					.andExpect(jsonPath("$.code").value(code.name()));
+		}
 	}
 
 	record SampleRequest(@NotBlank(message = "Name is required.") String name) {
@@ -190,6 +203,11 @@ class GlobalExceptionHandlerTest {
 		@GetMapping("/test/boom")
 		void boom() {
 			throw new IllegalStateException("secret internal detail");
+		}
+
+		@GetMapping("/test/code/{code}")
+		void codedError(@org.springframework.web.bind.annotation.PathVariable String code) {
+			throw new BusinessException(ErrorCode.valueOf(code), "Test error.");
 		}
 	}
 }
