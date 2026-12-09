@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AtlasMatch User Journeys (J01–J06)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-green': '#1EC21E',
+        'brand-red': '#C1272D',
+        'stadium-midnight': '#040511',
+        'atlas-forest': '#102D24',
+        'moroccan-crimson': '#C1272D',
+        'warm-ivory': '#F7F5EF',
+        'sandstone': '#D8C7A8',
+        'light-primary': '#366B0B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E2F2D5',
+        'light-on-primary-container': '#163300',
+        'light-secondary': '#102D24',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBE6DA',
+        'light-on-secondary-container': '#102D24',
+        'light-error': '#C1272D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDE8E8',
+        'light-on-error-container': '#7F1418',
+        'light-background': '#F7F5EF',
+        'light-on-background': '#101A14',
+        'light-surface': '#F7F5EF',
+        'light-surface-dim': '#E5E1D6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1EEE6',
+        'light-surface-container': '#EBE7DD',
+        'light-surface-container-high': '#E3DFD3',
+        'light-surface-container-highest': '#D8C7A8',
+        'light-on-surface': '#101A14',
+        'light-on-surface-variant': '#445048',
+        'light-outline': '#6E7870',
+        'light-outline-variant': '#D4CFC2',
+        'light-inverse-surface': '#040511',
+        'light-inverse-on-surface': '#F7F5EF',
+        'dark-primary': '#3DD68C',
+        'dark-on-primary': '#042917',
+        'dark-primary-container': '#102D24',
+        'dark-on-primary-container': '#B9F5D8',
+        'dark-secondary': '#D8C7A8',
+        'dark-on-secondary': '#1B160D',
+        'dark-secondary-container': '#1E2B25',
+        'dark-on-secondary-container': '#D8C7A8',
+        'dark-error': '#F88B8E',
+        'dark-on-error': '#54090C',
+        'dark-error-container': '#7F1418',
+        'dark-on-error-container': '#FDE8E8',
+        'dark-background': '#040511',
+        'dark-on-background': '#F2F4F0',
+        'dark-surface': '#040511',
+        'dark-surface-dim': '#040511',
+        'dark-surface-bright': '#223029',
+        'dark-surface-container-lowest': '#080B18',
+        'dark-surface-container-low': '#0F1714',
+        'dark-surface-container': '#17211C',
+        'dark-surface-container-high': '#1E2B25',
+        'dark-surface-container-highest': '#273730',
+        'dark-on-surface': '#F2F4F0',
+        'dark-on-surface-variant': '#B5C2BA',
+        'dark-outline': '#7D8C83',
+        'dark-outline-variant': '#2C3B34',
+        'dark-inverse-surface': '#F7F5EF',
+        'dark-inverse-on-surface': '#101A14',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased p-8">
+  <div class="max-w-[1280px] mx-auto flex flex-col gap-8">
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex flex-col gap-1">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-primary dark:text-dark-primary">ATLASMATCH ARCHITECTURE · FLOW MAPS</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">End-to-End User Journeys (J01–J06)</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Primary supporter flows connecting authentication, discovery, trip planning, and account security.</p>
+      </div>
+      <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" class="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">contrast</span>
+        <span data-design-text-token="label-md">Toggle Dark Mode</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+      <!-- J01 -->
+      <article class="p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">J01 · ONBOARDING &amp; AUTH</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">EN / FR / AR</span>
+        </div>
+        <h2 data-design-text-token="title-md" class="font-headline text-title-md">First-Time Visitor to Authenticated Fan</h2>
+        <div class="flex flex-wrap items-center gap-2 text-body-sm">
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Home (S01)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Register (S03)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Session Check (S39)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">My Trips (S16)</span>
+        </div>
+      </article>
+
+      <!-- J02 -->
+      <article class="p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">J02 · CITY DISCOVERY</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Desktop &amp; Mobile</span>
+        </div>
+        <h2 data-design-text-token="title-md" class="font-headline text-title-md">Host City &amp; Stadium Exploration</h2>
+        <div class="flex flex-wrap items-center gap-2 text-body-sm">
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Cities (S04)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">City Detail (S05)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Matches (S06)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">Match Detail (S07)</span>
+        </div>
+      </article>
+
+      <!-- J03 -->
+      <article class="p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">J03 · HOSPITALITY CATALOG</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">MAD Pricing</span>
+        </div>
+        <h2 data-design-text-token="title-md" class="font-headline text-title-md">Unified Catalog to Saved Place</h2>
+        <div class="flex flex-wrap items-center gap-2 text-body-sm">
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Catalog (S15)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Directories (S08/S10/S12/S14)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">Add to Trip (S21)</span>
+        </div>
+      </article>
+
+      <!-- J04 -->
+      <article class="p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">J04 · TRIP LIFECYCLE</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">CRUD + Confirm</span>
+        </div>
+        <h2 data-design-text-token="title-md" class="font-headline text-title-md">Create, Curate &amp; Manage Trip</h2>
+        <div class="flex flex-wrap items-center gap-2 text-body-sm">
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Create (S18)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Detail (S17)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Edit (S20)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container">Delete (S22)</span>
+        </div>
+      </article>
+
+      <!-- J05 -->
+      <article class="p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">J05 · ACCOUNT &amp; 2FA</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Security</span>
+        </div>
+        <h2 data-design-text-token="title-md" class="font-headline text-title-md">Profile, Credentials &amp; Two-Factor Setup</h2>
+        <div class="flex flex-wrap items-center gap-2 text-body-sm">
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Dropdown (S31)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Profile (S24)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">2FA (S28)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container">Delete (S29)</span>
+        </div>
+      </article>
+
+      <!-- J06 -->
+      <article class="p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">J06 · RECOVERY &amp; ERRORS</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Resilience</span>
+        </div>
+        <h2 data-design-text-token="title-md" class="font-headline text-title-md">Offside 404, Error States &amp; Session Guard</h2>
+        <div class="flex flex-wrap items-center gap-2 text-body-sm">
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">404 Offside</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">500 / 403 (S37)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Session Expired (S39)</span>
+          <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">arrow_forward</span>
+          <span class="px-3 py-1.5 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container">Re-Auth</span>
+        </div>
+      </article>
+    </div>
+  </div>
+
+
+</body></html>

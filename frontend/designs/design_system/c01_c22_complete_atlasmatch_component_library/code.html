@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AtlasMatch Component Library (C01–C22)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-green': '#1EC21E',
+        'brand-red': '#C1272D',
+        'stadium-midnight': '#040511',
+        'atlas-forest': '#102D24',
+        'moroccan-crimson': '#C1272D',
+        'warm-ivory': '#F7F5EF',
+        'sandstone': '#D8C7A8',
+        'light-primary': '#366B0B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E2F2D5',
+        'light-on-primary-container': '#163300',
+        'light-secondary': '#102D24',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBE6DA',
+        'light-on-secondary-container': '#102D24',
+        'light-error': '#C1272D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDE8E8',
+        'light-on-error-container': '#7F1418',
+        'light-background': '#F7F5EF',
+        'light-on-background': '#101A14',
+        'light-surface': '#F7F5EF',
+        'light-surface-dim': '#E5E1D6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1EEE6',
+        'light-surface-container': '#EBE7DD',
+        'light-surface-container-high': '#E3DFD3',
+        'light-surface-container-highest': '#D8C7A8',
+        'light-on-surface': '#101A14',
+        'light-on-surface-variant': '#445048',
+        'light-outline': '#6E7870',
+        'light-outline-variant': '#D4CFC2',
+        'light-inverse-surface': '#040511',
+        'light-inverse-on-surface': '#F7F5EF',
+        'dark-primary': '#3DD68C',
+        'dark-on-primary': '#042917',
+        'dark-primary-container': '#102D24',
+        'dark-on-primary-container': '#B9F5D8',
+        'dark-secondary': '#D8C7A8',
+        'dark-on-secondary': '#1B160D',
+        'dark-secondary-container': '#1E2B25',
+        'dark-on-secondary-container': '#D8C7A8',
+        'dark-error': '#F88B8E',
+        'dark-on-error': '#54090C',
+        'dark-error-container': '#7F1418',
+        'dark-on-error-container': '#FDE8E8',
+        'dark-background': '#040511',
+        'dark-on-background': '#F2F4F0',
+        'dark-surface': '#040511',
+        'dark-surface-dim': '#040511',
+        'dark-surface-bright': '#223029',
+        'dark-surface-container-lowest': '#080B18',
+        'dark-surface-container-low': '#0F1714',
+        'dark-surface-container': '#17211C',
+        'dark-surface-container-high': '#1E2B25',
+        'dark-surface-container-highest': '#273730',
+        'dark-on-surface': '#F2F4F0',
+        'dark-on-surface-variant': '#B5C2BA',
+        'dark-outline': '#7D8C83',
+        'dark-outline-variant': '#2C3B34',
+        'dark-inverse-surface': '#F7F5EF',
+        'dark-inverse-on-surface': '#101A14',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased p-8">
+  <div class="max-w-[1280px] mx-auto flex flex-col gap-10">
+    <!-- Sheet Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex flex-col gap-1">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-primary dark:text-dark-primary">ATLASMATCH DESIGN SYSTEM · ANGULAR UI KIT</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Component Library (C01–C22)</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Production-ready UI primitives, navigation shells, domain cards, and feedback states.</p>
+      </div>
+      <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" class="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">contrast</span>
+        <span data-design-text-token="label-md">Toggle Dark Mode</span>
+      </button>
+    </div>
+
+    <!-- C01–C04: Brand & Shell -->
+    <section class="flex flex-col gap-4">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">C01–C04 · BRAND &amp; NAVIGATION SHELL</span>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C01 · Brand Crest</span>
+          <div class="inline-flex items-center gap-3">
+            <svg class="w-9 h-9 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect width="36" height="36" rx="10" class="fill-atlas-forest dark:fill-dark-primary"></rect>
+              <path d="M18 7L21.5 14.5L29 18L21.5 21.5L18 29L14.5 21.5L7 18L14.5 14.5L18 7Z" stroke="currentColor" stroke-width="1.75" class="text-warm-ivory dark:text-dark-on-primary"></path>
+              <circle cx="18" cy="18" r="2.5" class="fill-moroccan-crimson"></circle>
+            </svg>
+            <span data-design-text-token="title-md" class="font-display text-title-md">AtlasMatch</span>
+          </div>
+        </div>
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C02 · Desktop Nav Bar</span>
+          <div class="flex items-center gap-4 text-body-sm font-label">
+            <span class="text-light-primary dark:text-dark-primary border-b-2 border-light-primary dark:border-dark-primary pb-0.5">Home</span>
+            <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Cities</span>
+            <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Matches</span>
+            <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Trips</span>
+          </div>
+        </div>
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C03 · Mobile Header</span>
+          <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Casablanca</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">menu</span>
+          </div>
+        </div>
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C04 · Editorial Footer</span>
+          <div class="flex items-center justify-between text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <span>Beyond the game.</span>
+            <span>Terms · Privacy</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C05–C10: Core Form & Feedback Primitives -->
+    <section class="flex flex-col gap-4">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">C05–C10 · BUTTONS, INPUTS, CONTROLS &amp; BADGES</span>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        <!-- C05 Buttons -->
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C05 · Button Variants</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="min-h-[40px] px-4 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Primary</button>
+            <button type="button" class="min-h-[40px] px-4 rounded-md border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md">Secondary</button>
+            <button type="button" class="min-h-[40px] px-4 rounded-md bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-md">Destructive</button>
+          </div>
+        </div>
+
+        <!-- C06 & C07 Inputs -->
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C06–C07 · Inputs &amp; Selects</span>
+          <input type="text" value="Casablanca — Matchday" aria-label="C06 sample input" class="min-h-[44px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-body text-body-md px-3">
+          <select aria-label="C07 sample select" class="min-h-[44px] rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-body text-body-md px-3">
+            <option>English (EN)</option>
+            <option>Français (FR)</option>
+            <option>العربية (AR)</option>
+          </select>
+        </div>
+
+        <!-- C08–C10 Checkbox, Alert, Badges -->
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C08–C10 · Controls, Alerts &amp; Badges</span>
+          <label class="flex items-center gap-2 font-body text-body-sm">
+            <input type="checkbox" checked class="w-4 h-4 rounded-sm border-light-outline dark:border-dark-outline text-light-primary dark:text-dark-primary">
+            <span>C08 · Keep me signed in</span>
+          </label>
+          <div class="px-3 py-2 rounded-lg bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-sm flex items-center gap-2">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">error</span>
+            <span>C09 · Alert Banner</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">C10 · VERIFIED</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">CONCEPT</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C11–C16: Domain Cards -->
+    <section class="flex flex-col gap-4">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">C11–C16 · DOMAIN CARDS &amp; ITINERARY PRIMITIVES</span>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C11 · Host City Card</span>
+          <h3 data-design-text-token="title-md" class="font-headline text-title-md">Casablanca</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Grand Stade Hassan II · 115,000 seats</p>
+        </div>
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C12 · Match Fixture Card</span>
+          <div class="flex items-center justify-between font-headline text-title-md">
+            <span>Morocco vs Spain</span>
+            <span class="font-mono text-mono-sm tabular-nums">20:00</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Group Stage · Rabat</p>
+        </div>
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C13 · Catalog Listing Card</span>
+          <h3 data-design-text-token="title-md" class="font-headline text-title-md">Dar El Bacha Café</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Marrakech · From 140 MAD</p>
+        </div>
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C14 · Transport Route Card</span>
+          <h3 data-design-text-token="title-md" class="font-headline text-title-md">Al Boraq Express</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Tangier → Casablanca · 2h 10m</p>
+        </div>
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C15 · Trip Summary Card</span>
+          <h3 data-design-text-token="title-md" class="font-headline text-title-md">Atlas Coastal Run</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Jun 14–19 · 5 itinerary items</p>
+        </div>
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C16 · Itinerary Row</span>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Day 2 · Stadium Shuttle</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">17:30</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C17–C22: Interactive & System Patterns -->
+    <section class="flex flex-col gap-4">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">C17–C22 · NAVIGATION CONTROLS, MODALS, TABLES &amp; STATES</span>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C17–C18 · Tabs &amp; Filter Chips</span>
+          <div class="inline-flex rounded-md border border-light-outline-variant dark:border-dark-outline-variant p-1 gap-1 w-fit">
+            <span class="px-3 py-1 rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">All</span>
+            <span class="px-3 py-1 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Matches</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full border border-light-primary dark:border-dark-primary bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">Casablanca</span>
+            <span class="px-3 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Rabat</span>
+          </div>
+        </div>
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C19–C20 · Dropdown &amp; Modal</span>
+          <div class="p-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md">C19 · Account Menu</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">expand_more</span>
+          </div>
+          <div class="p-3 rounded-lg bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">C20 · Confirm Delete Dialog</span>
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">warning</span>
+          </div>
+        </div>
+        <div class="p-5 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">C21–C22 · Table &amp; Empty State</span>
+          <div class="flex items-center justify-between py-1.5 border-b border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm">
+            <span>C21 · Table Row</span>
+            <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">ACTIVE</span>
+          </div>
+          <div class="flex items-center gap-2 text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-body-sm">
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">inbox</span>
+            <span>C22 · No trips saved yet</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>

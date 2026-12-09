@@ -1,7 +1,47 @@
 
-<div class="w-full bg-red">
-  <div>
-    <p>{{ user().displayName }}</p>
-    <p>{{ user().email }}</p>
+<div *transloco="let t" class="flex flex-col" role="none">
+  <div class="flex items-center gap-3 border-b border-[var(--atlas-border)]/20 px-4 py-3" role="none">
+    <app-avatar
+      [src]="user().image"
+      [displayName]="user().displayName"
+      [size]="36"
+      [alt]="''"
+    />
+    <div class="min-w-0">
+      <p class="truncate text-sm font-bold text-[var(--atlas-text)]">{{ user().displayName }}</p>
+      <p class="truncate text-xs text-[var(--atlas-muted)]">{{ user().email }}</p>
+    </div>
+  </div>
+
+
+  <div class="flex flex-col gap-1 border-b border-[var(--atlas-border)]/20 px-2 py-2" role="none">
+    <a
+      class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+      role="menuitem"
+      [routerLink]="accountUrl()"
+    >
+      <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person</mat-icon>
+      <span>{{ t('nav.account.account') }}</span>
+    </a>
+    <a
+      class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+      role="menuitem"
+      [routerLink]="tripsUrl()"
+    >
+      <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">travel_explore</mat-icon>
+      <span>{{ t('nav.account.trips') }}</span>
+    </a>
+  </div>
+
+  <div class="px-2 py-2" role="none">
+    <button
+      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
+      role="menuitem"
+      type="button"
+      (click)="logout.emit()"
+    >
+      <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">logout</mat-icon>
+      <span>{{ t('nav.account.logout') }}</span>
+    </button>
   </div>
 </div>
