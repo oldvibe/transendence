@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Locale;
 import java.util.Set;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
@@ -25,11 +26,11 @@ public class ApiLanguageResolver {
     public String resolve(String requestedLanguage, Locale headerLocale) {
         if (requestedLanguage != null) {
             if (requestedLanguage.isBlank()) {
-                throw new BusinessException("Choose a language.");
+                throw new BusinessException(ErrorCode.INVALID_LANGUAGE, "Choose a language.");
             }
             String language = Locale.forLanguageTag(requestedLanguage.trim()).getLanguage().toLowerCase(Locale.ROOT);
             if (!SUPPORTED.contains(language)) {
-                throw new BusinessException("Choose English, French, or Arabic.");
+                throw new BusinessException(ErrorCode.INVALID_LANGUAGE, "Choose English, French, or Arabic.");
             }
             return language;
         }

@@ -150,7 +150,7 @@ class CatalogLocalizationIntegrationTest {
     void invalidLanguageIsRejectedAndErrorResponsesUseRequestedSupportedLocale() throws Exception {
         mockMvc.perform(get("/api/v1/restaurants").param("lang", "de"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.code").value("INVALID_LANGUAGE"))
                 .andExpect(jsonPath("$.message").value("Choose English, French, or Arabic."));
 
         mockMvc.perform(get("/api/v1/restaurants/{id}", UUID.randomUUID()).param("lang", "fr"))

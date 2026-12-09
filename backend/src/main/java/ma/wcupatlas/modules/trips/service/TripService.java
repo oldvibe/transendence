@@ -26,6 +26,7 @@ import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.exception.ErrorCode;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -129,10 +130,12 @@ public class TripService {
                         !item.getDate().isAfter(end)
                 )
         ) throw new BusinessException(
+            ErrorCode.TRIP_ITEM_OUTSIDE_DATES,
             "dates: cannot exclude existing itinerary items"
         );
         if (request.title() != null) {
             if (request.title().isBlank()) throw new BusinessException(
+                ErrorCode.TRIP_TITLE_REQUIRED,
                 "Trip title is required."
             );
             trip.setTitle(request.title().trim());
@@ -230,9 +233,11 @@ public class TripService {
 
     private void validateDates(LocalDate start, LocalDate end) {
         if (end.isBefore(start)) throw new BusinessException(
+            ErrorCode.INVALID_TRIP_DATES,
             "The end date must be on or after the start date."
         );
         if (ChronoUnit.DAYS.between(start, end) >= 366) throw new BusinessException(
+            ErrorCode.TRIP_TOO_LONG,
             "Choose a trip that is 366 days or shorter."
         );
     }
@@ -242,6 +247,7 @@ public class TripService {
             date.isBefore(trip.getStartDate()) ||
             date.isAfter(trip.getEndDate())
         ) throw new BusinessException(
+            ErrorCode.TRIP_ITEM_OUTSIDE_DATES,
             "Choose a date within the trip."
         );
     }
@@ -255,11 +261,13 @@ public class TripService {
         validateItemDate(trip, date);
         if (type == TripItemType.NOTE) {
             if (refId != null) throw new BusinessException(
+                ErrorCode.NOTE_WITH_LINKED_ITEM,
                 "A note doesn't need a linked item."
             );
             return;
         }
         if (refId == null) throw new BusinessException(
+            ErrorCode.TRIP_ITEM_LINK_REQUIRED,
             "Choose an item to add to this trip."
         );
         UUID cityId = trip.getCity().getId();
@@ -291,6 +299,7 @@ public class TripService {
             case NOTE -> true;
         };
         if (!same) throw new BusinessException(
+            ErrorCode.TRIP_ITEM_FROM_OTHER_CITY,
             "Choose an item from the city for this trip."
         );
     }
@@ -423,6 +432,7 @@ public class TripService {
 
     private void move(TripItem item, int requested) {
         if (requested < 0) throw new BusinessException(
+            ErrorCode.INVALID_SORT,
             "Choose a position of zero or higher."
         );
         List<TripItem> day = new ArrayList<>(

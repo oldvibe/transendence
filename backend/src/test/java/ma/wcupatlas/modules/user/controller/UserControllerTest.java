@@ -45,7 +45,8 @@ class UserControllerTest {
     @WithUserDetails("alice@example.com")
     void getMeReturnsCurrentUserDto() throws Exception {
         when(userService.getCurrentUser(USER_ID))
-            .thenReturn(new UserDto(USER_ID, "alice@example.com", "Alice", null, false, false, java.util.List.of("USER")));
+            .thenReturn(new UserDto(USER_ID, "alice@example.com", "Alice", null, false, false, false, false,
+                java.util.List.of("USER")));
 
         mockMvc.perform(get("/api/v1/users/me"))
             .andExpect(status().isOk())
@@ -59,7 +60,7 @@ class UserControllerTest {
                 .contentType(APPLICATION_JSON)
             .content("{\"email\":\"not-an-email\"}"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.code").value("INVALID_EMAIL"))
             .andExpect(jsonPath("$.fieldErrors.email").exists());
     }
 
