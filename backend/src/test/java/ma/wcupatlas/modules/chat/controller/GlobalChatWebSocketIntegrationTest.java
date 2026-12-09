@@ -101,6 +101,23 @@ class GlobalChatWebSocketIntegrationTest {
     }
 
     @Test
+    void clientCannotPublishDirectlyToTheBrokerTopic() throws Exception {
+        User alice = createUser("Alice");
+        User bob = createUser("Bob");
+        aliceSession = connect(jwtService.generateAccessToken(alice));
+        bobSession = connect(jwtService.generateAccessToken(bob));
+        BlockingQueue<ChatMessageResponse> receivedByAlice = subscribe(aliceSession);
+        BlockingQueue<ChatMessageResponse> receivedByBob = subscribe(bobSession);
+        awaitBothSubscribed(aliceSession, receivedByAlice, receivedByBob);
+
+        aliceSession.send("/topic/global-chat", Map.of("content", "forged"));
+
+        assertThat(receivedByBob.poll(ABSENT_MESSAGE_WAIT_MS, TimeUnit.MILLISECONDS))
+            .as("clients cannot bypass the validated chat handler")
+            .isNull();
+    }
+
+    @Test
     void authenticatedClientsReceiveTheSamePersistedGlobalMessage() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
