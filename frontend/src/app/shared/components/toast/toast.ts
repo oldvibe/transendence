@@ -1,12 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
 import { NotificationService } from '@/core/services/notification.service';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-toast-container',
   standalone: true,
-  imports: [MatIconModule, TranslocoPipe],
+  imports: [TranslocoPipe],
   templateUrl: './toast.html',
   styleUrl: './toast.scss'
 })

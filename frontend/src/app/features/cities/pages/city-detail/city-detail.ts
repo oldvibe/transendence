@@ -5,6 +5,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { APP_ROUTES } from '@/app-routes';
+import { Badge } from '@/shared/components/badge/badge';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { MatchCard } from '@/features/matches/components/match-card/match-card';
 import { Match } from '@/features/matches/models/match.model';
 import { MatchesService } from '@/features/matches/matches.service';
@@ -24,30 +26,43 @@ type CityDetailState =
       transport: CityTransport[];
     };
 
-export interface CityMapMarker {
+type CityLocationCategory = 'stadium' | 'attraction' | 'fan-zone' | 'event' | 'station' | 'transport' | 'hotel' | 'restaurant';
+type CityLocationFilter = 'all' | CityLocationCategory;
+
+interface CityLocation {
   id: string;
-  category: 'stadium' | 'attraction' | 'fan-zone' | 'event' | 'transport' | 'hotel' | 'restaurant';
+  category: CityLocationCategory;
   name: string;
   lat: number;
   lon: number;
   imageUrl: string | null;
   detail: string | null;
-  detailUrl: string | null;
 }
 
 @Component({
   selector: 'app-city-detail',
-  imports: [RouterLink, DecimalPipe, TranslocoDirective, MatchCard],
+  imports: [RouterLink, DecimalPipe, TranslocoDirective, Badge, ErrorMessage, MatchCard],
   templateUrl: './city-detail.html',
-  styleUrl: './city-detail.scss',
 })
 export class CityDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly citiesService = inject(CitiesService);
   private readonly matchesService = inject(MatchesService);
 
-  readonly activeCategory = signal<string>('all');
-  readonly selectedMarkerId = signal<string | null>(null);
+  readonly activeCategory = signal<CityLocationFilter>('all');
+  readonly locationCategories: CityLocationFilter[] = [
+    'all', 'stadium', 'attraction', 'fan-zone', 'event', 'station', 'transport', 'hotel', 'restaurant',
+  ];
+  readonly locationIcons: Record<CityLocationCategory, string> = {
+    stadium: 'stadium',
+    attraction: 'attractions',
+    'fan-zone': 'celebration',
+    event: 'event',
+    station: 'train',
+    transport: 'directions_transit',
+    hotel: 'hotel',
+    restaurant: 'restaurant',
+  };
 
   readonly state = toSignal(
     this.route.paramMap.pipe(
@@ -145,35 +160,36 @@ export class CityDetail {
   readonly restaurantsUrl = computed(() => this.catalogUrl(APP_ROUTES.restaurants));
   readonly transportUrl = computed(() => this.catalogUrl(APP_ROUTES.transport));
 
-  readonly mapMarkers = computed<CityMapMarker[]>(() => {
+  readonly locations = computed<CityLocation[]>(() => {
     const city = this.city();
     if (!city) return [];
-    const markers: CityMapMarker[] = [{
+    const locations: CityLocation[] = [{
       id: `stadium-${city.id}`,
       category: 'stadium',
       name: city.stadiumName,
       lat: city.lat,
       lon: city.lon,
       imageUrl: city.imageUrl,
-      detail: city.stadiumCapacity ? `${city.stadiumCapacity}` : null,
-      detailUrl: null,
+      detail: null,
     }];
     for (const place of this.places()) {
       if (place.lat === null || place.lon === null) continue;
-      markers.push({
+      locations.push({
         id: `place-${place.id}`,
-        category: place.type === 'FAN_ZONE' ? 'fan-zone' : place.type === 'EVENT' ? 'event' : 'attraction',
+        category: place.type === 'FAN_ZONE' ? 'fan-zone'
+          : place.type === 'EVENT' ? 'event'
+          : place.type === 'STATION' ? 'station'
+          : 'attraction',
         name: place.name,
         lat: place.lat,
         lon: place.lon,
         imageUrl: place.imageUrl,
         detail: place.address,
-        detailUrl: null,
       });
     }
     for (const item of this.transport()) {
       if (item.lat === null || item.lon === null) continue;
-      markers.push({
+      locations.push({
         id: `transport-${item.id}`,
         category: 'transport',
         name: item.name,
@@ -181,12 +197,11 @@ export class CityDetail {
         lon: item.lon,
         imageUrl: null,
         detail: item.description,
-        detailUrl: null,
       });
     }
     for (const item of this.hotels()) {
       if (item.lat === null || item.lon === null) continue;
-      markers.push({
+      locations.push({
         id: `hotel-${item.id}`,
         category: 'hotel',
         name: item.name,
@@ -194,12 +209,11 @@ export class CityDetail {
         lon: item.lon,
         imageUrl: item.imageUrl,
         detail: item.address,
-        detailUrl: null,
       });
     }
     for (const item of this.restaurants()) {
       if (item.lat === null || item.lon === null) continue;
-      markers.push({
+      locations.push({
         id: `restaurant-${item.id}`,
         category: 'restaurant',
         name: item.name,
@@ -207,45 +221,23 @@ export class CityDetail {
         lon: item.lon,
         imageUrl: item.imageUrl,
         detail: item.address,
-        detailUrl: null,
       });
     }
-    return markers;
+    return locations;
   });
 
-  readonly filteredMarkers = computed(() => {
+  readonly filteredLocations = computed(() => {
     const category = this.activeCategory();
-    return this.mapMarkers().filter((marker) => category === 'all' || marker.category === category);
+    return this.locations().filter((location) => category === 'all' || location.category === category);
   });
 
-  readonly selectedMarker = computed(() => {
-    const id = this.selectedMarkerId();
-    return id ? this.filteredMarkers().find((marker) => marker.id === id) ?? null : null;
-  });
-
-  setCategory(category: string): void {
+  setCategory(category: CityLocationFilter): void {
     this.activeCategory.set(category);
-    this.selectedMarkerId.set(null);
   }
 
-  selectMarker(marker: CityMapMarker): void {
-    this.selectedMarkerId.set(marker.id);
-  }
-
-  markerPosition(marker: CityMapMarker): { left: string; top: string } {
-    const markers = this.mapMarkers();
-    const lats = markers.map((item) => item.lat);
-    const lons = markers.map((item) => item.lon);
-    const minLat = Math.min(...lats);
-    const maxLat = Math.max(...lats);
-    const minLon = Math.min(...lons);
-    const maxLon = Math.max(...lons);
-    const latRange = maxLat - minLat || 1;
-    const lonRange = maxLon - minLon || 1;
-    return {
-      left: `${((marker.lon - minLon) / lonRange) * 80 + 10}%`,
-      top: `${((maxLat - marker.lat) / latRange) * 80 + 10}%`,
-    };
+  googleMapsUrl(location: CityLocation): string {
+    const query = encodeURIComponent(`${location.lat},${location.lon}`);
+    return `https://www.google.com/maps/search/?api=1&query=${query}`;
   }
 
   private catalogUrl(baseUrl: string): { url: string; queryParams: { cityId: string } } | null {

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="100%" height="100%">
+  <defs>
+    <pattern id="zellige-light-pattern" width="300" height="300" patternUnits="userSpaceOnUse">
+      
+      <path d="M 218 150 L 181.21 162.94 L 198.08 198.08 L 162.94 181.21 L 150 218 L 137.06 181.21 L 101.92 198.08 L 118.79 162.94 L 82 150 L 118.79 137.06 L 101.92 101.92 L 137.06 118.79 L 150 82 L 162.94 118.79 L 198.08 101.92 L 181.21 137.06 Z" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+      
+      
+      <path d="M 68 0 L 31.21 12.94 L 48.08 48.08 L 12.94 31.21 L 0 68" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M 232 0 L 268.79 12.94 L 251.92 48.08 L 287.06 31.21 L 300 68" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M 0 232 L 12.94 268.79 L 48.08 251.92 L 31.21 287.06 L 68 300" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M 300 232 L 287.06 268.79 L 251.92 251.92 L 268.79 287.06 L 232 300" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+
+      
+      <path d="M 150 0 L 122 28 L 150 56 L 178 28 Z" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M 150 300 L 122 272 L 150 244 L 178 272 Z" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M 0 150 L 28 122 L 56 150 L 28 178 Z" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M 300 150 L 272 122 L 244 150 L 272 178 Z" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+
+      
+      <path d="M 75 75 L 102 75 L 102 102 L 75 102 Z" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M 225 75 L 198 75 L 198 102 L 225 102 Z" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M 75 225 L 102 225 L 102 198 L 75 198 Z" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+      <path d="M 225 225 L 198 225 L 198 198 L 225 198 Z" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+
+      
+      <path d="M 150 56 L 150 82" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M 150 244 L 150 218" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M 56 150 L 82 150" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M 244 150 L 218 150" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+
+      
+      <path d="M 122 28 L 68 0" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M 178 28 L 232 0" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M 122 272 L 68 300" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M 178 272 L 232 300" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M 28 122 L 0 68" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M 28 178 L 0 232" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M 272 122 L 300 68" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+      <path d="M 272 178 L 300 232" fill="none" stroke="#B8251B" stroke-width="1.2" stroke-linecap="round" />
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#zellige-light-pattern)" />
+</svg>

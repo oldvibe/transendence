@@ -1,3 +1,33 @@
-<div>
-    JOIN COMMUNITIES, FOLLOW THE GAME, AND CONNECT WITH FANS ACROSS THE GLOBE.
-</div>
+<main *transloco="let t" class="community-page">
+  <header class="community-header"><p class="eyebrow">{{ t('community.eyebrow') }}</p><h1>{{ t('community.title') }}</h1><p class="muted">{{ t('community.subtitle') }}</p></header>
+  @if (error()) { <div class="error" role="alert">{{ t('community.error') }} <button type="button" (click)="loadChannels()">{{ t('community.retry') }}</button></div> }
+  <div class="community-grid">
+    <div class="community-main">
+      <section class="community-panel" aria-labelledby="channels-title">
+        <div class="section-heading"><div><p class="eyebrow">{{ t('community.discover') }}</p><h2 id="channels-title">{{ t('community.channels') }}</h2></div></div>
+        @if (loading()) { <p role="status">{{ t('community.loading') }}</p> }
+        @if (!loading() && !channels().length) { <p class="muted">{{ t('community.noChannels') }}</p> }
+        <div class="channel-list">@for (channel of channels(); track channel.id) {
+          <article class="channel-card"><button type="button" class="channel-select" (click)="openChannel(channel)" [attr.aria-pressed]="selected()?.id === channel.id"><strong>{{ channel.name }}</strong>@if (channel.cityName) { <small>{{ channel.cityName }}</small> }@if (channel.description) { <span>{{ channel.description }}</span> }</button><button type="button" class="secondary-button" [disabled]="busy()" (click)="membership(channel)">{{ t(channel.joined ? 'community.leave' : 'community.join') }}</button></article>
+        }</div>
+        <nav class="pager" [attr.aria-label]="t('community.channels')"><button type="button" [disabled]="channelPage === 0 || loading()" (click)="loadChannels(channelPage - 1)">{{ t('community.previous') }}</button><span>{{ channelPage + 1 }} / {{ channelPages || 1 }}</span><button type="button" [disabled]="channelPage + 1 >= channelPages || loading()" (click)="loadChannels(channelPage + 1)">{{ t('community.next') }}</button></nav>
+        <details><summary>{{ t('community.createChannel') }}</summary><form (ngSubmit)="createChannel()" class="stacked-form"><label>{{ t('community.channelName') }}<input name="channelName" [(ngModel)]="channelName" required maxlength="80"></label><label>{{ t('community.description') }}<textarea name="description" [(ngModel)]="channelDescription" maxlength="500"></textarea></label><label>{{ t('community.cityOptional') }}<select name="city" [(ngModel)]="cityId"><option value="">{{ t('community.anyCity') }}</option>@for (city of cities(); track city.id) { <option [value]="city.id">{{ city.name }}</option> }</select></label><button type="submit" [disabled]="busy() || !channelName.trim()">{{ t('community.create') }}</button></form></details>
+      </section>
+      @if (selected(); as channel) {
+        <section class="community-panel" aria-labelledby="selected-channel-title"><div class="section-heading"><div><p class="eyebrow">{{ t('community.channel') }}</p><h2 id="selected-channel-title">{{ channel.name }}</h2></div></div>
+          @if (!channel.joined) { <p class="muted">{{ t('community.joinToParticipate') }}</p><button type="button" [disabled]="busy()" (click)="membership(channel)">{{ t('community.join') }}</button> }
+          @else {
+            <h3>{{ t('community.discussions') }}</h3>
+            @if (detailLoading()) { <p role="status">{{ t('community.loading') }}</p> }
+            @if (!detailLoading() && !discussions().length) { <p class="muted">{{ t('community.noDiscussions') }}</p> }
+            <div class="discussion-list">@for (discussion of discussions(); track discussion.id) { <button type="button" class="discussion-card" (click)="openDiscussion(discussion.id)"><strong>{{ discussion.title }}</strong><span>{{ discussion.authorName }}</span></button> }</div>
+            <nav class="pager" [attr.aria-label]="t('community.discussions')"><button type="button" [disabled]="discussionPage === 0 || detailLoading()" (click)="openChannel(channel, discussionPage - 1)">{{ t('community.previous') }}</button><span>{{ discussionPage + 1 }} / {{ discussionPages || 1 }}</span><button type="button" [disabled]="discussionPage + 1 >= discussionPages || detailLoading()" (click)="openChannel(channel, discussionPage + 1)">{{ t('community.next') }}</button></nav>
+            <details><summary>{{ t('community.startDiscussion') }}</summary><form (ngSubmit)="createDiscussion()" class="stacked-form"><label>{{ t('community.discussionTitle') }}<input name="title" [(ngModel)]="discussionTitle" required maxlength="160"></label><label>{{ t('community.discussionBody') }}<textarea name="body" [(ngModel)]="discussionBody" required maxlength="8000"></textarea></label><button type="submit" [disabled]="busy() || !discussionTitle.trim() || !discussionBody.trim()">{{ t('community.post') }}</button></form></details>
+            @if (detail(); as thread) { <article class="thread"><h3>{{ thread.discussion.title }}</h3><p class="muted">{{ thread.discussion.authorName }}</p><p class="message-body">{{ thread.discussion.body }}</p><h4>{{ t('community.replies') }}</h4>@if (!thread.replies.length) { <p class="muted">{{ t('community.noReplies') }}</p> }@for (reply of thread.replies; track reply.id) { <div class="reply"><strong>{{ reply.authorName }}</strong><p class="message-body">{{ reply.body }}</p></div> }<form (ngSubmit)="reply()" class="stacked-form"><label>{{ t('community.reply') }}<textarea name="reply" [(ngModel)]="replyBody" required maxlength="8000"></textarea></label><button type="submit" [disabled]="busy() || !replyBody.trim()">{{ t('community.postReply') }}</button></form></article> }
+          }
+        </section>
+      }
+    </div>
+    <app-global-chat />
+  </div>
+</main>

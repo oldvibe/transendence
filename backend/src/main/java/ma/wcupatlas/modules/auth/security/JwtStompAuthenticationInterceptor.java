@@ -49,28 +49,43 @@ public class JwtStompAuthenticationInterceptor implements ChannelInterceptor {
         // session that later messages are dispatched for.
         StompHeaderAccessor accessor =
             MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
-        if (accessor == null || !StompCommand.CONNECT.equals(accessor.getCommand())) {
+        if (accessor == null) {
             return message;
         }
-
-        accessor.setUser(authenticate(accessor.getFirstNativeHeader(HttpHeaders.AUTHORIZATION)));
+        StompCommand command = accessor.getCommand();
+        if (StompCommand.CONNECT.equals(command)) {
+            accessor.setUser(authenticate(accessor.getFirstNativeHeader(HttpHeaders.AUTHORIZATION)));
+        } else if (StompCommand.SEND.equals(command) || StompCommand.SUBSCRIBE.equals(command)) {
+            if (!(accessor.getUser() instanceof UsernamePasswordAuthenticationToken authentication)
+                || !authentication.isAuthenticated()) {
+                throw new AccessDeniedException("Please sign in to continue.");
+            }
+            String destination = accessor.getDestination();
+            boolean allowed = StompCommand.SEND.equals(command)
+                ? "/app/chat/global".equals(destination) || "/app/test".equals(destination)
+                : "/topic/global-chat".equals(destination) || "/topic/global-presence".equals(destination)
+                    || "/topic/test".equals(destination);
+            if (!allowed) {
+                throw new AccessDeniedException("This destination is not available.");
+            }
+        }
         return message;
     }
 
     private UsernamePasswordAuthenticationToken authenticate(String authorization) {
         if (authorization == null || !authorization.startsWith(BEARER_PREFIX)) {
-            throw new AccessDeniedException("Authentication required");
+            throw new AccessDeniedException("Please sign in to continue.");
         }
 
         String token = authorization.substring(BEARER_PREFIX.length()).trim();
         if (!jwtService.validateToken(token)
             || !ACCESS_TOKEN_TYPE.equals(jwtService.extractTokenType(token))) {
-            throw new AccessDeniedException("Invalid or expired access token");
+            throw new AccessDeniedException("Your session has expired. Please sign in again.");
         }
 
         UUID userId = jwtService.extractUserId(token);
         User user = userRepository.findById(userId)
-            .orElseThrow(() -> new AccessDeniedException("Authentication required"));
+            .orElseThrow(() -> new AccessDeniedException("Please sign in to continue."));
         UserPrincipal principal = UserPrincipal.from(user);
         return new UsernamePasswordAuthenticationToken(
             principal,

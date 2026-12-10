@@ -150,13 +150,13 @@ class CatalogLocalizationIntegrationTest {
     void invalidLanguageIsRejectedAndErrorResponsesUseRequestedSupportedLocale() throws Exception {
         mockMvc.perform(get("/api/v1/restaurants").param("lang", "de"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-                .andExpect(jsonPath("$.message").value("lang: supported languages are en, fr, ar"));
+                .andExpect(jsonPath("$.code").value("INVALID_LANGUAGE"))
+                .andExpect(jsonPath("$.message").value("Choose English, French, or Arabic."));
 
         mockMvc.perform(get("/api/v1/restaurants/{id}", UUID.randomUUID()).param("lang", "fr"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"))
-                .andExpect(jsonPath("$.message").value(startsWith("Ressource introuvable")));
+                .andExpect(jsonPath("$.message").value("Nous n'avons trouvé aucun résultat correspondant."));
     }
 
     private static CatalogTranslation translation(TranslatableResource resourceType, UUID resourceId, String language,

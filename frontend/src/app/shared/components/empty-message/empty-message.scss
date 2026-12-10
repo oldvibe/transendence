@@ -2,3 +2,36 @@
   display: block;
   width: 100%;
 }
+
+.empty-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  padding: clamp(2rem, 6vw, 3rem);
+  border: 1px solid var(--am-outline-variant);
+  border-radius: var(--am-radius-xl);
+  background-color: var(--am-surface-container-low);
+  color: var(--am-on-surface);
+  text-align: center;
+}
+
+.empty-message__icon {
+  font-size: 40px;
+  line-height: 1;
+  color: var(--am-primary);
+}
+
+.empty-message__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.empty-message__description {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--am-on-surface-variant);
+  overflow-wrap: anywhere;
+}

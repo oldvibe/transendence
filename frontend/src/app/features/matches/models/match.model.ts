@@ -1,3 +1,5 @@
+import { Player } from './player.model';
+
 export type MatchStage =
   | 'GROUP_STAGE'
   | 'ROUND_OF_32'
@@ -65,5 +67,21 @@ export interface MatchDetails {
   match: Match;
   goals: Goal[];
   lineups: MatchLineup[];
+  homeTeamDetails?: TeamMatchDetail | null;
+  awayTeamDetails?: TeamMatchDetail | null;
+}
+
+export interface TeamMatchDetail {
+  id: string;
+  name: string;
+  countryCode: string;
+  flagUrl: string | null;
+  coach: string | null;
+  squad: Player[];
+  history: {
+    matchesPlayed: number; wins: number; draws: number; losses: number;
+    goalsScored: number; goalsConceded: number; cleanSheets: number; winPercentage: number | null;
+  };
+  lineupStatus: string;
 }
 
