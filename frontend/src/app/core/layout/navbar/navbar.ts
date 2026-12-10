@@ -2,11 +2,9 @@ import { AuthService } from '@/core/auth/auth.service';
 import { LanguageService } from '@/core/services/language.service';
 import { Component, inject, computed, signal, viewChild } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { RouterLink, RouterLinkActive, UrlTree } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, tap } from 'rxjs';
 import { NavigationService } from '@/core/services/navigation.service';
@@ -20,8 +18,6 @@ import { ProfileDropdownComponent } from './components/profile-dropdown/profile-
 @Component({
   selector: 'app-navbar',
   imports: [
-    MatButtonModule,
-    MatIconModule,
     MatMenuModule,
     RouterLink,
     RouterLinkActive,
@@ -30,7 +26,7 @@ import { ProfileDropdownComponent } from './components/profile-dropdown/profile-
     Avatar,
     ProfileDropdownComponent,
   ],
-  
+
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss'
 })
@@ -59,13 +55,13 @@ export class NavbarComponent {
   isCollapsed = true;
   isDropdownOpen = signal(false);
   readonly isDesktop = toSignal(
-    this.breakpointObserver.observe('(min-width: 1286px)').pipe(
+    this.breakpointObserver.observe('(min-width: 1024px)').pipe(
       tap(({ matches }) => {
         if (matches) this.isCollapsed = true;
       }),
       map(({ matches }) => matches),
     ),
-    { initialValue: this.breakpointObserver.isMatched('(min-width: 1286px)') },
+    { initialValue: this.breakpointObserver.isMatched('(min-width: 1024px)') },
   );
   readonly to = computed(() => {
     return this.authState() === 'authenticated'
@@ -73,17 +69,18 @@ export class NavbarComponent {
   });
 
   readonly links: NavLink[] = [
-    { type: 'link', key: 'nav.links.matches', url: this.navigation.to(APP_ROUTES.matches), icon: 'sports_soccer' },
     { type: 'link', key: 'nav.links.cities', url: this.navigation.to(APP_ROUTES.cities), icon: 'location_on' },
-    { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
+    { type: 'link', key: 'nav.links.matches', url: this.navigation.to(APP_ROUTES.matches), icon: 'sports_soccer' },
     { type: 'dropdown', key: 'nav.links.discover', url: null, icon: 'explore',
         items: [
-          { type: 'link', key: 'nav.links.places', url: this.navigation.to(APP_ROUTES.places), icon: 'place' },
           { type: 'link', key: 'nav.links.hotels', url: this.navigation.to(APP_ROUTES.hotels), icon: 'hotel' },
           { type: 'link', key: 'nav.links.restaurants', url: this.navigation.to(APP_ROUTES.restaurants), icon: 'restaurant' },
-          { type: 'link', key: 'nav.links.transport', url: this.navigation.to(APP_ROUTES.transport), icon: 'directions' },
+          { type: 'link', key: 'nav.links.places', url: this.navigation.to(APP_ROUTES.places), icon: 'explore' },
+          { type: 'link', key: 'nav.links.transport', url: this.navigation.to(APP_ROUTES.transport), icon: 'train' },
         ]
     },
+    { type: 'link', key: 'nav.account.trips', url: this.navigation.to(APP_ROUTES.trips), icon: 'travel_explore' },
+    { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
   ];
 
   readonly toggleMenu = () => this.isCollapsed = !this.isCollapsed;
@@ -93,5 +90,5 @@ export class NavbarComponent {
     this.auth.logout();
     this.closeMenu();
     void this.navigation.goto(APP_ROUTES.login);
-  }  
+  }
 }

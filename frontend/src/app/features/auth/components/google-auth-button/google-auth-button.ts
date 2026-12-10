@@ -23,6 +23,8 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
   private readonly buttonHost = viewChild.required<ElementRef<HTMLElement>>('googleButtonHost');
   private readonly localeChanges = toObservable(this.locale);
   private renderedLocale: string | null = null;
+  private renderedWidth = 0;
+  private resizeObserver: ResizeObserver | null = null;
   private googleInitialized = false;
   private destroyed = false;
 
@@ -44,6 +46,8 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((credential) => this.credential.emit(credential));
 
+    this.observeHostWidth();
+
     void this.googleIdentity.initialize().then(
       () => {
         if (this.destroyed) {
@@ -58,7 +62,27 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
     this.buttonHost().nativeElement.replaceChildren();
+  }
+
+  private observeHostWidth(): void {
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    this.resizeObserver = new ResizeObserver(() => {
+      if (!this.googleInitialized || this.destroyed) {
+        return;
+      }
+
+      const width = this.buttonHost().nativeElement.clientWidth;
+      if (Math.abs(width - this.renderedWidth) >= 8) {
+        this.renderGoogleButton(this.locale());
+      }
+    });
+    this.resizeObserver.observe(this.buttonHost().nativeElement);
   }
 
   private renderGoogleButton(locale: string): void {
@@ -70,8 +94,10 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
     host.replaceChildren();
 
     try {
-      this.googleIdentity.renderButton(host, locale);
+      const width = host.clientWidth || 400;
+      this.googleIdentity.renderButton(host, locale, width);
       this.renderedLocale = locale;
+      this.renderedWidth = width;
     } catch (error) {
       this.errorHandler.handleError(error);
     }

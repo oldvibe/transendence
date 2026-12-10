@@ -1,0 +1,148 @@
+<main *transloco="let t" class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-12 sm:px-6">
+  <a class="inline-flex items-center gap-2 am-label-md self-start text-primary no-underline hover:underline" [routerLink]="detailUrl()">
+    <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">arrow_back</span>
+    {{ t('tripsPage.item.backToItinerary') }}
+  </a>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-4" role="status" aria-busy="true">
+      <span class="sr-only">{{ t('errors.loading') }}</span>
+      <div class="h-12 animate-pulse rounded-md bg-surface-container-high motion-reduce:animate-none"></div>
+      <div class="h-12 animate-pulse rounded-md bg-surface-container-high motion-reduce:animate-none"></div>
+    </div>
+  } @else if (loadError() || !trip()) {
+    <div class="flex flex-col gap-6">
+      <app-error-message
+        errorMessageTitle="tripsPage.item.loadError"
+        [retry]="true"
+        [retryFn]="retryLoad" />
+      <a class="am-btn am-btn-secondary am-btn-md self-start no-underline" [routerLink]="tripsUrl">{{ t('tripsPage.backToTrips') }}</a>
+    </div>
+  } @else {
+    <header class="flex flex-col gap-2">
+      <span class="am-label-sm uppercase text-primary">{{ t('tripsPage.item.eyebrow', { trip: trip()!.title }) }}</span>
+      <h1 class="am-headline-lg m-0">{{ t('tripsPage.item.title') }}</h1>
+      <p class="am-body-sm m-0 text-on-surface-variant">{{ tripRange() }}</p>
+    </header>
+
+    @if (serverError()) {
+      <div class="flex items-start gap-3 rounded-lg border border-error bg-error-container p-4" role="alert">
+        <span class="material-symbols-outlined text-[20px] text-on-error-container" aria-hidden="true">error</span>
+        <span class="am-body-sm text-on-error-container">{{ t('tripsPage.item.errorMessage') }}</span>
+      </div>
+    } @else if (submitted() && (dateOutOfRange() || noteRequired() || choiceRequired())) {
+      <div class="flex items-start gap-3 rounded-lg border border-error bg-error-container p-4" role="alert">
+        <span class="material-symbols-outlined text-[20px] text-on-error-container" aria-hidden="true">error</span>
+        <div class="flex flex-col gap-0.5">
+          <span class="am-label-md text-on-error-container">{{ t('tripsPage.item.errorTitle') }}</span>
+          <span class="am-body-sm text-on-error-container">
+            {{ dateOutOfRange() ? t('tripsPage.item.dateOutOfRange') : t('tripsPage.item.validation') }}
+          </span>
+        </div>
+      </div>
+    }
+
+    <form class="flex flex-col gap-6 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 sm:p-8" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="flex flex-col">
+        <label for="item-type" class="am-field__label am-label-md">{{ t('tripsPage.item.type') }}</label>
+        <div class="am-field__control">
+          <select id="item-type" class="am-field__input am-field__select" formControlName="type" (change)="onTypeChange($event)">
+            @for (type of itemTypes; track type) {
+              <option [value]="type">{{ t('tripsPage.item.types.' + type) }}</option>
+            }
+          </select>
+          <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+        </div>
+      </div>
+
+      @if (!isNote()) {
+        <div class="flex flex-col">
+          <label for="item-choice" class="am-field__label am-label-md">{{ t('tripsPage.item.choice') }}</label>
+          <div class="am-field__control">
+            <select
+              id="item-choice"
+              class="am-field__input am-field__select"
+              formControlName="refId"
+              [attr.aria-invalid]="choiceRequired()"
+              [attr.aria-describedby]="choiceRequired() ? 'item-choice-error' : null">
+              <option value="">{{ t('tripsPage.item.choicePlaceholder') }}</option>
+              @for (choice of choices(); track choice.id) {
+                <option [value]="choice.id">{{ choiceName(choice) }}</option>
+              }
+            </select>
+            <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+          </div>
+          @if (choiceRequired()) {
+            <p id="item-choice-error" class="am-field__error am-body-sm">{{ t('tripsPage.item.choiceRequired') }}</p>
+          }
+          @if (choiceTotalPages() > 1) {
+            <div class="mt-2 flex items-center gap-3">
+              <button type="button" class="am-btn am-btn-secondary am-btn-sm" [disabled]="choicePage() === 0 || choicesLoading()" (click)="loadChoices(choicePage() - 1)">
+                <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_left</span>
+                {{ t('tripsPage.previousPage') }}
+              </button>
+              <span class="am-mono-sm tabular-nums text-on-surface-variant">
+                {{ t('tripsPage.pageIndicator', { current: choicePage() + 1, total: choiceTotalPages() }) }}
+              </span>
+              <button type="button" class="am-btn am-btn-secondary am-btn-sm" [disabled]="choicePage() + 1 >= choiceTotalPages() || choicesLoading()" (click)="loadChoices(choicePage() + 1)">
+                {{ t('tripsPage.nextPage') }}
+                <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="flex flex-col">
+          <label for="item-date" class="am-field__label am-label-md">{{ t('tripsPage.item.date') }}</label>
+          <input
+            id="item-date"
+            type="date"
+            class="am-field__input"
+            formControlName="date"
+            [attr.min]="trip()!.startDate"
+            [attr.max]="trip()!.endDate"
+            [attr.aria-invalid]="dateOutOfRange()"
+            [attr.aria-describedby]="dateOutOfRange() ? 'item-date-error' : null" />
+          @if (dateOutOfRange()) {
+            <p id="item-date-error" class="am-field__error am-body-sm">{{ t('tripsPage.item.dateOutOfRange') }}</p>
+          }
+        </div>
+
+        <div class="flex flex-col">
+          <label for="item-time" class="am-field__label am-label-md">{{ t('tripsPage.item.time') }}</label>
+          <input id="item-time" type="time" class="am-field__input" formControlName="time" />
+        </div>
+      </div>
+
+      <div class="flex flex-col">
+        <label for="item-note" class="am-field__label am-label-md">{{ t('tripsPage.item.note') }}</label>
+        <input
+          id="item-note"
+          type="text"
+          maxlength="4000"
+          class="am-field__input"
+          formControlName="note"
+          [attr.placeholder]="t('tripsPage.item.notePlaceholder')"
+          [attr.aria-invalid]="noteRequired()"
+          [attr.aria-describedby]="noteRequired() ? 'item-note-error' : null" />
+        @if (noteRequired()) {
+          <p id="item-note-error" class="am-field__error am-body-sm">{{ t('tripsPage.item.noteRequired') }}</p>
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 border-t border-outline-variant pt-4">
+        <a class="am-btn am-btn-secondary am-btn-md no-underline" [routerLink]="detailUrl()">{{ t('tripsPage.cancel') }}</a>
+        <button type="submit" class="am-btn am-btn-primary am-btn-md" [disabled]="busy()">
+          @if (busy()) {
+            <span class="am-btn-spinner" aria-hidden="true"></span>
+            {{ t('tripsPage.item.adding') }}
+          } @else {
+            {{ t('tripsPage.item.submit') }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</main>

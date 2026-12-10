@@ -12,4 +12,6 @@ export class EmptyMessage {
 
     readonly title = input<string>('');
     readonly description = input<string>('');
+    /** Material Symbols name shown above the copy. */
+    readonly icon = input<string>('inbox');
 }

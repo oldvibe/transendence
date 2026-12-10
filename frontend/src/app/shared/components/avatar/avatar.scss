@@ -8,9 +8,9 @@
   display: inline-grid;
   place-items: center;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--atlas-text, #1f2937) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--am-on-surface) 18%, transparent);
   border-radius: 9999px;
-  background: var(--atlas-input-bg, #e5e7eb);
+  background: var(--am-surface-container);
   vertical-align: middle;
 }
 

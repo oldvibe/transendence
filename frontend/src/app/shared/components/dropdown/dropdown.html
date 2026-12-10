@@ -20,9 +20,9 @@
               [routerLink]="link.url"
             >
               @if (link.icon) {
-                <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
+                <span class="material-symbols-outlined text-[18px] !text-secondary" aria-hidden="true">{{ link.icon }}</span>
               }
-              <p class="text-sm">{{ t(link.key) }}</p>
+              <p>{{ t(link.key) }}</p>
             </a>
           </li>
         }

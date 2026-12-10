@@ -1,22 +1,21 @@
 <div *transloco="let t" class="w-full">
-  <section class="w-full rounded-xl border border-[var(--border)] bg-[var(--atlas-bg)] p-6 text-[var(--atlas-text)] shadow-[0_1.5rem_4rem_rgb(0_0_0_/_35%)] sm:p-9">
-    <p id="confirm-dialogue-prompt" class="m-0 text-[clamp(1.1rem,2vw,1.35rem)] font-bold leading-[1.4]">
+  <section class="w-full rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-on-surface sm:p-8">
+    <p id="confirm-dialogue-prompt" class="am-headline-sm m-0 text-balance">
       {{ config.prompt }}
     </p>
 
     @if (config.typed; as typed) {
       <app-text-field
-        class="mt-5 space-y-3"
+        class="mt-5"
         [label]="typed.prompt ?? ''"
         [placeholder]="typed.typeText"
         [formControl]="typedValue"
-        [className]="'w-full flex flex-col gap-2 rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
       />
     }
 
-    <div class="mt-7 flex flex-col-reverse justify-end gap-3 min-[31rem]:flex-row">
+    <div class="mt-7 flex flex-col-reverse justify-end gap-3 sm:flex-row">
       <button
-        class="min-h-11 w-full cursor-pointer rounded border border-[var(--border)] bg-transparent px-5 py-2.5 text-sm font-bold text-[var(--atlas-text)] transition duration-200 hover:-translate-y-px hover:border-[var(--atlas-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--atlas-accent)] min-[31rem]:w-auto"
+        class="am-btn am-btn-secondary am-btn-md w-full whitespace-normal sm:w-auto"
         type="button"
         (click)="cancel()"
       >
@@ -24,7 +23,7 @@
       </button>
 
       <button
-        class="min-h-11 w-full cursor-pointer rounded border border-transparent bg-[var(--atlas-button-bg,var(--atlas-accent))] px-5 py-2.5 text-sm font-bold text-[var(--atlas-button-text)] transition duration-200 hover:-translate-y-px hover:bg-[var(--atlas-button-hover,var(--atlas-accent))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--atlas-accent)] disabled:cursor-not-allowed disabled:opacity-50 min-[31rem]:w-auto"
+        class="am-btn am-btn-danger am-btn-md w-full whitespace-normal sm:w-auto"
         type="button"
         [disabled]="!canConfirm()"
         (click)="confirm()"

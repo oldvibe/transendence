@@ -1,6 +1,5 @@
-
 <div *transloco="let t" class="flex flex-col" role="none">
-  <div class="flex items-center gap-3 border-b border-[var(--atlas-border)]/20 px-4 py-3" role="none">
+  <div class="flex items-center gap-3 border-b border-outline-variant px-4 py-3" role="none">
     <app-avatar
       [src]="user().image"
       [displayName]="user().displayName"
@@ -8,40 +7,39 @@
       [alt]="''"
     />
     <div class="min-w-0">
-      <p class="truncate text-sm font-bold text-[var(--atlas-text)]">{{ user().displayName }}</p>
-      <p class="truncate text-xs text-[var(--atlas-muted)]">{{ user().email }}</p>
+      <p class="am-label-md truncate text-on-surface">{{ user().displayName }}</p>
+      <p class="am-body-sm truncate text-on-surface-variant">{{ user().email }}</p>
     </div>
   </div>
 
-
-  <div class="flex flex-col gap-1 border-b border-[var(--atlas-border)]/20 px-2 py-2" role="none">
+  <div class="flex flex-col gap-1 border-b border-outline-variant px-2 py-2" role="none">
     <a
-      class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+      class="flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       role="menuitem"
       [routerLink]="accountUrl()"
     >
-      <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">person</mat-icon>
-      <span>{{ t('nav.account.account') }}</span>
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+      <span class="am-label-md">{{ t('nav.account.account') }}</span>
     </a>
     <a
-      class="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] [&.active]:bg-[var(--atlas-accent)]/10 [&.active]:text-[var(--atlas-accent)]"
+      class="flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       role="menuitem"
       [routerLink]="tripsUrl()"
     >
-      <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">travel_explore</mat-icon>
-      <span>{{ t('nav.account.trips') }}</span>
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">travel_explore</span>
+      <span class="am-label-md">{{ t('nav.account.trips') }}</span>
     </a>
   </div>
 
   <div class="px-2 py-2" role="none">
     <button
-      class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-sm font-bold text-[var(--atlas-muted)] transition-colors hover:bg-white/5 hover:text-[var(--atlas-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
+      class="flex min-h-[44px] w-full items-center gap-2.5 rounded-md px-3 text-start text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       role="menuitem"
       type="button"
       (click)="logout.emit()"
     >
-      <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">logout</mat-icon>
-      <span>{{ t('nav.account.logout') }}</span>
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+      <span class="am-label-md">{{ t('nav.account.logout') }}</span>
     </button>
   </div>
 </div>
