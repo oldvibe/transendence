@@ -5,13 +5,13 @@ import { Register } from './features/auth/pages/register/register';
 import { Cities } from './features/cities/pages/cities/cities';
 import { CityDetail } from './features/cities/pages/city-detail/city-detail';
 import { Trips } from './features/trips/pages/trips/trips';
+import { TripDetail } from './features/trips/pages/trip-detail/trip-detail';
+import { TripForm } from './features/trips/pages/trip-form/trip-form';
+import { TripItemForm } from './features/trips/pages/trip-item-form/trip-item-form';
 import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
-import { Places } from './features/explore/places/pages/places/places';
-import { Hotels } from './features/explore/hotels/pages/hotels/hotels';
-import { Restaurants } from './features/explore/restaurants/pages/restaurants/restaurants';
-import { Transport } from './features/explore/transport/pages/transport/transport';
+import { Restaurants } from './features/restaurants/restaurants';
 import { authGuard } from './core/guards/auth.guard';
 // import { guestGuard } from './core/guards/guest.guard';
 import { SessionCheck } from './features/auth/pages/session-check/session-check';
@@ -59,7 +59,7 @@ export const routes: Routes = [
     // canActivate: [authGuard],
   },
   { path: 'catalog', component: Catalog, title: 'AtlasMatch | Catalog' },
-  { path: 'restaurants', component: Restaurants, title: 'AtlasMatch | Restaurants' },
+  { path: 'restaurants', redirectTo: ROUTE_PATTERNS.restaurants, pathMatch: 'full' },
   {
     path: ROUTE_PATTERNS.trips,
     component: Trips,
@@ -67,19 +67,47 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: ROUTE_PATTERNS.tripsNew,
+    component: TripForm,
+    title: translatedTitle('tripsPage.createTitle'),
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripDetail,
+    component: TripDetail,
+    title: translatedTitle('titles.trips'),
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripEdit,
+    component: TripForm,
+    data: { mode: 'edit' },
+    title: translatedTitle('tripsPage.editTitle'),
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripItemNew,
+    component: TripItemForm,
+    title: translatedTitle('tripsPage.item.title'),
+    canActivate: [authGuard],
+  },
+  {
     path: ROUTE_PATTERNS.community,
     component: Community,
     title: translatedTitle('titles.community'),
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.places,
-    component: Places,
+    component: Catalog,
+    data: { category: 'places' },
     title: translatedTitle('titles.places'),
     // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.hotels,
-    component: Hotels,
+    component: Catalog,
+    data: { category: 'hotels' },
     title: translatedTitle('nav.links.hotels'),
   },
   {
@@ -89,12 +117,51 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATTERNS.transport,
-    component: Transport,
+    component: Catalog,
+    data: { category: 'transport' },
     title: translatedTitle('nav.links.transport'),
   },
   {
     path: ROUTE_PATTERNS.account,
+    pathMatch: 'full',
+    redirectTo: ROUTE_PATTERNS.accountProfile,
+  },
+  {
+    path: ROUTE_PATTERNS.accountProfile,
     component: Account,
+    data: { section: 'profile' },
+    title: translatedTitle('titles.account'),
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard].filter(a => !a),
+  },
+  {
+    path: ROUTE_PATTERNS.accountPhoto,
+    component: Account,
+    data: { section: 'photo' },
+    title: translatedTitle('titles.account'),
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard].filter(a => !a),
+  },
+  {
+    path: ROUTE_PATTERNS.accountPreferences,
+    component: Account,
+    data: { section: 'preferences' },
+    title: translatedTitle('titles.account'),
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard].filter(a => !a),
+  },
+  {
+    path: ROUTE_PATTERNS.accountSecurity,
+    component: Account,
+    data: { section: 'security' },
+    title: translatedTitle('titles.account'),
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard].filter(a => !a),
+  },
+  {
+    path: ROUTE_PATTERNS.accountDelete,
+    component: Account,
+    data: { section: 'delete' },
     title: translatedTitle('titles.account'),
     canDeactivate: [(component: Account) => component.canDeactivate()],
     canActivate: [authGuard].filter(a => !a),
@@ -115,6 +182,7 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.admin,
     component: Admin,
     title: translatedTitle('titles.admin'),
+    data: { roles: ['ADMIN'] },
     canActivate: [authGuard, roleGuard],
   },
   {

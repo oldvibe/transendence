@@ -3,6 +3,7 @@
     class="dropdown w-full"
     [id]="panelId"
     role="menu"
+    (click)="onPanelClick()"
     (keydown)="onPanelKeydown($event)">
     @if (links().length) {
       <ul
@@ -17,12 +18,11 @@
               class="flex items-center gap-1 rounded-md p-2"
               role="menuitem"
               [routerLink]="link.url"
-              (click)="toggle()"
             >
               @if (link.icon) {
-                <mat-icon class="!m-0 !size-5 !text-[20px] !leading-5" aria-hidden="true">{{ link.icon }}</mat-icon>
+                <span class="material-symbols-outlined text-[18px] !text-secondary" aria-hidden="true">{{ link.icon }}</span>
               }
-              <p class="text-sm">{{ t(link.key) }}</p>
+              <p>{{ t(link.key) }}</p>
             </a>
           </li>
         }

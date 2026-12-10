@@ -12,6 +12,7 @@ export class ErrorMessage {
 
     readonly errorMessageTitle = input<string>('');
     readonly errorMessageDescription = input<string>('');
+    readonly inline = input<boolean>(false);
     readonly retry = input<boolean>(false);
     readonly retryFn = input<() => void>(() => {});
 

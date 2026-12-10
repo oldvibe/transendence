@@ -28,6 +28,7 @@ export class Dropdown implements OnDestroy {
 
   private readonly overlayHost = inject(OverlayHost);
   private readonly viewContainerRef = inject(ViewContainerRef);
+  
   private overlayHandle: OverlayHandle<void> | null = null;
 
   @ViewChild('dropdownPanel', { static: true })
@@ -96,6 +97,10 @@ export class Dropdown implements OnDestroy {
     }
 
     items[nextIndex].focus();
+  }
+
+  onPanelClick(): void {
+    this.close('user');
   }
 
   private readonly document = inject(DOCUMENT);

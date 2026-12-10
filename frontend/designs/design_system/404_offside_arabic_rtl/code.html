@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="dark w-full overflow-x-hidden"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 تسلل! — AtlasMatch</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-green': '#1EC21E',
+        'brand-red': '#C1272D',
+        'stadium-midnight': '#040511',
+        'atlas-forest': '#102D24',
+        'moroccan-crimson': '#C1272D',
+        'warm-ivory': '#F7F5EF',
+        'sandstone': '#D8C7A8',
+        'light-primary': '#366B0B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E2F2D5',
+        'light-on-primary-container': '#163300',
+        'light-secondary': '#102D24',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBE6DA',
+        'light-on-secondary-container': '#102D24',
+        'light-error': '#C1272D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDE8E8',
+        'light-on-error-container': '#7F1418',
+        'light-background': '#F7F5EF',
+        'light-on-background': '#101A14',
+        'light-surface': '#F7F5EF',
+        'light-surface-dim': '#E5E1D6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1EEE6',
+        'light-surface-container': '#EBE7DD',
+        'light-surface-container-high': '#E3DFD3',
+        'light-surface-container-highest': '#D8C7A8',
+        'light-on-surface': '#101A14',
+        'light-on-surface-variant': '#445048',
+        'light-outline': '#6E7870',
+        'light-outline-variant': '#D4CFC2',
+        'light-inverse-surface': '#040511',
+        'light-inverse-on-surface': '#F7F5EF',
+        'dark-primary': '#3DD68C',
+        'dark-on-primary': '#042917',
+        'dark-primary-container': '#102D24',
+        'dark-on-primary-container': '#B9F5D8',
+        'dark-secondary': '#D8C7A8',
+        'dark-on-secondary': '#1B160D',
+        'dark-secondary-container': '#1E2B25',
+        'dark-on-secondary-container': '#D8C7A8',
+        'dark-error': '#F88B8E',
+        'dark-on-error': '#54090C',
+        'dark-error-container': '#7F1418',
+        'dark-on-error-container': '#FDE8E8',
+        'dark-background': '#040511',
+        'dark-on-background': '#F2F4F0',
+        'dark-surface': '#040511',
+        'dark-surface-dim': '#040511',
+        'dark-surface-bright': '#223029',
+        'dark-surface-container-lowest': '#080B18',
+        'dark-surface-container-low': '#0F1714',
+        'dark-surface-container': '#17211C',
+        'dark-surface-container-high': '#1E2B25',
+        'dark-surface-container-highest': '#273730',
+        'dark-on-surface': '#F2F4F0',
+        'dark-on-surface-variant': '#B5C2BA',
+        'dark-outline': '#7D8C83',
+        'dark-outline-variant': '#2C3B34',
+        'dark-inverse-surface': '#F7F5EF',
+        'dark-inverse-on-surface': '#101A14',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="w-full overflow-x-hidden bg-stadium-midnight text-dark-on-surface antialiased" style="font-family: &#39;IBM Plex Sans Arabic&#39;, &#39;Inter&#39;, sans-serif;">
+
+  <div class="min-h-[1024px] w-full flex flex-col justify-between relative overflow-hidden bg-stadium-midnight" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Atmospheric Night Stadium Backdrop -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCes1nsQ149vthbIfo9SOqQh0ENZ99MLxK5dYDSUWfdxZaUD4ByI80ud9bFvUTsuLBSNLcH6LKzAtjnslqOPtlBITx6crzPEBiiQSQ0wH3atFbTSk1PQDed4pzT2RtBzA4_oLtlGd6E4plTYixh0odgGFoh8d4duNgdBfL20XZUajBrezlyU6Qpj_vhYPdhFuwRb4Bpr89TeSYDaDX6tKY2hJbgOFjag4HyCNokdORBFJMIP1ZE0TEJ2-oAgA" alt="ملعب كرة قدم مغربي مضاء ليلاً" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none">
+    <div class="absolute inset-0 bg-gradient-to-l from-stadium-midnight via-stadium-midnight/90 to-stadium-midnight/55 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-stadium-midnight via-transparent to-stadium-midnight/75 pointer-events-none"></div>
+
+    <!-- Mirrored Arabic RTL Desktop Header -->
+    <header class="relative z-30 border-b border-dark-outline-variant/60 bg-stadium-midnight/80">
+      <div class="max-w-[1440px] mx-auto px-6 lg:px-12 h-20 flex items-center justify-between gap-6">
+        <a href="/" class="inline-flex items-center gap-3 shrink-0">
+          <svg class="w-9 h-9 shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="10" class="fill-dark-primary"></rect>
+            <path d="M18 7L21.5 14.5L29 18L21.5 21.5L18 29L14.5 21.5L7 18L14.5 14.5L18 7Z" stroke="currentColor" stroke-width="1.75" class="text-dark-on-primary"></path>
+            <circle cx="18" cy="18" r="2.5" class="fill-moroccan-crimson"></circle>
+          </svg>
+          <span data-design-text-token="title-md" class="font-display text-title-md text-warm-ivory">AtlasMatch</span>
+        </a>
+
+        <nav aria-label="التنقل الرئيسي" class="hidden lg:flex items-center gap-7">
+          <a href="/" data-design-text-token="label-md" class="text-label-md font-semibold text-dark-on-surface-variant hover:text-warm-ivory py-1">الرئيسية</a>
+          <a href="/cities" data-design-text-token="label-md" class="text-label-md font-semibold text-dark-on-surface-variant hover:text-warm-ivory py-1">المدن</a>
+          <a href="/matches" data-design-text-token="label-md" class="text-label-md font-semibold text-dark-on-surface-variant hover:text-warm-ivory py-1">المباريات</a>
+          <a href="/explore/hotels" data-design-text-token="label-md" class="text-label-md font-semibold text-dark-on-surface-variant hover:text-warm-ivory py-1">استكشف</a>
+          <a href="/trips" data-design-text-token="label-md" class="text-label-md font-semibold text-dark-on-surface-variant hover:text-warm-ivory py-1">رحلاتي</a>
+        </nav>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="hidden sm:inline-flex items-center rounded-full border border-dark-outline-variant bg-dark-surface-container p-0.5" role="group" aria-label="اللغة">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-1 rounded-full text-dark-on-surface-variant">EN</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-1 rounded-full text-dark-on-surface-variant">FR</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-1 rounded-full bg-dark-surface-container-high text-warm-ivory">AR</span>
+          </div>
+          <a href="/login" data-design-text-token="label-md" class="hidden sm:inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-md text-warm-ivory hover:bg-dark-surface-container text-label-md font-semibold">تسجيل الدخول</a>
+          <a href="/register" data-design-text-token="label-md" class="inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-md bg-dark-primary text-dark-on-primary text-label-md font-semibold">إنشاء حساب</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main RTL Asymmetric 404 Composition -->
+    <main class="relative z-20 flex-1 flex items-center">
+      <div class="max-w-[1440px] w-full mx-auto px-6 lg:px-12 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+        <!-- Start Column in RTL: Arabic Copy & Actions -->
+        <div class="lg:col-span-6 flex flex-col gap-6">
+          <div class="inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-moroccan-crimson shrink-0"></span>
+            <span data-design-text-token="mono-sm" class="text-mono-sm text-sandstone">خطأ 404 — الصفحة غير موجودة</span>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <h1 data-design-text-token="display-lg" class="text-display-lg-mobile lg:text-display-lg font-bold text-warm-ivory">
+              تسلل!
+            </h1>
+            <h2 data-design-text-token="headline-sm" class="text-headline-sm font-bold text-dark-primary">
+              لقد تجاوزت حدود الملعب.
+            </h2>
+          </div>
+
+          <p data-design-text-token="body-lg" class="text-body-lg text-dark-on-surface-variant max-w-lg">
+            يبدو أن الصفحة التي تبحث عنها قد سلكت طريقاً مختلفاً. لكن مغامرتك الكروية في المغرب لا تنتهي هنا.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="/" class="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3 rounded-md bg-dark-primary text-dark-on-primary hover:bg-sandstone transition-colors">
+              <span data-design-text-token="label-lg" class="text-label-lg font-semibold">العودة إلى الصفحة الرئيسية</span>
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            </a>
+
+            <a href="/matches" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded-md bg-dark-surface-container text-warm-ivory border border-dark-outline-variant hover:border-dark-primary transition-colors">
+              <span data-design-text-token="label-lg" class="text-label-lg font-semibold">استكشف المباريات</span>
+            </a>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-6 pt-2">
+            <a href="/cities" class="inline-flex items-center gap-1.5 text-label-md font-semibold text-sandstone hover:text-warm-ivory underline underline-offset-4">
+              <span data-design-text-token="label-md">اكتشف المدن المغربية</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">north_west</span>
+            </a>
+            <span data-design-text-token="body-sm" class="text-body-sm text-dark-on-surface-variant">
+              لكل رحلة رائعة منعطف غير متوقع.
+            </span>
+          </div>
+        </div>
+
+        <!-- End Column in RTL: Monumental 404 Pitch Visual (Numbers stay LTR) -->
+        <div class="lg:col-span-6 flex items-center justify-center">
+          <div class="relative w-full max-w-xl rounded-xl border border-dark-outline-variant/80 bg-atlas-forest/45 p-8 lg:p-12 overflow-hidden">
+            <div class="relative flex flex-col items-center justify-center py-6 gap-6" dir="ltr">
+              <div class="flex items-center justify-center gap-4 select-none" aria-hidden="true">
+                <span class="font-display font-bold text-warm-ivory leading-none" style="font-size: clamp(72px, 10vw, 132px); letter-spacing: -4px;">4</span>
+                <div class="relative flex items-center justify-center w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-dark-primary">
+                  <div class="w-full h-0.5 bg-dark-primary/40 absolute"></div>
+                  <div class="w-3 h-3 rounded-full bg-dark-primary"></div>
+                </div>
+                <span class="font-display font-bold text-warm-ivory leading-none" style="font-size: clamp(72px, 10vw, 132px); letter-spacing: -4px;">4</span>
+              </div>
+
+              <div class="w-full flex flex-col gap-2 pt-4">
+                <div class="relative w-full h-0.5 bg-warm-ivory/40">
+                  <div class="absolute left-8 -top-3 flex items-center gap-2 px-2.5 py-1 rounded-full bg-stadium-midnight border border-moroccan-crimson" dir="rtl">
+                    <span class="material-symbols-outlined text-[16px] text-warm-ivory" aria-hidden="true">sports_soccer</span>
+                    <span data-design-text-token="mono-sm" class="text-mono-sm text-sandstone">خارج الخط</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-20 border-t border-dark-outline-variant/60 bg-stadium-midnight/85">
+      <div class="max-w-[1440px] mx-auto px-6 lg:px-12 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-4 h-0.5 bg-brand-green inline-block"></span>
+          <span class="w-1.5 h-0.5 bg-moroccan-crimson inline-block"></span>
+          <span data-design-text-token="body-sm" class="text-body-sm text-sandstone">AtlasMatch — ما وراء اللعبة. نحو المغرب.</span>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="/legal/terms" data-design-text-token="body-sm" class="text-body-sm text-dark-on-surface-variant hover:text-warm-ivory">الشروط</a>
+          <a href="/legal/privacy" data-design-text-token="body-sm" class="text-body-sm text-dark-on-surface-variant hover:text-warm-ivory">الخصوصية</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+
+
+</body></html>

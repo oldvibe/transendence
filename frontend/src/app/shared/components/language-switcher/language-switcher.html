@@ -1,0 +1,17 @@
+<div *transloco="let t" class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-surface-container-low p-1" role="group" [attr.aria-label]="t('nav.changeLanguage')">
+  @for (language of languages; track language.code) {
+    <button
+      type="button"
+      class="am-label-sm min-h-8 rounded-sm px-2.5 py-1 uppercase tracking-[0.08em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      [class.bg-surface-container-lowest]="language.code === locale()"
+      [class.text-on-surface]="language.code === locale()"
+      [class.text-on-surface-variant]="language.code !== locale()"
+      [class.hover:text-on-surface]="language.code !== locale()"
+      [attr.lang]="language.code"
+      [attr.dir]="language.dir"
+      [attr.aria-pressed]="language.code === locale()"
+      (click)="select(language.code)">
+      {{ language.code }}
+    </button>
+  }
+</div>

@@ -47,14 +47,14 @@ class ConversationRepositoryTest {
 
     @BeforeEach
     @AfterEach
-    void cleanTables() {
-        // chat_messages references both conversations and users, so it has to
-        // go before either parent row is deleted.
-        jdbc.update("DELETE FROM chat_messages");
-        jdbc.update("DELETE FROM conversation_participants");
-        jdbc.update("DELETE FROM conversations");
-        jdbc.update("DELETE FROM users");
-    }
+   void cleanTables() {
+    // Delete dependent records before their parent records.
+    jdbc.update("DELETE FROM chat_messages");
+    jdbc.update("DELETE FROM conversation_participants");
+    jdbc.update("DELETE FROM conversations");
+    jdbc.update("DELETE FROM friends");
+    jdbc.update("DELETE FROM users");
+}
 
     @Test
     void persistsParticipantsAndLoadsBothSidesOfTheAssociation() {

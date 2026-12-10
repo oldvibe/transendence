@@ -1,6 +1,6 @@
 /* something about authentication is happening here */
 
-import { Injectable, inject, computed, DestroyRef } from '@angular/core';
+import { Injectable, inject, computed } from '@angular/core';
 import { Observable, tap, throwError, map, BehaviorSubject, timer } from 'rxjs';
 import { finalize, shareReplay, filter, take } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
@@ -20,6 +20,7 @@ import {
     TwoFactorSetupResponse,
     User,
 } from './auth.models';
+
 import { API_CONFIG } from '../api/api.config';
 import { signal } from '@angular/core';
 import { TokenStorage } from '../services/token-storage.service';
@@ -172,7 +173,7 @@ export class AuthService {
       return this.http.get<User>(AUTH_ENDPOINTS.USERS.ME);
     }
     
-    patchUser(request: Pick<User, 'displayName' | 'email'> & Partial<Pick<User, 'image'>>): Observable<User> {
+    patchUser(request: Pick<User, 'displayName'> & Partial<Pick<User, 'image'>>): Observable<User> {
       return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
     }
 

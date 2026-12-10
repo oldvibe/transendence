@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -5,16 +6,31 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { catchError, map, of, shareReplay, startWith, switchMap, take } from 'rxjs';
+import { APP_ROUTES } from '@/app-routes';
 import { LanguageService } from '@/core/services/language.service';
 import { CitiesService } from '@/features/cities/cities.service';
 import { CityDetail } from '@/features/cities/city.model';
 import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
-import { Placeholder } from '@/shared/components/placeholder/placeholder';
 import { PageResponse } from '@/shared/models/page-response';
-import { Match, MatchDetails } from '../../models/match.model';
-import { MatchCard } from '../../components/match-card/match-card';
+import { Match, MatchDetails, MatchStatus } from '../../models/match.model';
 import { MatchesService } from '../../matches.service';
+
+const STATUS_TRANSLATION_KEYS: Record<MatchStatus, string> = {
+  SCHEDULED: 'matchCard.status.scheduled',
+  ONGOING: 'matchCard.status.live',
+  COMPLETED: 'matchCard.status.fullTime',
+  POSTPONED: 'matchCard.status.postponed',
+  CANCELLED: 'matchCard.status.cancelled',
+};
+
+const STATUS_ICONS: Record<MatchStatus, string> = {
+  SCHEDULED: 'schedule',
+  ONGOING: 'sensors',
+  COMPLETED: 'check_circle',
+  POSTPONED: 'event_busy',
+  CANCELLED: 'cancel',
+};
 
 type MatchDetailState =
   | { status: 'loading' }
@@ -38,10 +54,9 @@ const OTHER_MATCHES_LIMIT = 6;
   selector: 'app-match-detail',
   templateUrl: './match-detail.html',
   imports: [
-    MatchCard,
+    DecimalPipe,
     EmptyMessage,
     ErrorMessage,
-    Placeholder,
     RouterLink,
     TranslocoDirective,
   ],
@@ -173,6 +188,58 @@ export class MatchDetail {
   readonly retryVenue = () => this.venueRetryCount.update((count) => count + 1);
   readonly retryOtherMatches = () =>
     this.otherMatchesRetryCount.update((count) => count + 1);
+
+  statusLabelKey(match: Match): string {
+    return STATUS_TRANSLATION_KEYS[match.status];
+  }
+
+  statusIcon(match: Match): string {
+    return STATUS_ICONS[match.status];
+  }
+
+  scoreline(match: Match): string {
+    return match.score ? `${match.score.home} : ${match.score.away}` : '— : —';
+  }
+
+  kickoffLabel(match: Match): string {
+    const locale = this.language.locale();
+    const kickoff = new Date(match.kickoffAt);
+    const date = new Intl.DateTimeFormat(locale, {
+      timeZone: 'Africa/Casablanca',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(kickoff);
+    const time = new Intl.DateTimeFormat(locale, {
+      timeZone: 'Africa/Casablanca',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'short',
+    }).format(kickoff);
+
+    return `${date} · ${time}`;
+  }
+
+  venueLine(match: Match): string {
+    return `${match.location.stadiumName} · ${match.location.cityName}`;
+  }
+
+  matchUrl(match: Match): string {
+    return APP_ROUTES.matchDetail(match.id);
+  }
+
+  cityGuideUrl(cityId: string): string {
+    return APP_ROUTES.cityDetail(cityId);
+  }
+
+  playerName(detail: MatchDetails, playerId: string): string {
+    const players = [...(detail.homeTeamDetails?.squad ?? []), ...(detail.awayTeamDetails?.squad ?? [])];
+    return players.find((player) => player.id === playerId)?.name ?? playerId;
+  }
+
+  teamName(detail: MatchDetails, teamId: string): string {
+    return [detail.homeTeamDetails, detail.awayTeamDetails].find((team) => team?.id === teamId)?.name ?? teamId;
+  }
 
   constructor() {
     effect((onCleanup) => {

@@ -1,61 +1,91 @@
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { LanguageService } from '@/core/services/language.service';
+import { CitiesService } from '@/features/cities/cities.service';
+import { translocoTesting } from '../../testing/transloco-testing';
 import { Restaurants } from './restaurants';
 
 describe('restaurant search', () => {
-  let page: Restaurants;
   let http: HttpTestingController;
-  beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
-      { provide: LanguageService, useValue: { locale: signal('fr') } },
-      { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ cityId: 'city-1' }) } } }] });
-    page = TestBed.runInInjectionContext(() => new Restaurants());
+
+  async function render(queryParams: Record<string, string> = {}): Promise<ComponentFixture<Restaurants>> {
+    TestBed.configureTestingModule({
+      imports: [Restaurants, translocoTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: CitiesService, useValue: { cities: () => [] } },
+        {
+          provide: LanguageService,
+          useValue: { locale: signal('fr'), languages: [{ code: 'fr', region: 'FR' }] },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: of(convertToParamMap(queryParams)),
+            snapshot: { queryParamMap: convertToParamMap(queryParams) },
+          },
+        },
+      ],
+    });
+
     http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(Restaurants);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return fixture;
+  }
+
+  it('requests the city filter from the URL with the active language', async () => {
+    await render({ cityId: 'city-1' });
+
+    const initial = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/restaurants?'));
+    const params = new URLSearchParams(initial.request.urlWithParams.split('?')[1]);
+    expect(params.get('cityId')).toBe('city-1');
+    expect(params.get('page')).toBe('0');
+    expect(params.get('size')).toBe('6');
+    expect(params.get('sort')).toBe('name,asc');
+    expect(initial.request.headers.get('Accept-Language')).toBe('fr-FR');
+
+    initial.flush({ content: [], page: 0, totalPages: 1, totalElements: 0 });
+    http.verify();
   });
-  afterEach(() => http.verify());
-  it('requests filters, sorting and pagination from the catalog API', () => {
-    page.ngOnInit();
-    http.expectOne(r => r.url === '/api/v1/cities').flush({ content: [] });
-    const initial = http.expectOne(r => r.url === '/api/v1/restaurants');
-    expect(initial.request.params.get('cityId')).toBe('city-1');
-    expect(initial.request.params.get('lang')).toBe('fr');
-    initial.flush({ content: [], page: 0, totalPages: 2, totalElements: 10 });
-    page.text = '  tagine  '; page.cuisine = 'MOROCCAN'; page.minRating = '4'; page.sort = 'ratingAvg,desc'; page.search(1);
-    const request = http.expectOne(r => r.url === '/api/v1/restaurants');
-    expect(request.request.params.get('cuisine')).toBe('MOROCCAN');
-    expect(request.request.params.get('search')).toBe('tagine');
-    expect(request.request.params.get('minRating')).toBe('4');
-    expect(request.request.params.get('sort')).toBe('ratingAvg,desc');
-    expect(request.request.params.get('page')).toBe('1');
+
+  it('sends trimmed search, cuisine, minimum rating, sorting and pagination', async () => {
+    await render({
+      search: '  tagine  ',
+      cuisine: 'MOROCCAN',
+      minRating: '4.0',
+      sort: 'ratingAvg,desc',
+      page: '1',
+    });
+
+    const request = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/restaurants?'));
+    const params = new URLSearchParams(request.request.urlWithParams.split('?')[1]);
+    expect(params.get('search')).toBe('tagine');
+    expect(params.get('cuisine')).toBe('MOROCCAN');
+    expect(params.get('minRating')).toBe('4.0');
+    expect(params.get('sort')).toBe('ratingAvg,desc');
+    expect(params.get('page')).toBe('1');
+
     request.flush({ content: [{ id: '1', name: 'Example' }], page: 1, totalPages: 2, totalElements: 10 });
-    expect(page.result()?.content[0].name).toBe('Example');
+    http.verify();
   });
-  it('shows an error when search fails', () => {
-    page.search();
-    http.expectOne(r => r.url === '/api/v1/restaurants').flush({}, { status: 500, statusText: 'Error' });
-    expect(page.error()).toBe(true);
-    expect(page.loading()).toBe(false);
-  });
-  it('omits a blank search and resets to the first page', () => {
-    page.text = '   ';
-    page.page = 3;
-    page.search();
-    const request = http.expectOne(r => r.url === '/api/v1/restaurants');
-    expect(request.request.params.has('search')).toBe(false);
-    expect(request.request.params.get('page')).toBe('0');
-    request.flush({ content: [], page: 0, totalPages: 0, totalElements: 0 });
-  });
-  it('cancels an older search when a newer search starts', () => {
-    page.text = 'old'; page.search();
-    const old = http.expectOne(r => r.url === '/api/v1/restaurants');
-    page.text = 'new'; page.search();
-    expect(old.cancelled).toBe(true);
-    const current = http.expectOne(r => r.url === '/api/v1/restaurants');
-    current.flush({ content: [{ id: '1', name: 'New' }], page: 0, totalPages: 1, totalElements: 1 });
-    expect(page.result()?.content[0].name).toBe('New');
+
+  it('shows an error when the request fails', async () => {
+    const fixture = await render();
+
+    http
+      .expectOne((r) => r.urlWithParams.startsWith('/api/v1/restaurants?'))
+      .flush({}, { status: 500, statusText: 'Error' });
+
+    expect(fixture.componentInstance.error()).toBe(true);
+    expect(fixture.componentInstance.loading()).toBe(false);
+    http.verify();
   });
 });

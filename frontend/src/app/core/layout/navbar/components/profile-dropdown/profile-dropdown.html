@@ -1,0 +1,45 @@
+<div *transloco="let t" class="flex flex-col" role="none">
+  <div class="flex items-center gap-3 border-b border-outline-variant px-4 py-3" role="none">
+    <app-avatar
+      [src]="user().image"
+      [displayName]="user().displayName"
+      [size]="36"
+      [alt]="''"
+    />
+    <div class="min-w-0">
+      <p class="am-label-md truncate text-on-surface">{{ user().displayName }}</p>
+      <p class="am-body-sm truncate text-on-surface-variant">{{ user().email }}</p>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-1 border-b border-outline-variant px-2 py-2" role="none">
+    <a
+      class="flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      role="menuitem"
+      [routerLink]="accountUrl()"
+    >
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+      <span class="am-label-md">{{ t('nav.account.account') }}</span>
+    </a>
+    <a
+      class="flex min-h-[44px] items-center gap-2.5 rounded-md px-3 text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      role="menuitem"
+      [routerLink]="tripsUrl()"
+    >
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">travel_explore</span>
+      <span class="am-label-md">{{ t('nav.account.trips') }}</span>
+    </a>
+  </div>
+
+  <div class="px-2 py-2" role="none">
+    <button
+      class="flex min-h-[44px] w-full items-center gap-2.5 rounded-md px-3 text-start text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      role="menuitem"
+      type="button"
+      (click)="logout.emit()"
+    >
+      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+      <span class="am-label-md">{{ t('nav.account.logout') }}</span>
+    </button>
+  </div>
+</div>

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
 import { signal } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
 import { NEVER, of } from 'rxjs';
@@ -14,6 +15,7 @@ import { Account } from './account';
 describe('account settings', () => {
   let page: Account;
   let patchUser: ReturnType<typeof vi.fn>;
+  let setCurrentUser: (user: { image?: string; displayName: string; email: string } | null) => void;
   let uploadCurrentUserAvatar: ReturnType<typeof vi.fn>;
   let removeCurrentUserAvatar: ReturnType<typeof vi.fn>;
   let loadCurrentUser: ReturnType<typeof vi.fn>;
@@ -33,13 +35,23 @@ describe('account settings', () => {
     setLocale = vi.fn();
     setDirection = vi.fn();
     setThemePreference = vi.fn();
+    const currentUser = signal<{ image?: string; displayName: string; email: string } | null>({
+      image: '/api/v1/media/uploads/example',
+      displayName: 'Alice',
+      email: 'alice@example.test',
+    });
+    setCurrentUser = currentUser.set;
 
     TestBed.configureTestingModule({
       providers: [
         {
+          provide: ActivatedRoute,
+          useValue: { data: of({ section: 'profile' }), snapshot: { data: { section: 'profile' } } },
+        },
+        {
           provide: AuthService,
           useValue: {
-            currentUser: signal({ image: '/api/v1/media/uploads/example', displayName: 'Alice', email: 'alice@example.test' }),
+            currentUser,
             loadCurrentUser,
             patchUser,
             uploadCurrentUserAvatar,
@@ -72,13 +84,9 @@ describe('account settings', () => {
 
   afterEach(() => page.ngOnDestroy());
 
-  it('delegates theme, language, and direction changes to their services', () => {
-    page.changeTheme({ target: { value: 'light' } } as unknown as Event);
-    page.changeLanguage({ target: { value: 'fr' } } as unknown as Event);
+  it('delegates direction changes to the language service', () => {
     page.changeDirection({ target: { value: 'rtl' } } as unknown as Event);
 
-    expect(setThemePreference).toHaveBeenCalledWith('light');
-    expect(setLocale).toHaveBeenCalledWith('fr');
     expect(setDirection).toHaveBeenCalledWith('rtl');
   });
 
@@ -117,11 +125,34 @@ describe('account settings', () => {
     expect(removeCurrentUserAvatar).toHaveBeenCalledOnce();
   });
 
+  it('fills displayName when the current user loads after account initialization', () => {
+    setCurrentUser(null);
+    TestBed.tick();
+    page.ngOnInit();
+
+    setCurrentUser({ displayName: 'Alice', email: 'alice@example.test' });
+    TestBed.tick();
+
+    expect(page.form.controls.displayName.value).toBe('Alice');
+  });
+
+  it('does not replace a displayName edit when the current user loads', () => {
+    setCurrentUser(null);
+    TestBed.tick();
+    page.form.controls.displayName.setValue('Draft name');
+    page.form.markAsDirty();
+
+    setCurrentUser({ displayName: 'Alice', email: 'alice@example.test' });
+    TestBed.tick();
+
+    expect(page.form.controls.displayName.value).toBe('Draft name');
+  });
+
   it('updates account details without overwriting an uploaded image', () => {
     page.ngOnInit();
     page.form.controls.displayName.setValue('Alice Updated');
     page.updateAccount();
 
-    expect(patchUser).toHaveBeenCalledWith({ displayName: 'Alice Updated', email: 'alice@example.test' });
+    expect(patchUser).toHaveBeenCalledWith({ displayName: 'Alice Updated' });
   });
 });

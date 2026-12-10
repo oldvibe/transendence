@@ -9,6 +9,6 @@ import jakarta.validation.constraints.Size;
  * {@code /topic/test}.
  */
 public record TestMessageRequest(
-		@NotBlank(message = "sender: must not be blank") @Size(max = 80, message = "sender: size must be at most 80") String sender,
-		@NotBlank(message = "content: must not be blank") @Size(max = 2000, message = "content: size must be at most 2000") String content) {
+		@NotBlank(message = "Enter a sender name.") @Size(max = 80, message = "Keep the sender name at 80 characters or fewer.") String sender,
+		@NotBlank(message = "Enter a message before sending.") @Size(max = 2000, message = "Keep the message at 2000 characters or fewer.") String content) {
 }

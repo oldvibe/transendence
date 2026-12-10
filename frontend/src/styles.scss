@@ -1,465 +1,978 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
-
-// You can add global styles to this file, and also import other style files
-
 @use '@angular/material' as mat;
 @use 'tailwindcss';
 
-// =============================================================================
-//  MOROCCO 2030 · FAN GUIDE — COLOR PALETTE
-//  Pitch green + Atlas red + medina sand. Light / Dark / High-contrast.
-//
-//  Copy this file into your project. Two ways to use it:
-//    1. SCSS variables & maps:  background: pal(dark, bg);
-//    2. CSS custom properties (emitted at the bottom):  background: var(--bg);
-//
-//  Theme is chosen with <html data-theme="light | dark | contrast">.
-//  Every ratio below is measured (WCAG), not estimated.
-// =============================================================================
-
-@use "sass:map";
-@use "sass:color";
-@use "sass:math";
-
-@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Cairo:wght@200..1000&family=Quantico:ital,wght@0,400;0,700;1,400;1,700&display=swap');
-@import '@angular/cdk/overlay-prebuilt.css';
-
-.app-modal-backdrop-blur {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-
-.cdk-overlay-backdrop.cdk-overlay-backdrop-showing.cdk-overlay-transparent-backdrop.app-modal-backdrop-blur {
-  opacity: 1;
-}
-
-// -----------------------------------------------------------------------------
-// 1. BRAND COLORS
-// -----------------------------------------------------------------------------
-$riad-ivory:        #fcfffeb5; // light background  — warm plaster / riad wall
-$pitch-green:       #366b0b; // light primary     — buttons, links, active tabs
-$atlas-red:         #070e11; // light accent      — live, book, favourite
-$green-black:       #14201A; // light-mode text
-$surface-light:     #9be5d9ce;
-$border-light:      #E4DCCB;
-
-$stadium-night:     #040511;
-$dark-night:        #06060c;// (maybe later);
-$floodlight-green:  #3DD68C; // dark primary
-$terracotta-glow:   #7adf36; // dark accent
-$ivory-text:        #F3EEE3; // dark-mode text
-$surface-dark:      #17211C;
-$border-dark:       #021a14;
-
-// Optional extras
-$majorelle-blue:        #1F4FB8; // maps, transport lines, info tags (light)
-$majorelle-blue-dark:   #7FA2FF; // maps, transport lines, info tags (dark)
-$zellige-opacity:       0.06;    // faint zellige pattern in primary green
-
-// -----------------------------------------------------------------------------
-// 2. MEASURED CONTRAST (WCAG 2.1)
-// -----------------------------------------------------------------------------
-//  light   text  #14201A on #FAF6EE   15.57:1  AAA
-//  light   primary #0B6B3A on #FAF6EE  6.13:1  AAA
-//  light   accent  #C1272D on #FAF6EE  5.42:1  AA
-//  light   white on primary 6.61:1 · white on accent 5.84:1
-//  dark    text  #F3EEE3 on #0E1512   16.00:1  AAA
-//  dark    primary #3DD68C on #0E1512  9.87:1  AAA
-//  dark    accent  #FF6B5E on #0E1512  6.62:1  AAA
-//  dark    night on primary 9.87:1 · night on accent 6.62:1
-//  contrast text 21.00:1 · primary 10.03:1 · accent 8.29:1
-//  majorelle 6.79:1 (light) · 7.50:1 (dark)
-//  muted text (derived below) 4.64:1 (light) · 6.69:1 (dark)
-//
-//  Rules of thumb:
-//    · Green carries navigation. Red is reserved for action moments
-//      (live, book, favourite) so it keeps its meaning.
-//    · Never signal state by colour alone — pair "live" with an icon or label.
-//    · Light mode: white text on green/red. Dark mode: stadium-night text.
-// -----------------------------------------------------------------------------
-
-// -----------------------------------------------------------------------------
-// 3. THEME MAPS
-//     text-muted is derived from text + bg so it always stays legible.
-// -----------------------------------------------------------------------------
-// Blend text into the background, then snap to a clean hex value.
-@function muted($text, $bg, $pct: 62%) {
-  $blend: color.mix($text, $bg, $pct);
-  @return rgb(
-    math.round(color.channel($blend, "red", $space: rgb)),
-    math.round(color.channel($blend, "green", $space: rgb)),
-    math.round(color.channel($blend, "blue", $space: rgb))
-  );
-}
-
-$theme-light: (
-  bg:              $riad-ivory,
-  surface:         $surface-light,
-  text:            $green-black,
-  text-muted:      muted($green-black, $riad-ivory),
-  primary:         $pitch-green,
-  primary-on:      #FFFFFF,
-  accent:          $atlas-red,
-  accent-on:       #FFFFFF,
-  info:            $majorelle-blue,
-  border:          $border-light,
-  border-width:    1px,
-  button-bg:       $atlas-red,
-  button-text:      #ffffffdc,
-  zellige:         color.change($pitch-green, $alpha: $zellige-opacity),
-);
-
-$theme-dark: (
-  bg:              $dark-night,
-  surface:         $surface-dark,
-  text:            $ivory-text,
-  text-muted:      muted($ivory-text, $stadium-night),
-  primary:         $floodlight-green,
-  primary-on:      $stadium-night,
-  button-bg:       $terracotta-glow,
-  button-text:     $stadium-night,
-  accent:          $terracotta-glow,
-  accent-on:       $stadium-night,
-  info:            $majorelle-blue-dark,
-  border:          $border-dark,
-  border-width:    1px,
-  zellige:         color.change($floodlight-green, $alpha: $zellige-opacity),
-);
-
-$themes: (
-  light:    $theme-light,
-  dark:     $theme-dark,
-);
-
-// -----------------------------------------------------------------------------
-// 4. HELPERS
-// -----------------------------------------------------------------------------
-// pal(dark, primary) -> #3DD68C
-@function pal($role, $theme: light) {
-  $map: map.get($themes, $theme);
-  @if not $map {
-    @error "Unknown theme `#{$theme}`. Use light or dark.";
-  }
-  $value: map.get($map, $role);
-  @if not $value {
-    @error "Unknown palette role `#{$role}`.";
-  }
-  @return $value;
-}
-
-// Emit the whole theme as CSS custom properties.
-@mixin emit-vars($theme) {
-  $map: map.get($themes, $theme);
-  @each $role, $value in $map {
-    --#{$role}: #{$value};
-  }
-}
-
-// -----------------------------------------------------------------------------
-// 5. OUTPUT — CSS custom properties per theme
-// -----------------------------------------------------------------------------
+/* ==========================================================================
+   1. DESIGN TOKENS — LIGHT THEME (Default)
+   ========================================================================== */
 :root,
 [data-theme="light"] {
-  @include emit-vars(light);
   color-scheme: light;
+
+  /* Brand Accents */
+  --am-brand-green: #1ec21e;
+  --am-brand-red: #ff3030;
+
+  /* Fixed Brand Palette (theme-independent) */
+  --am-brand-green: #1ec21e;
+  --am-brand-red: #c1272d;
+  --am-stadium-midnight: #040511;
+  --am-atlas-forest: #102d24;
+  --am-warm-ivory: #f7f5ef;
+  --am-sandstone: #d8c7a8;
+
+  /* Primary Interactive */
+  --am-primary: #366b0b;
+  --am-on-primary: #ffffff;
+  --am-primary-container: #e2f2d5;
+  --am-on-primary-container: #163300;
+
+  /* Secondary */
+  --am-secondary: #102d24;
+  --am-on-secondary: #ffffff;
+  --am-secondary-container: #ebe6da;
+  --am-on-secondary-container: #102d24;
+
+  /* Warm Neutral Surfaces */
+  --am-background: #f7f5ef;
+  --am-on-background: #101a14;
+  --am-surface: #f7f5ef;
+  --am-surface-dim: #e5e1d6;
+  --am-surface-bright: #ffffff;
+  --am-surface-container-lowest: #ffffff;
+  --am-surface-container-low: #f1eee6;
+  --am-surface-container: #ebe7dd;
+  --am-surface-container-high: #e3dfd3;
+  --am-surface-container-highest: #d8c7a8;
+
+  /* Text, Borders & Inverse */
+  --am-on-surface: #101a14;
+  --am-on-surface-variant: #445048;
+  --am-outline: #6e7870;
+  --am-outline-variant: #d4cfc2;
+  --am-inverse-surface: #040511;
+  --am-inverse-on-surface: #f7f5ef;
+
+  /* Semantic Error */
+  --am-error: #c1272d;
+  --am-on-error: #ffffff;
+  --am-error-container: #fde8e8;
+  --am-on-error-container: #7f1418;
+
+  /* Typography */
+  --am-font-display: "Space Grotesk", sans-serif;
+  --am-font-body: "Inter", sans-serif;
+  --am-font-arabic: "Cairo", "Inter", sans-serif;
+  --am-font-mono: "Red Hat Mono", monospace;
+
+  /* Radii & Motion */
+  --am-radius-sm: 6px;
+  --am-radius-default: 10px;
+  --am-radius-md: 12px;
+  --am-radius-lg: 16px;
+  --am-radius-xl: 24px;
+  --am-duration-state: 120ms;
 }
 
+/* ==========================================================================
+   2. DESIGN TOKENS — DARK THEME
+   ========================================================================== */
+:root.dark,
 [data-theme="dark"] {
-  @include emit-vars(dark);
   color-scheme: dark;
+
+  /* Brand Accents */
+  --am-brand-green: #1ec21e;
+  --am-brand-red: #c1272d;
+
+  /* Primary Interactive */
+  --am-primary: #11d915;
+  --am-on-primary: #042917;
+  --am-primary-container: #102d24;
+  --am-on-primary-container: #b9f5d8;
+
+  /* Secondary */
+  --am-secondary: #d8c7a8;
+  --am-on-secondary: #1b160d;
+  --am-secondary-container: #1e2b25;
+  --am-on-secondary-container: #d8c7a8;
+
+  /* Stadium Surfaces */
+  --am-background: #040511;
+  --am-on-background: #f2f4f0;
+  --am-surface: #040511;
+  --am-surface-dim: #040511;
+  --am-surface-bright: #223029;
+  --am-surface-container-lowest: #080b18;
+  --am-surface-container-low: #0f1714;
+  --am-surface-container: #17211c;
+  --am-surface-container-high: #1e2b25;
+  --am-surface-container-highest: #273730;
+
+  /* Text & Borders */
+  --am-on-surface: #f2f4f0;
+  --am-on-surface-variant: #b5c2ba;
+  --am-outline: #7d8c83;
+  --am-outline-variant: #2c3b34;
+  --am-inverse-surface: #f7f5ef;
+  --am-inverse-on-surface: #101a14;
+
+  /* Semantic Error */
+  --am-error: #f88b8e;
+  --am-on-error: #54090c;
+  --am-error-container: #7f1418;
+  --am-on-error-container: #fde8e8;
+
+  /* Typography */
+  --am-font-display: "Space Grotesk", sans-serif;
+  --am-font-body: "Inter", sans-serif;
+  --am-font-arabic: "Cairo", "Inter", sans-serif;
+  --am-font-mono: "Red Hat Mono", monospace;
+
+  /* Radii & Motion */
+  --am-radius-sm: 6px;
+  --am-radius-default: 10px;
+  --am-radius-md: 12px;
+  --am-radius-lg: 16px;
+  --am-radius-xl: 24px;
+  --am-duration-state: 120ms;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    @include emit-vars(dark);
-    color-scheme: dark;
+/* ==========================================================================
+   3. ARABIC RTL OVERRIDES
+   Placed after theme declarations so Cairo overrides Latin display/body defaults
+   ========================================================================== */
+:root[lang="ar"],
+[dir="rtl"] {
+  --am-font-display: "Cairo", "Space Grotesk", sans-serif;
+  --am-font-body: "Cairo", "Inter", sans-serif;
+}
+
+/* ==========================================================================
+   4. TAILWIND CSS v4 THEME CONFIGURATION (@theme)
+   Maps semantic --am-* variables and light-* utilities into Tailwind
+   ========================================================================== */
+@theme inline {
+  /* Semantic Theme-Agnostic Tokens */
+  --color-brand-green: var(--am-brand-green);
+  --color-brand-red: var(--am-brand-red);
+  --color-sandstone: var(--am-sandstone);
+  --color-warm-ivory: var(--am-warm-ivory);
+  --color-stadium-midnight: var(--am-stadium-midnight);
+  --color-atlas-forest: var(--am-atlas-forest);
+  --color-moroccan-crimson: var(--am-brand-red);
+
+  --color-primary: var(--am-primary);
+  --color-on-primary: var(--am-on-primary);
+  --color-primary-container: var(--am-primary-container);
+  --color-on-primary-container: var(--am-on-primary-container);
+
+  --color-secondary: var(--am-secondary);
+  --color-on-secondary: var(--am-on-secondary);
+  --color-secondary-container: var(--am-secondary-container);
+  --color-on-secondary-container: var(--am-on-secondary-container);
+
+  --color-background: var(--am-background);
+  --color-on-background: var(--am-on-background);
+  --color-surface: var(--am-surface);
+  --color-surface-dim: var(--am-surface-dim);
+  --color-surface-bright: var(--am-surface-bright);
+  --color-surface-container-lowest: var(--am-surface-container-lowest);
+  --color-surface-container-low: var(--am-surface-container-low);
+  --color-surface-container: var(--am-surface-container);
+  --color-surface-container-high: var(--am-surface-container-high);
+  --color-surface-container-highest: var(--am-surface-container-highest);
+
+  --color-on-surface: var(--am-on-surface);
+  --color-on-surface-variant: var(--am-on-surface-variant);
+  --color-outline: var(--am-outline);
+  --color-outline-variant: var(--am-outline-variant);
+  --color-inverse-surface: var(--am-inverse-surface);
+  --color-inverse-on-surface: var(--am-inverse-on-surface);
+
+  --color-error: var(--am-error);
+  --color-on-error: var(--am-on-error);
+  --color-error-container: var(--am-error-container);
+  --color-on-error-container: var(--am-on-error-container);
+
+  /* Explicit Light-Prefixed Utilities (per Section 2.5 convention) */
+  --color-light-primary: #366b0b;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #e2f2d5;
+  --color-light-on-primary-container: #163300;
+  --color-light-secondary: #102d24;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #ebe6da;
+  --color-light-on-secondary-container: #102d24;
+  --color-light-background: #f7f5ef;
+  --color-light-on-background: #101a14;
+  --color-light-surface: #f7f5ef;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #f1eee6;
+  --color-light-surface-container: #ebe7dd;
+  --color-light-surface-container-high: #e3dfd3;
+  --color-light-surface-container-highest: #d8c7a8;
+  --color-light-on-surface: #101a14;
+  --color-light-on-surface-variant: #445048;
+  --color-light-outline: #6e7870;
+  --color-light-outline-variant: #d4cfc2;
+  --color-light-error: #c1272d;
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: #fde8e8;
+  --color-light-on-error-container: #7f1418;
+
+  /* Font Families */
+  --font-display: var(--am-font-display);
+  --font-body: var(--am-font-body);
+  --font-arabic: var(--am-font-arabic);
+  --font-mono: var(--am-font-mono);
+
+  /* Border Radii */
+  --radius-sm: var(--am-radius-sm);
+  --radius-default: var(--am-radius-default);
+  --radius-md: var(--am-radius-md);
+  --radius-lg: var(--am-radius-lg);
+  --radius-xl: var(--am-radius-xl);
+
+  /* Transition Durations */
+  --duration-state: var(--am-duration-state);
+}
+
+/* Support class/attribute-based dark mode in Tailwind */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+/* ==========================================================================
+   5. ANGULAR MATERIAL M3 THEME & SYSTEM TOKEN MAPPING
+   ========================================================================== */
+html {
+  @include mat.theme((
+    color: (
+      primary: mat.$green-palette,
+      tertiary: mat.$red-palette,
+      theme-type: color-scheme,
+    ),
+    typography: (
+      plain-family: var(--am-font-body),
+      brand-family: var(--am-font-display),
+      bold-weight: 700,
+      medium-weight: 600,
+      regular-weight: 400,
+    ),
+    density: 0,
+  ));
+
+  /* Bind Angular Material M3 system variables directly to AtlasMatch tokens */
+  --mat-sys-primary: var(--am-primary);
+  --mat-sys-on-primary: var(--am-on-primary);
+  --mat-sys-primary-container: var(--am-primary-container);
+  --mat-sys-on-primary-container: var(--am-on-primary-container);
+
+  --mat-sys-secondary: var(--am-secondary);
+  --mat-sys-on-secondary: var(--am-on-secondary);
+  --mat-sys-secondary-container: var(--am-secondary-container);
+  --mat-sys-on-secondary-container: var(--am-on-secondary-container);
+
+  --mat-sys-background: var(--am-background);
+  --mat-sys-on-background: var(--am-on-background);
+  --mat-sys-surface: var(--am-surface);
+  --mat-sys-surface-container-lowest: var(--am-surface-container-lowest);
+  --mat-sys-surface-container-low: var(--am-surface-container-low);
+  --mat-sys-surface-container: var(--am-surface-container);
+  --mat-sys-surface-container-high: var(--am-surface-container-high);
+  --mat-sys-surface-container-highest: var(--am-surface-container-highest);
+
+  --mat-sys-on-surface: var(--am-on-surface);
+  --mat-sys-on-surface-variant: var(--am-on-surface-variant);
+  --mat-sys-outline: var(--am-outline);
+  --mat-sys-outline-variant: var(--am-outline-variant);
+  --mat-sys-inverse-surface: var(--am-inverse-surface);
+  --mat-sys-inverse-on-surface: var(--am-inverse-on-surface);
+
+  --mat-sys-error: var(--am-error);
+  --mat-sys-on-error: var(--am-on-error);
+  --mat-sys-error-container: var(--am-error-container);
+  --mat-sys-on-error-container: var(--am-on-error-container);
+
+  /* Typography & Shape Overrides for Angular Material */
+  --mat-sys-plain-font-family: var(--am-font-body);
+  --mat-sys-brand-font-family: var(--am-font-display);
+  --mat-sys-corner-extra-small: var(--am-radius-sm);
+  --mat-sys-corner-small: var(--am-radius-default);
+  --mat-sys-corner-medium: var(--am-radius-md);
+
+  /* Component-level Angular Material overrides for exact token alignment */
+  @include mat.button-overrides((
+    filled-container-color: var(--am-primary),
+    filled-label-text-color: var(--am-on-primary),
+    filled-container-shape: var(--am-radius-default),
+    outlined-outline-color: var(--am-outline-variant),
+    outlined-label-text-color: var(--am-on-surface),
+    outlined-container-shape: var(--am-radius-default),
+  ));
+
+  @include mat.form-field-overrides((
+    outlined-outline-color: var(--am-outline),
+    outlined-focus-outline-color: var(--am-primary),
+    outlined-error-outline-color: var(--am-error),
+    outlined-label-text-color: var(--am-on-surface-variant),
+    outlined-focus-label-text-color: var(--am-primary),
+    outlined-error-label-text-color: var(--am-error),
+    outlined-input-text-color: var(--am-on-surface),
+    outlined-container-shape: var(--am-radius-default),
+  ));
+
+  @include mat.checkbox-overrides((
+    selected-icon-color: var(--am-primary),
+    selected-checkmark-color: var(--am-on-primary),
+    unselected-icon-color: var(--am-outline),
+    unselected-hover-icon-color: var(--am-on-surface),
+  ));
+}
+
+.navbar-language-menu {
+  min-width: 10rem !important;
+}
+
+.navbar-language-menu .mat-mdc-menu-item .mat-mdc-menu-item-text {
+  width: 100%;
+}
+
+.navbar-language-menu [lang="ar"] .navbar-language-option-label {
+  font-family: var(--am-font-arabic);
+}
+
+/* ==========================================================================
+   6. BASE STYLES, TYPE SCALE & RTL RULES
+   ========================================================================== */
+@layer base {
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    background-color: var(--am-background);
+    color: var(--am-on-surface);
+    font-family: var(--am-font-body);
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Wordmark Rule: Always Playfair and LTR even inside Arabic RTL layouts */
+  .am-wordmark {
+    font-family: var(--am-font-display) !important;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-weight: 700;
+  }
+
+  /* Arabic RTL Safeguards */
+  :root[lang="ar"],
+  [dir="rtl"] {
+    * {
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+    }
+
+    /* Keep email/numeric values readable LTR while labels align to RTL start */
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    .am-ltr-value {
+      direction: ltr;
+      text-align: end;
+    }
   }
 }
 
-html {
-  height: 100%;
-  scroll-behavior: smooth;
-  scroll-padding-top: 4rem;
-  @include mat.theme(
-    (
-      color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
-      ),
-      typography: (
-        plain-family: 'DM Sans',
-        brand-family: 'Barlow Condensed',
-      ),
-      density: 0,
-    )
-  );
+/* ==========================================================================
+   7. TYPOGRAPHY UTILITY CLASSES (Type Scale)
+   ========================================================================== */
+@layer utilities {
+  /* Display large is mobile-first: 32/38 up to 1023px, 56/62 from 1024px. */
+  .am-display-lg {
+    font-family: var(--am-font-display);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 38px;
+    letter-spacing: -0.5px;
+
+    @media (min-width: 1024px) {
+      font-size: 56px;
+      line-height: 62px;
+      letter-spacing: -1.2px;
+    }
+  }
+
+  .am-display-lg-mobile {
+    font-family: var(--am-font-display);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 38px;
+    letter-spacing: -0.5px;
+  }
+
+  /* Headline large is mobile-first: 28/34 up to 1023px, 38/44 from 1024px. */
+  .am-headline-lg {
+    font-family: var(--am-font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 34px;
+    letter-spacing: -0.3px;
+
+    @media (min-width: 1024px) {
+      font-size: 38px;
+      line-height: 44px;
+      letter-spacing: -0.6px;
+    }
+  }
+
+  .am-headline-lg-mobile {
+    font-family: var(--am-font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 34px;
+    letter-spacing: -0.3px;
+  }
+
+  .am-headline-sm {
+    font-family: var(--am-font-display);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 30px;
+    letter-spacing: -0.2px;
+  }
+
+  .am-title-md {
+    font-family: var(--am-font-display);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: -0.1px;
+  }
+
+  .am-body-lg {
+    font-family: var(--am-font-body);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+    letter-spacing: 0px;
+  }
+
+  .am-body-md {
+    font-family: var(--am-font-body);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0px;
+  }
+
+  .am-body-sm {
+    font-family: var(--am-font-body);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 18px;
+    letter-spacing: 0px;
+  }
+
+  .am-label-lg {
+    font-family: var(--am-font-body);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: 0px;
+
+    :root[lang="ar"] &,
+    [dir="rtl"] & {
+      font-size: 16px;
+    }
+  }
+
+  .am-label-md {
+    font-family: var(--am-font-body);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    letter-spacing: 0.1px;
+
+    :root[lang="ar"] &,
+    [dir="rtl"] & {
+      letter-spacing: 0px;
+    }
+  }
+
+  .am-label-sm {
+    font-family: var(--am-font-body);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+
+    :root[lang="ar"] &,
+    [dir="rtl"] & {
+      letter-spacing: 0px;
+      text-transform: none;
+    }
+  }
+
+  .am-mono-sm {
+    font-family: var(--am-font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0px;
+  }
 }
 
-:root {
-  --atlas-brand-green: #1ec21e;
-  --atlas-brand-red: #ff3030;
-  --atlas-bg: var(--bg);
-  --atlas-link: #0a0606;
-  --atlas-surface: var(--surface);
-  --atlas-text: var(--text);
-  --atlas-text-hover: color-mix(in srgb, var(--text) 80%, transparent);
-  --atlas-muted: var(--text-muted);
-  --atlas-accent: var(--accent);
-  --atlas-button-bg: var(--button-bg);
-  --atlas-button-text: var(--button-text);
-  --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
-  --atlas-nav-border: #ffffff;
-  --atlas-font: 'DM Sans', sans-serif;
-  --atlas-display-font: 'Barlow Condensed', sans-serif;
-  --atlas-focus-line: 2px solid var(--atlas-primary);
-  --atlas-card: $stadium-night;
-  --atlas-border: var(--atlas-accent);
-  --atlas-input-bg: var(--atlas-bg);
-  --atlas-input-border: var(--atlas-border);
-  --atlas-toast-success-bg: var(--atlas-bg);
-  --atlas-toast-success-border: #1096ad70;
-  --atlas-toast-error-bg: var(--atlas-bg);
-  --atlas-toast-error-border: #dc2626;
-  --atlas-toast-warning-bg: yellow;
-  --atlas-toast-warning-border: var(--atlas-accent);
-  --atlas-toast-info-bg: blue;
-  --atlas-toast-info-border: var(--atlas-accent);
-  --atlast-toast-text: var(--atlas-text);
-  --atlas-error: #69e2d2;
+/* ==========================================================================
+   8. SHARED COMPONENT PRIMITIVES (Alerts, Auth Containers, Touch Targets)
+   ========================================================================== */
+@layer components {
+  .am-form-alert-error {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--am-radius-default);
+    background-color: var(--am-error-container);
+    color: var(--am-on-error-container);
+    font-family: var(--am-font-body);
+    font-size: 14px;
+    line-height: 21px;
+  }
 
-  --atlas-border-success: #0d9740;
-  --atlas-border-error: rgba(255, 50, 50, 0.856);
-  --atlas-input-error-border: var(--atlas-border-error);
-  --atlas-card-border: #ffffffd5;
-  --atlas-card-bg: color-mix(in srgb, var(--atlas-card) 100%, transparent);
-  --atlas-card-shadow:
-  0 2px 8px rgba(0, 0, 0, 0.3),
-  0 8px 24px rgba(255, 190, 100, 0.08),
-  0 0 1px rgba(255, 210, 140, 0.15);
+  .am-btn {
+    --am-btn-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--am-btn-height);
+    padding: 0 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--am-radius-md);
+    background-color: transparent;
+    color: var(--am-on-surface);
+    font-family: var(--am-font-body);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--am-duration-state) ease,
+      border-color var(--am-duration-state) ease,
+      color var(--am-duration-state) ease;
+  }
 
-  --atlas-dropdown-bg: #141b19fb;
-  --atlas-dropdown-shadow:
-  0 2px 4px rgb(0 0 0 / 35%),
-  0 8px 24px rgb(0 0 0 / 45%),
-  0 0 0 1px rgb(255 255 255 / 8%);
+  .am-btn:focus-visible {
+    outline: 2px solid var(--am-primary);
+    outline-offset: 2px;
+  }
 
-  --z-index-default: 0; // default stacking context
-  --z-index-backdrop: 500; // backdrop, overlay, modal background
-  --z-index-dropdown: 1000; // dropdowns, modals, popovers
-  --z-index-dialogue: 1500; // confirm dialogues, alerts, modals
-  --z-index-modal: 2000; // modals, dialogs, overlays
-  --z-index-toast: 3000; // toast notifications
+  .am-btn:disabled,
+  .am-btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 
+  .am-btn[aria-busy="true"] {
+    cursor: progress;
+    opacity: 0.9;
+  }
+
+  .am-btn .material-symbols-outlined {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  /* Variants */
+  .am-btn-primary {
+    background-color: var(--am-primary);
+    border-color: transparent;
+    color: var(--am-on-primary);
+  }
+
+  .am-btn-primary:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--am-primary) 88%);
+  }
+
+  .am-btn-secondary {
+    background-color: var(--am-surface-container-lowest);
+    border-color: var(--am-outline-variant);
+    color: var(--am-on-surface);
+  }
+
+  .am-btn-secondary:hover:not(:disabled) {
+    background-color: var(--am-surface-container-low);
+  }
+
+  .am-btn-ghost {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--am-on-surface);
+  }
+
+  .am-btn-ghost:hover:not(:disabled) {
+    background-color: var(--am-surface-container-low);
+  }
+
+  .am-btn-danger {
+    background-color: var(--am-error);
+    border-color: transparent;
+    color: var(--am-on-error);
+  }
+
+  .am-btn-danger:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--am-error) 88%, var(--am-on-error));
+  }
+
+  /* Sizes */
+  .am-btn-sm {
+    --am-btn-height: 44px;
+    padding: 0 0.75rem;
+    font-size: 13px;
+  }
+
+  .am-btn-md {
+    --am-btn-height: 48px;
+    padding: 0 1.25rem;
+    font-size: 15px;
+  }
+
+  .am-btn-lg {
+    --am-btn-height: 56px;
+    padding: 0 1.5rem;
+    font-size: 16px;
+  }
+
+  /* Modifiers */
+  .am-btn-block {
+    width: 100%;
+  }
+
+  .am-btn-spinner {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+    border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-top-color: currentColor;
+    border-radius: 9999px;
+    animation: am-spin 700ms linear infinite;
+  }
+
+  /* Directional icons (arrows, chevrons) mirror with the text direction */
+  [dir="rtl"] .am-btn-icon-flip {
+    transform: scaleX(-1);
+  }
+
+  /* ------------------------------------------------------------------
+     Text field / select (A-02, A-03)
+     Shared by `app-text-field` and `app-select` so one set of metrics
+     covers every form control in the app.
+     ------------------------------------------------------------------ */
+  .am-field__label {
+    display: block;
+    margin-bottom: 0.375rem;
+    color: var(--am-on-surface);
+  }
+
+  .am-field__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .am-field__input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--am-outline-variant);
+    border-radius: var(--am-radius-md);
+    background-color: var(--am-surface-container-lowest);
+    color: var(--am-on-surface);
+    font-family: var(--am-font-body);
+    font-size: 16px;
+    line-height: 24px;
+    transition:
+      border-color var(--am-duration-state) ease,
+      box-shadow var(--am-duration-state) ease;
+  }
+
+  .am-field__input::placeholder {
+    color: color-mix(in srgb, var(--am-on-surface-variant) 70%, transparent);
+  }
+
+  .am-field__input:focus,
+  .am-field__input:focus-visible {
+    outline: none;
+    border-color: var(--am-primary);
+    box-shadow: 0 0 0 1px var(--am-primary);
+  }
+
+  /* 2px error edge, as in the component sheet, without a 1px layout shift */
+  .am-field__input[aria-invalid="true"] {
+    border-color: var(--am-error);
+    box-shadow: 0 0 0 1px var(--am-error);
+  }
+
+  .am-field__input[aria-invalid="true"]:focus,
+  .am-field__input[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 1px var(--am-error);
+  }
+
+  .am-field__input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .am-field__textarea {
+    min-height: 8rem;
+    resize: vertical;
+  }
+
+  /* Select: native control, only the chrome changes */
+  .am-field__select {
+    appearance: none;
+    padding-inline-end: 2.75rem;
+    cursor: pointer;
+  }
+
+  .am-field__select option {
+    background-color: var(--am-surface-container-lowest);
+    color: var(--am-on-surface);
+  }
+
+  .am-field__control:has(.am-field__icon) .am-field__input,
+  .am-field__control:has(.am-field__icon) .am-field__select {
+    padding-inline-start: 2.75rem;
+  }
+
+  .am-field__control:has(.am-field__icon--trailing) .am-field__input {
+    padding-inline-end: 2.75rem;
+  }
+
+  .am-field__control:dir(rtl) .am-field__input {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .am-field__control:dir(rtl):has(.am-field__icon) .am-field__input {
+    padding-right: 2.75rem;
+  }
+
+  .am-field__control:dir(rtl):has(.am-field__icon--trailing) .am-field__input {
+    padding-left: 2.75rem;
+  }
+
+  .am-field__icon {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: 0.875rem;
+    transform: translateY(-50%);
+    color: var(--am-on-surface-variant);
+    font-size: 20px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .am-field__icon--trailing {
+    inset-inline-start: auto;
+    inset-inline-end: 0.875rem;
+  }
+
+  .am-field__error,
+  .am-field__hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    margin: 0.375rem 0 0;
+  }
+
+  .am-field__error {
+    color: var(--am-error);
+  }
+
+  .am-field__hint {
+    color: var(--am-on-surface-variant);
+  }
+
+  .am-field__error .material-symbols-outlined {
+    font-size: 16px;
+    line-height: 18px;
+  }
+
+  .am-check__input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--am-primary);
+    cursor: pointer;
+  }
+
+  .am-check__input:focus-visible {
+    outline: 2px solid var(--am-primary);
+    outline-offset: 2px;
+  }
+
+  /* ------------------------------------------------------------------
+     Checkbox / radio / switch (A-04)
+     Markup: <label class="am-check"><input type="checkbox"><span>Label</span></label>
+     Switch: <label class="am-switch"><input type="checkbox"><span class="am-switch__track"></span><span>Label</span></label>
+     ------------------------------------------------------------------ */
+  .am-check,
+  .am-radio {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0;
+    color: var(--am-on-surface);
+    font-family: var(--am-font-body);
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+  }
+
+  .am-check input[type="checkbox"],
+  .am-radio input[type="radio"] {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--am-primary);
+    cursor: pointer;
+  }
+
+  .am-check input[type="checkbox"]:focus-visible,
+  .am-radio input[type="radio"]:focus-visible {
+    outline: 2px solid var(--am-primary);
+    outline-offset: 2px;
+  }
+
+  .am-check:has(input:disabled),
+  .am-radio:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .am-check--error,
+  .am-radio--error {
+    color: var(--am-error);
+  }
+
+  .am-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    color: var(--am-on-surface);
+    font-family: var(--am-font-body);
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+  }
+
+  .am-switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .am-switch__track {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 26px;
+    border-radius: 9999px;
+    background-color: var(--am-outline-variant);
+    transition: background-color var(--am-duration-state) ease;
+  }
+
+  .am-switch__track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background-color: var(--am-surface-container-lowest);
+    transition: transform 160ms ease;
+  }
+
+  .am-switch input:checked + .am-switch__track {
+    background-color: var(--am-primary);
+  }
+
+  .am-switch input:checked + .am-switch__track::after {
+    transform: translateX(18px);
+    background-color: var(--am-on-primary);
+  }
+
+  [dir="rtl"] .am-switch input:checked + .am-switch__track::after {
+    transform: translateX(-18px);
+  }
+
+  .am-switch input:focus-visible + .am-switch__track {
+    outline: 2px solid var(--am-primary);
+    outline-offset: 2px;
+  }
+
+  .am-switch:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .am-btn-google {
+    min-height: 48px;
+    border-radius: var(--am-radius-default);
+    border: 1px solid var(--am-outline-variant);
+    background-color: var(--am-surface-container-lowest);
+    color: var(--am-on-surface);
+    transition: background-color var(--am-duration-state) ease,
+                border-color var(--am-duration-state) ease;
+  }
+
+  /* CDK overlay surfaces rendered outside component view encapsulation */
+  .cdk-overlay-backdrop.app-modal-backdrop-blur {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .app-modal-panel {
+    max-width: 100vw;
+  }
+
+  /* Ensure 48px minimum touch targets on mobile viewports */
+
+  @media (max-width: 767px) {
+    .am-touch-target,
+    button,
+    a[role="button"] {
+      min-height: 48px;
+    }
+  }
 }
 
-:root[data-theme='light'] {
-  --atlas-brand-green: #55a755;
-  --atlas-brand-red: #b82626;
-  --atlas-link: #c3eeec;
-  --atlas-bg: var(--bg);
-  --atlas-surface: var(--surface);
-  --atlas-text: var(--text);
-  --atlas-text-hover: color-mix(in srgb, var(--text) 80%, transparent);
-  --atlas-nav-border: #000000;
-  --atlas-muted: var(--text-muted);
-  --atlas-accent: var(--accent);
-  --atlas-button-bg: var(--button-bg);
-  --atlas-button-text: var(--button-text);
-  --atlas-button-hover: color-mix(in srgb, var(--button-bg) 80%, transparent);
-  --atlas-border: #0ccfcf8e;
-  --atlas-input-bg: rgba(24, 255, 197, 0.212);
-  --atlas-input-border: #0b6880f5;
-  --atlas-toast-success-border: #03050570;
-  --atlas-toast-error-bg: var(--atlas-bg);
-  --atlas-toast-error-border: #dc2626;
-  --atlas-toast-warning-bg: yellow;
-  --atlas-toast-warning-border: var(--atlas-accent);
-  --atlas-toast-info-bg: blue;
-  --atlas-toast-info-border: var(--atlas-accent);
-  --atlast-toast-text: var(--atlas-text);
-  --atlas-error: #c71919;
-  
-  --atlas-border-success: #43ce20;
-  --atlas-border-error: rgba(245, 12, 12, 0.856);
-  --atlas-input-error-border: var(--atlas-border-error);
-
-  --atlas-card-border: #083b44ef;
-  --atlas-card-shadow: 0 2px 6px rgba(35, 45, 55, 0.08), 0 8px 20px rgba(35, 45, 55, 0.10), 0 0 1px rgba(35, 45, 55, 0.12);
-
-  --atlas-dropdown-bg: rgb(136, 219, 215);
-  --atlas-dropdown-shadow:
-  0 2px 4px rgb(35 55 48 / 10%),
-  0 8px 20px rgb(35 55 48 / 14%),
-  0 16px 36px rgb(35 55 48 / 8%),
-  0 0 0 1px rgb(35 55 48 / 10%);
+@keyframes am-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  background: var(--atlas-bg);
-  color: var(--atlas-text);
-  font-family: var(--atlas-font);
-  position: relative;
+@media (prefers-reduced-motion: reduce) {
+  .am-btn-spinner {
+    animation: none;
+    border-top-color: transparent;
+  }
 
-}
-
-html:lang(ar) :not([translate="no"], [translate="no"] *) {
-  letter-spacing: 0;
-}
-
-html:lang(ar) h1 {
-  line-height: 1.05;
-}
-
-.btn {
-  background-color: var(--atlas-button-bg);
-  color: var(--atlas-button-text);
-  font: inherit;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.875rem;
-}
-
-
-.btn:hover {
-  background-color: var(--atlas-button-hover);
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--atlas-display-font);
-}
-
-a {
-  cursor: pointer;
-}
-
-/* toast notifications */
-
-.toast-snackbar {
-  background-color: var(--atlas-bg);
-}
-
-.success-snackbar {
-  background-color: red;
-
-  color: var(--atlas-button-text);
-  color: green;
-}
-
-.error-snackbar {
-  background-color: var(--atlas-brand-red);
-  color: var(--atlas-button-text);
-}
-
-.info-snackbar {
-  background-color: var(--atlas-accent);
-  color: var(--atlas-button-text);
-}
-
-.warning-snackbar {
-  background-color: var(--atlas-accent);
-  color: var(--atlas-button-text);
-}
-
-button {
-  cursor: pointer;
-}
-
-
-button.primary,
-a.btn.primary {
-  background-color: var(--atlas-button-bg);
-  color: var(--atlas-button-text);
-  transition: background-color 0.3s ease;
-}
-
-button.primary:hover,
-a.btn.primary:hover {
-  background-color: var(--atlas-button-hover);
-}
-
-
-button.secondary,
-.secondary {
-  background-color: transparent;
-  color: var(--atlas-text);
-  border: 1px solid color-mix(in srgb, var(--atlas-text) 28%, transparent);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-button.secondary:hover,
-.secondary:hover {
-  background-color: color-mix(in srgb, var(--atlas-accent) 10%, transparent);
-  border-color: var(--atlas-accent);
-}
-
-:root button.danger {
-  --danger-bg: rgba(248, 40, 40, 0.65);
-  --danger-hover-bg: rgba(248, 40, 40, 0.85);
-  border-radius: 0.375rem;
-  background-color: var(--danger-bg);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-:root button.danger:hover {
-  background-color: var(--danger-hover-bg);
-}
-
-:root[data-theme='dark'] button.danger {
-  color: rgb(212, 40, 40);
-  border: 1px solid #ff00007e;
-  border-radius: 0.375rem;
-  background-color: transparent;
-}
-
-.zellige-background {
-  position: relative;
-  isolation: isolate;
-}
-
-.zellige-background::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-
-  background-color: var(--match-red);
-
-  mask-image: url("/assets/images/zellige/bg.svg");
-  mask-repeat: repeat;
-  mask-size: 260px;
-
-  opacity: 0.15;
-  mask-image:
-  url("/assets/images/zellige/bg.svg"),
-  linear-gradient(
-    to right,
-    black 0%,
-    transparent 48%,
-    transparent 52%,
-    black 100%
-  );
-
-mask-composite: intersect;
--webkit-mask-composite: source-in;
-}
-
-/* Breakpoints */
-
-@theme {
-  --breakpoint-nav-md: 960px;
-  --breakpoint-lg: 1286px;
+  .am-switch__track,
+  .am-switch__track::after {
+    transition: none;
+  }
 }
