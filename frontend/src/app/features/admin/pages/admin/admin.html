@@ -1,3 +1,114 @@
-<main *transloco="let t" class="mx-auto max-w-3xl px-4 py-10">
-  <h1 class="text-3xl font-bold">{{ t('admin.hello') }}</h1>
+<main *transloco="let t" class="admin-page mx-auto max-w-5xl px-4 py-10">
+  <div class="admin-header">
+    <h1 class="text-3xl font-bold">{{ t('admin.hello') }}</h1>
+    <button type="button" class="btn-secondary" (click)="loadUsers()" [disabled]="loading()">
+      Refresh
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="admin-alert" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" class="btn-secondary" (click)="loadUsers()">Retry</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="admin-status">Loading users...</p>
+  } @else if (users().length === 0) {
+    <p class="admin-status">No users found.</p>
+  } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>{{ user.displayName || '—' }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.roles.join(', ') }}</td>
+              <td>
+                <div class="admin-actions">
+                  <button type="button" class="btn-secondary" (click)="viewUser(user)">
+                    View user
+                  </button>
+                  <button type="button" class="btn-secondary" (click)="viewProfile(user)">
+                    View profile
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-danger"
+                    (click)="deleteUser(user)"
+                    [disabled]="deletingId() === user.id"
+                  >
+                    {{ deletingId() === user.id ? 'Deleting...' : 'Delete user' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (selectedUser(); as user) {
+    <section class="admin-panel" aria-live="polite">
+      <div class="admin-panel-header">
+        <h2>{{ panelMode() === 'profile' ? 'User Profile' : 'User Details' }}</h2>
+        <button type="button" class="btn-secondary" (click)="closePanel()">Close</button>
+      </div>
+
+      @if (panelMode() === 'profile') {
+        <div class="profile-card">
+          @if (user.image) {
+            <img [src]="user.image" [alt]="user.displayName" class="profile-avatar" />
+          } @else {
+            <div class="profile-avatar profile-avatar-fallback">
+              {{ (user.displayName || user.email).charAt(0).toUpperCase() }}
+            </div>
+          }
+          <div class="profile-info">
+            <p class="profile-name">{{ user.displayName || 'No display name' }}</p>
+            <p class="profile-email">{{ user.email }}</p>
+            <p class="profile-roles">Roles: {{ user.roles.join(', ') }}</p>
+          </div>
+        </div>
+      } @else {
+        <dl class="user-details">
+          <div>
+            <dt>ID</dt>
+            <dd>{{ user.id }}</dd>
+          </div>
+          <div>
+            <dt>Display Name</dt>
+            <dd>{{ user.displayName || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ user.email }}</dd>
+          </div>
+          <div>
+            <dt>Roles</dt>
+            <dd>{{ user.roles.join(', ') }}</dd>
+          </div>
+          <div>
+            <dt>2FA Enabled</dt>
+            <dd>{{ user.twoFactorEnabled ? 'Yes' : 'No' }}</dd>
+          </div>
+          <div>
+            <dt>Anonymous</dt>
+            <dd>{{ user.anonymous ? 'Yes' : 'No' }}</dd>
+          </div>
+        </dl>
+      }
+    </section>
+  }
 </main>
