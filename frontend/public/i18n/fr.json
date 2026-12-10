@@ -60,6 +60,7 @@
       "toDark": "Passer au thème sombre"
     },
     "links": {
+      "home": "Accueil",
       "matches": "Matchs",
       "cities": "Villes",
       "trip": "Voyage",
@@ -73,8 +74,11 @@
   },
   "footer": {
     "homeAria": "Accueil AtlasMatch",
-    "description": "Explorez, connectez-vous et planifiez votre prochaine expérience.",
+    "description": "Au-delà du jeu. Au cœur du Maroc.",
     "copyright": "Tous droits réservés.",
+    "explore": "Explorer",
+    "account": "Compte",
+    "legal": "Mentions légales",
     "links": {
       "github": "GitHub",
       "privacyPolicy": "Politique de confidentialité",
@@ -98,20 +102,107 @@
   "home": {
     "hero": {
       "visualAlt": "Un stade de football illuminé sous le ciel nocturne au Maroc",
-      "eyebrow": "AtlasMatch / Maroc 2030",
-      "title": "Maroc 2030.",
-      "titleAccent": "Bien plus qu'un match.",
-      "description": "Suivez le calendrier, trouvez votre ville et transformez chaque match en une histoire qui vaut le voyage.",
+      "eyebrow": "Là où le monde rencontre le Maroc",
+      "titleLine1": "Au-delà du jeu.",
+      "titleLine2": "Au cœur du Maroc.",
+      "description": "Découvrez les villes, vibrez au rythme de la passion et planifiez un voyage footballistique inoubliable.",
       "exploreMatches": "Explorer les matchs",
-      "discoverMorocco": "Découvrir le Maroc"
-    },
-    "matches": {
-      "eyebrow": "Sur le terrain",
-      "title": "Matchs à l'affiche"
+      "discoverCities": "Découvrir les villes",
+      "hostCities": "Villes hôtes"
     },
     "cities": {
-      "eyebrow": "Au-delà du stade",
-      "title": "Découvrir le Maroc"
+      "eyebrow": "Destinations",
+      "title": "Six villes, un voyage inoubliable.",
+      "viewAll": "Voir toutes les villes hôtes",
+      "names": {
+        "casablanca": "Casablanca",
+        "rabat": "Rabat",
+        "marrakech": "Marrakech",
+        "tangier": "Tanger",
+        "fez": "Fès",
+        "agadir": "Agadir"
+      },
+      "items": {
+        "casablanca": {
+          "tag": "Métropole atlantique",
+          "name": "Casablanca",
+          "description": "Boulevards Art déco, front de mer atlantique et grandes soirées de stade.",
+          "imageAlt": "La skyline de Casablanca et la mosquée Hassan II à l'heure dorée"
+        },
+        "marrakech": {
+          "tag": "Chaleur impériale",
+          "name": "Marrakech",
+          "description": "Patios en terre cuite, jardins et horizons de l'Atlas.",
+          "imageAlt": "La Koutoubia dominant les jardins de Marrakech"
+        },
+        "tangier": {
+          "tag": "Porte méditerranéenne",
+          "name": "Tanger",
+          "description": "Là où l'Atlantique rencontre la Méditerranée.",
+          "imageAlt": "Collines blanchies de Tanger au-dessus du détroit de Gibraltar"
+        }
+      }
+    },
+    "matches": {
+      "eyebrow": "Centre des matchs",
+      "title": "Les prochaines rencontres au stade.",
+      "open": "Ouvrir le centre des matchs",
+      "groupStage": "Phase de groupes",
+      "status": "Programmé",
+      "toBeDecided": "À déterminer",
+      "kickoffTbd": "Coup d'envoi à confirmer"
+    },
+    "discovery": {
+      "eyebrow": "Découverte locale",
+      "title": "Vivez chaque ville comme un invité, pas comme un touriste.",
+      "description": "Parcourez des séjours sélectionnés, la gastronomie marocaine, les sites culturels et les transports interurbains dans toutes les villes hôtes.",
+      "imageAlt": "Thé à la menthe versé près de céramiques artisanales dans un patio de riad",
+      "items": {
+        "hotels": {
+          "label": "Hôtels",
+          "description": "Riads, resorts côtiers et séjours urbains avec tarifs en MAD."
+        },
+        "restaurants": {
+          "label": "Restaurants",
+          "description": "Gastronomie marocaine filtrée par cuisine, note et distance du stade."
+        },
+        "places": {
+          "label": "Lieux",
+          "description": "Médinas historiques, musées, littoral et sites culturels."
+        },
+        "transport": {
+          "label": "Transport",
+          "description": "Train à grande vitesse, tramways et options de transport vers le stade."
+        }
+      }
+    },
+    "planner": {
+      "eyebrow": "Planificateur personnel",
+      "title": "Organisez vos jours de match, jour après jour.",
+      "description": "Réunissez rencontres, hôtels, restaurants, lieux culturels et notes personnelles dans un itinéraire clair pour chaque ville hôte marocaine.",
+      "cta": "Ouvrir mes voyages",
+      "sampleTitle": "Semaine de match à Casablanca",
+      "sampleCount": "3 éléments",
+      "items": {
+        "hotel": {
+          "label": "Corniche Boutique Hotel",
+          "meta": "Hôtel · 14:00"
+        },
+        "match": {
+          "label": "Rencontre au stade de Casablanca",
+          "meta": "Match · 20:00"
+        },
+        "dinner": {
+          "label": "Dîner au quartier Habous",
+          "meta": "Restaurant · 22:30"
+        }
+      }
+    },
+    "closing": {
+      "title": "Créez un voyage qui vous ressemble.",
+      "description": "Connectez-vous ou créez votre compte AtlasMatch pour enregistrer votre itinéraire personnel à travers le Maroc.",
+      "register": "Créer un compte",
+      "discover": "Découvrir les villes"
     }
   },
   "auth": {
@@ -128,9 +219,11 @@
       "email": "Adresse e-mail",
       "username": "Nom d'utilisateur",
       "usernamePlaceholder": "Votre nom de supporter",
+      "usernameHint": "3 caractères minimum.",
       "password": "Mot de passe",
       "passwordPlaceholder": "Votre mot de passe",
-      "passwordRegisterPlaceholder": "Au moins 8 caractères"
+      "passwordRegisterPlaceholder": "Au moins 8 caractères",
+      "passwordHint": "8 caractères minimum."
     },
     "login": {
       "eyebrow": "Bon retour",
@@ -145,6 +238,9 @@
         "passwordRequired": "Le mot de passe est requis.",
         "passwordBlank": "Le mot de passe ne peut pas être vide."
       }
+    },
+    "shared": {
+      "or": "ou"
     },
     "google": {
       "eyebrow": "Se connecter avec Google",
@@ -192,6 +288,24 @@
   },
   "account": {
     "eyebrow": "Compte",
+    "nav": {
+      "title": "Paramètres du compte",
+      "profile": "Détails du profil",
+      "photo": "Photo de profil",
+      "preferences": "Préférences",
+      "security": "Sécurité du compte",
+      "delete": "Supprimer le compte"
+    },
+    "header": {
+      "title": "Détails du profil",
+      "description": "Gérez votre identité de voyageur et les préférences enregistrées sur cet appareil."
+    },
+    "summary": {
+      "changePhoto": "Changer la photo"
+    },
+    "preferences": {
+      "title": "Préférences"
+    },
     "description": "Mettez à jour les informations de votre compte.",
     "displayName": "Nom d'affichage",
     "email": "E-mail",
@@ -226,6 +340,7 @@
     },
     "quickSettings": {
       "title": "Paramètres rapides",
+      "themeHint": "S'applique immédiatement à cet appareil.",
       "description": "Les préférences s'appliquent immédiatement et sont enregistrées sur cet appareil.",
       "theme": "Thème",
       "light": "Clair",
@@ -374,10 +489,23 @@
     "back": "Retour aux villes",
     "capacity": "Capacité",
     "unavailable": "Les détails de la ville ne sont pas disponibles.",
+    "unavailableDescription": "Impossible de charger cette ville pour le moment. Revenez au répertoire pour choisir une autre destination.",
+    "hostCityGuide": "Guide de la ville hôte",
+    "matchesInCity": "Matchs à {{city}}",
+    "scheduledFixtures": "Rencontres programmées",
+    "hotelsInCity": "Hôtels à {{city}}",
+    "restaurantsInCity": "Restaurants à {{city}}",
     "stadiumImageAlt": "{{stadium}} à {{city}}",
     "cityImageAlt": "Vue de {{city}}",
     "exploreCity": "Explorer {{city}}",
+    "exploreCityShort": "Explorer la ville",
     "hostedMatches": "{{count}} matchs accueillis",
+    "matchCountShort": "{{count}} matchs",
+    "emptyTitle": "Aucune ville hôte disponible pour le moment",
+    "emptyDescription": "Les guides de ville apparaîtront ici dès que les informations seront publiées.",
+    "exploreMatches": "Explorer les matchs",
+    "errorTitle": "Impossible de charger les villes hôtes",
+    "errorDescription": "Le service de destination est injoignable pour le moment. Réessayez.",
     "loading": "Chargement de la ville",
     "unavailableEyebrow": "Ville indisponible",
     "atGlance": "La ville en un coup d'œil",
@@ -389,6 +517,7 @@
     "exploreTheCity": "Explorer la ville",
     "cityLocations": "Lieux de la ville",
     "locationFilters": "Filtrer les lieux",
+    "filterByType": "Filtrer par type",
     "noLocations": "Aucun lieu dans cette catégorie.",
     "seeOnGoogleMaps": "Voir sur Google Maps",
     "viewDetails": "Voir les détails",
@@ -413,6 +542,225 @@
     "stayAndDine": "Se loger et se restaurer",
     "viewAll": "Tout voir"
   },
+  "tripsPage": {
+    "eyebrow": "Espace de voyage personnel",
+    "title": "Mes voyages",
+    "description": "Organisez vos journées de match 2030, vos séjours et vos trajets ferroviaires en itinéraires personnels.",
+    "create": "Créer un voyage",
+    "createTitle": "Créer un voyage",
+    "createEyebrow": "Nouvel itinéraire",
+    "editTitle": "Modifier le voyage",
+    "editEyebrow": "Votre itinéraire",
+    "openItinerary": "Ouvrir l'itinéraire",
+    "edit": "Modifier le voyage",
+    "delete": "Supprimer le voyage",
+    "cancel": "Annuler",
+    "itemCount": "{{count}} éléments",
+    "results": "{{count}} voyages",
+    "nextMatch": "Prochain match : {{home}} contre {{away}}",
+    "hotel": "Séjour au {{hotel}}",
+    "emptyTitle": "Aucun voyage planifié",
+    "emptyDescription": "Créez votre premier itinéraire pour enregistrer matchs, hébergements, restaurants et trajets ferroviaires.",
+    "emptyCta": "Créer votre premier voyage",
+    "errorTitle": "Impossible de charger vos voyages",
+    "errorDescription": "Le service des voyages est injoignable pour le moment. Réessayez.",
+    "pagination": "Pages des voyages",
+    "previousPage": "Précédent",
+    "nextPage": "Suivant",
+    "pageIndicator": "Page {{current}} sur {{total}}",
+    "backToTrips": "Retour à mes voyages",
+    "savedItinerary": "Itinéraire enregistré",
+    "noItemsTitle": "Cet itinéraire n'a pas encore d'éléments",
+    "noItemsDescription": "Ajoutez des matchs, hôtels, restaurants, lieux ou trajets pour construire votre programme jour par jour.",
+    "addFirstItem": "Ajouter un premier élément",
+    "addItem": "Ajouter un élément",
+    "emptyDay": "Aucun élément prévu ce jour-là.",
+    "editItem": "Modifier l'élément",
+    "remove": "Retirer",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "notFoundTitle": "Voyage introuvable",
+    "notFoundDescription": "Ce voyage n'existe peut-être plus, ou le lien est incorrect.",
+    "detailErrorTitle": "Impossible de charger ce voyage",
+    "detailErrorDescription": "Le voyage n'a pas pu être chargé pour le moment. Réessayez.",
+    "deleteConfirm": "Supprimer {{title}} et tous ses éléments ?",
+    "deleted": "Voyage supprimé.",
+    "deleteError": "Le voyage n'a pas pu être supprimé. Réessayez.",
+    "itemUpdateError": "L'itinéraire n'a pas pu être mis à jour. Réessayez.",
+    "removeError": "L'élément n'a pas pu être retiré. Réessayez.",
+    "form": {
+      "titleLabel": "Titre du voyage",
+      "titlePlaceholder": "ex. Phase de groupes Casablanca et Rabat",
+      "city": "Ville hôte principale",
+      "cityPlaceholder": "Choisir une ville",
+      "start": "Date de début",
+      "end": "Date de fin",
+      "create": "Créer le voyage",
+      "save": "Enregistrer les modifications",
+      "creating": "Création du voyage...",
+      "saving": "Enregistrement...",
+      "errorTitle": "Vérifiez les champs signalés",
+      "errorDescription": "Le titre est requis et la date de fin doit être égale ou postérieure à la date de début.",
+      "titleRequired": "Saisissez un titre de voyage.",
+      "cityRequired": "Choisissez une ville hôte.",
+      "startRequired": "Choisissez une date de début.",
+      "endRequired": "Choisissez une date de fin.",
+      "endBeforeStart": "La date de fin doit être égale ou postérieure à la date de début.",
+      "loadError": "Le voyage n'a pas pu être chargé",
+      "serverError": "Le voyage n'a pas pu être enregistré. Réessayez."
+    },
+    "item": {
+      "eyebrow": "Ajouter à {{trip}}",
+      "title": "Ajouter un élément",
+      "type": "Type d'élément",
+      "types": {
+        "NOTE": "Note personnelle",
+        "MATCH": "Match",
+        "HOTEL": "Hôtel",
+        "RESTAURANT": "Restaurant",
+        "PLACE": "Lieu"
+      },
+      "choice": "Sélection dans le catalogue",
+      "choicePlaceholder": "Choisir un élément",
+      "choiceRequired": "Choisissez un élément du catalogue.",
+      "date": "Date",
+      "time": "Heure (facultatif)",
+      "note": "Note personnelle",
+      "notePlaceholder": "Déjeuner avant la fan zone du soir",
+      "noteRequired": "Rédigez une note avant de l'ajouter.",
+      "submit": "Ajouter à l'itinéraire",
+      "adding": "Ajout de l'élément...",
+      "errorTitle": "Vérifiez les champs signalés",
+      "validation": "Choisissez un élément du catalogue et une date comprise dans votre voyage.",
+      "dateOutOfRange": "Choisissez une date comprise dans le voyage.",
+      "errorMessage": "L'élément n'a pas pu être ajouté. Réessayez.",
+      "loadError": "L'itinéraire n'a pas pu être chargé",
+      "backToItinerary": "Retour à l'itinéraire"
+    }
+  },
+  "restaurantsPage": {
+    "eyebrow": "Gastronomie marocaine",
+    "title": "Restaurants",
+    "description": "Recherchez des restaurants dans les villes hôtes par cuisine, note minimale et distance au stade.",
+    "searchLabel": "Nom du restaurant",
+    "searchPlaceholder": "Rechercher par nom...",
+    "city": "Ville",
+    "allCities": "Toutes les villes",
+    "cuisine": "Cuisine",
+    "allCuisines": "Toutes les cuisines",
+    "minRating": "Note minimale",
+    "anyRating": "Toute note",
+    "rating35": "3,5+",
+    "rating40": "4,0+",
+    "rating45": "4,5+",
+    "sort": "Trier par",
+    "sortOptions": {
+      "name,asc": "Nom",
+      "ratingAvg,desc": "Note",
+      "distanceToStadiumKm,asc": "Distance au stade"
+    },
+    "cuisines": {
+      "MOROCCAN": "Marocaine",
+      "MEDITERRANEAN": "Méditerranéenne",
+      "SEAFOOD": "Fruits de mer",
+      "INTERNATIONAL": "Internationale",
+      "FAST_FOOD": "Restauration rapide",
+      "CAFE": "Café"
+    },
+    "priceRange": {
+      "BUDGET": "$",
+      "MODERATE": "$$",
+      "PREMIUM": "$$$"
+    },
+    "results": "{{count}} restaurants",
+    "distanceToStadium": "{{distance}} km du stade",
+    "clearFilters": "Effacer les filtres",
+    "emptyTitle": "Aucun restaurant trouvé",
+    "emptyDescription": "Les restaurants apparaîtront ici dès leur publication.",
+    "emptyFiltered": "Aucun restaurant ne correspond à ces filtres. Essayez une autre ville ou cuisine.",
+    "errorTitle": "Impossible de charger les restaurants",
+    "errorDescription": "Le service des restaurants est injoignable pour le moment. Réessayez.",
+    "pagination": "Pages des restaurants",
+    "previousPage": "Précédent",
+    "nextPage": "Suivant",
+    "pageIndicator": "Page {{current}} sur {{total}}"
+  },
+  "catalogPage": {
+    "eyebrow": {
+      "hotels": "Séjours au Maroc",
+      "places": "Culture et patrimoine",
+      "transport": "Mobilité interurbaine et locale"
+    },
+    "title": {
+      "hotels": "Hôtels et séjours",
+      "places": "Lieux et attractions",
+      "transport": "Options de transport"
+    },
+    "description": {
+      "hotels": "Parcourez les riads, hôtels et appartements des villes hôtes, filtrables par ville et par type de séjour.",
+      "places": "Découvrez les médinas historiques, promenades côtières, musées et sites culturels du Maroc.",
+      "transport": "Explorez les trains à grande vitesse, tramways, bus et liaisons locales à travers le Maroc."
+    },
+    "tabs": {
+      "hotels": "Hôtels",
+      "places": "Lieux",
+      "transport": "Transport"
+    },
+    "tabsLabel": "Catégories du catalogue",
+    "restaurants": "Voir les restaurants",
+    "city": "Ville",
+    "allCities": "Toutes les villes",
+    "filterLabel": {
+      "hotels": "Type",
+      "places": "Catégorie",
+      "transport": "Mode"
+    },
+    "allTypes": {
+      "hotels": "Tous les types",
+      "places": "Toutes les catégories",
+      "transport": "Tous les modes"
+    },
+    "sort": "Trier par",
+    "sortOptions": {
+      "name,asc": "Nom",
+      "ratingAvg,desc": "Note",
+      "pricePerNight,asc": "Prix · croissant",
+      "pricePerNight,desc": "Prix · décroissant",
+      "stars,desc": "Étoiles",
+      "distanceToStadiumKm,asc": "Distance au stade",
+      "price,asc": "Prix · croissant",
+      "price,desc": "Prix · décroissant"
+    },
+    "entryTypes": {
+      "HOTEL": "Hôtel",
+      "RIAD": "Riad",
+      "APARTMENT": "Appartement",
+      "HOSTEL": "Auberge",
+      "ATTRACTION": "Site touristique",
+      "FAN_ZONE": "Fan zone",
+      "EVENT": "Événement",
+      "STATION": "Station",
+      "TRAM": "Tramway",
+      "BUS": "Bus",
+      "TRAIN": "Train",
+      "TAXI": "Taxi",
+      "WALKING": "À pied"
+    },
+    "results": "{{count}} entrées au catalogue",
+    "emptyTitle": "Aucune entrée trouvée",
+    "emptyDescription": "Les entrées du catalogue apparaîtront ici dès leur publication.",
+    "emptyFiltered": "Aucune entrée ne correspond à ces filtres. Essayez une autre ville ou catégorie.",
+    "errorTitle": "Impossible de charger le catalogue",
+    "errorDescription": "Le service du catalogue est injoignable pour le moment. Réessayez.",
+    "clearFilters": "Effacer les filtres",
+    "pagination": "Pages du catalogue",
+    "previousPage": "Précédent",
+    "nextPage": "Suivant",
+    "pageIndicator": "Page {{current}} sur {{total}}",
+    "perNight": "nuit",
+    "rating": "Note",
+    "addressUnknown": "Adresse non disponible"
+  },
   "matchCard": {
     "toBeDecided": "À déterminer",
     "linkText": "{{home}} contre {{away}}",
@@ -427,6 +775,7 @@
       "FINAL": "Finale"
     },
     "status": {
+      "scheduled": "Programmé",
       "live": "En direct",
       "fullTime": "Terminé",
       "postponed": "Reporté",
@@ -434,6 +783,7 @@
     }
   },
   "matchesPage": {
+    "eyebrow": "Rencontres et stades",
     "country": "Maroc",
     "title": "Explorer les matchs",
     "description": "Découvrez chaque rencontre, ville hôte, stade et équipe du calendrier AtlasMatch.",
@@ -441,6 +791,7 @@
     "allCities": "Toutes les villes",
     "dateFrom": "Du",
     "dateTo": "Au",
+    "filters": "Filtres",
     "clearFilters": "Effacer les filtres",
     "invalidDateRange": "La date de début doit être antérieure ou égale à la date de fin.",
     "emptyTitle": "Aucun match trouvé",
@@ -483,6 +834,7 @@
     "signIn": "Se connecter",
     "alreadySignedIn": "Vous êtes déjà connecté.",
     "alreadySignedInAs": "Vous êtes déjà connecté en tant que {{name}}.",
+    "alreadySignedInDescription": "Continuez vers la page demandée.",
     "currentSessionUnverified": "Impossible de vérifier votre session actuelle.",
     "loadingSession": "Chargement de la session utilisateur actuelle"
   },
@@ -530,6 +882,7 @@
     "notFound": "Page introuvable"
   },
   "defaults": {
+    "close": "Fermer",
     "dialogue": {
       "cancel": "Annuler",
       "confirm": "Confirmer",
@@ -538,27 +891,18 @@
       }
     }
   },
+  "shared": {
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe"
+  },
   "m3": {
     "restaurants": "Restaurants",
     "city": "Ville",
-    "all": "Tout",
-    "cuisine": "Cuisine",
-    "minRating": "Note minimale",
-    "sort": "Trier par",
-    "name": "Nom",
-    "rating": "Note",
-    "distance": "Distance du stade",
-    "search": "Rechercher",
     "loading": "Chargement…",
     "error": "Impossible de traiter la demande. Vérifiez votre saisie et réessayez.",
-    "results": "Résultats",
-    "empty": "Aucun résultat trouvé.",
     "previous": "Précédent",
     "next": "Suivant",
-    "cities": "Villes",
-    "findRestaurants": "Trouver des restaurants",
     "matches": "Matchs",
-    "tbd": "À déterminer",
     "trips": "Mes voyages",
     "title": "Titre du voyage",
     "select": "Choisir une ville",
@@ -580,19 +924,15 @@
     "item": "Élément",
     "addItem": "Ajouter un élément",
     "confirmDelete": "Supprimer ce voyage et tous ses éléments ?",
-    "details": "Détails",
-    "goals": "Buts",
-    "lineups": "Compositions",
     "save": "Enregistrer les modifications",
-    "catalog": "Hôtels, lieux et transports",
-    "category": "Catégorie",
-    "transport": "Transport",
-    "night": "nuit",
     "editItem": "Modifier l'élément",
-    "time": "Heure",
-    "searchName": "Nom du restaurant"
+    "time": "Heure"
   },
   "matchDetailPage": {
+    "homeTeam": "Équipe à domicile",
+    "awayTeam": "Équipe à l'extérieur",
+    "venue": "Stade",
+    "viewCityGuide": "Voir le guide de la ville",
     "goalsTitle": "Buts",
     "noGoals": "Aucun but enregistré pour ce match.",
     "lineupsTitle": "Compositions enregistrées",

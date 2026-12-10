@@ -1,10 +1,5 @@
 # AtlasMatch — full development stack: PostgreSQL + Spring Boot API + Angular dev
-<<<<<<< HEAD
-# server, plus the monitoring stack (Prometheus, cAdvisor, PostgreSQL exporter,
-# Grafana).
-=======
-# server.
->>>>>>> dev
+
 #
 #   make            # or: make up
 #

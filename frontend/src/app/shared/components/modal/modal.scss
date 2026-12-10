@@ -4,10 +4,20 @@
 
 .modal {
   box-sizing: border-box;
-  width: 100vw;
-  height: 100vh;
+  width: min(36rem, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 1.5rem);
   overflow: auto;
-  border-radius: 0.75rem;
-  background: transparent;
-  color: var(--atlas-text);
+  padding: 1.5rem;
+  border: 1px solid var(--am-outline-variant);
+  border-radius: var(--am-radius-xl);
+  background-color: var(--am-surface-container-lowest);
+  color: var(--am-on-surface);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 32%);
 }
+
+@media (min-width: 640px) {
+  .modal {
+    padding: 2rem;
+  }
+}
+

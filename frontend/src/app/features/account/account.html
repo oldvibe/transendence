@@ -1,291 +1,260 @@
-<div *transloco="let t" class="relative mx-auto w-full px-6 py-10 md:w-[80%] lg:max-w-4xl lg:px-0">
-  <div class="space-y-8">
-    <header class="space-y-2">
-      <p class="text-sm font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('account.eyebrow') }}</p>
-      <h1 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">
-        {{ t('account.welcomeUser', { name: currentUser()?.displayName || t('account.user') }) }}
-      </h1>
-    </header>
+<div *transloco="let t" class="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-12 lg:py-12">
+  <div class="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+    <aside class="rounded-xl border border-outline-variant bg-surface-container-low p-3 lg:col-span-3 lg:sticky lg:top-24">
+      <span class="am-label-sm block px-3 py-2 uppercase text-on-surface-variant">{{ t('account.nav.title') }}</span>
+      <nav class="flex flex-wrap gap-1 lg:flex-col" [attr.aria-label]="t('account.nav.title')">
+        @for (link of links; track link.path) {
+          <a
+            class="am-label-md inline-flex min-h-10 items-center gap-2.5 rounded-md px-3 py-2.5 no-underline transition-colors hover:bg-surface-container-lowest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            [class.text-error]="link.danger"
+            [class.text-on-surface]="!link.danger"
+            [routerLink]="link.path"
+            routerLinkActive="!bg-primary-container !text-on-primary-container"
+            [routerLinkActiveOptions]="{ exact: true }">
+            <span class="material-symbols-outlined text-[18px]" [class.text-primary]="!link.danger" aria-hidden="true">{{ link.icon }}</span>
+            {{ t(link.labelKey) }}
+          </a>
+        }
+      </nav>
+    </aside>
 
-    <section
-      class="rounded-xl border border-[var(--atlas-text)]/15 bg-[var(--atlas-surface)]/10 p-4 shadow-sm sm:p-6"
-      aria-labelledby="avatar-heading"
-    >
-      <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
-        <div class="relative mx-auto shrink-0 sm:mx-0">
+    <div class="flex flex-col gap-6 lg:col-span-9">
+      <header class="flex flex-col gap-1">
+        <h1 class="am-headline-lg m-0 text-on-surface">{{ t('account.nav.' + section()) }}</h1>
+        <p class="am-body-md m-0 text-on-surface-variant">{{ t(sectionDescriptionKey()) }}</p>
+      </header>
+
+      <section class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-6" aria-labelledby="account-summary">
+        <div class="flex min-w-0 items-center gap-4">
           @if (avatarPreview() || currentUser()?.image; as image) {
             <app-avatar
               [src]="avatarPreview() || image"
               [displayName]="currentUser()?.displayName || ''"
               [alt]="t('account.avatar.alt', { name: currentUser()?.displayName || t('account.user') })"
-              [size]="'lg'"
-            />
+              [size]="64" />
           } @else {
-            <div
-              class="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-[var(--atlas-accent)]/30 bg-[var(--atlas-surface)]/30 ring-4 ring-[var(--atlas-accent)]/10 sm:h-28 sm:w-28"
-              [attr.aria-label]="t('account.avatar.noImage')"
-            >
-              <mat-icon aria-hidden="true" class="!h-10 !w-10 !text-[40px] text-[var(--atlas-muted)]">person</mat-icon>
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary" [attr.aria-label]="t('account.avatar.noImage')">
+              <span class="material-symbols-outlined text-[28px]" aria-hidden="true">person</span>
             </div>
           }
-        </div>
-
-        <div class="min-w-0 flex-1 space-y-3 text-center sm:text-start">
-          <div class="space-y-1">
-            <h2 id="avatar-heading" class="text-xl font-bold text-[var(--atlas-text)]">{{ t('account.avatar.heading') }}</h2>
-            <p class="text-sm text-[var(--atlas-muted)]">{{ t('account.avatar.chooseFile') }}</p>
+          <div class="min-w-0">
+            <h2 id="account-summary" class="am-title-md m-0 truncate text-on-surface">{{ currentUser()?.displayName || t('account.user') }}</h2>
+            <p class="am-body-sm m-0 truncate text-on-surface-variant">{{ currentUser()?.email }}</p>
           </div>
-
-          <input
-            id="avatar-file"
-            class="peer sr-only"
-            type="file"
-            [disabled]="avatarBusy()"
-            accept="image/jpeg,image/png"
-            (change)="selectAvatar($event)"
-          >
-          <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:justify-start">
-            <label
-              for="avatar-file"
-              class="btn secondary inline-flex w-full cursor-pointer items-center justify-center rounded-[5px] px-4 py-2.5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--atlas-accent)] sm:w-auto"
-              [class.pointer-events-none]="avatarBusy()"
-              [class.opacity-60]="avatarBusy()"
-            >
-              {{ t('account.avatar.selectImage') }}
-            </label>
-            <button
-              type="button"
-              [disabled]="!avatarPreview() || avatarBusy()"
-              [attr.aria-busy]="avatarBusy()"
-              (click)="uploadAvatar()"
-              class="btn primary inline-flex w-full items-center justify-center rounded-[5px] px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-            >
-              {{ avatarBusy() ? t('account.avatar.uploading') : t('account.avatar.upload') }}
-            </button>
-            @if (currentUser()?.image) {
-              <button
-                type="button"
-                [disabled]="avatarBusy()"
-                (click)="removeAvatar()"
-                class="btn danger col-span-2 inline-flex w-full max-w-[50%]
-                items-center justify-center justify-self-start rounded-[5px] text-sm px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-1 sm:w-auto sm:max-w-none"
-              >
-                {{ t('account.avatar.remove') }}
-              </button>
-            }
-          </div>
-
-          @if (avatarError()) {
-            <p class="text-sm font-medium text-[var(--atlas-error)]" role="alert">{{ t(avatarError()!) }}</p>
-          }
         </div>
-      </div>
-    </section>
-
-    @if (serverError()) {
-      <p class="text-sm text-[var(--atlas-error)]" role="alert">
-        {{ serverError() === 'account.updateFailed' ? t('account.updateFailed') : serverError() }}
-      </p>
-    }
-
-    <div class="flex flex-col gap-12">
-      
-      <!-- Quick Settings -->
-      <section
-        class="space-y-5 rounded-xl border border-[var(--atlas-text)]/15 bg-[var(--atlas-surface)]/10 p-4 shadow-sm sm:p-6"
-        aria-labelledby="quick-settings-heading"
-      >
-        <header class="space-y-1">
-          <h2 id="quick-settings-heading" class="text-xl font-bold text-[var(--atlas-text)]">
-            {{ t('account.quickSettings.title') }}
-          </h2>
-          <p class="text-sm text-[var(--atlas-muted)]">{{ t('account.quickSettings.description') }}</p>
-        </header>
-
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <label for="quick-theme" class="flex flex-col gap-2 text-sm font-semibold text-[var(--atlas-text)]">
-            {{ t('account.quickSettings.theme') }}
-            <select
-              id="quick-theme"
-              [value]="theme.preference()"
-              (change)="changeTheme($event)"
-              class="w-full rounded-md border border-[var(--atlas-text)]/20 bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)] focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
-            >
-              <option value="light">{{ t('account.quickSettings.light') }}</option>
-              <option value="dark">{{ t('account.quickSettings.dark') }}</option>
-            </select>
-          </label>
-
-          <label for="quick-language" class="flex flex-col gap-2 text-sm font-semibold text-[var(--atlas-text)]">
-            {{ t('account.quickSettings.language') }}
-            <select
-              id="quick-language"
-              [value]="language.locale()"
-              (change)="changeLanguage($event)"
-              class="w-full rounded-md border border-[var(--atlas-text)]/20 bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)] focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
-            >
-              @for (option of language.languages; track option.code) {
-                <option [value]="option.code" [attr.lang]="option.code">{{ option.label }}</option>
-              }
-            </select>
-          </label>
-
-          <label for="quick-direction" class="flex flex-col gap-2 text-sm font-semibold text-[var(--atlas-text)]">
-            {{ t('account.quickSettings.direction') }}
-            <select
-              id="quick-direction"
-              [value]="language.directionPreference()"
-              (change)="changeDirection($event)"
-              class="w-full rounded-md border border-[var(--atlas-text)]/20 bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)] focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
-            >
-              <option value="auto">{{ t('account.quickSettings.followLanguage') }}</option>
-              <option value="ltr">{{ t('account.quickSettings.leftToRight') }}</option>
-              <option value="rtl">{{ t('account.quickSettings.rightToLeft') }}</option>
-            </select>
-          </label>
-        </div>
+        <a class="am-btn am-btn-secondary am-btn-md no-underline" [routerLink]="APP_ROUTES.accountPhoto">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+          {{ t('account.summary.changePhoto') }}
+        </a>
       </section>
 
-      <!-- Profile Information -->
-      <div class="w-full flex flex-col gap-2">
-        <p class="text-[var(--atlas-text)] text-[20px] sm:text-[24px]">{{ t('account.profile.title') }}</p>
-        <p class="text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">{{ t('account.profile.description') }}</p>
-        <form class="mt-4 space-y-5" [formGroup]="form" (ngSubmit)="updateAccount()">
-          <app-text-field
-            class="space-y-2"
-            [label]="t('account.displayName')"
-            [id]="'displayName'"
-            [errorMessages]="displayNameErrorMessages"
-            [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
-            autocomplete="username"
-            formControlName="displayName"
-            (input)="clearFeedback()"
-            (blur)="updateFieldErrors()"
-          />
-          <p
-            class="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none"
-          >
-            {{ auth.currentUser()?.email }}
-          </p>
-    
-          <button
-          class="btn w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
-          type="submit"
-          [disabled]="form.invalid || !hasChanges() || state === 'submitting'"
-          [attr.aria-busy]="state === 'submitting'"
-          >
-          @if (state === 'submitting') {
-            <span class="flex items-center justify-center gap-2">
-              <span class="h-4 w-4 animate-spin rounded-full border-[3px] border-[var(--atlas-accent)] border-t-transparent"></span>
-              {{ t('account.updating') }}
-            </span>
-          } @else {
-            {{ t('account.save') }}
+      @switch (section()) {
+        @case ('profile') {
+          @if (serverError()) {
+            <div class="flex items-start gap-3 rounded-lg border border-error bg-error-container p-4" role="alert">
+              <span class="material-symbols-outlined text-[20px] text-on-error-container" aria-hidden="true">error</span>
+              <p class="am-body-sm m-0 text-on-error-container">
+                {{ serverError() === 'account.updateFailed' ? t('account.updateFailed') : serverError() }}
+              </p>
+            </div>
           }
-        </button>
-      </form>
-    </div>
-    
-    <!-- Account Security -->
-    <div class="w-full flex flex-col gap-7">
-      <div class="flex flex-col gap-2">
-        <p class="text-[var(--atlas-text)] text-[20px] sm:text-[24px]">{{ t('account.accountSecurity.title') }}</p>
-        <p class="text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">{{ t('account.accountSecurity.description') }}</p>
-      </div>
-      <div class="w-full border border-[var(--atlas-text)]/20 rounded-[6px] flex flex-col gap-3 md:gap-6 bg-[var(--atlas-surface)]/5">
-        
-          <!-- CHANGE EMAIL -->
-          <div class="flex flex-col p-3 md:p-4 md:flex-row md:items-center justify-between gap-6 md:gap-2 border-b border-b-[var(--atlas-text)]/20 pb-4 last:border-b-0">
-            <div class="flex flex-col gap-1 justify-center">
-              <p>
-                {{ t('account.accountSecurity.actions.changeEmail.title') }}
-              </p>
-             
-                <p class="max-w-[40ch] text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">
-                  {{ t('account.accountSecurity.actions.changeEmail.detail') }}
-                </p>
-              </div>
-              <button
-                class="secondary p-3 rounded-[5px] w-full md:w-auto"
-                (click)="openModal('CHANGE_EMAIL')"
-              >
-                {{ t('account.accountSecurity.actions.changeEmail.title') }}
-              </button>
+
+          <form class="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 sm:p-8" [formGroup]="form" (ngSubmit)="updateAccount()">
+            <app-text-field
+              [label]="t('account.displayName')"
+              [id]="'displayName'"
+              [errorMessages]="displayNameErrorMessages"
+              autocomplete="username"
+              formControlName="displayName"
+              (input)="clearFeedback()"
+              (blur)="updateFieldErrors()" />
+
+            <div class="flex flex-col gap-1.5">
+              <span class="am-field__label am-label-md">{{ t('account.email') }}</span>
+              <p class="am-field__input m-0 flex items-center opacity-70">{{ auth.currentUser()?.email }}</p>
             </div>
 
-            <!-- CHANGE PASSWORD -->
-          <div class="flex flex-col p-3 md:p-4 md:flex-row md:items-center justify-between gap-6 md:gap-2 border-b border-b-[var(--atlas-text)]/20 pb-4 last:border-b-0">
-            <div class="flex flex-col gap-1 justify-center">
-              <p>
-                {{ t('account.accountSecurity.actions.changePassword.title') }}
-              </p>
-                <p class="max-w-[40ch] text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">
-                  {{ t('account.accountSecurity.actions.changePassword.detail') }}
-                </p>
-              </div>
+            <div class="flex justify-end border-t border-outline-variant pt-4">
               <button
-                class="secondary p-3 rounded-[5px] w-full md:w-auto"
-                (click)="openModal('CHANGE_PASSWORD')"
-              >
-                {{ t('account.accountSecurity.actions.changePassword.title') }}
+                class="am-btn am-btn-primary am-btn-md"
+                type="submit"
+                [disabled]="form.invalid || !hasChanges() || state === 'submitting'"
+                [attr.aria-busy]="state === 'submitting'">
+                @if (state === 'submitting') {
+                  <span class="am-btn-spinner" aria-hidden="true"></span>
+                  <span>{{ t('account.updating') }}</span>
+                } @else {
+                  {{ t('account.save') }}
+                }
               </button>
             </div>
+          </form>
+        }
 
-          <app-two-factor-settings />
+        @case ('photo') {
+          <section class="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 sm:p-8" aria-labelledby="avatar-heading">
+            <h2 id="avatar-heading" class="sr-only">{{ t('account.nav.photo') }}</h2>
 
-        </div>
-      </div>
-      
-      <!-- DANGER ZONE -->
-      
-      <div class="w-full flex flex-col gap-6 bg-[var(--atlas-surface)]/5">
-        <div class="flex flex-col gap-2">
-          <p class="text-[var(--atlas-text)] text-[20px] sm:text-[24px]">{{ t('account.dangerZone.title') }}</p>
-          <p class="text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">{{ t('account.dangerZone.description') }}</p>
-        </div>
-        <div class="flex flex-col border border-[var(--atlas-text)]/20 rounded-[4px] p-4">
-            <div class="flex flex-col items center gap-2">
-              <p>{{ t('account.dangerZone.actions.deleteAccount.title') }}</p>
-              <p class="max-w-[40ch] text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">
-                {{ t('account.dangerZone.actions.deleteAccount.detail') }}
-              </p>
-              <button
-                (click)="openModal('DELETE_ACCOUNT')"
-                class="mt-3 danger p-3">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+              <div class="shrink-0 self-center sm:self-start">
+                @if (avatarPreview() || currentUser()?.image; as image) {
+                  <app-avatar
+                    [src]="avatarPreview() || image"
+                    [displayName]="currentUser()?.displayName || ''"
+                    [alt]="t('account.avatar.alt', { name: currentUser()?.displayName || t('account.user') })"
+                    [size]="96" />
+                } @else {
+                  <div class="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-primary/40 bg-surface-container-low" [attr.aria-label]="t('account.avatar.noImage')">
+                    <span class="material-symbols-outlined text-[36px] text-on-surface-variant" aria-hidden="true">person</span>
+                  </div>
+                }
+              </div>
+
+              <div class="flex min-w-0 flex-1 flex-col gap-3">
+                <input
+                  id="avatar-file"
+                  class="peer sr-only"
+                  type="file"
+                  [disabled]="avatarBusy()"
+                  accept="image/jpeg,image/png"
+                  (change)="selectAvatar($event)" />
+                <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+                  <label
+                    for="avatar-file"
+                    class="am-btn am-btn-secondary am-btn-md w-full cursor-pointer sm:w-auto peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
+                    [class.pointer-events-none]="avatarBusy()"
+                    [class.opacity-60]="avatarBusy()">
+                    {{ t('account.avatar.selectImage') }}
+                  </label>
+                  <button
+                    type="button"
+                    [disabled]="!avatarPreview() || avatarBusy()"
+                    [attr.aria-busy]="avatarBusy()"
+                    (click)="uploadAvatar()"
+                    class="am-btn am-btn-primary am-btn-md w-full sm:w-auto">
+                    {{ avatarBusy() ? t('account.avatar.uploading') : t('account.avatar.upload') }}
+                  </button>
+                  @if (currentUser()?.image) {
+                    <button
+                      type="button"
+                      [disabled]="avatarBusy()"
+                      (click)="removeAvatar()"
+                      class="am-btn am-btn-danger am-btn-md col-span-2 w-full justify-self-start sm:col-span-1 sm:w-auto">
+                      {{ t('account.avatar.remove') }}
+                    </button>
+                  }
+                </div>
+
+                @if (avatarError()) {
+                  <p class="am-body-sm m-0 font-medium text-error" role="alert">{{ t(avatarError()!) }}</p>
+                }
+              </div>
+            </div>
+          </section>
+        }
+
+        @case ('preferences') {
+          <section class="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 sm:p-8" aria-labelledby="preferences-heading">
+            <h2 id="preferences-heading" class="sr-only">{{ t('account.nav.preferences') }}</h2>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="flex items-center justify-between gap-4 rounded-lg border border-outline-variant p-4 sm:col-span-2">
+                <div class="flex flex-col gap-0.5">
+                  <span class="am-label-md text-on-surface">{{ t('account.quickSettings.theme') }}</span>
+                  <span class="am-body-sm text-on-surface-variant">{{ t('account.quickSettings.themeHint') }}</span>
+                </div>
+                <app-theme-toggle />
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <span class="am-label-md text-on-surface">{{ t('account.quickSettings.language') }}</span>
+                <app-language-switcher />
+              </div>
+
+              <div class="flex flex-col">
+                <label for="quick-direction" class="am-field__label am-label-md">{{ t('account.quickSettings.direction') }}</label>
+                <div class="am-field__control">
+                  <select
+                    id="quick-direction"
+                    [value]="language.directionPreference()"
+                    (change)="changeDirection($event)"
+                    class="am-field__input am-field__select">
+                    <option value="auto">{{ t('account.quickSettings.followLanguage') }}</option>
+                    <option value="ltr">{{ t('account.quickSettings.leftToRight') }}</option>
+                    <option value="rtl">{{ t('account.quickSettings.rightToLeft') }}</option>
+                  </select>
+                  <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        }
+
+        @case ('security') {
+          <section aria-labelledby="security-heading">
+            <h2 id="security-heading" class="sr-only">{{ t('account.nav.security') }}</h2>
+
+            <div class="flex flex-col divide-y divide-outline-variant overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+              <div class="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+                <div class="flex flex-col gap-1">
+                  <p class="am-label-md m-0 text-on-surface">{{ t('account.accountSecurity.actions.changeEmail.title') }}</p>
+                  <p class="am-body-sm m-0 max-w-[50ch] text-on-surface-variant">{{ t('account.accountSecurity.actions.changeEmail.detail') }}</p>
+                </div>
+                <button type="button" class="am-btn am-btn-secondary am-btn-md w-full sm:w-auto" (click)="openModal('CHANGE_EMAIL')">
+                  {{ t('account.accountSecurity.actions.changeEmail.title') }}
+                </button>
+              </div>
+
+              <div class="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+                <div class="flex flex-col gap-1">
+                  <p class="am-label-md m-0 text-on-surface">{{ t('account.accountSecurity.actions.changePassword.title') }}</p>
+                  <p class="am-body-sm m-0 max-w-[50ch] text-on-surface-variant">{{ t('account.accountSecurity.actions.changePassword.detail') }}</p>
+                </div>
+                <button type="button" class="am-btn am-btn-secondary am-btn-md w-full sm:w-auto" (click)="openModal('CHANGE_PASSWORD')">
+                  {{ t('account.accountSecurity.actions.changePassword.title') }}
+                </button>
+              </div>
+
+              <div class="p-4 sm:p-5">
+                <app-two-factor-settings />
+              </div>
+            </div>
+          </section>
+        }
+
+        @case ('delete') {
+          <section class="flex flex-col gap-5 rounded-xl border border-error/30 bg-surface-container-lowest p-6 sm:p-8" aria-labelledby="delete-heading">
+            <h2 id="delete-heading" class="sr-only">{{ t('account.nav.delete') }}</h2>
+            <div class="flex flex-col items-start gap-1">
+              <p class="am-label-md m-0 text-on-surface">{{ t('account.dangerZone.actions.deleteAccount.title') }}</p>
+              <p class="am-body-sm m-0 max-w-[50ch] text-on-surface-variant">{{ t('account.dangerZone.actions.deleteAccount.detail') }}</p>
+              <button type="button" (click)="openModal('DELETE_ACCOUNT')" class="am-btn am-btn-danger am-btn-md mt-3">
                 {{ t('account.dangerZone.actions.deleteAccount.title') }}
               </button>
             </div>
-        </div>
-      </div>
+          </section>
+        }
+      }
     </div>
-    </div>
+  </div>
 </div>
 
 <ng-container *transloco="let t">
   @switch (modalState()) {
     @case ('CHANGE_EMAIL') {
-      <app-modal
-      [ariaLabel]="t('account.changeEmail.title')"
-      (close)="closeModal()"
-    >
-      <app-change-email />
-    </app-modal>
+      <app-modal [ariaLabel]="t('account.changeEmail.title')" (close)="closeModal()">
+        <app-change-email (cancel)="closeModal()" />
+      </app-modal>
+    }
+    @case ('CHANGE_PASSWORD') {
+      <app-modal [ariaLabel]="t('account.changePassword.title')" (close)="closeModal()">
+        <app-change-password (cancel)="closeModal()" />
+      </app-modal>
+    }
+    @case ('DELETE_ACCOUNT') {
+      <app-modal [ariaLabel]="t('account.dangerZone.actions.deleteAccount.title')" (close)="closeModal()">
+        <app-delete-account (cancel)="closeModal()" />
+      </app-modal>
+    }
   }
-  @case ('CHANGE_PASSWORD') {
-    <app-modal
-      [ariaLabel]="t('account.changePassword.title')"
-      (close)="closeModal()"
-    >
-      <app-change-password (cancel)="closeModal()" />
-    </app-modal>
-  }
-  @case ('DELETE_ACCOUNT') {
-    <app-modal
-      [ariaLabel]="t('account.dangerZone.actions.deleteAccount.title')"
-      (close)="closeModal()"
-    >
-      <app-delete-account (cancel)="closeModal()" />
-    </app-modal>
-  }
-}
 </ng-container>

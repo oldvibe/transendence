@@ -1,27 +1,126 @@
-<main *transloco="let t" class="mx-auto max-w-6xl space-y-6 px-4 py-10">
-  <h1 class="text-3xl font-bold">{{ t('m3.trips') }}</h1>
-  @if (error()) { <p role="alert">{{ t('m3.error') }}</p> }
-  <form (ngSubmit)="create()" class="flex flex-wrap items-end gap-3">
-    <label>{{ t('m3.title') }}<input required maxlength="120" class="block rounded border p-2 text-black" name="title" [(ngModel)]="title"></label>
-    <label>{{ t('m3.city') }}<select required class="block rounded border p-2 text-black" name="city" [(ngModel)]="cityId"><option value="">{{ t('m3.select') }}</option>@for (city of cities(); track city.id) { <option [value]="city.id">{{ city.name }}</option> }</select></label>
-    <label>{{ t('m3.start') }}<input required class="block rounded border p-2 text-black" type="date" name="start" [(ngModel)]="startDate"></label>
-    <label>{{ t('m3.end') }}<input required class="block rounded border p-2 text-black" type="date" name="end" [(ngModel)]="endDate"></label>
-    <button [disabled]="busy()" type="submit" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.create') }}</button>
-  </form>
-  @if (loading()) { <p role="status">{{ t('m3.loading') }}</p> }
-  @if (!loading() && !trips().length) { <p>{{ t('m3.noTrips') }}</p> }
-  <div class="grid gap-3 md:grid-cols-3">@for (trip of trips(); track trip.id) { <button type="button" (click)="open(trip.id)" class="rounded border p-4 text-start"><strong>{{ trip.title }}</strong><br>{{ trip.cityName }} · {{ trip.startDate }} — {{ trip.endDate }}<br>{{ t('m3.items') }}: {{ trip.itemCount }}</button> }</div>
-  <div class="flex gap-4"><button [disabled]="tripPage === 0 || loading()" (click)="load(tripPage - 1)">{{ t('m3.previous') }}</button><span>{{ tripPage + 1 }} / {{ tripTotalPages || 1 }}</span><button [disabled]="tripPage + 1 >= tripTotalPages || loading()" (click)="load(tripPage + 1)">{{ t('m3.next') }}</button></div>
-  @if (selected(); as trip) {
-    <section class="space-y-4 rounded border p-4"><h2 class="text-2xl font-bold">{{ trip.title }} · {{ trip.cityName }}</h2>
-      <form (ngSubmit)="updateTrip()" class="flex flex-wrap items-end gap-3"><label>{{ t('m3.title') }} <input required maxlength="120" name="editTitle" [(ngModel)]="editTitle" class="block rounded border p-2 text-black"></label><label>{{ t('m3.start') }} <input required type="date" name="editStart" [(ngModel)]="editStartDate" class="block rounded border p-2 text-black"></label><label>{{ t('m3.end') }} <input required type="date" name="editEnd" [(ngModel)]="editEndDate" class="block rounded border p-2 text-black"></label><button type="submit" [disabled]="busy()" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.save') }}</button></form>
-      <button type="button" [disabled]="busy()" (click)="deleteTrip(trip.id, t('m3.confirmDelete'))" class="underline">{{ t('m3.deleteTrip') }}</button>
-      <form (ngSubmit)="addNote()" class="flex flex-wrap items-end gap-3"><label>{{ t('m3.date') }} <input required type="date" name="date" [min]="trip.startDate" [max]="trip.endDate" [(ngModel)]="noteDate" class="block rounded border p-2 text-black"></label><label>{{ t('m3.note') }} <input required maxlength="4000" name="note" [(ngModel)]="note" class="block rounded border p-2 text-black"></label><button [disabled]="busy()" type="submit" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.addNote') }}</button></form>
-      <form (ngSubmit)="addCatalogItem()" class="flex flex-wrap items-end gap-3">
-        <label>{{ t('m3.itemType') }} <select name="itemType" [(ngModel)]="itemType" (ngModelChange)="loadChoices()" class="block rounded border p-2 text-black"><option value="NOTE">{{ t('m3.select') }}</option><option value="MATCH">{{ t('m3.matches') }}</option><option value="HOTEL">{{ t('m3.hotels') }}</option><option value="RESTAURANT">{{ t('m3.restaurants') }}</option><option value="PLACE">{{ t('m3.places') }}</option></select></label>
-        @if (itemType !== 'NOTE') { <label>{{ t('m3.date') }} <input required type="date" name="itemDate" [min]="trip.startDate" [max]="trip.endDate" [(ngModel)]="noteDate" class="block rounded border p-2 text-black"></label><label>{{ t('m3.item') }} <select required name="refId" [(ngModel)]="refId" class="block rounded border p-2 text-black"><option value="">{{ t('m3.select') }}</option>@for (choice of choices(); track choice.id) { <option [value]="choice.id">{{ choiceName(choice) }}</option> }</select></label><button type="button" [disabled]="choicePage === 0 || choicesLoading()" (click)="loadChoices(choicePage - 1)">{{ t('m3.previous') }}</button><span>{{ choicePage + 1 }} / {{ choiceTotalPages || 1 }}</span><button type="button" [disabled]="choicePage + 1 >= choiceTotalPages || choicesLoading()" (click)="loadChoices(choicePage + 1)">{{ t('m3.next') }}</button><button type="submit" [disabled]="busy() || choicesLoading() || !refId" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.addItem') }}</button> }
-      </form>
-      @for (day of trip.days; track day.date) { <div class="border-t pt-3"><h3 class="font-bold">{{ day.date }}</h3>@for (item of day.items; track item.id) { <div class="flex flex-wrap items-center gap-3 py-1"><span>{{ item.time ?? '' }} {{ item.note || item.title }}</span><button [disabled]="busy() || item.position === 0" (click)="moveItem(item, item.position - 1)" [attr.aria-label]="t('m3.moveUp')">↑</button><button [disabled]="busy() || item.position === day.items.length - 1" (click)="moveItem(item, item.position + 1)" [attr.aria-label]="t('m3.moveDown')">↓</button><button [disabled]="busy()" (click)="removeItem(item.id)" class="underline">{{ t('m3.remove') }}</button><details><summary>{{ t('m3.editItem') }}</summary><form (ngSubmit)="saveItem(item)" class="flex flex-wrap items-end gap-3"><label>{{ t('m3.date') }} <input type="date" required name="date" [min]="trip.startDate" [max]="trip.endDate" [(ngModel)]="item.date" class="block rounded border p-2 text-black"></label><label>{{ t('m3.time') }} <input type="time" name="time" [(ngModel)]="item.time" class="block rounded border p-2 text-black"></label><label>{{ t('m3.note') }} <input name="itemNote" maxlength="4000" [(ngModel)]="item.note" class="block rounded border p-2 text-black"></label><button type="submit" [disabled]="busy()" class="rounded bg-green-700 px-4 py-2 text-white">{{ t('m3.save') }}</button></form></details></div> }</div> }
-    </section>
-  }
+<main *transloco="let t" class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
+  <header class="flex flex-wrap items-end justify-between gap-6 border-b border-outline-variant pb-8">
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block h-0.5 w-6 bg-primary" aria-hidden="true"></span>
+        <span class="am-label-sm uppercase text-primary">{{ t('tripsPage.eyebrow') }}</span>
+      </div>
+      <h1 class="am-headline-lg m-0">{{ t('tripsPage.title') }}</h1>
+      <p class="am-body-lg max-w-2xl text-pretty text-on-surface-variant">{{ t('tripsPage.description') }}</p>
+    </div>
+    <a class="am-btn am-btn-primary am-btn-md no-underline" [routerLink]="createUrl">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+      {{ t('tripsPage.create') }}
+    </a>
+  </header>
+
+  <section aria-live="polite" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p class="sr-only" role="status">{{ t('errors.loading') }}</p>
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        @for (skeleton of skeletons; track $index) {
+          <article class="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-6" aria-hidden="true">
+            <div class="flex items-center justify-between gap-3">
+              <div class="h-3 w-1/3 animate-pulse rounded bg-surface-container motion-reduce:animate-none"></div>
+              <div class="h-5 w-16 animate-pulse rounded-full bg-surface-container motion-reduce:animate-none"></div>
+            </div>
+            <div class="h-6 w-2/3 animate-pulse rounded bg-surface-container motion-reduce:animate-none"></div>
+            <div class="h-4 w-1/2 animate-pulse rounded bg-surface-container motion-reduce:animate-none"></div>
+          </article>
+        }
+      </div>
+    } @else if (error()) {
+      <app-error-message
+        errorMessageTitle="tripsPage.errorTitle"
+        errorMessageDescription="tripsPage.errorDescription"
+        [retry]="true"
+        [retryFn]="retry" />
+    } @else if (result(); as data) {
+      @if (data.content.length === 0) {
+        <app-empty-message icon="luggage" title="tripsPage.emptyTitle" description="tripsPage.emptyDescription">
+          <a class="am-btn am-btn-primary am-btn-md no-underline" [routerLink]="createUrl">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            {{ t('tripsPage.emptyCta') }}
+          </a>
+        </app-empty-message>
+      } @else {
+        <div class="flex flex-col gap-6">
+          <p class="am-body-sm m-0 text-on-surface-variant">
+            {{ t('tripsPage.results', { count: data.totalElements }) }}
+          </p>
+
+          <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+            @for (trip of data.content; track trip.id) {
+              <article class="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="am-mono-sm tabular-nums text-primary">{{ dateRange(trip) }}</span>
+                  <app-badge>{{ t('tripsPage.itemCount', { count: trip.itemCount }) }}</app-badge>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <h2 class="am-title-md m-0 break-words">{{ trip.title }}</h2>
+                  <p class="am-body-sm m-0 text-on-surface-variant">{{ trip.cityName }}</p>
+                  @if (trip.nextMatch; as nextMatch) {
+                    <p class="am-body-sm m-0 text-on-surface-variant">
+                      {{ t('tripsPage.nextMatch', { home: nextMatch.homeTeam, away: nextMatch.awayTeam }) }}
+                      · {{ nextMatch.stadiumName }} · {{ kickoffDate(nextMatch.kickoffAt) }}
+                    </p>
+                  }
+                  @if (trip.hotelName) {
+                    <p class="am-body-sm m-0 text-on-surface-variant">{{ t('tripsPage.hotel', { hotel: trip.hotelName }) }}</p>
+                  }
+                </div>
+
+                <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4">
+                  <a class="inline-flex items-center gap-1.5 am-label-md text-primary no-underline hover:underline" [routerLink]="tripUrl(trip.id)">
+                    {{ t('tripsPage.openItinerary') }}
+                    <span class="material-symbols-outlined text-[16px] rtl:rotate-180" aria-hidden="true">arrow_forward</span>
+                  </a>
+                  <div class="flex items-center gap-2">
+                    <a
+                      class="inline-flex size-9 items-center justify-center rounded-md border border-outline-variant text-on-surface-variant no-underline"
+                      [routerLink]="editUrl(trip.id)"
+                      [attr.aria-label]="t('tripsPage.edit')">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+                    </a>
+                    <button
+                      type="button"
+                      class="inline-flex size-9 items-center justify-center rounded-md border border-outline-variant text-error"
+                      [attr.aria-label]="t('tripsPage.delete')"
+                      (click)="deleteTrip(trip)">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+
+        @if (data.totalPages > 1) {
+          <nav
+            class="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4"
+            [attr.aria-label]="t('tripsPage.pagination')">
+            <span class="am-mono-sm tabular-nums text-on-surface-variant">
+              {{ t('tripsPage.pageIndicator', { current: data.page + 1, total: data.totalPages }) }}
+            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="am-btn am-btn-secondary am-btn-sm" [disabled]="data.page <= 0" (click)="goToPage(data.page - 1)">
+                <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_left</span>
+                {{ t('tripsPage.previousPage') }}
+              </button>
+              <button
+                type="button"
+                class="am-btn am-btn-secondary am-btn-sm"
+                [disabled]="data.page >= data.totalPages - 1"
+                (click)="goToPage(data.page + 1)">
+                {{ t('tripsPage.nextPage') }}
+                <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </nav>
+        }
+      }
+    }
+  </section>
 </main>

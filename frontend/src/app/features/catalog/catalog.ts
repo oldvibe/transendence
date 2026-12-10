@@ -1,95 +1,209 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { APP_ROUTES } from '@/app-routes';
 import { ApiClient, QueryParams } from '@/core/api/client/api-client.service';
 import { API_CONFIG } from '@/core/api/api.config';
+import { LanguageService } from '@/core/services/language.service';
+import { CitiesService } from '@/features/cities/cities.service';
 import { City } from '@/features/cities/city.model';
+import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { PageResponse } from '@/shared/models/page-response';
-import { Subscription } from 'rxjs';
 
-interface CatalogEntry {
+export interface CatalogEntry {
   id: string;
   name: string;
   address?: string | null;
   description?: string | null;
-  type?: string;
-  mode?: string;
+  type?: string | null;
+  mode?: string | null;
   price?: number | null;
   pricePerNight?: number | null;
   stars?: number | null;
   ratingAvg?: number | null;
   imageUrl?: string | null;
 }
-type Category = 'hotels' | 'transport' | 'places';
-const CITIES_ENDPOINT = `${API_CONFIG.BASE_URL}${API_CONFIG.CITIES}`;
+
+export type Category = 'hotels' | 'places' | 'transport';
+
+interface CatalogState {
+  status: 'loading' | 'success' | 'error';
+  page: PageResponse<CatalogEntry> | null;
+}
+
+const PAGE_SIZE = 9;
+const CATEGORIES: readonly Category[] = ['hotels', 'places', 'transport'];
 const CATEGORY_ENDPOINTS: Record<Category, string> = {
   hotels: `${API_CONFIG.BASE_URL}${API_CONFIG.HOTELS}`,
   places: `${API_CONFIG.BASE_URL}${API_CONFIG.PLACES}`,
   transport: `${API_CONFIG.BASE_URL}${API_CONFIG.TRANSPORT}`,
 };
+const DEFAULT_SORT = 'name,asc';
+const SORT_OPTIONS: Record<Category, readonly string[]> = {
+  hotels: ['name,asc', 'ratingAvg,desc', 'pricePerNight,asc', 'pricePerNight,desc', 'stars,desc', 'distanceToStadiumKm,asc'],
+  places: [DEFAULT_SORT],
+  transport: ['name,asc', 'price,asc', 'price,desc'],
+};
+const TYPE_VALUES: Record<Category, readonly string[]> = {
+  hotels: ['HOTEL', 'RIAD', 'APARTMENT', 'HOSTEL'],
+  places: ['ATTRACTION', 'FAN_ZONE', 'EVENT', 'STATION'],
+  transport: ['TRAM', 'BUS', 'TRAIN', 'TAXI', 'WALKING'],
+};
+const PLACE_ICONS: Record<string, string> = {
+  ATTRACTION: 'photo_camera',
+  FAN_ZONE: 'celebration',
+  EVENT: 'event',
+  STATION: 'train',
+};
+const TRANSPORT_ICONS: Record<string, string> = {
+  TRAM: 'tram',
+  BUS: 'directions_bus',
+  TRAIN: 'train',
+  TAXI: 'local_taxi',
+  WALKING: 'directions_walk',
+};
+
+function isCategory(value: unknown): value is Category {
+  return typeof value === 'string' && (CATEGORIES as readonly string[]).includes(value);
+}
 
 @Component({
   selector: 'app-catalog',
-  imports: [FormsModule, RouterLink, TranslocoDirective],
+  imports: [DecimalPipe, EmptyMessage, ErrorMessage, RouterLink, TranslocoDirective],
   templateUrl: './catalog.html',
 })
-export class Catalog implements OnInit {
+export class Catalog {
   private readonly apiClient = inject(ApiClient);
   private readonly route = inject(ActivatedRoute);
-  private readonly destroyRef = inject(DestroyRef);
-  private searchRequest?: Subscription;
+  private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
+  private readonly citiesService = inject(CitiesService);
+  private readonly retryCount = signal(0);
 
-  readonly cities = signal<City[]>([]);
-  readonly result = signal<PageResponse<CatalogEntry> | null>(null);
-  readonly error = signal(false);
-  readonly citiesError = signal(false);
-  readonly loading = signal(false);
-  category: Category = 'hotels';
-  cityId = '';
-  page = 0;
+  private readonly routeData = toSignal(this.route.data, { initialValue: this.route.snapshot.data });
+  private readonly queryParamMap = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
 
-  ngOnInit(): void {
-    const category = this.route.snapshot.data['category'];
-    if (category === 'hotels' || category === 'places' || category === 'transport') {
-      this.category = category;
+  readonly categories = CATEGORIES;
+  readonly cities = computed<City[]>(() => this.citiesService.cities());
+  readonly category = computed<Category>(() => {
+    const category = this.routeData()['category'];
+    return isCategory(category) ? category : 'hotels';
+  });
+  readonly tabRoutes: Record<Category, string> = {
+    hotels: APP_ROUTES.hotels,
+    places: APP_ROUTES.places,
+    transport: APP_ROUTES.transport,
+  };
+  readonly typeValues = computed(() => TYPE_VALUES[this.category()]);
+  readonly sortValues = computed(() => SORT_OPTIONS[this.category()]);
+
+  readonly filters = computed(() => {
+    const params = this.queryParamMap();
+    const category = this.category();
+    const pageValue = params.get('page');
+    const parsedPage = pageValue && /^\d+$/.test(pageValue) ? Number(pageValue) : 0;
+    const page = Number.isSafeInteger(parsedPage) ? parsedPage : 0;
+    const type = params.get('type') ?? '';
+    const sortValue = params.get('sort') ?? DEFAULT_SORT;
+
+    return {
+      cityId: params.get('cityId') ?? '',
+      type: TYPE_VALUES[category].includes(type) ? type : '',
+      sort: SORT_OPTIONS[category].includes(sortValue) ? sortValue : DEFAULT_SORT,
+      page,
+    };
+  });
+  readonly hasFilters = computed(() => {
+    const { cityId, type, sort } = this.filters();
+    return Boolean(cityId || type || sort !== DEFAULT_SORT);
+  });
+
+  private readonly request = computed(() => {
+    const category = this.category();
+    const filters = this.filters();
+    const params: QueryParams = { page: filters.page, size: PAGE_SIZE, sort: filters.sort };
+
+    if (filters.cityId) {
+      params['cityId'] = filters.cityId;
     }
-    this.cityId = this.route.snapshot.queryParamMap.get('cityId') ?? '';
-    this.apiClient.get<PageResponse<City>>(CITIES_ENDPOINT, { size: 100 })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (page) => this.cities.set(page.content),
-        error: () => this.citiesError.set(true),
-      });
-    this.search();
+    if (filters.type) {
+      params[category === 'transport' ? 'mode' : 'type'] = filters.type;
+    }
+
+    return {
+      category,
+      params,
+      locale: this.language.locale(),
+      retry: this.retryCount(),
+    };
+  });
+
+  readonly state = toSignal(
+    toObservable(this.request).pipe(
+      switchMap(({ category, params }) =>
+        this.apiClient.get<PageResponse<CatalogEntry>>(CATEGORY_ENDPOINTS[category], params).pipe(
+          map((page): CatalogState => ({ status: 'success', page })),
+          startWith<CatalogState>({ status: 'loading', page: null }),
+          catchError(() => of<CatalogState>({ status: 'error', page: null })),
+        ),
+      ),
+    ),
+    { initialValue: { status: 'loading', page: null } as CatalogState },
+  );
+  readonly result = computed(() => this.state().page);
+  readonly loading = computed(() => this.state().status === 'loading');
+  readonly error = computed(() => this.state().status === 'error');
+  readonly skeletons = Array.from({ length: PAGE_SIZE });
+
+  readonly retry = () => this.retryCount.update((count) => count + 1);
+
+  tabLinkParams(): Params {
+    const cityId = this.filters().cityId;
+    return cityId ? { cityId } : {};
   }
 
-  search(page = 0): void {
-    this.searchRequest?.unsubscribe();
-    this.page = page;
-    this.loading.set(true);
-    this.error.set(false);
+  tabClass(category: Category): string {
+    return `am-btn am-btn-sm no-underline ${category === this.category() ? 'am-btn-primary' : 'am-btn-ghost'}`;
+  }
 
-    const params: QueryParams = { page, size: 9, sort: 'name,asc' };
-    if (this.cityId) {
-      params['cityId'] = this.cityId;
+  onSelect(event: Event, key: 'cityId' | 'type' | 'sort'): void {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement) {
+      this.updateFilters({ [key]: target.value || null });
     }
+  }
 
-    this.searchRequest = this.apiClient.get<PageResponse<CatalogEntry>>(
-      CATEGORY_ENDPOINTS[this.category],
-      params,
-    )
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => {
-          this.result.set(result);
-          this.loading.set(false);
-        },
-        error: () => {
-          this.error.set(true);
-          this.loading.set(false);
-        },
-      });
+  clearFilters(): void {
+    this.updateFilters({ cityId: null, type: null, sort: null, page: null });
+  }
+
+  goToPage(page: number): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page: page > 0 ? page : null },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  placeIcon(type: string | null | undefined): string {
+    return (type && PLACE_ICONS[type]) || 'place';
+  }
+
+  transportIcon(mode: string | null | undefined): string {
+    return (mode && TRANSPORT_ICONS[mode]) || 'directions_transit';
+  }
+
+  private updateFilters(queryParams: Params): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { ...queryParams, page: null },
+      queryParamsHandling: 'merge',
+    });
   }
 }

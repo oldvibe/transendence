@@ -1,0 +1,34 @@
+<label class="am-field__label am-label-md" [for]="inputId()">{{ label() }}</label>
+<div class="am-field__control">
+  <select
+    [id]="inputId()"
+    [class]="controlClass()"
+    [value]="value()"
+    [disabled]="disabled()"
+    [attr.aria-invalid]="isInvalid()"
+    [attr.aria-describedby]="describedBy()"
+    (change)="onSelect($any($event.target).value)"
+    (blur)="onBlur()"
+  >
+    @if (placeholder()) {
+      <option value="" [selected]="value() === ''">{{ placeholder() }}</option>
+    }
+    @for (option of options(); track option.value) {
+      <option
+        [value]="option.value"
+        [selected]="isSelected(option.value)"
+        [disabled]="!!option.disabled"
+      >{{ option.label }}</option>
+    }
+  </select>
+  <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+</div>
+
+@if (isInvalid()) {
+  <p class="am-field__error am-body-sm" [id]="errorId()">
+    <span class="material-symbols-outlined" aria-hidden="true">error</span>
+    <span>{{ errorMessage() }}</span>
+  </p>
+} @else if (hint()) {
+  <p class="am-field__hint am-body-sm" [id]="hintId()">{{ hint() }}</p>
+}

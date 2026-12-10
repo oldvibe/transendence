@@ -71,7 +71,7 @@ export class GoogleIdentityService {
     return attempt;
   }
 
-  renderButton(parent: HTMLElement, locale: string): void {
+  renderButton(parent: HTMLElement, locale: string, width = 400): void {
     if (!this.accountsId) {
       throw new Error('Google Identity Services has not been initialized.');
     }
@@ -81,7 +81,7 @@ export class GoogleIdentityService {
       size: 'large',
       shape: 'rectangular',
       text: 'continue_with',
-      width: 400,
+      width: 800,
       logo_alignment: 'center',
       locale,
     });

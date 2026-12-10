@@ -14,13 +14,14 @@ import { REASONS, RETURN_URL_PARAM, REASON_PARAM } from '@/core/utils/url.utils'
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
 import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
 
 
 type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, TextFieldComponent, GoogleAuthButton],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, TextFieldComponent, GoogleAuthButton, ErrorMessage],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

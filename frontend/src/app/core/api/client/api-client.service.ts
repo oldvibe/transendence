@@ -54,4 +54,8 @@ export class ApiClient {
     patch<T>(endpoint: string, body: any, params?: QueryParams): Observable<T> {
         return this.http.patch<T>(this.buildUrl(endpoint, params), body, { headers: this.headers() });
     }
+
+    delete<T>(endpoint: string, params?: QueryParams): Observable<T> {
+        return this.http.delete<T>(this.buildUrl(endpoint, params), { headers: this.headers() });
+    }
 }

@@ -5,6 +5,9 @@ import { Register } from './features/auth/pages/register/register';
 import { Cities } from './features/cities/pages/cities/cities';
 import { CityDetail } from './features/cities/pages/city-detail/city-detail';
 import { Trips } from './features/trips/pages/trips/trips';
+import { TripDetail } from './features/trips/pages/trip-detail/trip-detail';
+import { TripForm } from './features/trips/pages/trip-form/trip-form';
+import { TripItemForm } from './features/trips/pages/trip-item-form/trip-item-form';
 import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
@@ -64,6 +67,31 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: ROUTE_PATTERNS.tripsNew,
+    component: TripForm,
+    title: translatedTitle('tripsPage.createTitle'),
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripDetail,
+    component: TripDetail,
+    title: translatedTitle('titles.trips'),
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripEdit,
+    component: TripForm,
+    data: { mode: 'edit' },
+    title: translatedTitle('tripsPage.editTitle'),
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripItemNew,
+    component: TripItemForm,
+    title: translatedTitle('tripsPage.item.title'),
+    canActivate: [authGuard],
+  },
+  {
     path: ROUTE_PATTERNS.community,
     component: Community,
     title: translatedTitle('titles.community'),
@@ -95,7 +123,45 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATTERNS.account,
+    pathMatch: 'full',
+    redirectTo: ROUTE_PATTERNS.accountProfile,
+  },
+  {
+    path: ROUTE_PATTERNS.accountProfile,
     component: Account,
+    data: { section: 'profile' },
+    title: translatedTitle('titles.account'),
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard].filter(a => !a),
+  },
+  {
+    path: ROUTE_PATTERNS.accountPhoto,
+    component: Account,
+    data: { section: 'photo' },
+    title: translatedTitle('titles.account'),
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard].filter(a => !a),
+  },
+  {
+    path: ROUTE_PATTERNS.accountPreferences,
+    component: Account,
+    data: { section: 'preferences' },
+    title: translatedTitle('titles.account'),
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard].filter(a => !a),
+  },
+  {
+    path: ROUTE_PATTERNS.accountSecurity,
+    component: Account,
+    data: { section: 'security' },
+    title: translatedTitle('titles.account'),
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard].filter(a => !a),
+  },
+  {
+    path: ROUTE_PATTERNS.accountDelete,
+    component: Account,
+    data: { section: 'delete' },
     title: translatedTitle('titles.account'),
     canDeactivate: [(component: Account) => component.canDeactivate()],
     canActivate: [authGuard].filter(a => !a),

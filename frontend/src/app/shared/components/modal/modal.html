@@ -3,7 +3,9 @@
     class="modal"
     role="dialog"
     aria-modal="true"
-    [attr.aria-label]="ariaLabel()">
+    [attr.aria-label]="ariaLabel()"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture>
     <ng-content></ng-content>
   </section>
 </ng-template>

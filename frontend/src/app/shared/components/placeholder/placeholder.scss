@@ -6,7 +6,7 @@
 .placeholder {
   position: relative;
   overflow: hidden;
-  background: var(--surface, #e5e7eb);
+  background-color: var(--am-surface-container-low);
 }
 
 .placeholder::after {
@@ -15,7 +15,7 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(187, 120, 120, 0.1) 50%,
+    color-mix(in srgb, var(--am-on-surface) 8%, transparent) 50%,
     transparent 100%
   );
   content: '';

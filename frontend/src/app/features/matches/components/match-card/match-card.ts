@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatIconModule } from '@angular/material/icon';
+import { Badge, BadgeVariant } from '@/shared/components/badge/badge';
 import { Match, MatchStatus } from '../../models/match.model';
 import { RouterLink } from '@angular/router';
 import { APP_ROUTES } from '@/app-routes';
@@ -8,7 +8,7 @@ import { LanguageService } from '@/core/services/language.service';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 const STATUS_TRANSLATION_KEYS: Record<MatchStatus, string> = {
-  SCHEDULED: '',
+  SCHEDULED: 'matchCard.status.scheduled',
   ONGOING: 'matchCard.status.live',
   COMPLETED: 'matchCard.status.fullTime',
   POSTPONED: 'matchCard.status.postponed',
@@ -17,7 +17,7 @@ const STATUS_TRANSLATION_KEYS: Record<MatchStatus, string> = {
 
 @Component({
   selector: 'app-match-card',
-  imports: [RouterLink, MatIconModule, TranslocoDirective],
+  imports: [RouterLink, Badge, TranslocoDirective],
   templateUrl: './match-card.html',
   styleUrl: './match-card.scss',
 })
@@ -37,7 +37,20 @@ export class MatchCard {
   readonly matchDetailUrl = computed(() => APP_ROUTES.matchDetail(this.match().id));
   readonly homeTeamName = computed(() => this.match().homeTeam?.name ?? this.toBeDecided());
   readonly awayTeamName = computed(() => this.match().awayTeam?.name ?? this.toBeDecided());
-  readonly statusTranslationKey = computed(() => STATUS_TRANSLATION_KEYS[this.match().status]);
+  readonly statusLabelKey = computed(() => STATUS_TRANSLATION_KEYS[this.match().status]);
+  readonly statusIcon = computed(() => (this.match().status === 'SCHEDULED' ? 'schedule' : null));
+  readonly statusVariant = computed<BadgeVariant>(() => {
+    switch (this.match().status) {
+      case 'ONGOING':
+        return 'brand';
+      case 'POSTPONED':
+        return 'warning';
+      case 'CANCELLED':
+        return 'danger';
+      default:
+        return 'success';
+    }
+  });
   readonly stageTranslationKey = computed(() => `matchCard.stages.${this.match().stage}`);
 
   readonly kickoffDate = computed(() => {

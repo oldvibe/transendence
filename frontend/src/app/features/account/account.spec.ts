@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
 import { signal } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
 import { NEVER, of } from 'rxjs';
@@ -44,6 +45,10 @@ describe('account settings', () => {
     TestBed.configureTestingModule({
       providers: [
         {
+          provide: ActivatedRoute,
+          useValue: { data: of({ section: 'profile' }), snapshot: { data: { section: 'profile' } } },
+        },
+        {
           provide: AuthService,
           useValue: {
             currentUser,
@@ -79,13 +84,9 @@ describe('account settings', () => {
 
   afterEach(() => page.ngOnDestroy());
 
-  it('delegates theme, language, and direction changes to their services', () => {
-    page.changeTheme({ target: { value: 'light' } } as unknown as Event);
-    page.changeLanguage({ target: { value: 'fr' } } as unknown as Event);
+  it('delegates direction changes to the language service', () => {
     page.changeDirection({ target: { value: 'rtl' } } as unknown as Event);
 
-    expect(setThemePreference).toHaveBeenCalledWith('light');
-    expect(setLocale).toHaveBeenCalledWith('fr');
     expect(setDirection).toHaveBeenCalledWith('rtl');
   });
 
@@ -139,6 +140,7 @@ describe('account settings', () => {
     setCurrentUser(null);
     TestBed.tick();
     page.form.controls.displayName.setValue('Draft name');
+    page.form.markAsDirty();
 
     setCurrentUser({ displayName: 'Alice', email: 'alice@example.test' });
     TestBed.tick();
