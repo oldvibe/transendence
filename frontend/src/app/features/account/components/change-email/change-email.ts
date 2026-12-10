@@ -1,7 +1,7 @@
 
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '@/core/auth/auth.service';
-import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { notBlank, getFormErrorMessage } from '@/shared/validators/form.validators';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -24,6 +24,7 @@ export class ChangeEmailForm {
   private readonly auth = inject(AuthService);
   private readonly transloco = inject(TranslocoService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  readonly cancel = output<void>();
   private _state: ChangeEmailFormState = 'idle';
 
   get state(): ChangeEmailFormState {

@@ -12,6 +12,10 @@ export const ROUTE_PATTERNS = {
   cities: 'cities',
   cityDetail: 'cities/:cityId',
   trips: 'trips',
+  tripsNew: 'trips/new',
+  tripDetail: 'trips/:tripId',
+  tripEdit: 'trips/:tripId/edit',
+  tripItemNew: 'trips/:tripId/items/new',
   community: 'community',
   places: 'explore/places',
   hotels: 'explore/hotels',
@@ -34,6 +38,13 @@ export const APP_ROUTES = {
   cities: `/${ROUTE_PATTERNS.cities}`,
   matches: `/${ROUTE_PATTERNS.matches}`,
   trips: `/${ROUTE_PATTERNS.trips}`,
+  tripsNew: `/${ROUTE_PATTERNS.tripsNew}`,
+  tripDetail: (tripId: string) =>
+    `/${ROUTE_PATTERNS.tripDetail.replace(':tripId', encodeURIComponent(tripId))}`,
+  tripEdit: (tripId: string) =>
+    `/${ROUTE_PATTERNS.tripEdit.replace(':tripId', encodeURIComponent(tripId))}`,
+  tripItemNew: (tripId: string) =>
+    `/${ROUTE_PATTERNS.tripItemNew.replace(':tripId', encodeURIComponent(tripId))}`,
   community: `/${ROUTE_PATTERNS.community}`,
   places: `/${ROUTE_PATTERNS.places}`,
   hotels: `/${ROUTE_PATTERNS.hotels}`,

@@ -4,8 +4,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { MatIconModule } from '@angular/material/icon';
 import { APP_ROUTES } from '@/app-routes';
+import { Badge } from '@/shared/components/badge/badge';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { MatchCard } from '@/features/matches/components/match-card/match-card';
 import { Match } from '@/features/matches/models/match.model';
 import { MatchesService } from '@/features/matches/matches.service';
@@ -40,9 +41,8 @@ interface CityLocation {
 
 @Component({
   selector: 'app-city-detail',
-  imports: [RouterLink, DecimalPipe, TranslocoDirective, MatIconModule, MatchCard],
+  imports: [RouterLink, DecimalPipe, TranslocoDirective, Badge, ErrorMessage, MatchCard],
   templateUrl: './city-detail.html',
-  styleUrl: './city-detail.scss',
 })
 export class CityDetail {
   private readonly route = inject(ActivatedRoute);
@@ -53,6 +53,16 @@ export class CityDetail {
   readonly locationCategories: CityLocationFilter[] = [
     'all', 'stadium', 'attraction', 'fan-zone', 'event', 'station', 'transport', 'hotel', 'restaurant',
   ];
+  readonly locationIcons: Record<CityLocationCategory, string> = {
+    stadium: 'stadium',
+    attraction: 'attractions',
+    'fan-zone': 'celebration',
+    event: 'event',
+    station: 'train',
+    transport: 'directions_transit',
+    hotel: 'hotel',
+    restaurant: 'restaurant',
+  };
 
   readonly state = toSignal(
     this.route.paramMap.pipe(

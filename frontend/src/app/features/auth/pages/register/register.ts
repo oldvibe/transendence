@@ -16,12 +16,13 @@ import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
 import { LEGAL_DOCUMENT_METADATA } from '@/features/legal/legal-document/legal-document.metadata';
 import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
 @Component({
     selector: 'app-register',
-    imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule, TextFieldComponent, GoogleAuthButton],
+    imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule, TextFieldComponent, GoogleAuthButton, ErrorMessage],
     templateUrl: './register.html',
     styleUrl: './register.scss',
 })
@@ -94,6 +95,15 @@ export class Register {
       this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, this.termsErrorMessages);
     }
     this.changeDetector.markForCheck();
+  }
+
+  termsInvalid(): boolean {
+    const control = this.form.controls.termsAccepted;
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  termsError(): string | null {
+    return getFormErrorMessage(this.form.controls.termsAccepted, this.termsErrorMessages);
   }
 
   updateFieldErrors() {

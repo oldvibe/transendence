@@ -47,7 +47,7 @@
           <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:justify-start">
             <label
               for="avatar-file"
-              class="btn secondary inline-flex w-full cursor-pointer items-center justify-center rounded-[5px] px-4 py-2.5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--atlas-accent)] sm:w-auto"
+              class="am-btn am-btn-secondary w-full cursor-pointer sm:w-auto peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
               [class.pointer-events-none]="avatarBusy()"
               [class.opacity-60]="avatarBusy()"
             >
@@ -58,7 +58,7 @@
               [disabled]="!avatarPreview() || avatarBusy()"
               [attr.aria-busy]="avatarBusy()"
               (click)="uploadAvatar()"
-              class="btn primary inline-flex w-full items-center justify-center rounded-[5px] px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              class="am-btn am-btn-primary w-full sm:w-auto"
             >
               {{ avatarBusy() ? t('account.avatar.uploading') : t('account.avatar.upload') }}
             </button>
@@ -67,8 +67,7 @@
                 type="button"
                 [disabled]="avatarBusy()"
                 (click)="removeAvatar()"
-                class="btn danger col-span-2 inline-flex w-full max-w-[50%]
-                items-center justify-center justify-self-start rounded-[5px] text-sm px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-1 sm:w-auto sm:max-w-none"
+                class="am-btn am-btn-danger col-span-2 w-full justify-self-start sm:col-span-1 sm:w-auto"
               >
                 {{ t('account.avatar.remove') }}
               </button>
@@ -152,33 +151,27 @@
         <p class="text-[var(--atlas-muted)] text-[14px] sm:text-[16px]">{{ t('account.profile.description') }}</p>
         <form class="mt-4 space-y-5" [formGroup]="form" (ngSubmit)="updateAccount()">
           <app-text-field
-            class="space-y-2"
             [label]="t('account.displayName')"
             [id]="'displayName'"
             [errorMessages]="displayNameErrorMessages"
-            [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
             autocomplete="username"
             formControlName="displayName"
             (input)="clearFeedback()"
             (blur)="updateFieldErrors()"
           />
-          <p
-            class="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none"
-          >
+          <p class="am-field__input flex items-center opacity-70">
             {{ auth.currentUser()?.email }}
           </p>
     
           <button
-          class="btn w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
+          class="am-btn am-btn-primary am-btn-md am-btn-block"
           type="submit"
           [disabled]="form.invalid || !hasChanges() || state === 'submitting'"
           [attr.aria-busy]="state === 'submitting'"
           >
           @if (state === 'submitting') {
-            <span class="flex items-center justify-center gap-2">
-              <span class="h-4 w-4 animate-spin rounded-full border-[3px] border-[var(--atlas-accent)] border-t-transparent"></span>
-              {{ t('account.updating') }}
-            </span>
+            <span class="am-btn-spinner" aria-hidden="true"></span>
+            <span>{{ t('account.updating') }}</span>
           } @else {
             {{ t('account.save') }}
           }
@@ -206,7 +199,7 @@
                 </p>
               </div>
               <button
-                class="secondary p-3 rounded-[5px] w-full md:w-auto"
+                class="am-btn am-btn-secondary w-full md:w-auto"
                 (click)="openModal('CHANGE_EMAIL')"
               >
                 {{ t('account.accountSecurity.actions.changeEmail.title') }}
@@ -224,7 +217,7 @@
                 </p>
               </div>
               <button
-                class="secondary p-3 rounded-[5px] w-full md:w-auto"
+                class="am-btn am-btn-secondary w-full md:w-auto"
                 (click)="openModal('CHANGE_PASSWORD')"
               >
                 {{ t('account.accountSecurity.actions.changePassword.title') }}
@@ -251,7 +244,7 @@
               </p>
               <button
                 (click)="openModal('DELETE_ACCOUNT')"
-                class="mt-3 danger p-3">
+                class="mt-3 am-btn am-btn-danger">
                 {{ t('account.dangerZone.actions.deleteAccount.title') }}
               </button>
             </div>
@@ -268,7 +261,7 @@
       [ariaLabel]="t('account.changeEmail.title')"
       (close)="closeModal()"
     >
-      <app-change-email />
+      <app-change-email (cancel)="closeModal()" />
     </app-modal>
   }
   @case ('CHANGE_PASSWORD') {

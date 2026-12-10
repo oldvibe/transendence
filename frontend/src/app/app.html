@@ -2,16 +2,14 @@
   @if (!down) {
 
     <app-navbar />
-    <app-navigation-bar />
     <app-splash />
-    <app-banner />
-    <main class="w-full flex-1 bg-[var(--atlas-bg)] items-center justify-center">
+    <main class="w-full flex-1 bg-background text-on-surface">
       <app-toast-container />
       <router-outlet />
     </main>
     <app-footer />
   } @else {
-    <div class="flex flex-col items-center justify-center w-full h-screen bg-[var(--atlas-bg)]">
+    <div class="flex flex-col items-center justify-center w-full h-screen bg-background text-on-surface">
       <h1>
         We're sorry. The app has been shutdown by authorities. Please contact the support team for more information.
       </h1>      

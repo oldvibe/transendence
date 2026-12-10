@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, inject, input, OnDestroy, output, signal, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { Platform } from '@angular/cdk/platform';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { DirectionalOverlayService } from '@/core/overlay/directional-overlay.service';
 
@@ -7,6 +9,7 @@ import { DirectionalOverlayService } from '@/core/overlay/directional-overlay.se
   selector: 'app-modal',
   templateUrl: './modal.html',
   styleUrl: './modal.scss',
+  imports: [CdkTrapFocus],
   standalone: true
 })
 export class Modal implements AfterViewInit, OnDestroy {
@@ -17,6 +20,7 @@ export class Modal implements AfterViewInit, OnDestroy {
   readonly closed = output<void>({ alias: 'close' });
 
   private readonly overlay = inject<Overlay>(Overlay);
+  private readonly platform = inject(Platform);
   private readonly directionalOverlay = inject(DirectionalOverlayService);
   private readonly viewContainerRef = inject(ViewContainerRef);
   private overlayRef: OverlayRef | null = null;
@@ -33,6 +37,9 @@ export class Modal implements AfterViewInit, OnDestroy {
       return;
     }
 
+    const position = this.overlay.position().global().centerHorizontally();
+    const isCompact = this.platform.isBrowser && window.matchMedia('(max-width: 640px)').matches;
+
     this.overlayRef = this.directionalOverlay.create({
       hasBackdrop: true,
       backdropClass: [
@@ -41,7 +48,8 @@ export class Modal implements AfterViewInit, OnDestroy {
           : 'cdk-overlay-transparent-backdrop',
           this.backdropBlur() ? 'app-modal-backdrop-blur' : ''
       ],
-      positionStrategy: this.overlay.position().global().centerHorizontally().centerVertically(),
+      positionStrategy: isCompact ? position.bottom('12px') : position.centerVertically(),
+      panelClass: 'app-modal-panel',
       scrollStrategy: this.overlay.scrollStrategies.block(),
     });
 

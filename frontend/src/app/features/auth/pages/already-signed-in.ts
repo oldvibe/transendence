@@ -9,13 +9,24 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'app-already-signed-in',
   imports: [TranslocoDirective],
   template: `
-    <section *transloco="let t" class="text-left max-lg:text-center" role="status" aria-live="polite">
-      <h1 class="font-[var(--atlas-display-font)] text-3xl leading-tight text-[var(--atlas-text)] sm:text-4xl">{{ name() ? t('sessionCheck.alreadySignedInAs', { name: name() }) : t('sessionCheck.alreadySignedIn') }}</h1>
-      <button
-        class="mt-8 inline-flex min-h-12 min-w-32 items-center justify-center rounded-md bg-[var(--atlas-button-bg)] px-5 py-3 text-sm font-bold text-[var(--atlas-button-text)] transition hover:-translate-y-0.5 hover:brightness-105 max-lg:mx-auto"
-        type="button"
-        (click)="continue()"
-      >
+    <section
+      *transloco="let t"
+      class="flex w-full flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-8"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="flex items-center gap-3">
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">check_circle</span>
+        </span>
+        <h1 class="am-headline-sm m-0">
+          {{ name() ? t('sessionCheck.alreadySignedInAs', { name: name() }) : t('sessionCheck.alreadySignedIn') }}
+        </h1>
+      </div>
+
+      <p class="am-body-md m-0 text-on-surface-variant">{{ t('sessionCheck.alreadySignedInDescription') }}</p>
+
+      <button type="button" class="am-btn am-btn-primary am-btn-md w-full" (click)="continue()">
         {{ t('sessionCheck.continue') }}
       </button>
     </section>

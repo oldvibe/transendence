@@ -32,7 +32,7 @@
   } @else if (!statusReady()) {
     <button
       type="button"
-      class="btn secondary self-start rounded-[5px] p-3"
+      class="am-btn am-btn-secondary self-start"
       (click)="refreshStatus()"
     >
       {{ t('account.accountSecurity.twoFactor.retry') }}
@@ -59,7 +59,7 @@
       <div class="flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
-          class="btn secondary inline-flex items-center gap-2 rounded-[5px] p-3"
+          class="am-btn am-btn-secondary gap-2"
           [disabled]="copyCooldown()"
           (click)="copyRecoveryCodes()"
         >
@@ -78,7 +78,7 @@
         </button>
         <button
           type="button"
-          class="btn secondary rounded-[5px] p-3"
+          class="am-btn am-btn-secondary"
           (click)="downloadRecoveryCodes()"
         >
           {{ t('account.accountSecurity.twoFactor.downloadRecovery') }}
@@ -86,7 +86,7 @@
       </div>
       <button
         type="button"
-        class="btn primary w-full rounded-[5px] p-3"
+        class="am-btn am-btn-primary w-full"
         (click)="acknowledgeRecoveryCodes()"
       >
         {{ t('account.accountSecurity.twoFactor.saved') }}
@@ -130,7 +130,7 @@
           <code class="block break-all rounded-md border border-[var(--atlas-text)]/20 p-3">{{ setup.secret }}</code>
           <button
             type="button"
-            class="btn secondary inline-flex items-center gap-2 rounded-[5px] p-3"
+            class="am-btn am-btn-secondary gap-2"
             [disabled]="copyCooldown()"
             (click)="copySecret()"
           >
@@ -178,7 +178,7 @@
           <div class="flex flex-col gap-3 sm:flex-row">
             <button
               type="submit"
-              class="btn primary flex-1 rounded-[5px] p-3"
+              class="am-btn am-btn-primary flex-1"
               [disabled]="enableForm.invalid || operation() !== null || lockoutSeconds() > 0"
               [attr.aria-busy]="operation() === 'enable'"
             >
@@ -188,7 +188,7 @@
             </button>
             <button
               type="button"
-              class="btn secondary flex-1 rounded-[5px] p-3"
+              class="am-btn am-btn-secondary flex-1"
               [disabled]="operation() !== null"
               (click)="cancelSetup()"
             >
@@ -221,7 +221,6 @@
           [type]="'password'"
           [id]="'disable-2fa-password'"
           [placeholder]="t('account.accountSecurity.twoFactor.passwordPlaceholder')"
-          [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
           autocomplete="current-password"
           formControlName="currentPassword"
         />
@@ -264,7 +263,7 @@
         <div class="flex flex-col gap-3 sm:flex-row">
           <button
             type="submit"
-            class="btn danger flex-1 rounded-[5px] p-3"
+            class="am-btn am-btn-danger flex-1"
             [disabled]="disableForm.invalid || operation() !== null || lockoutSeconds() > 0"
             [attr.aria-busy]="operation() === 'disable'"
           >
@@ -274,7 +273,7 @@
           </button>
           <button
             type="button"
-            class="btn secondary flex-1 rounded-[5px] p-3"
+            class="am-btn am-btn-secondary flex-1"
             [disabled]="operation() !== null"
             (click)="cancelDisable()"
           >
@@ -290,7 +289,7 @@
       </p>
       <button
         type="button"
-        class="btn danger w-full rounded-[5px] p-3 sm:w-auto"
+        class="am-btn am-btn-danger w-full sm:w-auto"
         (click)="openDisable()"
       >
         {{ t('account.accountSecurity.twoFactor.disable') }}
@@ -308,7 +307,7 @@
       </div>
       <button
         type="button"
-        class="btn secondary w-full rounded-[5px] p-3 sm:w-auto"
+        class="am-btn am-btn-secondary w-full sm:w-auto"
         [disabled]="operation() !== null || lockoutSeconds() > 0"
         (click)="startSetup()"
       >

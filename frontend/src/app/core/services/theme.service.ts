@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable, signal } from '@angular/core';
 
-export type ThemePreference = 'light' | 'dark' /* */;
+export type ThemePreference = 'light' | 'dark';
 
 const STORAGE_KEY = 'atlasmatch-theme';
 
@@ -25,11 +25,9 @@ export class ThemeService {
 
   private apply(preference: ThemePreference): void {
     localStorage.setItem(STORAGE_KEY, preference);
-    if (preference === 'dark') {
-      this.document.documentElement.removeAttribute('data-theme');
-    } else {
-      this.document.documentElement.setAttribute('data-theme', 'light');
-    }
+    const root = this.document.documentElement;
+    root.setAttribute('data-theme', preference);
+    root.classList.toggle('dark', preference === 'dark');
   }
 
   private readSavedPreference(): ThemePreference {

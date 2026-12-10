@@ -1,7 +1,7 @@
 
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, combineLatest, map, of, switchMap } from 'rxjs';
 import { ApiClient } from '@/core/api/client/api-client.service';
 import { PageResponse } from '@/shared/models/page-response';
 import { API_CONFIG } from '@/core/api/api.config';
@@ -17,20 +17,34 @@ export class CitiesService {
   private readonly apiClient = inject(ApiClient);
   private readonly language = inject(LanguageService);
 
+  /** Distinguishes an in-flight request and a failed one from an empty result. */
+  readonly loadState = signal<'loading' | 'loaded' | 'error'>('loading');
+
+  private readonly reloadTrigger = signal(0);
+
   readonly cities = toSignal(
-    toObservable(this.language.locale).pipe(
-      switchMap(() =>
-        this.apiClient.get<PageResponse<City>>(CITIES_ENDPOINT, { page: 0, size: 10 }).pipe(
-          map((response) => response.content),
+    combineLatest([toObservable(this.language.locale), toObservable(this.reloadTrigger)]).pipe(
+      switchMap(() => {
+        this.loadState.set('loading');
+        return this.apiClient.get<PageResponse<City>>(CITIES_ENDPOINT, { page: 0, size: 10 }).pipe(
+          map((response) => {
+            this.loadState.set('loaded');
+            return response.content;
+          }),
           catchError((error) => {
             console.error('Error fetching cities:', error);
+            this.loadState.set('error');
             return of([] as City[]);
           }),
-        ),
-      ),
+        );
+      }),
     ),
     { initialValue: [] as City[] },
   );
+
+  reload(): void {
+    this.reloadTrigger.update((value) => value + 1);
+  }
 
   getDetail(id: string) {
     return this.apiClient.get<CityDetail>(`${CITIES_ENDPOINT}/${encodeURIComponent(id)}`);

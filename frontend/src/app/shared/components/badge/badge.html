@@ -1,0 +1,23 @@
+<ng-template #content><ng-content></ng-content></ng-template>
+
+@if (interactive()) {
+  <button type="button" [class]="badgeClass()" [attr.aria-pressed]="pressed()" (click)="toggle()">
+    @if (dot()) {
+      <span class="am-badge__dot" aria-hidden="true"></span>
+    }
+    @if (icon(); as iconName) {
+      <span class="am-badge__icon material-symbols-outlined" aria-hidden="true">{{ iconName }}</span>
+    }
+    <span class="am-badge__label"><ng-container [ngTemplateOutlet]="content" /></span>
+  </button>
+} @else {
+  <span [class]="badgeClass()">
+    @if (dot()) {
+      <span class="am-badge__dot" aria-hidden="true"></span>
+    }
+    @if (icon(); as iconName) {
+      <span class="am-badge__icon material-symbols-outlined" aria-hidden="true">{{ iconName }}</span>
+    }
+    <span class="am-badge__label"><ng-container [ngTemplateOutlet]="content" /></span>
+  </span>
+}
