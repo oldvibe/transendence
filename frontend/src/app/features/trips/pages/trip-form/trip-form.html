@@ -1,0 +1,129 @@
+<main *transloco="let t" class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-12 sm:px-6">
+  <a class="inline-flex items-center gap-2 am-label-md self-start text-primary no-underline hover:underline" [routerLink]="tripsUrl">
+    <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">arrow_back</span>
+    {{ t('tripsPage.backToTrips') }}
+  </a>
+
+  <header class="flex flex-col gap-2">
+    <span class="am-label-sm uppercase text-primary">
+      {{ isEdit() ? t('tripsPage.editEyebrow') : t('tripsPage.createEyebrow') }}
+    </span>
+    <h1 class="am-headline-lg m-0">{{ isEdit() ? t('tripsPage.editTitle') : t('tripsPage.createTitle') }}</h1>
+  </header>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-4" role="status" aria-busy="true">
+      <span class="sr-only">{{ t('errors.loading') }}</span>
+      <div class="h-12 animate-pulse rounded-md bg-surface-container-high motion-reduce:animate-none"></div>
+      <div class="h-12 animate-pulse rounded-md bg-surface-container-high motion-reduce:animate-none"></div>
+      <div class="h-12 animate-pulse rounded-md bg-surface-container-high motion-reduce:animate-none"></div>
+    </div>
+  } @else if (loadError()) {
+    <div class="flex flex-col gap-6">
+      <app-error-message
+        errorMessageTitle="tripsPage.form.loadError"
+        [retry]="true"
+        [retryFn]="retryLoad" />
+      <a class="am-btn am-btn-secondary am-btn-md self-start no-underline" [routerLink]="tripsUrl">{{ t('tripsPage.backToTrips') }}</a>
+    </div>
+  } @else {
+    @if (serverError()) {
+      <div class="flex items-start gap-3 rounded-lg border border-error bg-error-container p-4" role="alert">
+        <span class="material-symbols-outlined text-[20px] text-on-error-container" aria-hidden="true">error</span>
+        <span class="am-body-sm text-on-error-container">{{ t('tripsPage.form.serverError') }}</span>
+      </div>
+    } @else if (submitted() && (form.invalid || rangeInvalid())) {
+      <div class="flex items-start gap-3 rounded-lg border border-error bg-error-container p-4" role="alert">
+        <span class="material-symbols-outlined text-[20px] text-on-error-container" aria-hidden="true">error</span>
+        <div class="flex flex-col gap-0.5">
+          <span class="am-label-md text-on-error-container">{{ t('tripsPage.form.errorTitle') }}</span>
+          <span class="am-body-sm text-on-error-container">{{ t('tripsPage.form.errorDescription') }}</span>
+        </div>
+      </div>
+    }
+
+    <form class="flex flex-col gap-6 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 sm:p-8" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="flex flex-col">
+        <label for="trip-title" class="am-field__label am-label-md">{{ t('tripsPage.form.titleLabel') }}</label>
+        <input
+          id="trip-title"
+          type="text"
+          maxlength="120"
+          class="am-field__input"
+          formControlName="title"
+          [attr.placeholder]="t('tripsPage.form.titlePlaceholder')"
+          [attr.aria-invalid]="showError('title')"
+          [attr.aria-describedby]="showError('title') ? 'trip-title-error' : null" />
+        @if (showError('title')) {
+          <p id="trip-title-error" class="am-field__error am-body-sm">{{ t('tripsPage.form.titleRequired') }}</p>
+        }
+      </div>
+
+      <div class="flex flex-col">
+        <label for="trip-city" class="am-field__label am-label-md">{{ t('tripsPage.form.city') }}</label>
+        <div class="am-field__control">
+          <select
+            id="trip-city"
+            class="am-field__input am-field__select"
+            formControlName="cityId"
+            [attr.aria-invalid]="showError('cityId')"
+            [attr.aria-describedby]="showError('cityId') ? 'trip-city-error' : null">
+            <option value="">{{ t('tripsPage.form.cityPlaceholder') }}</option>
+            @for (city of cities(); track city.id) {
+              <option [value]="city.id">{{ city.name }}</option>
+            }
+          </select>
+          <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+        </div>
+        @if (showError('cityId')) {
+          <p id="trip-city-error" class="am-field__error am-body-sm">{{ t('tripsPage.form.cityRequired') }}</p>
+        }
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="flex flex-col">
+          <label for="trip-start" class="am-field__label am-label-md">{{ t('tripsPage.form.start') }}</label>
+          <input
+            id="trip-start"
+            type="date"
+            class="am-field__input"
+            formControlName="startDate"
+            [attr.aria-invalid]="showError('startDate')"
+            [attr.aria-describedby]="showError('startDate') ? 'trip-start-error' : null" />
+          @if (showError('startDate')) {
+            <p id="trip-start-error" class="am-field__error am-body-sm">{{ t('tripsPage.form.startRequired') }}</p>
+          }
+        </div>
+
+        <div class="flex flex-col">
+          <label for="trip-end" class="am-field__label am-label-md">{{ t('tripsPage.form.end') }}</label>
+          <input
+            id="trip-end"
+            type="date"
+            class="am-field__input"
+            formControlName="endDate"
+            [attr.min]="form.controls.startDate.value || null"
+            [attr.aria-invalid]="showError('endDate') || rangeInvalid()"
+            [attr.aria-describedby]="showError('endDate') ? 'trip-end-error' : (rangeInvalid() ? 'trip-range-error' : null)" />
+          @if (showError('endDate')) {
+            <p id="trip-end-error" class="am-field__error am-body-sm">{{ t('tripsPage.form.endRequired') }}</p>
+          } @else if (rangeInvalid()) {
+            <p id="trip-range-error" class="am-field__error am-body-sm">{{ t('tripsPage.form.endBeforeStart') }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 border-t border-outline-variant pt-4">
+        <a class="am-btn am-btn-secondary am-btn-md no-underline" [routerLink]="tripsUrl">{{ t('tripsPage.cancel') }}</a>
+        <button type="submit" class="am-btn am-btn-primary am-btn-md" [disabled]="busy()">
+          @if (busy()) {
+            <span class="am-btn-spinner" aria-hidden="true"></span>
+            {{ isEdit() ? t('tripsPage.form.saving') : t('tripsPage.form.creating') }}
+          } @else {
+            {{ isEdit() ? t('tripsPage.form.save') : t('tripsPage.form.create') }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</main>

@@ -8,7 +8,6 @@ import { City } from '../../city.model';
   selector: 'app-city-card',
   imports: [RouterLink, TranslocoDirective],
   templateUrl: './city-card.html',
-  styleUrl: './city-card.scss',
   standalone: true
 })
 

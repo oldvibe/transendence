@@ -1,125 +1,246 @@
-<main *transloco="let t" class="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 text-[var(--atlas-text)] sm:px-6 lg:px-8">
-  <header>
-    <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('m3.catalog') }}</p>
-    <h1 class="font-[var(--atlas-display-font)] text-4xl font-bold">{{ t('nav.links.' + category) }}</h1>
-    <a routerLink="/restaurants" class="mt-3 inline-flex text-sm font-bold text-[var(--atlas-accent)] underline underline-offset-4">
-      {{ t('m3.findRestaurants') }}
+<main *transloco="let t" class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
+  <header class="flex flex-wrap items-end justify-between gap-6 border-b border-outline-variant pb-8">
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block h-0.5 w-6 bg-primary" aria-hidden="true"></span>
+        <span class="am-label-sm uppercase text-primary">{{ t('catalogPage.eyebrow.' + category()) }}</span>
+      </div>
+      <h1 class="am-headline-lg m-0">{{ t('catalogPage.title.' + category()) }}</h1>
+      <p class="am-body-lg max-w-2xl text-pretty text-on-surface-variant">
+        {{ t('catalogPage.description.' + category()) }}
+      </p>
+    </div>
+    <a class="am-btn am-btn-secondary am-btn-sm no-underline" routerLink="/explore/restaurants">
+      <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">restaurant</span>
+      {{ t('catalogPage.restaurants') }}
+      <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">arrow_forward</span>
     </a>
   </header>
 
-  <form (ngSubmit)="search()" class="flex flex-wrap items-end gap-4 rounded-2xl border border-[var(--atlas-filter-border)] bg-[var(--atlas-card)] p-5">
-    <label class="flex min-w-48 flex-col gap-2 text-sm font-semibold">
-      {{ t('m3.category') }}
-      <select name="category" [(ngModel)]="category"
-        class="rounded-md border border-[var(--atlas-filter-border)] bg-[var(--atlas-input-bg)] px-3 py-2.5 text-[var(--atlas-text)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]">
-        <option value="hotels">{{ t('m3.hotels') }}</option>
-        <option value="places">{{ t('m3.places') }}</option>
-        <option value="transport">{{ t('m3.transport') }}</option>
-      </select>
-    </label>
-    <label class="flex min-w-48 flex-col gap-2 text-sm font-semibold">
-      {{ t('m3.city') }}
-      <select name="city" [(ngModel)]="cityId"
-        class="rounded-md border border-[var(--atlas-filter-border)] bg-[var(--atlas-input-bg)] px-3 py-2.5 text-[var(--atlas-text)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]">
-        <option value="">{{ t('m3.all') }}</option>
-        @for (city of cities(); track city.id) {
-          <option [value]="city.id">{{ city.name }}</option>
-        }
-      </select>
-    </label>
-    <button type="submit"
-      class="inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--atlas-button-bg)] px-5 py-2.5 text-sm font-bold text-[var(--atlas-button-text)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--atlas-accent)]">
-      {{ t('m3.search') }}
-    </button>
-    @if (citiesError()) {
-      <p class="w-full text-sm text-[var(--atlas-error)]" role="alert">{{ t('m3.error') }}</p>
-    }
-  </form>
-
-  @if (loading()) {
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" [attr.aria-label]="t('m3.loading')">
-      @for (placeholder of [1, 2, 3]; track placeholder) {
-        <div class="h-64 animate-pulse rounded-2xl bg-[var(--atlas-surface)]"></div>
+  <div class="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-low p-5">
+    <div
+      class="inline-flex max-w-full flex-wrap items-center gap-1 self-start rounded-md border border-outline-variant bg-surface-container-lowest p-1"
+      role="group"
+      [attr.aria-label]="t('catalogPage.tabsLabel')">
+      @for (tab of categories; track tab) {
+        <a
+          [routerLink]="tabRoutes[tab]"
+          [queryParams]="tabLinkParams()"
+          [class]="tabClass(tab)"
+          [attr.aria-current]="category() === tab ? 'page' : null">
+          {{ t('catalogPage.tabs.' + tab) }}
+        </a>
       }
     </div>
-  }
-  @if (error()) {
-    <p class="rounded-xl border border-[var(--atlas-error)]/40 bg-[var(--atlas-card)] p-5 text-[var(--atlas-error)]" role="alert">
-      {{ t('m3.error') }}
-    </p>
-  }
 
-  @if (!loading() && !error() && result(); as data) {
-    <section aria-live="polite">
-      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-[var(--atlas-muted)]">{{ t('m3.results') }}: <strong class="text-[var(--atlas-text)]">{{ data.totalElements }}</strong></p>
-        @if (data.content.length) {
-          <p class="text-sm text-[var(--atlas-muted)]">{{ page + 1 }} / {{ data.totalPages || 1 }}</p>
-        }
+    <div class="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="flex flex-col">
+        <label for="catalog-city" class="am-field__label am-label-md">{{ t('catalogPage.city') }}</label>
+        <div class="am-field__control">
+          <select
+            id="catalog-city"
+            class="am-field__input am-field__select"
+            [value]="filters().cityId"
+            (change)="onSelect($event, 'cityId')">
+            <option value="">{{ t('catalogPage.allCities') }}</option>
+            @for (city of cities(); track city.id) {
+              <option [value]="city.id">{{ city.name }}</option>
+            }
+          </select>
+          <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+        </div>
       </div>
 
-      @if (!data.content.length) {
-        <div class="rounded-2xl border border-dashed border-[var(--atlas-border)] px-6 py-14 text-center text-[var(--atlas-muted)]">
-          {{ t('m3.empty') }}
+      <div class="flex flex-col">
+        <label for="catalog-type" class="am-field__label am-label-md">{{ t('catalogPage.filterLabel.' + category()) }}</label>
+        <div class="am-field__control">
+          <select
+            id="catalog-type"
+            class="am-field__input am-field__select"
+            [value]="filters().type"
+            (change)="onSelect($event, 'type')">
+            <option value="">{{ t('catalogPage.allTypes.' + category()) }}</option>
+            @for (value of typeValues(); track value) {
+              <option [value]="value">{{ t('catalogPage.entryTypes.' + value) }}</option>
+            }
+          </select>
+          <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
         </div>
-      } @else {
-        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          @for (entry of data.content; track entry.id) {
-            <article class="overflow-hidden rounded-2xl border border-[var(--atlas-card-border-soft)] bg-[var(--atlas-card)] shadow-sm">
-              @if (entry.imageUrl) {
-                <img class="h-52 w-full object-cover" [src]="entry.imageUrl" [alt]="entry.name" />
-              } @else {
-                <div class="h-52 bg-[var(--atlas-surface)]" aria-hidden="true"></div>
+      </div>
+
+      @if (sortValues().length > 1) {
+        <div class="flex flex-col">
+          <label for="catalog-sort" class="am-field__label am-label-md">{{ t('catalogPage.sort') }}</label>
+          <div class="am-field__control">
+            <select
+              id="catalog-sort"
+              class="am-field__input am-field__select"
+              [value]="filters().sort"
+              (change)="onSelect($event, 'sort')">
+              @for (value of sortValues(); track value) {
+                <option [value]="value">{{ t('catalogPage.sortOptions.' + value) }}</option>
               }
-              <div class="space-y-3 p-5">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-[0.12em] text-[var(--atlas-accent)]">{{ t('nav.links.' + category) }}</p>
-                  <h2 class="mt-1 font-[var(--atlas-display-font)] text-xl font-bold">{{ entry.name }}</h2>
-                </div>
-                @if (entry.address) {
-                  <p class="text-sm leading-6 text-[var(--atlas-muted)]">{{ entry.address }}</p>
-                }
-                @switch (category) {
-                  @case ('hotels') {
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                      @if (entry.type) { <span class="text-[var(--atlas-muted)]">{{ entry.type }}</span> }
-                      @if (entry.stars != null) { <span>{{ entry.stars }} ★</span> }
-                      @if (entry.ratingAvg != null) { <span>{{ t('m3.rating') }}: {{ entry.ratingAvg }}</span> }
-                    </div>
-                    @if (entry.pricePerNight != null) {
-                      <p class="font-bold">{{ entry.pricePerNight }} MAD / {{ t('m3.night') }}</p>
-                    }
-                  }
-                  @case ('places') {
-                    @if (entry.type) {
-                      <span class="inline-flex rounded-full border border-[var(--atlas-border)] px-3 py-1 text-xs font-bold text-[var(--atlas-accent)]">{{ entry.type }}</span>
-                    }
-                  }
-                  @case ('transport') {
-                    @if (entry.mode) { <p class="text-sm font-bold text-[var(--atlas-accent)]">{{ entry.mode }}</p> }
-                    @if (entry.description) { <p class="text-sm leading-6 text-[var(--atlas-muted)]">{{ entry.description }}</p> }
-                    @if (entry.price != null) { <p class="font-bold">{{ entry.price }} MAD</p> }
-                  }
-                }
-              </div>
-            </article>
-          }
+            </select>
+            <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+          </div>
         </div>
       }
 
-      @if (data.totalPages > 1) {
-        <nav class="mt-8 flex items-center justify-center gap-4" [attr.aria-label]="t('m3.results')">
-          <button type="button" [disabled]="page === 0" (click)="search(page - 1)"
-            class="rounded-md border border-[var(--atlas-border)] px-4 py-2 text-sm font-bold text-[var(--atlas-text)] transition hover:bg-[var(--atlas-surface)] disabled:cursor-not-allowed disabled:opacity-50">
-            {{ t('m3.previous') }}
-          </button>
-          <span class="text-sm text-[var(--atlas-muted)]">{{ page + 1 }} / {{ data.totalPages }}</span>
-          <button type="button" [disabled]="page + 1 >= data.totalPages" (click)="search(page + 1)"
-            class="rounded-md border border-[var(--atlas-border)] px-4 py-2 text-sm font-bold text-[var(--atlas-text)] transition hover:bg-[var(--atlas-surface)] disabled:cursor-not-allowed disabled:opacity-50">
-            {{ t('m3.next') }}
-          </button>
-        </nav>
+      @if (hasFilters()) {
+        <button type="button" class="am-btn am-btn-secondary am-btn-sm justify-center sm:justify-self-start" (click)="clearFilters()">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+          {{ t('catalogPage.clearFilters') }}
+        </button>
       }
-    </section>
-  }
+    </div>
+  </div>
+
+  <section aria-live="polite" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p class="sr-only" role="status">{{ t('errors.loading') }}</p>
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        @for (skeleton of skeletons; track $index) {
+          <article class="flex flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest" aria-hidden="true">
+            <div class="h-44 animate-pulse bg-surface-container motion-reduce:animate-none"></div>
+            <div class="flex flex-col gap-3 p-6">
+              <div class="h-3 w-1/2 animate-pulse rounded bg-surface-container motion-reduce:animate-none"></div>
+              <div class="h-5 w-2/3 animate-pulse rounded bg-surface-container motion-reduce:animate-none"></div>
+              <div class="h-4 w-full animate-pulse rounded bg-surface-container motion-reduce:animate-none"></div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else if (error()) {
+      <app-error-message
+        errorMessageTitle="catalogPage.errorTitle"
+        errorMessageDescription="catalogPage.errorDescription"
+        [retry]="true"
+        [retryFn]="retry" />
+    } @else if (result(); as data) {
+      @if (data.content.length === 0) {
+        <app-empty-message
+          icon="search_off"
+          title="catalogPage.emptyTitle"
+          [description]="hasFilters() ? 'catalogPage.emptyFiltered' : 'catalogPage.emptyDescription'">
+          @if (hasFilters()) {
+            <button type="button" class="am-btn am-btn-primary am-btn-md" (click)="clearFilters()">
+              {{ t('catalogPage.clearFilters') }}
+            </button>
+          }
+        </app-empty-message>
+      } @else {
+        <div class="flex flex-col gap-6">
+          <p class="am-body-sm m-0 text-on-surface-variant">
+            {{ t('catalogPage.results', { count: data.totalElements }) }}
+          </p>
+
+          <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+            @for (entry of data.content; track entry.id) {
+              <article class="flex flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+                @if (category() === 'transport') {
+                  <div class="flex flex-col gap-3 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="inline-flex items-center gap-2 text-primary">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ transportIcon(entry.mode) }}</span>
+                        <span class="am-label-sm uppercase">
+                          {{ entry.mode ? t('catalogPage.entryTypes.' + entry.mode) : t('catalogPage.tabs.transport') }}
+                        </span>
+                      </span>
+                      @if (entry.price != null) {
+                        <span class="am-mono-sm tabular-nums text-on-surface">{{ entry.price | number }} MAD</span>
+                      }
+                    </div>
+                    <h2 class="am-title-md m-0 break-words">{{ entry.name }}</h2>
+                    @if (entry.description) {
+                      <p class="am-body-sm m-0 text-pretty text-on-surface-variant">{{ entry.description }}</p>
+                    }
+                    @if (entry.address) {
+                      <p class="am-body-sm m-0 border-t border-outline-variant pt-3 text-on-surface-variant">{{ entry.address }}</p>
+                    }
+                  </div>
+                } @else {
+                  <div class="h-44 overflow-hidden bg-stadium-midnight">
+                    @if (entry.imageUrl) {
+                      <img class="h-full w-full object-cover" [src]="entry.imageUrl" [alt]="entry.name" />
+                    } @else {
+                      <div class="flex h-full w-full items-center justify-center bg-atlas-forest" aria-hidden="true">
+                        <span class="material-symbols-outlined text-[36px] text-sandstone">
+                          {{ category() === 'hotels' ? 'hotel' : placeIcon(entry.type) }}
+                        </span>
+                      </div>
+                    }
+                  </div>
+                  <div class="flex flex-1 flex-col gap-3 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="am-label-sm uppercase text-primary">
+                        @if (entry.type) {
+                          {{ t('catalogPage.entryTypes.' + entry.type) }}
+                        } @else {
+                          {{ t('catalogPage.tabs.' + category()) }}
+                        }
+                      </span>
+                      @if (category() === 'hotels' && entry.pricePerNight != null) {
+                        <span class="am-mono-sm tabular-nums text-on-surface">
+                          {{ entry.pricePerNight | number }} MAD / {{ t('catalogPage.perNight') }}
+                        </span>
+                      }
+                    </div>
+                    <h2 class="am-title-md m-0 break-words">{{ entry.name }}</h2>
+                    @if (entry.description) {
+                      <p class="am-body-sm m-0 text-pretty text-on-surface-variant">{{ entry.description }}</p>
+                    }
+                    @if (entry.address && category() === 'hotels') {
+                      <p class="am-body-sm m-0 text-on-surface-variant">{{ entry.address }}</p>
+                    }
+
+                    <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-3">
+                      @if (category() === 'hotels') {
+                        <span class="am-body-sm text-on-surface-variant">
+                          @if (entry.stars != null) {
+                            {{ entry.stars }} ★
+                          }
+                          @if (entry.ratingAvg != null) {
+                            {{ entry.stars != null ? '·' : '' }} {{ t('catalogPage.rating') }} {{ entry.ratingAvg }}
+                          }
+                        </span>
+                      } @else {
+                        <span class="inline-flex items-center gap-1.5 am-body-sm text-on-surface-variant">
+                          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">place</span>
+                          {{ entry.address ?? t('catalogPage.addressUnknown') }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </article>
+            }
+          </div>
+        </div>
+
+        @if (data.totalPages > 1) {
+          <nav
+            class="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4"
+            [attr.aria-label]="t('catalogPage.pagination')">
+            <span class="am-mono-sm tabular-nums text-on-surface-variant">
+              {{ t('catalogPage.pageIndicator', { current: data.page + 1, total: data.totalPages }) }}
+            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="am-btn am-btn-secondary am-btn-sm" [disabled]="data.page <= 0" (click)="goToPage(data.page - 1)">
+                <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_left</span>
+                {{ t('catalogPage.previousPage') }}
+              </button>
+              <button
+                type="button"
+                class="am-btn am-btn-secondary am-btn-sm"
+                [disabled]="data.page >= data.totalPages - 1"
+                (click)="goToPage(data.page + 1)">
+                {{ t('catalogPage.nextPage') }}
+                <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </nav>
+        }
+      }
+    }
+  </section>
 </main>

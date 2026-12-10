@@ -1,0 +1,16 @@
+.splash__ring {
+  border-top-color: var(--am-primary);
+  animation: splash-spin 900ms linear infinite;
+}
+
+@keyframes splash-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash__ring {
+    animation: none;
+  }
+}
