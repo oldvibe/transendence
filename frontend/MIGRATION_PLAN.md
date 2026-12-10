@@ -309,28 +309,28 @@ desktop, mobile and Arabic reference folders.
 
 ### Trips
 
-- [ ] **C-11 — My trips list.**
+- [ x ] **C-11 — My trips list.**
   Files: `features/trips/pages/trips/*` (single component, ~27-line template today), `trips.service.ts` (a stub, unused by
   the page — leave it alone).
   Reference: `s16_d_my_trips_list_desktop`, `s16_m_my_trips_list_mobile`, `r04_my_trips_list_arabic_rtl`.
   Work: trip cards with date range/item count, pagination, create entry point, loading/empty/error states (A-10–A-12).
   Done when: pagination works, empty state CTA opens the create form, selecting a trip still opens its detail, all states
   render in both themes.
-- [ ] **C-12 — Trip detail & itinerary.**
+- [ x ] **C-12 — Trip detail & itinerary.**
   Files: `features/trips/pages/trips/*`, `app-routes.ts` (`ROUTE_PATTERNS.trips` is the only trips route — there is **no**
   `trips/:tripId`). Reference: `s17_d_trip_detail_itinerary_desktop`, `s17_m_trip_detail_itinerary_mobile`.
   Work: restyle the existing inline `selected()` detail — header, day-grouped timeline, item rows with move/remove actions,
   desktop list+detail split and mobile presentation. **Design decision required** (§6 #6) before adding a route.
   Done when: scope confirmed in §6, day grouping matches the real `days[]` payload, empty day renders something sane,
   move/remove still call the existing PATCH/DELETE endpoints, timeline readable in dark mode and mirrored in RTL.
-- [ ] **C-13 — Create / edit trip form.**
+- [ x ] **C-13 — Create / edit trip form.**
   Files: `features/trips/pages/trips/*` (existing `create()`, `updateTrip()`). Reference: `s18_create_trip_form_desktop`,
   `s19_create_trip_form_mobile`, `s20_edit_trip_form_desktop`.
   Work: A-02/A-03 fields for title, city (paginated `/api/v1/cities`), start/end dates, validation summary; same fields for
   the edit panel. Keep the existing validation rules (required fields, `endDate >= startDate`).
   Done when: invalid submit shows field + summary errors instead of a generic error flag, create and edit share the field
   components, mobile form has no horizontal scroll, RTL date layout correct.
-- [ ] **C-14 — Add itinerary item + delete confirmation.**
+- [ x ] **C-14 — Add itinerary item + delete confirmation.**
   Files: `features/trips/pages/trips/*` (`addNote`, `addCatalogItem`, paginated `loadChoices`, `deleteTrip`), A-08.
   Reference: `s21_add_itinerary_item_form_desktop`, `s22_delete_trip_confirmation_desktop`, `s23_delete_trip_confirmation_mobile`.
   Work: item form (type NOTE/MATCH/HOTEL/RESTAURANT/PLACE, date, time, note, paginated catalog choices) styled with
