@@ -7,6 +7,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.util.Objects;
 import java.util.UUID;
+import java.time.OffsetDateTime;
+import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface CommunityMemberRepository
@@ -25,6 +27,10 @@ public interface CommunityMemberRepository
 
         @EmbeddedId
         private MemberId id;
+
+        @CreationTimestamp
+        @Column(name = "created_at", nullable = false, updatable = false)
+        private OffsetDateTime createdAt;
 
         protected Member() {}
 
