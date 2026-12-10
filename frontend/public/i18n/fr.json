@@ -288,6 +288,24 @@
   },
   "account": {
     "eyebrow": "Compte",
+    "nav": {
+      "title": "Paramètres du compte",
+      "profile": "Détails du profil",
+      "photo": "Photo de profil",
+      "preferences": "Préférences",
+      "security": "Sécurité du compte",
+      "delete": "Supprimer le compte"
+    },
+    "header": {
+      "title": "Détails du profil",
+      "description": "Gérez votre identité de voyageur et les préférences enregistrées sur cet appareil."
+    },
+    "summary": {
+      "changePhoto": "Changer la photo"
+    },
+    "preferences": {
+      "title": "Préférences"
+    },
     "description": "Mettez à jour les informations de votre compte.",
     "displayName": "Nom d'affichage",
     "email": "E-mail",
@@ -322,6 +340,7 @@
     },
     "quickSettings": {
       "title": "Paramètres rapides",
+      "themeHint": "S'applique immédiatement à cet appareil.",
       "description": "Les préférences s'appliquent immédiatement et sont enregistrées sur cet appareil.",
       "theme": "Thème",
       "light": "Clair",

@@ -1,8 +1,6 @@
 import { AuthService } from '@/core/auth/auth.service';
-import { LanguageService } from '@/core/services/language.service';
 import { Component, inject, computed, signal, viewChild } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { MatMenuModule } from '@angular/material/menu';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -12,13 +10,15 @@ import { APP_ROUTES } from '@/app-routes';
 import { Dropdown } from '@/shared/components/dropdown/dropdown';
 import { NavLink } from '@/shared/models/nav.types';
 import { Avatar } from '@/shared/components/avatar/avatar';
-import { ThemeService } from '@/core/services/theme.service';
 import { ProfileDropdownComponent } from './components/profile-dropdown/profile-dropdown';
+import { LanguageSwitcher } from '@/shared/components/language-switcher/language-switcher';
+import { ThemeToggle } from '@/shared/components/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-navbar',
   imports: [
-    MatMenuModule,
+    LanguageSwitcher,
+    ThemeToggle,
     RouterLink,
     RouterLinkActive,
     TranslocoDirective,
@@ -32,8 +32,6 @@ import { ProfileDropdownComponent } from './components/profile-dropdown/profile-
 })
 
 export class NavbarComponent {
-  readonly language = inject<LanguageService>(LanguageService);
-  readonly theme = inject(ThemeService);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly navigation = inject(NavigationService);
   readonly auth = inject(AuthService);

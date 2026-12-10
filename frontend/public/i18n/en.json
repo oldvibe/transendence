@@ -287,6 +287,24 @@
   },
   "account": {
     "eyebrow": "Account",
+    "nav": {
+      "title": "Account settings",
+      "profile": "Profile details",
+      "photo": "Profile photo",
+      "preferences": "Preferences",
+      "security": "Account security",
+      "delete": "Delete account"
+    },
+    "header": {
+      "title": "Profile details",
+      "description": "Manage your traveler identity and the preferences stored on this device."
+    },
+    "summary": {
+      "changePhoto": "Change photo"
+    },
+    "preferences": {
+      "title": "Preferences"
+    },
     "description": "Update your account details.",
     "displayName": "Display name",
     "email": "Email",
@@ -321,6 +339,7 @@
     },
     "quickSettings": {
       "title": "Quick settings",
+      "themeHint": "Applies to this device immediately.",
       "description": "Changes apply immediately and are saved on this device.",
       "theme": "Theme",
       "light": "Light",
