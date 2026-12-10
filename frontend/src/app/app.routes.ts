@@ -67,6 +67,7 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.community,
     component: Community,
     title: translatedTitle('titles.community'),
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.places,
