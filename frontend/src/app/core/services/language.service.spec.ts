@@ -54,4 +54,15 @@ describe('LanguageService direction preference', () => {
     expect(service.dir()).toBe('rtl');
     expect(localStorage.getItem('atlasmatch-direction')).toBe('auto');
   });
+
+  it('resets a manual direction preference when switching languages', () => {
+    const service = TestBed.inject(LanguageService);
+    service.setDirection('ltr');
+    expect(service.dir()).toBe('ltr');
+
+    service.setLocale('ar');
+
+    expect(service.directionPreference()).toBe('auto');
+    expect(service.dir()).toBe('rtl');
+  });
 });

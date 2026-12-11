@@ -23,6 +23,9 @@ export class TextFieldComponent implements ControlValueAccessor {
   readonly type = input<string>('text');
   readonly placeholder = input<string>('');
   readonly autocomplete = input<string>('off');
+  readonly inputMode = input<string | null>(null);
+  readonly maxLength = input<number | null>(null);
+  readonly pattern = input<string | null>(null);
   readonly className = input<string>();
   readonly id = input<string>();
   readonly ariaInvalid = input<boolean | null>(null);

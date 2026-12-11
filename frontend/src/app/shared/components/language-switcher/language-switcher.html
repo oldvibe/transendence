@@ -1,17 +1,45 @@
-<div *transloco="let t" class="inline-flex items-center gap-1 rounded-md border border-outline-variant bg-surface-container-low p-1" role="group" [attr.aria-label]="t('nav.changeLanguage')">
-  @for (language of languages; track language.code) {
-    <button
-      type="button"
-      class="am-label-sm min-h-8 rounded-sm px-2.5 py-1 uppercase tracking-[0.08em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      [class.bg-surface-container-lowest]="language.code === locale()"
-      [class.text-on-surface]="language.code === locale()"
-      [class.text-on-surface-variant]="language.code !== locale()"
-      [class.hover:text-on-surface]="language.code !== locale()"
-      [attr.lang]="language.code"
-      [attr.dir]="language.dir"
-      [attr.aria-pressed]="language.code === locale()"
-      (click)="select(language.code)">
-      {{ language.code }}
-    </button>
-  }
+<div *transloco="let t" class="inline-flex">
+  <button
+    #languageMenuOrigin
+    type="button"
+    class="am-label-sm inline-flex h-9 items-center gap-1 rounded-full border border-outline-variant px-2 text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    aria-haspopup="menu"
+    [attr.aria-label]="t('nav.changeLanguage')"
+    [attr.aria-expanded]="languageMenu.isOpen()"
+    [attr.aria-controls]="languageMenu.panelId"
+    [attr.lang]="locale()"
+    (click)="languageMenu.toggle($event)"
+    (keydown)="languageMenu.onTriggerKeydown($event)"
+  >
+    <span>{{ currentLanguage() }}</span>
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
+  </button>
+
+  <app-dropdown
+    #languageMenu
+    [origin]="languageMenuOrigin"
+    [alignment]="'end'"
+    [panelClass]="'w-44'"
+  >
+    <ul class="flex flex-col gap-1 p-1" role="none">
+      @for (language of languages; track language.code) {
+        <li role="none">
+          <button
+            type="button"
+            class="flex min-h-11 w-full items-center justify-between rounded-md px-3 text-start text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            role="menuitemradio"
+            [attr.aria-checked]="language.code === locale()"
+            [attr.lang]="language.code"
+            [attr.dir]="language.dir"
+            (click)="select(language.code)"
+          >
+            <span>{{ language.label }}</span>
+            @if (language.code === locale()) {
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  </app-dropdown>
 </div>
