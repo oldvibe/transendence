@@ -1,6 +1,7 @@
 import { AuthService } from '@/core/auth/auth.service';
 import { isTokenResponse, RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
+import { translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, inject, Component, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -54,7 +55,7 @@ export class Register {
   form = new FormGroup({
     displayName: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(3), notBlank]
+      validators: [Validators.required, Validators.minLength(3), Validators.maxLength(50), notBlank]
     }),
     email: new FormControl('', {
       nonNullable: true,
@@ -133,124 +134,123 @@ export class Register {
   }
 
   register() {
-      this.state = 'submitting';
-      this.serverError.set(null);
-      this.clearServerFieldErrors();
-      if (this.form.invalid) {
-          this.form.markAllAsTouched();
-          this.updateFieldErrors();
-          this.state = 'error';
+    this.state = 'submitting';
+    this.serverError.set(null);
+    this.clearServerFieldErrors();
+    if (this.form.invalid) {
+        this.form.markAllAsTouched();
+        this.updateFieldErrors();
+        this.state = 'error';
+        return;
+    }
+
+    this.setFormBusy(true);
+    const request = this.form.getRawValue() as RegisterRequest;
+
+    this.authService.register(request).subscribe({
+      next: (_) => {
+        this.state = 'success';
+        this.setFormBusy(false);
+        this.navigation.goToLoginWithEmail(this.form.controls.email.value);
+        this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
+      },
+      error: (error: HttpErrorResponse) => {
+        this.setFormBusy(false);
+        this.state = 'error';
+        const backendError = this.readBackendError(error);
+        console.log('Backend error:', backendError);
+
+        if (backendError?.code === 'VALIDATION_ERROR' && backendError.fieldErrors) {
+          this.updateServerFieldErrors(backendError.fieldErrors);
           return;
-      }
+        }
 
-      this.setFormBusy(true);
+        if (backendError?.status == 400) {
+          this.serverError.set({
+            code: backendError.code,
+            message: translateServerErrorMessage(backendError.code, this.transloco),
+          });
+          console.log('Unauthorized error:', this.serverError());
+          return;
+        }
 
-      const request = this.form.getRawValue() as RegisterRequest;
-      this.authService.register(request).subscribe({
-          next: (_) => {
-              this.setFormBusy(false);
-              this.state = 'success';
-              this.navigation.goToLoginWithEmail(this.form.controls.email.value);
-              this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
-          },
-          error: (error: HttpErrorResponse) => {
-              this.setFormBusy(false);
-              this.state = 'error';
+        if (backendError?.code === 'CONFLICT' || error.status === 409) {
+          this.serverError.set({
+            code: backendError?.code || 'CONFLICT',
+            message: translateServerErrorMessage(backendError?.code || 'CONFLICT', this.transloco),
+          });
+          console.log('Conflict error:', this.serverError());
+          return;
+        }
 
-              const backendError = this.readBackendError(error);
-
-              console.log('Backend error:', backendError);
-
-              // GlobalExceptionHandler uses fieldErrors for bean validation, so map backend names to UI names.
-              if (backendError?.code === 'VALIDATION_ERROR' && backendError.fieldErrors) {
-                  this.updateServerFieldErrors(backendError.fieldErrors);
-                  return;
-              }
-              if (backendError?.status == 401 && backendError?.code === 'UNAUTHORIZED') {
-                  this.serverError.set({
-                      code: backendError.code,
-                      message: backendError.message || this.transloco.translate('notifications.unauthorized')
-                  });
-                  console.log('Unauthorized error:', this.serverError());
-                  return;
-              }
-              // AuthService maps duplicate emails to HTTP 409 with the stable CONFLICT code.
-              if (backendError?.code === 'CONFLICT' || error.status === 409) {
-                  this.serverError.set({
-                      code: backendError?.code || 'CONFLICT',
-                      message: backendError?.message || this.transloco.translate('notifications.emailExists')
-                  });
-                  console.log('Conflict error:', this.serverError());
-                  return;
-              }
-
-              // Security failures can currently bypass the canonical envelope, so keep a safe fallback.
-              this.serverError.set({
-                  code: backendError?.code || 'UNKNOWN_ERROR',
-                  message: backendError?.message || this.transloco.translate('notifications.registrationFailed'),
-              });
-              console.log('Unknown error:', this.serverError());
-          }
-      });
+        // Security failures can currently bypass the canonical envelope, so keep a safe fallback.
+        this.serverError.set({
+          code: backendError?.code || 'UNKNOWN_ERROR',
+          message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco),
+        });
+        console.log('Unknown error:', this.serverError());
+        }
+    });
   }
 
   registerWithGoogle(idToken: string) {
     console.log('Received Google ID token:', idToken);
-      if (
-          !this.form.controls.termsAccepted.value
-          || this.state === 'submitting'
-          || this.state === 'loading'
-      ) {
+    if (
+      !this.form.controls.termsAccepted.value
+      || this.state === 'submitting'
+      || this.state === 'loading'
+    ) {
+      return;
+    }
+
+    this.state = 'submitting';
+    this.serverError.set(null);
+    this.setFormBusy(true);
+    this.authService.googleLogin({ idToken }).subscribe({
+      next: (response) => {
+        if (!isTokenResponse(response)) {
+          this.setFormBusy(false);
+          this.state = 'error';
+          this.serverError.set({
+            code: 'TWO_FACTOR_REQUIRED',
+            message: this.transloco.translate('auth.google.twoFactorPending'),
+          });
           return;
-      }
+        }
 
-      this.state = 'submitting';
-      this.serverError.set(null);
-      this.setFormBusy(true);
-      this.authService.googleLogin({ idToken }).subscribe({
-        next: (response) => {
-              if (!isTokenResponse(response)) {
-                  this.setFormBusy(false);
-                  this.state = 'error';
-                  this.serverError.set({
-                      code: 'TWO_FACTOR_REQUIRED',
-                      message: this.transloco.translate('auth.google.twoFactorPending'),
-                  });
-                  return;
-              }
-
-              this.state = 'loading';
-              this.authService.getUser().subscribe({
-                  next: (user) => {
-                      this.authService.setCurrentUser(user);
-                      this.state = 'success';
-                      console.log('User registered and logged in with Google:', user);
-                      this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
-                      void this.navigation.goto(this.navigation.readReturnUrl());
-                  },
-                  error: (error: HttpErrorResponse) => {
-                      this.setFormBusy(false);
-                      this.state = 'error';
-                      const backendError = this.readBackendError(error);
-                      console.error('Error fetching user after Google login:', backendError);
-                      this.serverError.set({
-                          code: backendError?.code || 'UNKNOWN_ERROR',
-                          message: backendError?.message || this.transloco.translate('notifications.registrationFailed'),
-                      });
-                  }
-              });
+        this.state = 'loading';
+        this.authService.getUser().subscribe({
+          next: (user) => {
+            this.authService.setCurrentUser(user);
+            this.state = 'success';
+            console.log('User registered and logged in with Google:', user);
+            this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
+            void this.navigation.goto(this.navigation.readReturnUrl());
           },
           error: (error: HttpErrorResponse) => {
-              this.setFormBusy(false);
-              this.state = 'error';
-              const backendError = this.readBackendError(error);
-              console.error('Error during Google login:', backendError);
-              this.serverError.set({
-                  code: backendError?.code || 'UNKNOWN_ERROR',
-                  message: backendError?.message || this.transloco.translate('auth.google.signUpError'),
-              });
+            this.setFormBusy(false);
+            this.state = 'error';
+            const backendError = this.readBackendError(error);
+            console.error('Error fetching user after Google login:', backendError);
+            this.serverError.set({
+                code: backendError?.code || 'UNKNOWN_ERROR',
+                message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco),
+            });
           }
-      });
+        });
+        },
+        error: (error: HttpErrorResponse) => {
+          this.setFormBusy(false);
+          this.state = 'error';
+          const backendError = this.readBackendError(error);
+          
+          console.error('Error during Google login:', backendError);
+          this.serverError.set({
+            code: backendError?.code || 'UNKNOWN_ERROR',
+            message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco),
+          });
+        }
+    });
   }
 
   private setFormBusy(isBusy: boolean) {
