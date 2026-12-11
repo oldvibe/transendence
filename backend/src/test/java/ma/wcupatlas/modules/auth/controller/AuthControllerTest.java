@@ -73,6 +73,30 @@ class AuthControllerTest {
     }
 
     @Test
+    void registerRejectsDisplayNamesOutsideThreeToFiftyCharacters() throws Exception {
+        for (String displayName : java.util.List.of("ab", "A".repeat(51))) {
+            mockMvc.perform(post("/api/v1/auth/register")
+                    .contentType(APPLICATION_JSON)
+                    .content(registrationBody(displayName)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.displayName").exists());
+        }
+    }
+
+    @Test
+    void registerAcceptsDisplayNamesAtThreeAndFiftyCharacterBoundaries() throws Exception {
+        when(authService.register(any(), any())).thenReturn(
+            new RegisterResponse(UUID.randomUUID(), "alice@example.com", "Alice"));
+
+        for (String displayName : java.util.List.of("abc", "A".repeat(50))) {
+            mockMvc.perform(post("/api/v1/auth/register")
+                    .contentType(APPLICATION_JSON)
+                    .content(registrationBody(displayName)))
+                .andExpect(status().isCreated());
+        }
+    }
+
+    @Test
     void registerLocalizesValidationErrorsInFrench() throws Exception {
         mockMvc.perform(post("/api/v1/auth/register")
                 .header("Accept-Language", "fr")
@@ -96,6 +120,12 @@ class AuthControllerTest {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("TERMS_NOT_ACCEPTED"))
             .andExpect(jsonPath("$.fieldErrors.termsAccepted").value("You must accept the terms"));
+    }
+
+    private String registrationBody(String displayName) {
+        return """
+            {"email":"alice@example.com","password":"StrongPass123!","displayName":"%s","termsAccepted":true}
+            """.formatted(displayName);
     }
 
     @Test
