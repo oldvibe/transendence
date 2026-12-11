@@ -10,6 +10,11 @@
       [attr.aria-label]="t('nav.homeAria')"
       (click)="closeMenu()"
     >
+      <img
+        src="/assets/logo/atlasmatch-lion.svg"
+        alt=""
+        class="h-20 w-20 rounded-full object-cover"
+      />
       <span translate="no" dir="ltr" class="am-title-md tracking-tight"><span class="text-brand-green">Atlas</span><span class="text-brand-red">Match</span></span>
     </a>
 
@@ -50,43 +55,11 @@
 
     <!-- Language, theme, account -->
     <div class="flex shrink-0 items-center gap-3">
-      <button
-        type="button"
-        class="hidden h-9 items-center gap-1 rounded-full border border-outline-variant bg-surface-container-low px-3 text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:inline-flex"
-        [matMenuTriggerFor]="languageMenu"
-        [attr.lang]="language.current().code"
-        [attr.dir]="language.current().dir"
-        [attr.aria-label]="t('nav.changeLanguage') + ': ' + language.current().label"
-      >
-        <span class="am-label-sm">{{ language.current().label }}</span>
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
-      </button>
-      <mat-menu #languageMenu="matMenu" panelClass="navbar-language-menu">
-        @for (lang of language.languages; track lang.code) {
-          <button
-            mat-menu-item
-            type="button"
-            [attr.lang]="lang.code"
-            [attr.dir]="lang.dir"
-            [attr.aria-current]="lang.code === language.locale() ? 'true' : null"
-            (click)="language.setLocale(lang.code)"
-          >
-            <span class="flex w-full items-center justify-center gap-3">
-              <span class="material-symbols-outlined w-5 text-[18px]" aria-hidden="true">{{ lang.code === language.locale() ? 'check' : '' }}</span>
-              <span class="navbar-language-option-label">{{ lang.label }}</span>
-            </span>
-          </button>
-        }
-      </mat-menu>
+      <div class="hidden sm:block">
+        <app-language-switcher />
+      </div>
 
-      <button
-        type="button"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        [attr.aria-label]="theme.preference() === 'dark' ? t('nav.theme.toLight') : t('nav.theme.toDark')"
-        (click)="theme.toggle()"
-      >
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{{ theme.preference() === 'dark' ? 'dark_mode' : 'light_mode' }}</span>
-      </button>
+      <app-theme-toggle />
 
       @switch (authState()) {
         @case ('authenticated') {

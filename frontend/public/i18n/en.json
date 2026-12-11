@@ -287,6 +287,24 @@
   },
   "account": {
     "eyebrow": "Account",
+    "nav": {
+      "title": "Account settings",
+      "profile": "Profile details",
+      "photo": "Profile photo",
+      "preferences": "Preferences",
+      "security": "Account security",
+      "delete": "Delete account"
+    },
+    "header": {
+      "title": "Profile details",
+      "description": "Manage your traveler identity and the preferences stored on this device."
+    },
+    "summary": {
+      "changePhoto": "Change photo"
+    },
+    "preferences": {
+      "title": "Preferences"
+    },
     "description": "Update your account details.",
     "displayName": "Display name",
     "email": "Email",
@@ -321,6 +339,7 @@
     },
     "quickSettings": {
       "title": "Quick settings",
+      "themeHint": "Applies to this device immediately.",
       "description": "Changes apply immediately and are saved on this device.",
       "theme": "Theme",
       "light": "Light",
@@ -924,6 +943,54 @@
     "confirmDelete": "Delete this trip and all its items?",
     "save": "Save changes",
     "editItem": "Edit item",
+    "time": "Time",
+    "searchName": "Restaurant name"
+  },
+  "community": {
+    "eyebrow": "Fan community",
+    "title": "Connect with fans",
+    "subtitle": "Join a channel, share a discussion, or chat with fans across AtlasMatch.",
+    "error": "Something went wrong. Please try again.",
+    "retry": "Retry",
+    "discover": "Discover",
+    "channels": "Channels",
+    "loading": "Loading…",
+    "noChannels": "No channels yet. Create the first one.",
+    "previous": "Previous",
+    "next": "Next",
+    "createChannel": "Create a channel",
+    "channelName": "Channel name",
+    "description": "Description (optional)",
+    "cityOptional": "City (optional)",
+    "anyCity": "Any city",
+    "create": "Create channel",
+    "channel": "Channel",
+    "join": "Join",
+    "leave": "Leave",
+    "joinToParticipate": "Join this channel to see discussions and participate.",
+    "discussions": "Discussions",
+    "noDiscussions": "No discussions yet. Start the conversation.",
+    "startDiscussion": "Start a discussion",
+    "discussionTitle": "Title",
+    "discussionBody": "Message",
+    "post": "Post discussion",
+    "replies": "Replies",
+    "noReplies": "No replies yet.",
+    "reply": "Your reply",
+    "postReply": "Post reply",
+    "live": "Live",
+    "globalChat": "Global chat",
+    "chatDescription": "Chat with signed-in fans across all communities.",
+    "connecting": "Connecting…",
+    "connected": "Connected",
+    "disconnected": "Disconnected — reconnecting…",
+    "historyError": "Could not load chat history.",
+    "olderMessages": "Older messages",
+    "noMessages": "No messages yet. Say hello!",
+    "chatError": "Message could not be sent or received. Check your connection.",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Write a message…",
+    "send": "Send",
     "time": "Time"
   }
 }

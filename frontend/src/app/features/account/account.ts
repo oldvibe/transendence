@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, effect, HostListener, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatIconModule } from '@angular/material/icon';
+import { Component, computed, effect, HostListener, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '@/core/auth/auth.service';
 import { User } from '@/core/auth/auth.models';
@@ -11,7 +11,6 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { LanguageService } from '@/core/services/language.service';
-import { ThemeService } from '@/core/services/theme.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { APP_ROUTES } from '@/app-routes';
 import { Modal } from '@/shared/components/modal/modal';
@@ -22,8 +21,26 @@ import { ChangePasswordForm } from './components/change-password/change-password
 import { DeleteAccountForm } from './components/delete-account/delete-account';
 import { TwoFactorSettingsComponent } from './components/two-factor-settings/two-factor-settings';
 import { Avatar } from '@/shared/components/avatar/avatar';
+import { LanguageSwitcher } from '@/shared/components/language-switcher/language-switcher';
+import { ThemeToggle } from '@/shared/components/theme-toggle/theme-toggle';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
+type AccountSection = 'profile' | 'photo' | 'preferences' | 'security' | 'delete';
+
+interface AccountLink {
+  path: string;
+  icon: string;
+  labelKey: string;
+  danger?: boolean;
+}
+
+const SECTION_DESCRIPTIONS: Record<AccountSection, string> = {
+  profile: 'account.header.description',
+  photo: 'account.avatar.chooseFile',
+  preferences: 'account.quickSettings.description',
+  security: 'account.accountSecurity.description',
+  delete: 'account.dangerZone.description',
+};
 type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
 
 @Component({
@@ -32,13 +49,16 @@ type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
     ReactiveFormsModule,
     TextFieldComponent,
     TranslocoDirective,
-    MatIconModule,
     Modal,
     ChangeEmailForm,
     ChangePasswordForm,
     DeleteAccountForm,
     TwoFactorSettingsComponent,
-    Avatar
+    Avatar,
+    LanguageSwitcher,
+    ThemeToggle,
+    RouterLink,
+    RouterLinkActive,
   ],
   templateUrl: './account.html',
   styleUrl: './account.scss'
@@ -50,7 +70,7 @@ export class Account implements OnInit, OnDestroy {
   private readonly dialog = inject(Dialog);
   private readonly transloco = inject(TranslocoService);
   readonly language = inject(LanguageService);
-  readonly theme = inject(ThemeService);
+  readonly APP_ROUTES = APP_ROUTES;
   readonly currentUser = this.auth.currentUser;
   readonly avatarPreview = signal<string | null>(null);
   readonly avatarError = signal<string | null>(null);
@@ -58,6 +78,20 @@ export class Account implements OnInit, OnDestroy {
   private avatarFile: File | null = null;
   readonly modalState = signal<ActiveModal>(null);
   private readonly twoFactorSettings = viewChild(TwoFactorSettingsComponent);
+
+  private readonly route = inject(ActivatedRoute);
+  private readonly routeData = toSignal(this.route.data, { initialValue: this.route.snapshot.data });
+  readonly section = computed<AccountSection>(() => (this.routeData()['section'] as AccountSection) ?? 'profile');
+
+  readonly links: readonly AccountLink[] = [
+    { path: APP_ROUTES.accountProfile, icon: 'person', labelKey: 'account.nav.profile' },
+    { path: APP_ROUTES.accountPhoto, icon: 'photo_camera', labelKey: 'account.nav.photo' },
+    { path: APP_ROUTES.accountPreferences, icon: 'tune', labelKey: 'account.nav.preferences' },
+    { path: APP_ROUTES.accountSecurity, icon: 'shield', labelKey: 'account.nav.security' },
+    { path: APP_ROUTES.accountDelete, icon: 'delete_forever', labelKey: 'account.nav.delete', danger: true },
+  ];
+
+  readonly sectionDescriptionKey = computed(() => SECTION_DESCRIPTIONS[this.section()]);
 
   private _state: AccountState = 'idle';
   get state(): AccountState { return this._state; }
@@ -198,21 +232,6 @@ export class Account implements OnInit, OnDestroy {
 
   clearFeedback() {
     this.serverError.set(null);
-  }
-
-  changeTheme(event: Event): void {
-    const preference = (event.target as HTMLSelectElement).value;
-    if (preference === 'light' || preference === 'dark') {
-      this.theme.setPreference(preference);
-    }
-  }
-
-  changeLanguage(event: Event): void {
-    const code = (event.target as HTMLSelectElement).value;
-    const language = this.language.languages.find((option) => option.code === code);
-    if (language) {
-      this.language.setLocale(language.code);
-    }
   }
 
   changeDirection(event: Event): void {
