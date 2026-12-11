@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Matches endpoints — contract: docs/api-conventions.md "Cities & matches — M3".
- * GETs are public (no token) — SecurityConfig whitelists GET /api/v1/matches/**.
+ * GETs are public (no session required) — SecurityConfig whitelists GET /api/v1/matches/**.
  */
 @RestController
 @RequestMapping("/api/v1/matches")

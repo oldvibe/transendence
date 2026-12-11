@@ -141,7 +141,7 @@ class GlobalChatWebSocketIntegrationTest {
     }
 
     @Test
-    void connectWithoutAccessTokenIsRejected() {
+    void connectWithoutSessionIsRejected() {
         assertThatThrownBy(() -> client
             .connectAsync(url(), new StompSessionHandlerAdapter() {
             })
