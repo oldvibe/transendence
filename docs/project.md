@@ -264,7 +264,20 @@ GET    /api/v1/restaurants/{restaurantId}
 GET    /api/v1/transport              ?cityId=&mode=
 GET    /api/v1/places                 ?cityId=&type=ATTRACTION|FAN_ZONE|EVENT|STATION
 GET    /api/v1/places/{placeId}
+
+GET    /api/v1/admin/users            ?q=&page=&size=&sort=
+GET    /api/v1/admin/users/{userId}
+PATCH  /api/v1/admin/users/{userId}/status   {"enabled": true|false}
+PATCH  /api/v1/admin/users/{userId}/roles    {"roles": ["USER"|"ADMIN"]}
+DELETE /api/v1/admin/users/{userId}
+GET    /api/v1/admin/moderation       ?type=TRIP|CHAT_MESSAGE|DISCUSSION|DISCUSSION_REPLY&hidden=
+PATCH  /api/v1/admin/moderation/{type}/{contentId}   {"hidden": true|false}
 ```
+
+Admin routes require the `ADMIN` role in the session. All write routes require a
+valid CSRF token. User and moderation lists are paginated; moderation hides and
+restores trips, chat messages, discussions, and replies. Admins cannot disable,
+demote, or delete themselves or remove the last enabled admin.
 
 ### Error shape (every error)
 
@@ -298,7 +311,7 @@ GET    /api/v1/places/{placeId}
 | `V1__create_core_schema.sql` | M1 | users, roles, user_roles, cities, matches |
 | `V2__create_catalog_schema.sql` | M3 | hotels, restaurants, transport, places |
 | `V3__seed_demo_data.sql` | M3 | 6 host cities + demo data (idempotent) |
-| `V4__create_auth_refresh_tokens.sql` | M2 | persisted refresh-token ids, expirations and revocations |
+| `V15__create_auth_refresh_tokens.sql` | Historical | Created legacy refresh-token storage; V26 removes the table for existing databases |
 
 - Indexes on every `city_id` FK, plus `city_id + rating_avg` for filtered lists.
 - Seed data uses `ON CONFLICT DO NOTHING`.
@@ -318,7 +331,7 @@ git push -u origin feature/auth-login     # open PR on GitHub
 **Conventional Commits:**
 
 ```
-feat(auth): add refresh token endpoint
+feat(auth): establish session on login
 fix(catalog): correct distance filter rounding
 chore(ci): cache maven dependencies
 docs(api): document pagination shape

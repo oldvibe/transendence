@@ -77,7 +77,8 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(UnauthorizedException.class)
 	public ResponseEntity<ApiError> handleUnauthorized(UnauthorizedException ex, HttpServletRequest request) {
-		return build(ex.getCode(), ex.getMessage(), request, null);
+		return build(ex.getCode(), ex.resolveMessage(messageSource,
+			java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request))), request, null);
 	}
 
 	@ExceptionHandler(ForbiddenException.class)

@@ -7,15 +7,26 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-public record UserPrincipal(UUID userId, String email, String password, Collection<? extends GrantedAuthority> authorities)
+public record UserPrincipal(
+    UUID userId,
+    String email,
+    String password,
+    Collection<? extends GrantedAuthority> authorities,
+    boolean enabled
+)
     implements UserDetails {
+
+    public UserPrincipal(UUID userId, String email, String password,
+            Collection<? extends GrantedAuthority> authorities) {
+        this(userId, email, password, authorities, true);
+    }
 
     public static UserPrincipal from(User user) {
         Collection<? extends GrantedAuthority> authorities = user.getRoles().stream()
             // deliberately checks for the Spring authority ROLE_ADMIN.
             .map(role -> new SimpleGrantedAuthority(authorityName(role.getName())))
             .toList();
-        return new UserPrincipal(user.getId(), user.getEmail(), user.getPasswordHash(), authorities);
+        return new UserPrincipal(user.getId(), user.getEmail(), user.getPasswordHash(), authorities, user.isEnabled());
     }
 
 
@@ -56,6 +67,6 @@ public record UserPrincipal(UUID userId, String email, String password, Collecti
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return enabled;
     }
 }

@@ -34,7 +34,7 @@ class TripServiceTest {
 
     @Test
     void anotherUsersTripIsNotFound() {
-        when(trips.findByIdAndOwnerId(tripId, user)).thenReturn(Optional.empty());
+        when(trips.findByIdAndOwnerIdAndDeletedAtIsNull(tripId, user)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.get(user, tripId, "en")).isInstanceOf(ResourceNotFoundException.class);
     }
 

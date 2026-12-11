@@ -1,6 +1,6 @@
 package ma.wcupatlas.shared.exception;
 
-public class UnauthorizedException extends RuntimeException {
+public class UnauthorizedException extends LocalizedApiException {
     private final ErrorCode code;
 
     public UnauthorizedException(String message) {
@@ -9,6 +9,11 @@ public class UnauthorizedException extends RuntimeException {
     }
 
     public UnauthorizedException(ErrorCode code, String message) {
+        super(message);
+        this.code = code;
+    }
+
+    public UnauthorizedException(ErrorCode code, LocalizedMessage message) {
         super(message);
         this.code = code;
     }

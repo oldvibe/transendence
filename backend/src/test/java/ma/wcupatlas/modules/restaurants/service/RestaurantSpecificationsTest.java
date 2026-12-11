@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 class RestaurantSpecificationsTest {
 
 	@Test
+	@SuppressWarnings("unchecked")
 	void cuisineFilterUsesStableEnumCode() {
 		Root<Restaurant> root = mock(Root.class);
 		CriteriaQuery<?> query = mock(CriteriaQuery.class);

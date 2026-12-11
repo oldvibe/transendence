@@ -24,6 +24,6 @@ public class CommunityChannel extends AuditableEntity {
     private City city;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "created_by", nullable = false)
+    @JoinColumn(name = "created_by")
     private User createdBy;
 }
