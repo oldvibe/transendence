@@ -68,19 +68,29 @@ Accept-Language: fr-MA
 
 ## Authentication
 
-- Header on protected routes: `Authorization: Bearer <accessToken>`.
-- Access token TTL ~15 min; refresh token ~7 days (`POST /api/v1/auth/refresh`).
-- Token payload (unverified claims for reference): `sub` (userId), `role`, `iat`, `exp`.
-- Refresh tokens are single-use: refresh revokes the submitted token and returns a replacement; replay returns `401 INVALID_TOKEN`. Logout revokes its submitted refresh token. Clients should coalesce concurrent refresh attempts.
+- Protected routes use the `JSESSIONID` HTTP session cookie. Login, Google
+  login, and successful 2FA verification establish the session; logout
+  invalidates it.
+- The session expires after 30 minutes of inactivity. The cookie is HttpOnly,
+  SameSite=Lax, and Secure is configurable (enabled by default in production).
+- CSRF protection uses the `XSRF-TOKEN` cookie. Call `GET /api/v1/auth/csrf`
+  first, then send its `token` value in the `X-XSRF-TOKEN` header on unsafe
+  requests (`POST`, `PUT`, `PATCH`, `DELETE`). Browser requests must include
+  credentials (`credentials: 'include'`).
+- Credentialed CORS uses the explicit `APP_CORS_ORIGIN` allow-list; wildcard
+  origins are rejected.
 
-### Public (no token)
+### Public (no authenticated session required)
 
 - `GET` on `cities`, `matches`, `hotels`, `restaurants`, `transport`, `places`
-- `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`
+- `GET /api/v1/auth/csrf`
+- `POST /api/v1/auth/register`, `POST /api/v1/auth/login`,
+  `POST /api/v1/auth/google`, `POST /api/v1/auth/2fa/verify`,
+  `POST /api/v1/auth/logout`
 - Swagger UI: `/swagger-ui.html`, docs: `/v3/api-docs`
 - Health: `/actuator/health`
 
-### Protected (any authenticated user)
+### Protected (any authenticated session)
 
 - `/api/v1/users/me`, `/api/v1/trips/**`,
   `/api/v1/community/**`, `/api/v1/chat/**`
@@ -94,10 +104,15 @@ Accept-Language: fr-MA
 ### Auth — M2
 ```
 POST /api/v1/auth/register    { email, password, displayName }        → 201 { id, email, displayName }
-POST /api/v1/auth/login       { email, password }                     → 200 { accessToken, refreshToken, expiresIn }
-POST /api/v1/auth/refresh     { refreshToken }                        → 200 { accessToken, refreshToken, expiresIn }
-POST /api/v1/auth/logout      { refreshToken }                        → 204
+POST /api/v1/auth/login       { email, password }                     → 200 {} (sets JSESSIONID)
+POST /api/v1/auth/logout                                             → 204 (invalidates session)
+GET  /api/v1/auth/csrf                                               → 200 { token } (sets XSRF-TOKEN)
 ```
+
+Login on an account with 2FA enabled returns `{ "twoFactorRequired": true }`.
+The pending challenge is bound to the server session; complete it with
+`POST /api/v1/auth/2fa/verify { "code": "123456" }`. Success establishes the
+authenticated session and returns `{}`. There is no refresh endpoint.
 
 ### Users — M2
 ```
@@ -107,8 +122,7 @@ DELETE /api/v1/users/me                                               → 204
 ```
 
 `UserDto` contains `id`, `email`, `displayName`, nullable `image`,
-`anonymous`, and `roles` (uppercase role codes). `TokenResponse` contains
-only `accessToken`, `refreshToken`, and `expiresIn` (seconds).
+`anonymous`, and `roles` (uppercase role codes).
 
 ### Cities & matches — M3
 ```
@@ -175,7 +189,7 @@ Filter semantics agreed with M5:
 
 ### Trips — phase 4
 
-All trip routes require an access token and are strictly owner-scoped: another
+All trip routes require an authenticated session and are strictly owner-scoped: another
 user's trip or item is returned as `404 NOT_FOUND`.
 
 ```
@@ -213,7 +227,7 @@ POST   /api/v1/chat/channels/{channelId}/messages          { body }             
 
 Users are automatically joined when they create a channel; joining is required
 before reading/posting discussions or chat. Chat is also available through
-STOMP: connect to `/ws` with `Authorization: Bearer <accessToken>`, send to
+STOMP: connect to `/ws` with the authenticated HTTP session cookie, send to
 `/app/channels/{channelId}/messages`, and subscribe to
 `/topic/channels/{channelId}`. The server persists, authorizes, then broadcasts
 the same `ChatMessage` returned by REST.
@@ -226,7 +240,7 @@ the same `ChatMessage` returned by REST.
 | 201 | resource created (register) — include `Location` when applicable |
 | 204 | success with no body (logout, delete) |
 | 400 | validation error (`VALIDATION_ERROR` + `fieldErrors`) |
-| 401 | missing credentials (`UNAUTHORIZED`); invalid, expired, wrong-type, or replayed token (`INVALID_TOKEN`) |
+| 401 | missing or invalid session (`AUTH_REQUIRED`) |
 | 403 | authenticated but not allowed (`FORBIDDEN`, e.g. non-admin on `/admin/**`) |
 | 404 | resource not found (`NOT_FOUND`) |
 | 409 | conflict (`CONFLICT`, e.g. email already registered) |
@@ -245,7 +259,7 @@ the same `ChatMessage` returned by REST.
 ```
 
 - Produced by the shared exception handler and Spring Security handlers using the same shape — never hand-rolled in a controller.
-- `code` is a stable uppercase machine-readable string: `VALIDATION_ERROR`, `UNAUTHORIZED`, `INVALID_TOKEN`,
+- `code` is a stable uppercase machine-readable string: `VALIDATION_ERROR`, `UNAUTHORIZED`,
   `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `INTERNAL_ERROR`. Frontend switches on `code`.
 - `fieldErrors` present only for `VALIDATION_ERROR`; keys are request field names.
 - Error `message` and `fieldErrors` values follow the `Accept-Language` request header for English (`en`),
@@ -272,7 +286,7 @@ the same `ChatMessage` returned by REST.
 
 - Endpoint: `/ws` (STOMP over SockJS fallback allowed in dev).
 - Server prefix: `/app`; topic prefix: `/topic` (broadcast) and `/queue` (per-user).
-- Auth: access token in STOMP `Authorization` header on CONNECT; rejected connections get an error frame.
+- Auth: authenticated HTTP session cookie on the WebSocket handshake; anonymous connections are rejected.
 - Payloads reuse the same error shape inside message-error frames.
 
 ## Swagger / OpenAPI

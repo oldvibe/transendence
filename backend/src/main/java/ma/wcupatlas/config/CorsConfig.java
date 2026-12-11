@@ -13,7 +13,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * CORS wiring for direct browser calls (dev normally proxies through Angular,
  * so this mainly matters for prod origins). The allow-list comes from
  * {@code app.cors.origin} ({@code APP_CORS_ORIGIN}), comma-separated for
- * multiple origins; {@code *} is supported via origin patterns.
+ * multiple explicit origins. Wildcard origins are not permitted with session
+ * cookies.
  */
 @Configuration
 public class CorsConfig {
@@ -21,14 +22,18 @@ public class CorsConfig {
 	@Bean
 	CorsConfigurationSource corsConfigurationSource(
 			@Value("${app.cors.origin:http://localhost:4200}") String allowedOrigins) {
-		CorsConfiguration configuration = new CorsConfiguration();
-		configuration.setAllowedOriginPatterns(Arrays.stream(allowedOrigins.split(","))
+		List<String> origins = Arrays.stream(allowedOrigins.split(","))
 				.map(String::trim)
 				.filter(origin -> !origin.isEmpty())
-				.toList());
+				.toList();
+		if (origins.isEmpty() || origins.contains("*") || origins.stream().anyMatch(origin -> origin.contains("*"))) {
+			throw new IllegalArgumentException("app.cors.origin must contain explicit origins and no wildcards");
+		}
+		CorsConfiguration configuration = new CorsConfiguration();
+		configuration.setAllowedOrigins(origins);
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 		configuration.setAllowedHeaders(List.of(
-				"Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
+				"Content-Type", "Accept", "Origin", "X-Requested-With", "X-XSRF-TOKEN"));
 		configuration.setExposedHeaders(List.of("Location", "Content-Language"));
 		configuration.setAllowCredentials(true);
 		configuration.setMaxAge(3600L);
