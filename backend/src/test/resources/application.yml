@@ -10,8 +10,11 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false
 app:
   terms:
     current-version: v1.0
-  jwt:
-    secret: test-signing-secret-with-at-least-256-bits

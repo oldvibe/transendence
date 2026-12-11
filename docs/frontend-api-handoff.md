@@ -7,7 +7,7 @@
 ## Shared rules
 
 - Base path: `/api/v1`.
-- Public catalog reads require no token.
+- Public catalog reads require no session.
 - Lists return `PageResponse<T>` and accept `page` (default `0`) and `size`
   (default `20`, maximum `100`).
 - `lang=en|fr|ar` overrides `Accept-Language`; English is the fallback.
@@ -22,13 +22,25 @@
 
 ```ts
 export interface RegisterResponse { id: string; email: string; displayName: string; }
-export interface TokenResponse { accessToken: string; refreshToken: string; expiresIn: number; }
+export interface LoginResponse { twoFactorRequired?: true; }
 export type UserRole = 'USER' | 'ADMIN';
 export interface User {
   id: string; email: string; displayName: string; image: string | null;
   anonymous: boolean; roles: UserRole[];
 }
 ```
+
+Login no longer returns application tokens. Send browser requests with
+`credentials: 'include'` (or Axios `withCredentials: true`). Before the first
+unsafe request, call `GET /api/v1/auth/csrf` with credentials; the server sets
+`XSRF-TOKEN` and returns `{ token }`. Send that value as `X-XSRF-TOKEN` on every
+`POST`, `PUT`, `PATCH`, and `DELETE`. After login, use the session cookie for
+protected routes such as `/api/v1/users/me`; logout is a bodyless
+`POST /api/v1/auth/logout` and invalidates the session.
+
+The backend has been migrated, but this handoff does not imply a frontend code
+change. Existing frontend token storage/interceptors must be migrated before
+they can use the new auth flow.
 
 ```ts
 export interface PageResponse<T> {

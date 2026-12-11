@@ -80,12 +80,6 @@ public class GlobalExceptionHandler {
 		return build(ex.getCode(), ex.getMessage(), request, null);
 	}
 
-	@ExceptionHandler(InvalidTokenException.class)
-	public ResponseEntity<ApiError> handleInvalidToken(InvalidTokenException ex, HttpServletRequest request) {
-		return build(ex.getCode(), messageSource.getMessage("error.auth.invalidToken", null,
-				ex.getMessage(), java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request))), request, null);
-	}
-
 	@ExceptionHandler(ForbiddenException.class)
 	public ResponseEntity<ApiError> handleForbidden(ForbiddenException ex, HttpServletRequest request) {
 		return build(ex.getCode(), ex.getMessage(), request, null);

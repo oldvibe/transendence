@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 /**
  * Stable, machine-readable error codes from docs/api-conventions.md ("Error
  * shape"). The frontend switches on {@link #name()} — never rename or remove a
- * value; add-only if the contract ever grows.
+ * value unless the corresponding API behavior is intentionally retired.
  *
  * <p>The six contract codes are {@code VALIDATION_ERROR}, {@code UNAUTHORIZED},
  * {@code FORBIDDEN}, {@code NOT_FOUND}, {@code CONFLICT}, and
@@ -62,8 +62,6 @@ public enum ErrorCode {
 	USE_GOOGLE_LOGIN(HttpStatus.UNAUTHORIZED),
 	AUTH_REQUIRED(HttpStatus.UNAUTHORIZED),
 	EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT),
-	INVALID_TOKEN(HttpStatus.UNAUTHORIZED),
-	TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED),
 	INVALID_GOOGLE_TOKEN(HttpStatus.UNAUTHORIZED),
 	TWO_FACTOR_ALREADY_ENABLED(HttpStatus.BAD_REQUEST),
 	TWO_FACTOR_NOT_ENABLED(HttpStatus.BAD_REQUEST),

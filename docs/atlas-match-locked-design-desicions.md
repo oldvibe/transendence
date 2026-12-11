@@ -182,7 +182,7 @@ Final token values and contrast combinations should be verified during UI implem
 | Database | PostgreSQL |
 | Database migrations | Flyway |
 | API style | REST |
-| Authentication | JWT-based authentication |
+| Authentication | Spring Security with server-side HttpSession cookies |
 | Real-time communication | WebSocket with STOMP |
 | Deployment and environment | Docker |
 
@@ -297,7 +297,7 @@ The following requirements apply:
 7. Community and chat operations enforce access rules.
 8. Secrets and environment-specific configuration must not be committed as application defaults.
 
-JWT is the chosen authentication mechanism, but token lifetime, refresh behavior, revocation, and storage details must be specified as part of the security implementation.
+Authentication uses server-side sessions. Unsafe requests use the CSRF token returned by `GET /api/v1/auth/csrf`; browser requests include credentials.
 
 ---
 
@@ -363,7 +363,7 @@ The following must not be treated as settled implementation details merely becau
 | Exact database schema | Requires detailed domain modeling |
 | Final UI token values and accessibility verification | Working proposal; validate during implementation |
 | Angular state and routing details | Implementation-level decisions |
-| JWT lifetime, refresh, and revocation policy | Requires a security decision |
+| Session lifetime and cookie policy | Configured by the backend profiles and environment |
 | Chat conversation model and retention policy | Requires feature specification |
 | Commercial model for each travel category | Open |
 | External provider integrations | Not required for MVP |
