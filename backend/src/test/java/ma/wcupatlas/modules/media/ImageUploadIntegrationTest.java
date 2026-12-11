@@ -95,7 +95,7 @@ class ImageUploadIntegrationTest {
         mvc.perform(get("/api/v1/media/uploads/{id}", legacyId)).andExpect(status().isOk());
         mvc.perform(multipart("/api/v1/admin/media/cities/{id}", UUID.randomUUID()).file(bad)
             .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(user))).with(csrf()))
-            .andExpect(status().isNotFound());
+            .andExpect(status().isForbidden());
     }
 
     private User user(String roleName) {

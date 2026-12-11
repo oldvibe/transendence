@@ -42,6 +42,45 @@ The backend has been migrated, but this handoff does not imply a frontend code
 change. Existing frontend token storage/interceptors must be migrated before
 they can use the new auth flow.
 
+## Admin
+
+Every `/api/v1/admin/**` endpoint requires an authenticated session with the
+`ADMIN` role. Send credentials on requests. Mutating requests also require the
+`X-XSRF-TOKEN` header obtained from `/api/v1/auth/csrf`. Anonymous requests
+receive `401`; authenticated non-admin users receive `403`.
+
+| Method | URL | Query/body | Response |
+| --- | --- | --- | --- |
+| GET | `/api/v1/admin/users` | `q`, `page`, `size`, `sort=createdAt|email|displayName|enabled|id[,asc|desc]` | `PageResponse<AdminUser>` |
+| GET | `/api/v1/admin/users/{userId}` | — | `AdminUser` |
+| PATCH | `/api/v1/admin/users/{userId}/status` | `{"enabled": boolean}` | `AdminUser` |
+| PATCH | `/api/v1/admin/users/{userId}/roles` | `{"roles": ["USER"|"ADMIN"]}` | `AdminUser` |
+| DELETE | `/api/v1/admin/users/{userId}` | — | `204 No Content` |
+| GET | `/api/v1/admin/moderation` | required `type`, optional `hidden`, `page`, `size`, `sort=createdAt|id[,asc|desc]` | `PageResponse<ModerationItem>` |
+| PATCH | `/api/v1/admin/moderation/{type}/{contentId}` | `{"hidden": boolean}` | `204 No Content` |
+
+`q` searches user email and display name. Page size defaults to `20` and is
+capped at `100`. Moderation `type` is one of `TRIP`, `CHAT_MESSAGE`,
+`DISCUSSION`, or `DISCUSSION_REPLY`. Hiding is reversible; hidden content is
+excluded from regular user-facing lists. An administrator cannot disable,
+demote, or delete themself, nor remove the last enabled administrator. Those
+conflicts return `409` (`ADMIN_SELF_LOCKOUT` or `LAST_ADMIN_REQUIRED`).
+
+```ts
+export interface AdminUser {
+  id: string; email: string; displayName: string; image: string | null;
+  anonymous: boolean; enabled: boolean; twoFactorEnabled: boolean;
+  hasPassword: boolean; googleLinked: boolean; roles: UserRole[];
+  createdAt: string;
+}
+
+export type ModerationType = 'TRIP' | 'CHAT_MESSAGE' | 'DISCUSSION' | 'DISCUSSION_REPLY';
+export interface ModerationItem {
+  id: string; type: ModerationType; title: string | null; content: string;
+  authorId: string; authorName: string; createdAt: string; hiddenAt: string | null;
+}
+```
+
 ```ts
 export interface PageResponse<T> {
   content: T[];

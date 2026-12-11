@@ -252,6 +252,47 @@ Decisions against the global rules:
 - **Image.** The user's `image` is a URL, stored as given. The path form of the media rule covers only files the backend hosts itself.
 - **Anonymous.** Left as it is for now; its meaning is not documented yet.
 
+### Admin
+
+All admin routes require a session whose current authorities include `ROLE_ADMIN`.
+Unsafe requests require the session's CSRF cookie/header pair described in the
+auth handoff. Lists use the shared `PageResponse<T>` shape and default to page
+`0`, size `20` (maximum `100`).
+
+| Method | Path | Parameters/body | Response |
+| --- | --- | --- | --- |
+| GET | `/api/v1/admin/users` | optional `q`, `page`, `size`, `sort=createdAt|email|displayName|enabled|id[,asc|desc]` | `PageResponse<AdminUser>` |
+| GET | `/api/v1/admin/users/{userId}` | — | `AdminUser` |
+| PATCH | `/api/v1/admin/users/{userId}/status` | `{"enabled": boolean}` | `AdminUser` |
+| PATCH | `/api/v1/admin/users/{userId}/roles` | `{"roles": ["USER"|"ADMIN"]}` | `AdminUser` |
+| DELETE | `/api/v1/admin/users/{userId}` | — | `204 No Content` |
+| GET | `/api/v1/admin/moderation` | required `type`; optional `hidden`, `page`, `size`, `sort=createdAt|id[,asc|desc]` | `PageResponse<ModerationItem>` |
+| PATCH | `/api/v1/admin/moderation/{type}/{contentId}` | `{"hidden": boolean}` | `204 No Content` |
+
+Moderation `type` values are `TRIP`, `CHAT_MESSAGE`, `DISCUSSION`, and
+`DISCUSSION_REPLY`. Hidden content is omitted from regular user-facing lists
+and can be restored. `AdminUser` includes account status, roles, 2FA/password
+presence, Google-link status, and creation time; it does not expose credentials.
+Self-disable, self-demotion, self-deletion, and disabling/demoting/deleting the
+last enabled admin are rejected with `409` and code `ADMIN_SELF_LOCKOUT` or
+`LAST_ADMIN_REQUIRED`. Invalid input returns `400`; missing resources return
+`404`; anonymous and non-admin access return JSON `401` and `403` respectively.
+
+```ts
+export interface AdminUser {
+  id: string; email: string; displayName: string; image: string | null;
+  anonymous: boolean; enabled: boolean; twoFactorEnabled: boolean;
+  hasPassword: boolean; googleLinked: boolean; roles: UserRole[];
+  createdAt: string;
+}
+
+export type ModerationType = 'TRIP' | 'CHAT_MESSAGE' | 'DISCUSSION' | 'DISCUSSION_REPLY';
+export interface ModerationItem {
+  id: string; type: ModerationType; title: string | null; content: string;
+  authorId: string; authorName: string; createdAt: string; hiddenAt: string | null;
+}
+```
+
 ### Cities
 
 ```ts
