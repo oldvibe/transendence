@@ -538,6 +538,8 @@
     "hotelsInCity": "Hotels in {{city}}",
     "restaurantsInCity": "Restaurants in {{city}}",
     "stadiumImageAlt": "{{stadium}} in {{city}}",
+    "photoGallery": "Discover the city in pictures",
+    "galleryImageAlt": "{{city}} photo {{number}}",
     "cityImageAlt": "View of {{city}}",
     "exploreCity": "Explore {{city}}",
     "exploreCityShort": "Explore city",

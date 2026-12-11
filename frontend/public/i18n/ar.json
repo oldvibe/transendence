@@ -564,6 +564,8 @@
     "hotelsInCity": "فنادق {{city}}",
     "restaurantsInCity": "مطاعم {{city}}",
     "stadiumImageAlt": "{{stadium}} في {{city}}",
+    "photoGallery": "اكتشف المدينة بالصور",
+    "galleryImageAlt": "صورة {{number}} من {{city}}",
     "cityImageAlt": "منظر لـ {{city}}",
     "exploreCity": "استكشف {{city}}",
     "exploreCityShort": "استكشف المدينة",

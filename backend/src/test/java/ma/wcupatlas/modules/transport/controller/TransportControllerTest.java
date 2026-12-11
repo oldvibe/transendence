@@ -63,7 +63,7 @@ class TransportControllerTest {
 		City casablanca = TestData.withId(TestData.city("Casablanca", "casablanca"), UUID.randomUUID());
 		TransportOption tram = TestData.transport(casablanca, "Tram T1", TransportMode.TRAM, "Hub", "Stadium", "4.00", 15);
 		TransportOption walk = TestData.transport(casablanca, "Walk Corniche", TransportMode.WALKING, "Corniche", "Stadium", "0.00", 25);
-		when(transportRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(transportRepository.findAll(anyTransportSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(tram, walk), PageRequest.of(0, 20), 2));
 
 		mockMvc.perform(get("/api/v1/transport"))
@@ -78,7 +78,7 @@ class TransportControllerTest {
 
 	@Test
 	void cityAndModeFiltersAreAccepted() throws Exception {
-		when(transportRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(transportRepository.findAll(anyTransportSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 		UUID cityId = UUID.randomUUID();
 		when(cityRepository.existsById(cityId)).thenReturn(true);
@@ -115,13 +115,17 @@ class TransportControllerTest {
 
 	@Test
 	void whitelistedSortPassesToRepository() throws Exception {
-		when(transportRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(transportRepository.findAll(anyTransportSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 
 		mockMvc.perform(get("/api/v1/transport?sort=name,desc")).andExpect(status().isOk());
 
 		ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-		verify(transportRepository).findAll(any(Specification.class), pageable.capture());
+		verify(transportRepository).findAll(anyTransportSpecification(), pageable.capture());
 		assertThat(pageable.getValue().getSort().getOrderFor("name").isDescending()).isTrue();
+	}
+
+	private static Specification<TransportOption> anyTransportSpecification() {
+		return any();
 	}
 }

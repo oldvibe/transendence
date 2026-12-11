@@ -12,7 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.UUID;
 import ma.wcupatlas.modules.PostgresProperties;
-import ma.wcupatlas.modules.auth.service.JwtService;
+import ma.wcupatlas.modules.auth.security.UserPrincipal;
 import ma.wcupatlas.modules.user.entity.User;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,14 +20,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 /**
  * End-to-end friend request workflow over HTTP with the real security filter
- * chain, JWT access tokens and PostgreSQL schema: request, inbox/outbox,
+ * chain, authenticated test principals and PostgreSQL schema: request, inbox/outbox,
  * accept, reject, re-request after rejection, friendship removal and the
  * ownership rules around those operations.
  */
@@ -37,9 +39,6 @@ class FriendFlowIntegrationTest {
 
     @Autowired
     private WebApplicationContext webApplicationContext;
-
-    @Autowired
-    private JwtService jwtService;
 
     @Autowired
     private UserRepository users;
@@ -59,12 +58,8 @@ class FriendFlowIntegrationTest {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
         User carol = createUser("Carol");
-        String aliceToken = token(alice);
-        String bobToken = token(bob);
-        String carolToken = token(carol);
-
         MvcResult created = mockMvc.perform(post("/api/friends/requests/{userId}", bob.getId())
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))).with(csrf()))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.requester.id").value(alice.getId().toString()))
             .andExpect(jsonPath("$.addressee.id").value(bob.getId().toString()))
@@ -75,52 +70,52 @@ class FriendFlowIntegrationTest {
             .get("id").asText());
 
         mockMvc.perform(get("/api/friends/requests/received")
-                .header("Authorization", "Bearer " + bobToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(bob))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].id").value(requestId.toString()))
             .andExpect(jsonPath("$[0].requester.id").value(alice.getId().toString()));
 
         mockMvc.perform(get("/api/friends/requests/sent")
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].id").value(requestId.toString()))
             .andExpect(jsonPath("$[0].addressee.id").value(bob.getId().toString()));
 
         mockMvc.perform(get("/api/friends")
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$").isEmpty());
 
         mockMvc.perform(post("/api/friends/requests/{requestId}/accept", requestId)
-                .header("Authorization", "Bearer " + carolToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(carol))).with(csrf()))
             .andExpect(status().isNotFound());
 
         mockMvc.perform(post("/api/friends/requests/{requestId}/accept", requestId)
-                .header("Authorization", "Bearer " + bobToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(bob))).with(csrf()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(alice.getId().toString()))
             .andExpect(jsonPath("$.displayName").value("Alice"));
 
         mockMvc.perform(get("/api/friends")
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].id").value(bob.getId().toString()));
         mockMvc.perform(get("/api/friends")
-                .header("Authorization", "Bearer " + bobToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(bob))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].id").value(alice.getId().toString()));
 
         mockMvc.perform(post("/api/friends/requests/{userId}", bob.getId())
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))).with(csrf()))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("CONFLICT"));
 
         mockMvc.perform(delete("/api/friends/{userId}", bob.getId())
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))).with(csrf()))
             .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/friends")
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$").isEmpty());
     }
@@ -129,33 +124,30 @@ class FriendFlowIntegrationTest {
     void rejectionIsRecordedAndThePairCanTryAgainInTheOtherDirection() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
-        String aliceToken = token(alice);
-        String bobToken = token(bob);
-
-        UUID requestId = sendRequest(aliceToken, bob.getId());
+        UUID requestId = sendRequest(alice, bob.getId());
 
         mockMvc.perform(post("/api/friends/requests/{requestId}/reject", requestId)
-                .header("Authorization", "Bearer " + bobToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(bob))).with(csrf()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("REJECTED"));
 
         mockMvc.perform(get("/api/friends/requests/received")
-                .header("Authorization", "Bearer " + bobToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(bob))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$").isEmpty());
         mockMvc.perform(get("/api/friends/requests/received")
                 .param("status", "REJECTED")
-                .header("Authorization", "Bearer " + bobToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(bob))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].id").value(requestId.toString()));
 
         mockMvc.perform(post("/api/friends/requests/{requestId}/accept", requestId)
-                .header("Authorization", "Bearer " + bobToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(bob))).with(csrf()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 
         MvcResult retried = mockMvc.perform(post("/api/friends/requests/{userId}", alice.getId())
-                .header("Authorization", "Bearer " + bobToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(bob))).with(csrf()))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.status").value("PENDING"))
             .andExpect(jsonPath("$.requester.id").value(bob.getId().toString()))
@@ -167,7 +159,7 @@ class FriendFlowIntegrationTest {
         assertThat(retriedId).isEqualTo(requestId);
 
         mockMvc.perform(post("/api/friends/requests/{requestId}/accept", retriedId)
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))).with(csrf()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(bob.getId().toString()));
     }
@@ -176,33 +168,31 @@ class FriendFlowIntegrationTest {
     void requestsAreValidatedAndRequireAuthentication() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
-        String aliceToken = token(alice);
-
-        mockMvc.perform(post("/api/friends/requests/{userId}", bob.getId()))
+        mockMvc.perform(post("/api/friends/requests/{userId}", bob.getId()).with(csrf()))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
 
         mockMvc.perform(post("/api/friends/requests/{userId}", alice.getId())
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))).with(csrf()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 
         mockMvc.perform(post("/api/friends/requests/{userId}", UUID.randomUUID())
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))).with(csrf()))
             .andExpect(status().isNotFound());
 
-        UUID pending = sendRequest(aliceToken, bob.getId());
+        UUID pending = sendRequest(alice, bob.getId());
         assertThat(pending).isNotNull();
 
         mockMvc.perform(delete("/api/friends/{userId}", bob.getId())
-                .header("Authorization", "Bearer " + aliceToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))).with(csrf()))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
 
-    private UUID sendRequest(String accessToken, UUID addresseeId) throws Exception {
+    private UUID sendRequest(User requester, UUID addresseeId) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/friends/requests/{userId}", addresseeId)
-                .header("Authorization", "Bearer " + accessToken))
+                .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(requester))).with(csrf()))
             .andExpect(status().isCreated())
             .andReturn();
         return UUID.fromString(objectMapper
@@ -218,7 +208,4 @@ class FriendFlowIntegrationTest {
         return users.saveAndFlush(user);
     }
 
-    private String token(User user) {
-        return jwtService.generateAccessToken(user);
-    }
 }

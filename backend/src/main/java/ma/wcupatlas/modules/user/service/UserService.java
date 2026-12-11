@@ -13,6 +13,8 @@ import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
 import ma.wcupatlas.shared.exception.UnauthorizedException;
 import ma.wcupatlas.shared.exception.ErrorCode;
+import ma.wcupatlas.shared.exception.ConflictException;
+import ma.wcupatlas.shared.exception.LocalizedMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -78,7 +80,12 @@ public class UserService {
 
     @Transactional
     public void deleteCurrentUser(UUID userId) {
-        userRepository.delete(findById(userId));
+        User user = findById(userId);
+        if (user.getRoles().stream().anyMatch(role -> "ADMIN".equals(role.getName()))) {
+            throw new ConflictException(ErrorCode.ADMIN_SELF_LOCKOUT,
+                LocalizedMessage.of("error.admin.selfLockout"));
+        }
+        userRepository.delete(user);
     }
 
     private void verifyCurrentPassword(User user, String currentPassword) {

@@ -38,7 +38,7 @@ Commit both the `.puml` source and the generated `.png` when a diagram changes.
 | [`class-diagram.puml`](class-diagram.puml) | MVP domain model: user/roles, cities/matches, catalog entities, trips, `AuditableEntity` |
 | [`use-case-diagram.puml`](use-case-diagram.puml) | Actor goals: Visitor (public browse), Fan (trips/community/chat), Admin (moderation) |
 
-| [`sequence-diagram.puml`](sequence-diagram.puml) | Vertical slice at API level: register → login → guard/interceptor → cities → detail → matches, plus error + token-refresh paths |
+| [`sequence-diagram.puml`](sequence-diagram.puml) | Vertical slice at API level: register → session login → cities → detail → matches, plus error and expired-session paths |
 | [`deployment-diagram.puml`](deployment-diagram.puml) | Local dev topology now; docker-compose single-server target |
 
 Domain notes behind the diagrams: [`../database.md`](../database.md) ·
