@@ -26,26 +26,28 @@ import org.springframework.stereotype.Controller;
  * {@code JwtStompAuthenticationInterceptor}.
  */
 @Controller
-public class ChatWebSocketController {
+public class ChatWebSocketController 
+{
 
     private final ChatService chatService;
 
-    public ChatWebSocketController(ChatService chatService) {
+    public ChatWebSocketController(ChatService chatService) 
+    {
         this.chatService = chatService;
     }
 
     @MessageMapping("/chat/global")
     @SendTo("/topic/global-chat")
-    public ChatMessageResponse send(
-        @Valid @Payload ChatMessageRequest request,
-        Principal principal
-    ) {
+    public ChatMessageResponse send(@Valid @Payload ChatMessageRequest request,Principal principal
+    ) 
+    {
         return chatService.send(senderId(principal), request);
     }
 
-    private static UUID senderId(Principal principal) {
-        if (principal instanceof Authentication authentication
-            && authentication.getPrincipal() instanceof UserPrincipal userPrincipal) {
+    private static UUID senderId(Principal principal) 
+    {
+        if (principal instanceof Authentication authentication && authentication.getPrincipal() instanceof UserPrincipal userPrincipal) 
+        {
             return userPrincipal.userId();
         }
         throw new AccessDeniedException("Please sign in to continue.");

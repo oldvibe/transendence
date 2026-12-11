@@ -27,7 +27,8 @@ import ma.wcupatlas.shared.entity.AuditableEntity;
 @NoArgsConstructor
 @Entity
 @Table(name = "chat_messages")
-public class ChatMessage extends AuditableEntity {
+public class ChatMessage extends AuditableEntity 
+{
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "conversation_id")

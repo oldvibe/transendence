@@ -1,9 +1,17 @@
+# Standalone frontend-only dev service (optional).
+#
+# The full stack is started from the repository root (docker-compose.yml), where
+# Caddy owns https://localhost:4200 and the frontend has no host port. This file
+# deliberately publishes nothing either, so it can never collide with Caddy's
+# HTTPS port. Join the root stack's network to reach it, or add a temporary
+# non-conflicting mapping locally if you really need direct HTTP access.
 services:
   frontend:
     build:
       context: .
     command: npx ng serve --host 0.0.0.0 --poll 1000 --proxy-config proxy.conf.docker.json
-    network_mode: host
+    expose:
+      - "4200"
     volumes:
       - .:/app
       - frontend_node_modules:/app/node_modules

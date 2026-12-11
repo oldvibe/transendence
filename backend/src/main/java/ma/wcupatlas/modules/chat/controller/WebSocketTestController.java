@@ -22,7 +22,8 @@ import org.springframework.stereotype.Controller;
  * requests.
  */
 @Controller
-public class WebSocketTestController {
+public class WebSocketTestController 
+{
 
 	private static final Logger log = LoggerFactory.getLogger(WebSocketTestController.class);
 

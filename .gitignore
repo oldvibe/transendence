@@ -15,6 +15,9 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+
+# Caddy's local CA exported by `make cert`.
+.caddy/
 *.local
 
 # IDE / OS
