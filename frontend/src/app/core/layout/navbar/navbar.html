@@ -10,12 +10,11 @@
       [attr.aria-label]="t('nav.homeAria')"
       (click)="closeMenu()"
     >
-      <img
-        src="/assets/logo/atlasmatch-lion.svg"
-        alt=""
-        class="h-20 w-20 rounded-full object-cover"
-      />
-      <span translate="no" dir="ltr" class="am-title-md tracking-tight"><span class="text-brand-green">Atlas</span><span class="text-brand-red">Match</span></span>
+      <span translate="no" dir="ltr" class="am-title-md tracking-tight">
+        <span class="text-brand-green">Atlas</span><span class="text-brand-red">
+          Match
+        </span>
+      </span>
     </a>
 
     <!-- Primary navigation (lg+) -->
@@ -55,7 +54,7 @@
 
     <!-- Language, theme, account -->
     <div class="flex shrink-0 items-center gap-3">
-      <div class="hidden sm:block">
+      <div class="hidden lg:block">
         <app-language-switcher />
       </div>
 
@@ -101,7 +100,7 @@
         }
         @default {
           <a
-            class="am-label-md hidden min-h-[40px] items-center justify-center rounded-md border border-outline-variant px-5 py-2 text-on-surface transition-colors hover:bg-surface-container-low sm:inline-flex"
+            class="am-label-md hidden min-h-[40px] items-center justify-center rounded-md border border-outline-variant px-5 py-2 text-on-surface transition-colors hover:bg-surface-container-low lg:inline-flex"
             [routerLink]="signInUrl"
             (click)="closeMenu()"
           >{{ t('nav.signIn') }}</a>
@@ -169,13 +168,9 @@
           }
         }
 
-        @if (authState() === 'unauthenticated') {
-          <a
-            class="am-label-md flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-outline-variant px-4 text-on-surface sm:col-span-2"
-            [routerLink]="signInUrl"
-            (click)="closeMenu()"
-          >{{ t('nav.signIn') }}</a>
-        }
+        <div class="flex justify-center border-t border-outline-variant pt-3 sm:col-span-2">
+          <app-language-switcher />
+        </div>
       </div>
     </nav>
   }

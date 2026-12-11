@@ -56,6 +56,9 @@ constructor() {
     });
 }
 setLocale(locale: LanguageCode) {
+    if (locale !== this.locale()) {
+        this.directionPreference.set('auto');
+    }
     this.locale.set(locale);
     localStorage.setItem(STORAGE_KEY, locale);
 }
