@@ -36,7 +36,7 @@ Everything you need to read, in the order you should read it.
 | Topic | Go to |
 |---|---|
 | Security config, CORS, Docker, CI, DB access | M1 — [team/01-backend-lead.md](team/01-backend-lead.md) |
-| Login, tokens, roles, `/users/me` | M2 — [team/02-backend-auth.md](team/02-backend-auth.md) |
+| Login, sessions, roles, `/users/me` | M2 — [team/02-backend-auth.md](team/02-backend-auth.md) |
 | Cities/matches/hotels/restaurants/transport/places APIs & data | M3 — [team/03-backend-catalog.md](team/03-backend-catalog.md) |
 | Angular bootstrap, interceptors, guards, routing, environments | M4 — [team/04-frontend-foundation.md](team/04-frontend-foundation.md) |
 | Shared UI components, cities & matches pages | M5 — [team/05-frontend-features.md](team/05-frontend-features.md) |
@@ -50,5 +50,5 @@ cd frontend && npm install && npm start    # frontend :4200
 ```
 
 Env vars: `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
-`SPRING_DATASOURCE_PASSWORD`, `APP_JWT_SECRET`, `APP_CORS_ORIGIN` — details in
+`SPRING_DATASOURCE_PASSWORD`, `SESSION_COOKIE_SECURE`, `APP_CORS_ORIGIN` — details in
 [project.md §8](project.md#8-environment-variables).

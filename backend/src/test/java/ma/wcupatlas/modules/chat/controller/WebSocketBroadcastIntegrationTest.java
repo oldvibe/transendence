@@ -8,7 +8,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import ma.wcupatlas.modules.PostgresProperties;
-import ma.wcupatlas.modules.auth.service.JwtService;
+import ma.wcupatlas.modules.SessionTestSupport;
 import ma.wcupatlas.modules.chat.dto.TestMessageRequest;
 import ma.wcupatlas.modules.chat.dto.TestMessageResponse;
 import ma.wcupatlas.modules.user.entity.User;
@@ -29,13 +29,14 @@ import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
 import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
  * Verifies the STOMP round-trip configured by {@code WebSocketConfig}: two
  * clients subscribe to {@code /topic/test}, one sends to {@code /app/test},
  * and both receive the same broadcast (requirement: a message sent by one
- * connected client is seen by all subscribers). Connections authenticate with
- * an access token in the STOMP CONNECT frame, exactly like the chat channels.
+ * connected client is seen by all subscribers). Connections reuse an HTTP
+ * session cookie, exactly like the chat channels.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -43,29 +44,30 @@ import org.springframework.web.socket.messaging.WebSocketStompClient;
 class WebSocketBroadcastIntegrationTest {
 
 	private static final long TIMEOUT_SECONDS = 10;
+	private static final String PASSWORD = "StrongPass123!";
 
 	@LocalServerPort
 	private int port;
 
 	@Autowired
-	private JwtService jwtService;
-
-	@Autowired
 	private UserRepository users;
 
-	private String accessToken;
+	@Autowired
+	private PasswordEncoder passwordEncoder;
+
+	private String sessionCookie;
 	private WebSocketStompClient client;
 	private StompSession clientA;
 	private StompSession clientB;
 
 	@BeforeEach
-	void setUp() {
+	void setUp() throws Exception {
 		User user = new User();
 		user.setEmail("stomp-" + UUID.randomUUID() + "@example.com");
 		user.setDisplayName("Stomp tester");
-		user.setPasswordHash("unused");
-		users.saveAndFlush(user);
-		accessToken = jwtService.generateAccessToken(user);
+		user.setPasswordHash(passwordEncoder.encode(PASSWORD));
+		user = users.saveAndFlush(user);
+		sessionCookie = SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD);
 
 		client = new WebSocketStompClient(new StandardWebSocketClient());
 		client.setMessageConverter(new JacksonJsonMessageConverter());
@@ -107,10 +109,10 @@ class WebSocketBroadcastIntegrationTest {
 	}
 
 	private StompSession connect() throws Exception {
-		StompHeaders connectHeaders = new StompHeaders();
-		connectHeaders.add("Authorization", "Bearer " + accessToken);
+		WebSocketHttpHeaders headers = new WebSocketHttpHeaders();
+		headers.add(org.springframework.http.HttpHeaders.COOKIE, sessionCookie);
 		return client.connectAsync("ws://localhost:" + port + "/ws",
-				new WebSocketHttpHeaders(), connectHeaders,
+				headers, new StompHeaders(),
 				new StompSessionHandlerAdapter() {
 				}).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 	}

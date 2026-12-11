@@ -102,20 +102,20 @@ public class CommunityService {
     ) {
         requireJoined(user, channel);
         return PageResponse.from(
-            discussions.findByChannelId(channel, p).map(this::discussion)
+            discussions.findByChannelIdAndDeletedAtIsNull(channel, p).map(this::discussion)
         );
     }
 
     @Transactional(readOnly = true)
     public CommunityDtos.DiscussionDetail getDiscussion(UUID user, UUID id) {
         Discussion d = discussions
-            .findById(id)
+            .findByIdAndDeletedAtIsNull(id)
             .orElseThrow(() -> new ResourceNotFoundException("Discussion", id));
         requireJoined(user, d.getChannel().getId());
         return new CommunityDtos.DiscussionDetail(
             discussion(d),
             replies
-                .findByDiscussionIdOrderByCreatedAtAsc(id)
+                .findByDiscussionIdAndDeletedAtIsNullOrderByCreatedAtAsc(id)
                 .stream()
                 .map(this::reply)
                 .toList()
@@ -128,7 +128,7 @@ public class CommunityService {
         CommunityDtos.CreateReply r
     ) {
         Discussion d = discussions
-            .findById(discussion)
+            .findByIdAndDeletedAtIsNull(discussion)
             .orElseThrow(() ->
                 new ResourceNotFoundException("Discussion", discussion)
             );
@@ -160,7 +160,7 @@ public class CommunityService {
             c.getDescription(),
             c.getCity() == null ? null : c.getCity().getId(),
             c.getCity() == null ? null : c.getCity().getName(),
-            c.getCreatedBy().getId(),
+            c.getCreatedBy() == null ? null : c.getCreatedBy().getId(),
             c.getCreatedAt(),
             members.existsByIdChannelIdAndIdUserId(c.getId(), user)
         );

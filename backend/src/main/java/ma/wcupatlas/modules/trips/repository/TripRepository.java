@@ -14,19 +14,28 @@ import org.springframework.data.repository.query.Param;
 
 public interface TripRepository extends JpaRepository<Trip, UUID> {
     @EntityGraph(attributePaths = "city")
-    Page<Trip> findByOwnerId(UUID ownerId, Pageable pageable);
+    Page<Trip> findByOwnerIdAndDeletedAtIsNull(UUID ownerId, Pageable pageable);
 
     @EntityGraph(attributePaths = "city")
-    Page<Trip> findByOwnerIdAndCityId(
+    Page<Trip> findByOwnerIdAndCityIdAndDeletedAtIsNull(
         UUID ownerId,
         UUID cityId,
         Pageable pageable
     );
 
     @EntityGraph(attributePaths = "city")
-    Optional<Trip> findByIdAndOwnerId(UUID id, UUID ownerId);
+    Optional<Trip> findByIdAndOwnerIdAndDeletedAtIsNull(UUID id, UUID ownerId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select t from Trip t where t.id = :id and t.owner.id = :ownerId")
+    @Query("select t from Trip t where t.id = :id and t.owner.id = :ownerId and t.deletedAt is null")
     Optional<Trip> findOwnedForUpdate(@Param("id") UUID id, @Param("ownerId") UUID ownerId);
+
+    @EntityGraph(attributePaths = { "owner", "city" })
+    @Query("""
+        select trip from Trip trip
+        where :hidden is null
+           or (:hidden = true and trip.deletedAt is not null)
+           or (:hidden = false and trip.deletedAt is null)
+        """)
+    Page<Trip> findForModeration(@Param("hidden") Boolean hidden, Pageable pageable);
 }

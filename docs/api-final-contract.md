@@ -19,7 +19,7 @@ These apply to every module: auth, users, cities, matches, hotels, restaurants, 
 | Empty values | A field that can be empty is always present and set to `null`; it is never omitted |
 | Enums | Stable uppercase codes such as `QUARTER_FINAL`. The API never returns display text for an enum; the frontend translates the code |
 | Money | Moroccan dirhams (MAD). Hotels expose `pricePerNight` and transport exposes `price`; restaurants expose a `priceRange` category |
-| Auth | Catalog `GET` requests need no token. Account requests need `Authorization: Bearer <accessToken>` |
+| Auth | Catalog `GET` requests need no session. Account requests use the HttpOnly `JSESSIONID` cookie; browser calls include credentials. Unsafe methods require the CSRF token from `/api/v1/auth/csrf` in `X-XSRF-TOKEN`. |
 | Errors | One error shape for every error, as defined in the project doc (timestamp, status, code, message, path, fieldErrors) |
 | Lists | One pagination shape for every list: content, page, size, totalElements, totalPages |
 | Sorting | A single \`sort=field\[,asc |
@@ -131,14 +131,15 @@ Each module owner checks the DTOs of their module against section 1 before mergi
 
 These come from the project doc and keep their URLs. Section 1 now applies to them: every one accepts `lang`, every list is paginated, and every list has a documented sort whitelist.
 
-| Method | URL | Token | Query parameters or body | Response |
+| Method | URL | Session / CSRF | Query parameters or body | Response |
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/register` | No | body `{ email, password, displayName }` | `201 RegisterResponse` |
-| POST | `/api/v1/auth/login` | No | body `{ email, password }` | `200 TokenResponse` |
-| POST | `/api/v1/auth/refresh` | No | body `{ refreshToken }` | `200 TokenResponse` |
-| POST | `/api/v1/auth/logout` | No | body `{ refreshToken }` | `204`, no body |
-| GET | `/api/v1/users/me` | Yes | none | `200 User` |
-| PATCH | `/api/v1/users/me` | Yes | body with any of `displayName`, `email`, `image` | `200 User` |
+| GET | `/api/v1/auth/csrf` | No | none | `200 { token }` and sets `XSRF-TOKEN` |
+| POST | `/api/v1/auth/login` | CSRF token | body `{ email, password }` | `200 {}` or `200 { twoFactorRequired: true }`; sets session on completed login |
+| POST | `/api/v1/auth/2fa/verify` | CSRF token | body `{ code }`; uses pending session | `200 {}` and completes session login |
+| POST | `/api/v1/auth/logout` | CSRF token | no body | `204`, invalidates session |
+| GET | `/api/v1/users/me` | Session cookie | none | `200 User` |
+| PATCH | `/api/v1/users/me` | Session cookie + CSRF token | body with any of `displayName`, `email`, `image` | `200 User` |
 | GET | `/api/v1/hotels` | No | `cityId`, `minPrice`, `maxPrice`, `minStars`, `minRating`, `maxDistanceKm`, `page`, `size`, `sort` | Page of Hotel |
 | GET | `/api/v1/hotels/{hotelId}` | No | none | HotelDetail |
 | GET | `/api/v1/restaurants` | No | `cityId`, `cuisine`, `priceRange`, `minRating`, `page`, `size`, `sort` | Page of Restaurant |
@@ -222,14 +223,8 @@ export interface LoginRequest {
   password: string;
 }
 
-export interface RefreshRequest {   // also the body of logout
-  refreshToken: string;
-}
-
-export interface TokenResponse {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;         // seconds, currently 900 (15 minutes)
+export interface AuthResponse {
+  twoFactorRequired?: true;
 }
 
 export type UserRole = 'USER' | 'ADMIN';
@@ -256,6 +251,47 @@ Decisions against the global rules:
 - **Roles.** `User` gains `roles`, a list of codes. `ADMIN` is the only role the project doc names; `USER` is assumed for everyone else.
 - **Image.** The user's `image` is a URL, stored as given. The path form of the media rule covers only files the backend hosts itself.
 - **Anonymous.** Left as it is for now; its meaning is not documented yet.
+
+### Admin
+
+All admin routes require a session whose current authorities include `ROLE_ADMIN`.
+Unsafe requests require the session's CSRF cookie/header pair described in the
+auth handoff. Lists use the shared `PageResponse<T>` shape and default to page
+`0`, size `20` (maximum `100`).
+
+| Method | Path | Parameters/body | Response |
+| --- | --- | --- | --- |
+| GET | `/api/v1/admin/users` | optional `q`, `page`, `size`, `sort=createdAt|email|displayName|enabled|id[,asc|desc]` | `PageResponse<AdminUser>` |
+| GET | `/api/v1/admin/users/{userId}` | — | `AdminUser` |
+| PATCH | `/api/v1/admin/users/{userId}/status` | `{"enabled": boolean}` | `AdminUser` |
+| PATCH | `/api/v1/admin/users/{userId}/roles` | `{"roles": ["USER"|"ADMIN"]}` | `AdminUser` |
+| DELETE | `/api/v1/admin/users/{userId}` | — | `204 No Content` |
+| GET | `/api/v1/admin/moderation` | required `type`; optional `hidden`, `page`, `size`, `sort=createdAt|id[,asc|desc]` | `PageResponse<ModerationItem>` |
+| PATCH | `/api/v1/admin/moderation/{type}/{contentId}` | `{"hidden": boolean}` | `204 No Content` |
+
+Moderation `type` values are `TRIP`, `CHAT_MESSAGE`, `DISCUSSION`, and
+`DISCUSSION_REPLY`. Hidden content is omitted from regular user-facing lists
+and can be restored. `AdminUser` includes account status, roles, 2FA/password
+presence, Google-link status, and creation time; it does not expose credentials.
+Self-disable, self-demotion, self-deletion, and disabling/demoting/deleting the
+last enabled admin are rejected with `409` and code `ADMIN_SELF_LOCKOUT` or
+`LAST_ADMIN_REQUIRED`. Invalid input returns `400`; missing resources return
+`404`; anonymous and non-admin access return JSON `401` and `403` respectively.
+
+```ts
+export interface AdminUser {
+  id: string; email: string; displayName: string; image: string | null;
+  anonymous: boolean; enabled: boolean; twoFactorEnabled: boolean;
+  hasPassword: boolean; googleLinked: boolean; roles: UserRole[];
+  createdAt: string;
+}
+
+export type ModerationType = 'TRIP' | 'CHAT_MESSAGE' | 'DISCUSSION' | 'DISCUSSION_REPLY';
+export interface ModerationItem {
+  id: string; type: ModerationType; title: string | null; content: string;
+  authorId: string; authorName: string; createdAt: string; hiddenAt: string | null;
+}
+```
 
 ### Cities
 

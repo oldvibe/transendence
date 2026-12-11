@@ -23,7 +23,7 @@ import org.springframework.stereotype.Controller;
  * completes, so the message is guaranteed to be in PostgreSQL before it is
  * broadcast. The sender is never read from the payload: it comes from the
  * authenticated STOMP session set by
- * {@code JwtStompAuthenticationInterceptor}.
+ * {@code SessionStompAuthenticationInterceptor}.
  */
 @Controller
 public class ChatWebSocketController {

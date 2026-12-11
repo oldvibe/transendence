@@ -96,8 +96,8 @@ public class TripService {
     ) {
         Page<Trip> page =
             cityId == null
-                ? trips.findByOwnerId(ownerId, pageable)
-                : trips.findByOwnerIdAndCityId(ownerId, cityId, pageable);
+                ? trips.findByOwnerIdAndDeletedAtIsNull(ownerId, pageable)
+                : trips.findByOwnerIdAndCityIdAndDeletedAtIsNull(ownerId, cityId, pageable);
         return PageResponse.from(page.map(trip -> summary(trip, language)));
     }
 
@@ -222,7 +222,7 @@ public class TripService {
 
     private Trip owned(UUID ownerId, UUID id) {
         return trips
-            .findByIdAndOwnerId(id, ownerId)
+            .findByIdAndOwnerIdAndDeletedAtIsNull(id, ownerId)
             .orElseThrow(() -> new ResourceNotFoundException("Trip", id));
     }
 

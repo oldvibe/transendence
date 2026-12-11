@@ -560,6 +560,8 @@
     "hotelsInCity": "Hôtels à {{city}}",
     "restaurantsInCity": "Restaurants à {{city}}",
     "stadiumImageAlt": "{{stadium}} à {{city}}",
+    "photoGallery": "Découvrez la ville en images",
+    "galleryImageAlt": "Photo {{number}} de {{city}}",
     "cityImageAlt": "Vue de {{city}}",
     "exploreCity": "Explorer {{city}}",
     "exploreCityShort": "Explorer la ville",

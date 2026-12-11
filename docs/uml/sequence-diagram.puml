@@ -14,7 +14,7 @@ database "PostgreSQL" as DB
 == First visit ==
 UI -> AI : open /cities (protected route)
 AI -> AI : guard checks auth state
-AI --> UI : redirect → /login (no token yet)
+AI --> UI : redirect → /login (no session yet)
 
 == Register ==
 UI -> Auth : POST /api/v1/auth/register\n{email, password, displayName}
@@ -24,12 +24,12 @@ Auth --> UI : 201 {userId, email, displayName}
 == Login ==
 UI -> Auth : POST /api/v1/auth/login {email, password}
 Auth -> DB : find user by email, verify BCrypt hash
-Auth --> UI : 200 {accessToken, refreshToken, expiresIn}
-UI -> UI : store tokens, navigate to /cities
+Auth --> UI : 200 {} + Set-Cookie: JSESSIONID
+UI -> UI : keep session cookie, navigate to /cities
 
-== Browse cities (public GET, token attached) ==
+== Browse cities (public GET) ==
 UI -> AI : GET /api/v1/cities?page=0&size=20
-AI -> Cat : adds Authorization: Bearer <accessToken>
+AI -> Cat : request
 Cat -> DB : SELECT ... ORDER BY name LIMIT 20
 Cat --> UI : 200 {content:[CityDto], page:0, size:20,\n totalElements:6, totalPages:1}
 UI -> UI : render city cards (loading→loaded state)
@@ -47,10 +47,7 @@ Cat -> GEH : MethodArgumentTypeMismatchException
 GEH --> UI : 400 {code:"VALIDATION_ERROR", path,\n fieldErrors:{minPrice:"must be a number"}}
 UI -> UI : show error state (switch on `code`)
 
-== Error path (expired token) ==
-UI -> AI : GET /api/v1/users/me (accessToken expired)
-AI -> AI : interceptor catches 401
-AI -> Auth : POST /api/v1/auth/refresh {refreshToken}
-Auth --> AI : 200 {accessToken, refreshToken}
-AI -> AI : retry original GET with new token
+== Error path (expired session) ==
+UI -> AI : GET /api/v1/users/me (session expired)
+AI -> AI : receives JSON 401 and redirects to /login
 @enduml
