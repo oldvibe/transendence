@@ -61,7 +61,7 @@ class PlaceControllerTest {
 		City casablanca = TestData.withId(TestData.city("Casablanca", "casablanca"), UUID.randomUUID());
 		Place fanZone = TestData.place(casablanca, "Stade Fan Zone", PlaceType.FAN_ZONE);
 		Place station = TestData.place(casablanca, "Casa Voyageurs", PlaceType.STATION);
-		when(placeRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(placeRepository.findAll(anyPlaceSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(fanZone, station), PageRequest.of(0, 20), 2));
 
 		mockMvc.perform(get("/api/v1/places"))
@@ -74,7 +74,7 @@ class PlaceControllerTest {
 
 	@Test
 	void typeFilterIsAccepted() throws Exception {
-		when(placeRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(placeRepository.findAll(anyPlaceSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 		UUID cityId = UUID.randomUUID();
 		when(cityRepository.existsById(cityId)).thenReturn(true);
@@ -130,5 +130,9 @@ class PlaceControllerTest {
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.code").value("NOT_FOUND"))
 				.andExpect(jsonPath("$.path").value("/api/v1/places/" + unknownId));
+	}
+
+	private static Specification<Place> anyPlaceSpecification() {
+		return any();
 	}
 }

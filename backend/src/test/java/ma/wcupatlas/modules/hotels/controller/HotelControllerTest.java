@@ -33,6 +33,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -65,7 +66,7 @@ class HotelControllerTest {
 	void listReturnsFrozenPaginationShapeWithScales() throws Exception {
 		City casablanca = TestData.withId(TestData.city("Casablanca", "casablanca"), UUID.randomUUID());
 		Hotel hotel = TestData.hotel(casablanca, "Grand Atlas", HotelType.HOTEL, 5, "500.00", "4.50", "1.00");
-		when(hotelRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class), any(Pageable.class)))
+		when(hotelRepository.findAll(anyHotelSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(hotel), PageRequest.of(0, 20), 1));
 
 		mockMvc.perform(get("/api/v1/hotels"))
@@ -86,7 +87,7 @@ class HotelControllerTest {
 		// The query record is built inside the service, so here we assert the
 		// happy path: every filter param parses, validates and returns 200.
 		// Filter semantics themselves are covered by HotelRepositoryTest (T7.1).
-		when(hotelRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class), any(Pageable.class)))
+		when(hotelRepository.findAll(anyHotelSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 		UUID cityId = UUID.randomUUID();
 		when(cityRepository.existsById(cityId)).thenReturn(true);
@@ -103,13 +104,13 @@ class HotelControllerTest {
 
 	@Test
 	void sizeAboveCapIsClampedTo100() throws Exception {
-		when(hotelRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class), any(Pageable.class)))
+		when(hotelRepository.findAll(anyHotelSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 100), 0));
 
 		mockMvc.perform(get("/api/v1/hotels?size=500")).andExpect(status().isOk());
 
 		ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-		verify(hotelRepository).findAll(any(org.springframework.data.jpa.domain.Specification.class), pageable.capture());
+		verify(hotelRepository).findAll(anyHotelSpecification(), pageable.capture());
 		assertThat(pageable.getValue().getPageSize()).isEqualTo(100);
 	}
 
@@ -175,5 +176,9 @@ class HotelControllerTest {
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.code").value("NOT_FOUND"))
 				.andExpect(jsonPath("$.path").value("/api/v1/hotels/" + unknownId));
+	}
+
+	private static Specification<Hotel> anyHotelSpecification() {
+		return any();
 	}
 }

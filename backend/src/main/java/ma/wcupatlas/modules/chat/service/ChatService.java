@@ -55,7 +55,7 @@ public class ChatService {
     public PageResponse<ChatMessageResponse> history(Pageable pageable) {
         Conversation conversation = globalConversation();
         return PageResponse.from(
-            messages.findByConversationId(conversation.getId(), chronological(pageable))
+            messages.findByConversationIdAndDeletedAtIsNull(conversation.getId(), chronological(pageable))
                 .map(this::response)
         );
     }

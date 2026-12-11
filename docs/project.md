@@ -264,7 +264,20 @@ GET    /api/v1/restaurants/{restaurantId}
 GET    /api/v1/transport              ?cityId=&mode=
 GET    /api/v1/places                 ?cityId=&type=ATTRACTION|FAN_ZONE|EVENT|STATION
 GET    /api/v1/places/{placeId}
+
+GET    /api/v1/admin/users            ?q=&page=&size=&sort=
+GET    /api/v1/admin/users/{userId}
+PATCH  /api/v1/admin/users/{userId}/status   {"enabled": true|false}
+PATCH  /api/v1/admin/users/{userId}/roles    {"roles": ["USER"|"ADMIN"]}
+DELETE /api/v1/admin/users/{userId}
+GET    /api/v1/admin/moderation       ?type=TRIP|CHAT_MESSAGE|DISCUSSION|DISCUSSION_REPLY&hidden=
+PATCH  /api/v1/admin/moderation/{type}/{contentId}   {"hidden": true|false}
 ```
+
+Admin routes require the `ADMIN` role in the session. All write routes require a
+valid CSRF token. User and moderation lists are paginated; moderation hides and
+restores trips, chat messages, discussions, and replies. Admins cannot disable,
+demote, or delete themselves or remove the last enabled admin.
 
 ### Error shape (every error)
 

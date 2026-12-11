@@ -13,4 +13,6 @@ public interface CommunityChannelRepository
 
     @EntityGraph(attributePaths = { "city", "createdBy" })
     Optional<CommunityChannel> findById(UUID id);
+
+    List<CommunityChannel> findByCreatedById(UUID userId);
 }
