@@ -161,7 +161,7 @@ class MessageServiceTest {
         when(conversations.existsById(conversation.getId())).thenReturn(true);
         when(participants.existsByConversationIdAndUserId(conversation.getId(), senderId))
             .thenReturn(true);
-        when(messages.findByConversationId(eq(conversation.getId()), any(Pageable.class)))
+        when(messages.findByConversationIdAndDeletedAtIsNull(eq(conversation.getId()), any(Pageable.class)))
             .thenReturn(new PageImpl<>(List.of(message)));
 
         PageResponse<ChatMessageResponse> page = service.list(
@@ -176,7 +176,7 @@ class MessageServiceTest {
         assertThat(page.totalElements()).isEqualTo(1);
 
         ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-        verify(messages).findByConversationId(eq(conversation.getId()), pageable.capture());
+        verify(messages).findByConversationIdAndDeletedAtIsNull(eq(conversation.getId()), pageable.capture());
         assertThat(pageable.getValue().getSort())
             .isEqualTo(Sort.by(Sort.Direction.ASC, "createdAt"));
     }
@@ -193,7 +193,7 @@ class MessageServiceTest {
             PageRequest.of(0, 20)
         )).isInstanceOf(ForbiddenException.class);
 
-        verify(messages, never()).findByConversationId(any(), any());
+        verify(messages, never()).findByConversationIdAndDeletedAtIsNull(any(), any());
     }
 
     @Test

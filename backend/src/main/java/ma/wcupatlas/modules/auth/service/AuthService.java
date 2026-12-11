@@ -93,6 +93,10 @@ public class AuthService {
             throw new UnauthorizedException(ErrorCode.USER_NOT_FOUND,
                 "No account found with this email.");
         }
+        if (!existing.isEnabled()) {
+            throw new UnauthorizedException(ErrorCode.ACCOUNT_DISABLED,
+                LocalizedMessage.of("error.auth.accountDisabled"));
+        }
         if (existing.getPasswordHash() == null) {
             throw new UnauthorizedException(ErrorCode.USE_GOOGLE_LOGIN,
                 "This account uses Google sign-in. Please use 'Continue with Google'.");
@@ -140,6 +144,10 @@ public class AuthService {
             created.getRoles().add(userRole);
             return userRepository.save(created);
         });
+        if (!user.isEnabled()) {
+            throw new UnauthorizedException(ErrorCode.ACCOUNT_DISABLED,
+                LocalizedMessage.of("error.auth.accountDisabled"));
+        }
         UserPrincipal principal = UserPrincipal.from(user);
         Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
             principal, null, principal.getAuthorities());
@@ -152,6 +160,10 @@ public class AuthService {
     public Authentication verifyTwoFactor(UUID userId, String code) {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new UnauthorizedException(ErrorCode.AUTH_REQUIRED, "Please sign in again."));
+        if (!user.isEnabled()) {
+            throw new UnauthorizedException(ErrorCode.ACCOUNT_DISABLED,
+                LocalizedMessage.of("error.auth.accountDisabled"));
+        }
         if (!user.isTwoFactorEnabled()) {
             throw new UnauthorizedException(ErrorCode.AUTH_REQUIRED, "Please sign in again.");
         }

@@ -10,9 +10,8 @@ frontend. All routes below are relative to `/api/v1`.
 - Login and registration share the `GoogleAuthButton` component, which uses
   Google Identity Services to obtain an ID token and adapts its button for
   sign-in or sign-up.
-- The backend now establishes an HttpSession on password or Google login; it no
-  longer returns application access or refresh tokens. Frontend auth storage
-  has not been migrated in this backend-only change.
+- The backend establishes an HttpSession on password or Google login. Frontend
+  auth storage has not been migrated in this backend-only change.
 - Configure `googleClientId` in both frontend environment files to the same
   OAuth client ID as backend `GOOGLE_CLIENT_ID`. The Google Identity Services
   script is loaded from `accounts.google.com`.
@@ -152,10 +151,10 @@ pending session cannot access protected routes before verification.
 |---|---|
 | `frontend/src/app/features/auth/pages/login/login.html` and `login.ts` | Include credentials on requests and complete the session-bound challenge when `twoFactorRequired` is true. |
 | `frontend/src/app/features/auth/pages/register/register.html` and `register.ts` | Reuse the Google auth component in sign-up mode and require terms acceptance before starting Google sign-up. |
-| `frontend/src/app/features/auth/pages/` | Add a focused 2FA challenge page/component for the challenge token and code/recovery-code input. Add a route alongside login/register. |
-| `frontend/src/app/core/auth/auth.models.ts` | Model the session login response and 2FA challenge flag; do not model application access or refresh tokens. |
+| `frontend/src/app/features/auth/pages/` | Add a focused 2FA challenge page/component for the session-bound challenge and code/recovery-code input. Add a route alongside login/register. |
+| `frontend/src/app/core/auth/auth.models.ts` | Model the session login response and 2FA challenge flag. |
 | `frontend/src/app/core/auth/auth.service.ts` | Include credentials, bootstrap CSRF, send `X-XSRF-TOKEN`, and add Google and 2FA API methods. |
-| `frontend/src/app/core/api/api.config.ts` | Add route constants. Remove refresh-token behavior; keep setup, enable, and disable protected by the session cookie. |
+| `frontend/src/app/core/api/api.config.ts` | Add route constants. Keep setup, enable, and disable protected by the session cookie. |
 | `frontend/src/app/features/account/components/two-factor-settings/` and `frontend/src/app/features/account/account.html` | Keep setup, QR/manual-secret display, six-digit confirmation, one-time recovery-code display, and password-based disable controls in the standalone settings component embedded in **Account Security**. |
 | `frontend/src/app/app.routes.ts` | Register the challenge route and protect the account route before exposing 2FA settings. Its current `authGuard` is commented out. |
 

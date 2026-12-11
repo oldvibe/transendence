@@ -74,7 +74,7 @@ class MatchControllerTest {
 	void listReturnsFrozenPaginationShape() throws Exception {
 		Match match = TestData.match(TestData.city("Casablanca", "casablanca"),
 				"WC30-M01", Instant.parse("2030-06-15T18:00:00Z"), MatchStage.GROUP_STAGE);
-		when(matchRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(matchRepository.findAll(anyMatchSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(match), PageRequest.of(0, 20), 1));
 
 		mockMvc.perform(get("/api/v1/matches"))
@@ -89,7 +89,7 @@ class MatchControllerTest {
 
 	@Test
 	void dateWindowAndCityAreAccepted() throws Exception {
-		when(matchRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(matchRepository.findAll(anyMatchSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 		UUID cityId = UUID.randomUUID();
 		when(cityRepository.existsById(cityId)).thenReturn(true);
@@ -117,13 +117,13 @@ class MatchControllerTest {
 
 	@Test
 	void whitelistedSortPassesThrough() throws Exception {
-		when(matchRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(matchRepository.findAll(anyMatchSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 
 		mockMvc.perform(get("/api/v1/matches?sort=matchCode,desc")).andExpect(status().isOk());
 
 		ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-		verify(matchRepository).findAll(any(Specification.class), pageable.capture());
+		verify(matchRepository).findAll(anyMatchSpecification(), pageable.capture());
 		assertThat(pageable.getValue().getSort().getOrderFor("matchCode").isDescending()).isTrue();
 	}
 
@@ -163,5 +163,9 @@ class MatchControllerTest {
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.code").value("NOT_FOUND"))
 				.andExpect(jsonPath("$.path").value("/api/v1/matches/" + unknownId));
+	}
+
+	private static Specification<Match> anyMatchSpecification() {
+		return any();
 	}
 }

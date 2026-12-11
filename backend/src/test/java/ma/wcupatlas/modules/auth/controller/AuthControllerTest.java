@@ -1,5 +1,6 @@
 package ma.wcupatlas.modules.auth.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -24,9 +25,12 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 @WebMvcTest(AuthController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -69,6 +73,30 @@ class AuthControllerTest {
     }
 
     @Test
+    void registerRejectsDisplayNamesOutsideThreeToFiftyCharacters() throws Exception {
+        for (String displayName : java.util.List.of("ab", "A".repeat(51))) {
+            mockMvc.perform(post("/api/v1/auth/register")
+                    .contentType(APPLICATION_JSON)
+                    .content(registrationBody(displayName)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.displayName").exists());
+        }
+    }
+
+    @Test
+    void registerAcceptsDisplayNamesAtThreeAndFiftyCharacterBoundaries() throws Exception {
+        when(authService.register(any(), any())).thenReturn(
+            new RegisterResponse(UUID.randomUUID(), "alice@example.com", "Alice"));
+
+        for (String displayName : java.util.List.of("abc", "A".repeat(50))) {
+            mockMvc.perform(post("/api/v1/auth/register")
+                    .contentType(APPLICATION_JSON)
+                    .content(registrationBody(displayName)))
+                .andExpect(status().isCreated());
+        }
+    }
+
+    @Test
     void registerLocalizesValidationErrorsInFrench() throws Exception {
         mockMvc.perform(post("/api/v1/auth/register")
                 .header("Accept-Language", "fr")
@@ -94,6 +122,12 @@ class AuthControllerTest {
             .andExpect(jsonPath("$.fieldErrors.termsAccepted").value("You must accept the terms"));
     }
 
+    private String registrationBody(String displayName) {
+        return """
+            {"email":"alice@example.com","password":"StrongPass123!","displayName":"%s","termsAccepted":true}
+            """.formatted(displayName);
+    }
+
     @Test
     void successfulLoginReturnsNoTokensAndCreatesAuthenticatedSession() throws Exception {
         UserPrincipal principal = new UserPrincipal(
@@ -110,6 +144,56 @@ class AuthControllerTest {
             .andExpect(jsonPath("$.accessToken").doesNotExist())
             .andExpect(jsonPath("$.refreshToken").doesNotExist())
             .andExpect(jsonPath("$.twoFactorRequired").doesNotExist());
+    }
+
+    @Test
+    void googleLoginCreatesSessionWithUserAuthoritiesAndSameResponseShape() throws Exception {
+        UserPrincipal principal = new UserPrincipal(
+            UUID.randomUUID(),
+            "alice@example.com",
+            "",
+            java.util.List.of(new SimpleGrantedAuthority("ROLE_USER")));
+        when(authService.googleLogin(any())).thenReturn(new AuthService.LoginResult(
+            UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()), null));
+
+        MvcResult result = mockMvc.perform(post("/api/v1/auth/google")
+                .contentType(APPLICATION_JSON)
+                .content("""
+                    {"idToken":"google-id-token"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.accessToken").doesNotExist())
+            .andExpect(jsonPath("$.refreshToken").doesNotExist())
+            .andExpect(jsonPath("$.twoFactorRequired").doesNotExist())
+            .andReturn();
+
+        MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
+        assertThat(session).isNotNull();
+        SecurityContext context = (SecurityContext) session.getAttribute(
+            org.springframework.security.web.context.HttpSessionSecurityContextRepository
+                .SPRING_SECURITY_CONTEXT_KEY);
+        assertThat(context.getAuthentication().getPrincipal()).isEqualTo(principal);
+        assertThat(context.getAuthentication().getAuthorities())
+            .extracting("authority")
+            .containsExactly("ROLE_USER");
+    }
+
+    @Test
+    void googleLoginReturnsSameTwoFactorChallengeAsPasswordLogin() throws Exception {
+        when(authService.googleLogin(any())).thenReturn(
+            new AuthService.LoginResult(null, UUID.randomUUID()));
+
+        MvcResult result = mockMvc.perform(post("/api/v1/auth/google")
+                .contentType(APPLICATION_JSON)
+                .content("""
+                    {"idToken":"google-id-token"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.twoFactorRequired").value(true))
+            .andExpect(jsonPath("$.twoFactorToken").doesNotExist())
+            .andReturn();
+
+        assertThat(result.getRequest().getSession(false)).isNotNull();
     }
 
     @Test

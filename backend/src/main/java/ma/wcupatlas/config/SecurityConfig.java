@@ -7,6 +7,8 @@ import java.util.Locale;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import ma.wcupatlas.modules.auth.security.CustomUserDetailsService;
+import ma.wcupatlas.modules.auth.security.EnabledAccountSessionFilter;
+import ma.wcupatlas.modules.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.server.servlet.CookieSameSiteSupplier;
 import org.springframework.beans.factory.ObjectProvider;
@@ -21,15 +23,16 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 /**
@@ -91,6 +94,7 @@ public class SecurityConfig {
 	@Bean
 	CookieCsrfTokenRepository csrfTokenRepository() {
 		CookieCsrfTokenRepository csrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+		csrfTokenRepository.setHeaderName("X-XSRF-TOKEN");
 		csrfTokenRepository.setCookieCustomizer(cookie -> cookie
 				.path("/")
 				.sameSite(cookieSameSite)
@@ -110,13 +114,25 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, CookieCsrfTokenRepository csrfTokenRepository)
+	SecurityFilterChain securityFilterChain(
+			HttpSecurity http,
+			CookieCsrfTokenRepository csrfTokenRepository,
+			UserRepository userRepository)
 			throws Exception {
 		http
 			.cors(Customizer.withDefaults())
 			.csrf(csrf -> csrf
 				.csrfTokenRepository(csrfTokenRepository)
-				.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+				.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+				.addObjectPostProcessor(new ObjectPostProcessor<CsrfFilter>() {
+					@Override
+					public <O extends CsrfFilter> O postProcess(O filter) {
+						filter.setAccessDeniedHandler((request, response, exception) ->
+							writeSecurityError(request, response, HttpStatus.FORBIDDEN,
+								"FORBIDDEN", "error.forbidden"));
+						return filter;
+					}
+				}))
 			.sessionManagement(session -> session
 				.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
 				.sessionFixation(fixation -> fixation.changeSessionId())
@@ -140,7 +156,7 @@ public class SecurityConfig {
 				.requestMatchers(PUBLIC_DOCS).permitAll()
 				.requestMatchers(PUBLIC_OPS).permitAll()
 				.requestMatchers(PUBLIC_WEBSOCKET).permitAll()
-				.requestMatchers("/api/admin/**").hasRole("ADMIN")
+				.requestMatchers("/api/admin/**", "/api/v1/admin/**").hasRole("ADMIN")
 				.requestMatchers(HttpMethod.POST,
 					"/api/v1/auth/register",
 					"/api/v1/auth/login",
@@ -150,6 +166,8 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
 				.anyRequest().authenticated());
 
+		http.addFilterAfter(new EnabledAccountSessionFilter(userRepository),
+				org.springframework.security.web.context.SecurityContextHolderFilter.class);
 		customUserDetailsServiceProvider.ifAvailable(customUserDetailsService ->
 				http.authenticationProvider(authenticationProvider(customUserDetailsService)));
 		return http.build();

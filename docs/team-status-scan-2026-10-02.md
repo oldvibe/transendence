@@ -42,9 +42,9 @@ Done:
 - `modules/user/entity/{User,Role}.java` + repositories + one test — **on `backend_auth`, NOT merged into main**
 
 Still missing (all of phase-2 deliverables):
-- ❌ `POST /api/v1/auth/register` · `login` · `refresh` · `logout`
+- ❌ `POST /api/v1/auth/register` · `login` · `logout`
 - ❌ `GET / PATCH /api/v1/users/me`
-- ❌ JWT service + filter (hook point in M1's security chain is waiting)
+- ❌ Session-based authentication wiring
 - ❌ BCrypt hashing, 401/403 via shared handler, admin role checks
 - ❌ Unit + `@WebMvcTest` + integration auth-flow tests
 - `modules/auth/` on main: **0 files**
@@ -69,7 +69,7 @@ Only the generated skeleton exists:
 - `proxy.conf.json` ✅ and environments ✅ (pre-generated)
 - `core/{auth,interceptors,layout,services}` — all empty `.gitkeep` dirs
 
-Missing: authInterceptor, 401→refresh flow, guards, AuthService, login/register pages, layout components, global loading/error UX.
+Missing: credentialed session requests, CSRF handling, guards, AuthService, login/register pages, layout components, global loading/error UX.
 
 ### M5 — Frontend features — 🔴 0%
 
@@ -84,8 +84,8 @@ All 23 placeholder dirs (`shared/components/place-card`, `features/cities`, `fea
 | 1 | SecurityConfig public-GET whitelist (`/api/v1/cities|matches|hotels|restaurants|transport|places` + Swagger) | **M1** | M3 runtime demo, M5 dev work |
 | 2 | springdoc dependency in `backend/pom.xml` | **M1** | M3 T8.1 (Swagger) |
 | 3 | Canonical `GlobalExceptionHandler` (must keep type-mismatch→400) + canonical pagination helper | **M1** | Kernel swap, M4/M5 error shape |
-| 4 | JWT filter into M1's security-chain hook point | **M2** | M4 guards/interceptor, whole UI |
-| 5 | Register/login/refresh/me endpoints | **M2** | M4 login pages, M5 vertical slice |
+| 4 | Session authentication in M1's security chain | **M2** | M4 guards/interceptor, whole UI |
+| 5 | Register/login/logout/me endpoints | **M2** | M4 login pages, M5 vertical slice |
 | 6 | Frontend foundation (core/, routes, layout) | **M4** | M5 everything |
 | 7 | Merge `backend_auth` (User/Role) or rebase it before it rots further | **M2 + M1** | M2 progress |
 

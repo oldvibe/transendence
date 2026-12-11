@@ -164,6 +164,9 @@ class AuthServiceTest {
         var result = authService.googleLogin(new GoogleLoginRequest("id-token"));
 
         assertThat(result.authentication().getPrincipal()).isInstanceOf(UserPrincipal.class);
+        assertThat(result.authentication().getAuthorities())
+            .extracting("authority")
+            .containsExactly("ROLE_USER");
         assertThat(result.twoFactorUserId()).isNull();
         ArgumentCaptor<User> createdUser = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(createdUser.capture());

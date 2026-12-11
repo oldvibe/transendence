@@ -22,7 +22,7 @@ cd ../frontend && npm install && ng serve --proxy-config proxy.conf.json   # fro
 3. **Flyway owns the schema.** `ddl-auto: validate`. Never hand-edit the DB; never edit or renumber a merged migration.
 4. **`User`/`Role` live only in `modules/user`.** Other modules reference them via repositories, never redefine them.
 5. **Branch naming:** `feature/…`, `fix/…`, `chore/…`, `docs/…` — one branch per feature, PR into `main`.
-6. **Commits:** Conventional Commits (`feat(auth): add refresh token endpoint`).
+6. **Commits:** Conventional Commits (`feat(auth): establish session on login`).
 7. **PR = 1 approving review + green CI.** Keep PRs small; review within a day.
 8. **Never commit:** `.env`, secrets, `node_modules/`, `target/`, `dist/`, `.angular/`, IDE folders.
 9. **Definition of Done** applies to every feature, for every member (see [`../project.md`](../project.md#14-definition-of-done)): tests, validation, Swagger accuracy, loading/empty/error states on the frontend, works against seeded data.

@@ -85,7 +85,7 @@ public class MessageService {
         }
         requireParticipant(conversationId, userId);
         return PageResponse.from(
-            messages.findByConversationId(conversationId, chronological(pageable))
+            messages.findByConversationIdAndDeletedAtIsNull(conversationId, chronological(pageable))
                 .map(this::response)
         );
     }
