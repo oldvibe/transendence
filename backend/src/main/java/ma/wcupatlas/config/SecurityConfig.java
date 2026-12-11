@@ -34,9 +34,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * Stateless security for the catalog, account API, CORS preflight, API docs
- * and health. Catalog reads are intentionally public; all writes outside the
- * auth entry points remain protected.
+ * Stateless security for the catalog, account API, CORS preflight and API docs.
+ * Catalog reads are intentionally public; all writes outside the auth entry
+ * points remain protected.
  */
 @Configuration
 @EnableWebSecurity
@@ -61,11 +61,6 @@ public class SecurityConfig {
 			"/v3/api-docs",
 			"/v3/api-docs/**",
 			"/v3/api-docs.yaml"
-	};
-
-	private static final String[] PUBLIC_OPS = {
-			"/actuator/health",
-			"/actuator/health/**"
 	};
 
 	/** STOMP handshake endpoint registered by WebSocketConfig. */
@@ -111,7 +106,6 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.requestMatchers(HttpMethod.GET, PUBLIC_GET_CATALOG).permitAll()
 				.requestMatchers(PUBLIC_DOCS).permitAll()
-				.requestMatchers(PUBLIC_OPS).permitAll()
 				.requestMatchers(PUBLIC_WEBSOCKET).permitAll()
 				.requestMatchers("/api/admin/**").hasRole("ADMIN")
 				.requestMatchers(HttpMethod.POST,

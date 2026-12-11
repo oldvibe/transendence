@@ -28,7 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @Transactional
-public class ChatService {
+public class ChatService 
+{
 
     private static final int MAX_CONTENT_LENGTH = 2000;
     private static final String GLOBAL_CONVERSATION_TITLE = "Global chat";
@@ -37,11 +38,8 @@ public class ChatService {
     private final ConversationRepository conversations;
     private final UserRepository users;
 
-    public ChatService(
-        ChatMessageRepository messages,
-        ConversationRepository conversations,
-        UserRepository users
-    ) {
+    public ChatService( ChatMessageRepository messages, ConversationRepository conversations, UserRepository users) 
+    {
         this.messages = messages;
         this.conversations = conversations;
         this.users = users;
@@ -52,19 +50,18 @@ public class ChatService {
      * a conversation. Resolves (and on an empty schema initializes) the
      * singleton conversation, never accepting a conversation id from clients.
      */
-    public PageResponse<ChatMessageResponse> history(Pageable pageable) {
+    public PageResponse<ChatMessageResponse> history(Pageable pageable) 
+    {
         Conversation conversation = globalConversation();
-        return PageResponse.from(
-            messages.findByConversationId(conversation.getId(), chronological(pageable))
-                .map(this::response)
-        );
+        return PageResponse.from( messages.findByConversationId(conversation.getId(), chronological(pageable)) .map(this::response));
     }
 
     /**
      * Validates the sender and content, persists the message in the global
      * conversation and returns the payload that is broadcast to every client.
      */
-    public ChatMessageResponse send(UUID senderId, ChatMessageRequest request) {
+    public ChatMessageResponse send(UUID senderId, ChatMessageRequest request) 
+    {
         String content = normalizeContent(request == null ? null : request.content());
         User sender = users.findById(senderId)
             .orElseThrow(() -> new ResourceNotFoundException("User", senderId));
@@ -81,12 +78,13 @@ public class ChatService {
      * deployed schemas; lazily creating it keeps tests and empty environments
      * working, and the partial unique index rejects a second GLOBAL row.
      */
-    private Conversation globalConversation() {
-        return conversations.findFirstByType(ConversationType.GLOBAL)
-            .orElseGet(() -> conversations.save(newGlobalConversation()));
+    private Conversation globalConversation()
+    {
+        return conversations.findFirstByType(ConversationType.GLOBAL) .orElseGet(() -> conversations.save(newGlobalConversation()));
     }
 
-    private static Conversation newGlobalConversation() {
+    private static Conversation newGlobalConversation() 
+    {
         Conversation conversation = new Conversation();
         conversation.setType(ConversationType.GLOBAL);
         conversation.setTitle(GLOBAL_CONVERSATION_TITLE);
@@ -94,32 +92,31 @@ public class ChatService {
     }
 
     /** Defaults to oldest-first, the natural reading order of a thread. */
-    private static Pageable chronological(Pageable pageable) {
-        if (pageable.getSort().isSorted()) {
+    private static Pageable chronological(Pageable pageable) 
+    {
+        if (pageable.getSort().isSorted()) 
+        {
             return pageable;
         }
-        return PageRequest.of(
-            pageable.getPageNumber(),
-            pageable.getPageSize(),
-            Sort.by(Sort.Direction.ASC, "createdAt")
-        );
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(Sort.Direction.ASC, "createdAt"));
     }
 
-    private static String normalizeContent(String content) {
-        if (content == null || content.isBlank()) {
+    private static String normalizeContent(String content) 
+    {
+        if (content == null || content.isBlank()) 
+        {
             throw new BusinessException(ErrorCode.MISSING_FIELDS, "Enter a message before sending.");
         }
         String trimmed = content.trim();
-        if (trimmed.length() > MAX_CONTENT_LENGTH) {
-            throw new BusinessException(
-                ErrorCode.MESSAGE_TOO_LONG,
-                "Keep the message at " + MAX_CONTENT_LENGTH + " characters or fewer."
-            );
+        if (trimmed.length() > MAX_CONTENT_LENGTH) 
+        {
+            throw new BusinessException( ErrorCode.MESSAGE_TOO_LONG, "Keep the message at " + MAX_CONTENT_LENGTH + " characters or fewer.");
         }
         return trimmed;
     }
 
-    private ChatMessageResponse response(ChatMessage message) {
+    private ChatMessageResponse response(ChatMessage message)
+    {
         User sender = message.getSender();
         return new ChatMessageResponse(
             message.getId(),

@@ -1,34 +1,40 @@
 
+# ============================================================================
 # AtlasMatch — Development Stack
+# ============================================================================
+
 name: atlasmatch
 
 services:
 
-  # ----------------------------- PostgreSQL
+  # --------------------------------------------------------------------------
+  # PostgreSQL Database
+  # --------------------------------------------------------------------------
   db:
     image: postgres:17
     container_name: atlas-db
+    restart: unless-stopped
+
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-atlas}
       POSTGRES_USER: ${POSTGRES_USER:-atlas}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-atlas}
+
     ports:
-      # Optional: access from host using DBeaver / psql
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Optional host access for DBeaver / psql
+      - "${POSTGRES_PORT:-5431}:5432"
+
     volumes:
       - atlas_pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-      start_period: 10s
-    restart: unless-stopped
 
-  # ----------------------------- Spring Boot API
+  # --------------------------------------------------------------------------
+  # Spring Boot Backend
+  # --------------------------------------------------------------------------
   api:
     build: ./backend
     container_name: backend
+    restart: unless-stopped
+
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
 
@@ -37,34 +43,28 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-atlas}
 
       APP_JWT_SECRET: ${APP_JWT_SECRET:-change-me-to-a-256-bit-random-string}
-      APP_CORS_ORIGIN: ${APP_CORS_ORIGIN:-https://localhost}
+      APP_CORS_ORIGIN: ${APP_CORS_ORIGIN:-https://localhost:4200}
       APP_2FA_ENCRYPTION_KEY: ${APP_2FA_ENCRYPTION_KEY:-}
 
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
 
-    # No public ports. Caddy accesses api:8080 internally.
+    # Internal Docker network only
     expose:
       - "8080"
 
     depends_on:
       db:
-        condition: service_healthy
+        condition: service_started
 
-    healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
-      interval: 3s
-      timeout: 5s
-      retries: 20
-      start_period: 15s
-
-    restart: unless-stopped
-
-  # ----------------------------- Angular Frontend
+  # --------------------------------------------------------------------------
+  # Angular Frontend
+  # --------------------------------------------------------------------------
   web:
     build: ./frontend
     container_name: frontend
+    restart: unless-stopped
 
     command:
       - npx
@@ -79,7 +79,7 @@ services:
       - --proxy-config
       - proxy.conf.docker.json
 
-    # No public ports. Caddy accesses web:4200 internally.
+    # Internal Docker network only
     expose:
       - "4200"
 
@@ -93,18 +93,24 @@ services:
 
     tty: true
     stdin_open: true
-    restart: unless-stopped
 
-  # ----------------------------- Caddy HTTPS Proxy
+  # --------------------------------------------------------------------------
+  # Caddy — HTTPS Reverse Proxy
+  # --------------------------------------------------------------------------
   caddy:
     image: caddy:2
     container_name: atlas-caddy
     restart: unless-stopped
 
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      # HTTP (non-privileged host port)
+      - "${HTTP_PORT:-8081}:80"
+
+      # HTTPS (main application entry point)
+      - "${HTTPS_PORT:-4200}:443"
+
+      # HTTP/3 over QUIC (optional)
+      - "${HTTPS_PORT:-4200}:443/udp"
 
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
@@ -113,10 +119,13 @@ services:
 
     depends_on:
       api:
-        condition: service_healthy
+        condition: service_started
       web:
         condition: service_started
 
+# ============================================================================
+# Persistent Volumes
+# ============================================================================
 volumes:
   atlas_pgdata:
   caddy_data:

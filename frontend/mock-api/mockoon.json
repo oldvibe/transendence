@@ -9,35 +9,6 @@
   "hostname": "0.0.0.0",
   "folders": [],
   "routes": [
-    {
-      "uuid": "c6d7e8f9-0123-4567-8901-234567890123",
-      "type": "http",
-      "documentation": "Health check",
-      "method": "get",
-      "endpoint": "health",
-      "responses": [
-        {
-          "uuid": "d7e8f90a-1234-4567-8901-234567890123",
-          "body": "{\"status\":\"ok\"}",
-          "statusCode": 200,
-          "label": "Success",
-          "headers": [
-            {
-              "key": "Content-Type",
-              "value": "application/json"
-            }
-          ],
-          "filePath": "",
-          "sendFileAsBody": false,
-          "rules": [],
-          "rulesOperator": "OR",
-          "disableTemplating": false
-        }
-      ],
-      "enabled": true,
-      "responseMode": "mock"
-    },
-  
   {
     "uuid": "01234567-89ab-4cde-0123-456789012345",
     "type": "http",
@@ -223,10 +194,6 @@
 
   ],
   "rootChildren": [
-    {
-      "type": "route",
-      "uuid": "c6d7e8f9-0123-4567-8901-234567890123"
-    },
     {
       "type": "route",
       "uuid": "01234567-89ab-4cde-0123-456789012345"

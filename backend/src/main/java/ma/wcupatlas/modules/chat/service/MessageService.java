@@ -29,7 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @Transactional
-public class MessageService {
+public class MessageService 
+{
 
     private static final int MAX_CONTENT_LENGTH = 2000;
 
@@ -43,7 +44,8 @@ public class MessageService {
         ConversationRepository conversations,
         ConversationParticipantRepository participants,
         UserRepository users
-    ) {
+    ) 
+    {
         this.messages = messages;
         this.conversations = conversations;
         this.participants = participants;
@@ -58,14 +60,13 @@ public class MessageService {
         UUID senderId,
         UUID conversationId,
         ChatMessageRequest request
-    ) {
-        Conversation conversation = conversations.findById(conversationId)
-            .orElseThrow(() -> new ResourceNotFoundException("Conversation", conversationId));
+    ) 
+    {
+        Conversation conversation = conversations.findById(conversationId).orElseThrow(() -> new ResourceNotFoundException("Conversation", conversationId));
         requireParticipant(conversationId, senderId);
 
         String content = normalizeContent(request == null ? null : request.content());
-        User sender = users.findById(senderId)
-            .orElseThrow(() -> new ResourceNotFoundException("User", senderId));
+        User sender = users.findById(senderId).orElseThrow(() -> new ResourceNotFoundException("User", senderId));
 
         ChatMessage message = new ChatMessage();
         message.setConversation(conversation);
@@ -79,27 +80,30 @@ public class MessageService {
         UUID userId,
         UUID conversationId,
         Pageable pageable
-    ) {
-        if (!conversations.existsById(conversationId)) {
+    ) 
+    {
+        if (!conversations.existsById(conversationId)) 
+        {
             throw new ResourceNotFoundException("Conversation", conversationId);
         }
         requireParticipant(conversationId, userId);
-        return PageResponse.from(
-            messages.findByConversationId(conversationId, chronological(pageable))
-                .map(this::response)
-        );
+        return PageResponse.from(messages.findByConversationId(conversationId, chronological(pageable)).map(this::response));
     }
 
-    private void requireParticipant(UUID conversationId, UUID userId) {
-        if (!participants.existsByConversationIdAndUserId(conversationId, userId)) {
+    private void requireParticipant(UUID conversationId, UUID userId) 
+    {
+        if (!participants.existsByConversationIdAndUserId(conversationId, userId)) 
+        {
             throw new ForbiddenException(ErrorCode.JOIN_CONVERSATION_REQUIRED,
                 "You are not a participant in this conversation");
         }
     }
 
     /** Defaults to oldest-first, the natural reading order of a thread. */
-    private static Pageable chronological(Pageable pageable) {
-        if (pageable.getSort().isSorted()) {
+    private static Pageable chronological(Pageable pageable) 
+    {
+        if (pageable.getSort().isSorted()) 
+        {
             return pageable;
         }
         return PageRequest.of(
@@ -109,12 +113,15 @@ public class MessageService {
         );
     }
 
-    private static String normalizeContent(String content) {
-        if (content == null || content.isBlank()) {
+    private static String normalizeContent(String content) 
+    {
+        if (content == null || content.isBlank())
+        {
             throw new BusinessException(ErrorCode.MISSING_FIELDS, "Enter a message before sending.");
         }
         String trimmed = content.trim();
-        if (trimmed.length() > MAX_CONTENT_LENGTH) {
+        if (trimmed.length() > MAX_CONTENT_LENGTH) 
+        {
             throw new BusinessException(
                 ErrorCode.MESSAGE_TOO_LONG,
                 "Keep the message at " + MAX_CONTENT_LENGTH + " characters or fewer."
@@ -123,7 +130,8 @@ public class MessageService {
         return trimmed;
     }
 
-    private ChatMessageResponse response(ChatMessage message) {
+    private ChatMessageResponse response(ChatMessage message) 
+    {
         User sender = message.getSender();
         return new ChatMessageResponse(
             message.getId(),

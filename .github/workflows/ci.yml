@@ -20,8 +20,8 @@ env:
   # non-default host ports) so the CI verification can never collide with them.
   COMPOSE_PROJECT_NAME: atlas-ci
   POSTGRES_PORT: 55432
-  API_PORT: 58080
-  WEB_PORT: 54200
+  CADDY_HTTP_PORT: 58081
+  CADDY_HTTPS_PORT: 54200
 
 jobs:
   build:

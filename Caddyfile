@@ -4,6 +4,5 @@ localhost {
     @backend path /api/* /ws*
 
     reverse_proxy @backend api:8080
-
     reverse_proxy web:4200
 }

@@ -8,7 +8,8 @@ import ma.wcupatlas.modules.friend.entity.FriendStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface FriendRepository extends JpaRepository<Friend, UUID> {
+public interface FriendRepository extends JpaRepository<Friend, UUID> 
+{
 
     /**
      * Finds the friendship between two users regardless of who sent the
@@ -55,13 +56,9 @@ public interface FriendRepository extends JpaRepository<Friend, UUID> {
 
     /** Requests received by a user in the given state, newest first. */
     @EntityGraph(attributePaths = { "requester", "addressee" })
-    List<Friend> findByAddresseeIdAndStatusOrderByCreatedAtDesc(
-        UUID addresseeId, FriendStatus status
-    );
+    List<Friend> findByAddresseeIdAndStatusOrderByCreatedAtDesc(UUID addresseeId, FriendStatus status);
 
     /** Requests sent by a user in the given state, newest first. */
     @EntityGraph(attributePaths = { "requester", "addressee" })
-    List<Friend> findByRequesterIdAndStatusOrderByCreatedAtDesc(
-        UUID requesterId, FriendStatus status
-    );
+    List<Friend> findByRequesterIdAndStatusOrderByCreatedAtDesc(UUID requesterId, FriendStatus status);
 }
