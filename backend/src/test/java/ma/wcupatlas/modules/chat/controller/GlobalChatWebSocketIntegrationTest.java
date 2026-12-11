@@ -5,25 +5,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.time.Instant;
-import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
-import javax.crypto.SecretKey;
 import ma.wcupatlas.modules.PostgresProperties;
-import ma.wcupatlas.modules.auth.service.JwtService;
+import ma.wcupatlas.modules.SessionTestSupport;
 import ma.wcupatlas.modules.chat.dto.ChatMessageRequest;
 import ma.wcupatlas.modules.chat.dto.ChatMessageResponse;
 import ma.wcupatlas.modules.chat.entity.ChatMessage;
@@ -34,11 +27,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.messaging.converter.JacksonJsonMessageConverter;
 import org.springframework.messaging.simp.stomp.StompFrameHandler;
 import org.springframework.messaging.simp.stomp.StompHeaders;
@@ -47,6 +40,7 @@ import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
 import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
  * End-to-end real-time global chat: two authenticated users connect over
@@ -55,7 +49,7 @@ import org.springframework.web.socket.messaging.WebSocketStompClient;
  * already persisted in PostgreSQL when it is broadcast.
  *
  * <p>The remaining tests cover the security and reliability rules around that
- * workflow: token rejection, validation, sender identity, disconnect
+ * workflow: session rejection, validation, sender identity, disconnect
  * isolation, reconnection and the REST history endpoint.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -65,21 +59,19 @@ class GlobalChatWebSocketIntegrationTest {
 
     private static final long TIMEOUT_SECONDS = 10;
     private static final long ABSENT_MESSAGE_WAIT_MS = 1_000;
+    private static final String PASSWORD = "StrongPass123!";
 
     @LocalServerPort
     private int port;
 
     @Autowired
-    private JwtService jwtService;
-
-    @Autowired
     private UserRepository users;
 
     @Autowired
-    private ChatMessageRepository messages;
+    private PasswordEncoder passwordEncoder;
 
-    @Value("${app.jwt.secret:change-me-256-bits}")
-    private String jwtSecret;
+    @Autowired
+    private ChatMessageRepository messages;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -104,8 +96,8 @@ class GlobalChatWebSocketIntegrationTest {
     void clientCannotPublishDirectlyToTheBrokerTopic() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
-        aliceSession = connect(jwtService.generateAccessToken(alice));
-        bobSession = connect(jwtService.generateAccessToken(bob));
+        aliceSession = connect(sessionCookie(alice));
+        bobSession = connect(sessionCookie(bob));
         BlockingQueue<ChatMessageResponse> receivedByAlice = subscribe(aliceSession);
         BlockingQueue<ChatMessageResponse> receivedByBob = subscribe(bobSession);
         awaitBothSubscribed(aliceSession, receivedByAlice, receivedByBob);
@@ -121,8 +113,8 @@ class GlobalChatWebSocketIntegrationTest {
     void authenticatedClientsReceiveTheSamePersistedGlobalMessage() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
-        aliceSession = connect(jwtService.generateAccessToken(alice));
-        bobSession = connect(jwtService.generateAccessToken(bob));
+        aliceSession = connect(sessionCookie(alice));
+        bobSession = connect(sessionCookie(bob));
 
         BlockingQueue<ChatMessageResponse> receivedByAlice = subscribe(aliceSession);
         BlockingQueue<ChatMessageResponse> receivedByBob = subscribe(bobSession);
@@ -158,20 +150,17 @@ class GlobalChatWebSocketIntegrationTest {
     }
 
     @Test
-    void invalidExpiredAndRefreshTokensAreRejected() {
-        User alice = createUser("Alice");
-
-        assertConnectRejected("Bearer not-a-jwt");
-        assertConnectRejected("Bearer " + expiredAccessToken(alice));
-        assertConnectRejected("Bearer " + jwtService.generateRefreshToken(alice));
+    void anonymousAndInvalidSessionsAreRejected() {
+        assertConnectRejected(null);
+        assertConnectRejected("JSESSIONID=invalid-session");
     }
 
     @Test
     void senderIdentityComesFromTheAuthenticatedSessionNotThePayload() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
-        aliceSession = connect(jwtService.generateAccessToken(alice));
-        bobSession = connect(jwtService.generateAccessToken(bob));
+        aliceSession = connect(sessionCookie(alice));
+        bobSession = connect(sessionCookie(bob));
 
         BlockingQueue<ChatMessageResponse> receivedByAlice = subscribe(aliceSession);
         BlockingQueue<ChatMessageResponse> receivedByBob = subscribe(bobSession);
@@ -195,7 +184,7 @@ class GlobalChatWebSocketIntegrationTest {
     @Test
     void blankAndOversizedMessagesAreRejectedWithoutBeingPersistedOrBroadcast() throws Exception {
         User alice = createUser("Alice");
-        aliceSession = connect(jwtService.generateAccessToken(alice));
+        aliceSession = connect(sessionCookie(alice));
 
         BlockingQueue<ChatMessageResponse> received = subscribe(aliceSession);
         awaitSubscribed(aliceSession, received);
@@ -213,7 +202,7 @@ class GlobalChatWebSocketIntegrationTest {
     @Test
     void restHistoryRequiresAuthenticationAndReturnsPersistedMessages() throws Exception {
         User alice = createUser("Alice");
-        aliceSession = connect(jwtService.generateAccessToken(alice));
+        aliceSession = connect(sessionCookie(alice));
 
         BlockingQueue<ChatMessageResponse> received = subscribe(aliceSession);
         awaitSubscribed(aliceSession, received);
@@ -224,10 +213,10 @@ class GlobalChatWebSocketIntegrationTest {
         HttpResponse<String> anonymous = historyRequest(null);
         assertThat(anonymous.statusCode()).isEqualTo(401);
 
-        HttpResponse<String> invalid = historyRequest("not-a-jwt");
+        HttpResponse<String> invalid = historyRequest("JSESSIONID=invalid-session");
         assertThat(invalid.statusCode()).isEqualTo(401);
 
-        HttpResponse<String> authenticated = historyRequest(jwtService.generateAccessToken(alice));
+        HttpResponse<String> authenticated = historyRequest(sessionCookie(alice));
         assertThat(authenticated.statusCode()).isEqualTo(200);
 
         JsonNode body = objectMapper.readTree(authenticated.body());
@@ -248,8 +237,8 @@ class GlobalChatWebSocketIntegrationTest {
     void oneClientDisconnectingAndReconnectingDoesNotAffectTheOther() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
-        aliceSession = connect(jwtService.generateAccessToken(alice));
-        bobSession = connect(jwtService.generateAccessToken(bob));
+        aliceSession = connect(sessionCookie(alice));
+        bobSession = connect(sessionCookie(bob));
 
         BlockingQueue<ChatMessageResponse> receivedByAlice = subscribe(aliceSession);
         BlockingQueue<ChatMessageResponse> receivedByBob = subscribe(bobSession);
@@ -267,7 +256,7 @@ class GlobalChatWebSocketIntegrationTest {
             .as("remaining client keeps receiving after the other disconnects")
             .isNotNull();
 
-        bobSession = connect(jwtService.generateAccessToken(bob));
+        bobSession = connect(sessionCookie(bob));
         BlockingQueue<ChatMessageResponse> afterReconnect = subscribe(bobSession);
         awaitBothSubscribed(aliceSession, receivedByAlice, afterReconnect);
 
@@ -278,15 +267,17 @@ class GlobalChatWebSocketIntegrationTest {
         assertThat(aliceSession.isConnected()).isTrue();
     }
 
-    private void assertConnectRejected(String authorization) {
-        StompHeaders connectHeaders = new StompHeaders();
-        connectHeaders.add("Authorization", authorization);
+    private void assertConnectRejected(String cookie) {
+        WebSocketHttpHeaders headers = new WebSocketHttpHeaders();
+        if (cookie != null) {
+            headers.add(HttpHeaders.COOKIE, cookie);
+        }
         assertThatThrownBy(() -> client
-            .connectAsync(url(), new WebSocketHttpHeaders(), connectHeaders,
+            .connectAsync(url(), headers, new StompHeaders(),
                 new StompSessionHandlerAdapter() {
                 })
             .get(5, TimeUnit.SECONDS))
-            .as("STOMP CONNECT must be rejected for: %s", authorization)
+            .as("STOMP CONNECT must be rejected for cookie: %s", cookie)
             .isInstanceOf(Exception.class);
     }
 
@@ -294,14 +285,18 @@ class GlobalChatWebSocketIntegrationTest {
         User user = new User();
         user.setEmail(displayName.toLowerCase() + "-" + UUID.randomUUID() + "@example.com");
         user.setDisplayName(displayName);
-        user.setPasswordHash("unused");
+        user.setPasswordHash(passwordEncoder.encode(PASSWORD));
         return users.saveAndFlush(user);
     }
 
-    private StompSession connect(String accessToken) throws Exception {
-        StompHeaders connectHeaders = new StompHeaders();
-        connectHeaders.add("Authorization", "Bearer " + accessToken);
-        return client.connectAsync(url(), new WebSocketHttpHeaders(), connectHeaders,
+    private String sessionCookie(User user) throws Exception {
+        return SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD);
+    }
+
+    private StompSession connect(String sessionCookie) throws Exception {
+        WebSocketHttpHeaders headers = new WebSocketHttpHeaders();
+        headers.add(HttpHeaders.COOKIE, sessionCookie);
+        return client.connectAsync(url(), headers, new StompHeaders(),
                 new StompSessionHandlerAdapter() {
                 })
             .get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
@@ -311,41 +306,17 @@ class GlobalChatWebSocketIntegrationTest {
         return "ws://localhost:" + port + "/ws";
     }
 
-    private HttpResponse<String> historyRequest(String accessToken) throws Exception {
+    private HttpResponse<String> historyRequest(String sessionCookie) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(
                 URI.create("http://localhost:" + port + "/api/v1/chat/global/messages"))
             .GET();
-        if (accessToken != null) {
-            request.header("Authorization", "Bearer " + accessToken);
+        if (sessionCookie != null) {
+            request.header(HttpHeaders.COOKIE, sessionCookie);
         }
         return HttpClient.newHttpClient().send(
             request.build(),
             HttpResponse.BodyHandlers.ofString()
         );
-    }
-
-    /**
-     * Builds an access token that expired a minute ago, signed with the same key
-     * the application uses (JwtService hashes short secrets with SHA-256).
-     */
-    private String expiredAccessToken(User user) {
-        try {
-            byte[] keyBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
-            if (keyBytes.length < 32) {
-                keyBytes = MessageDigest.getInstance("SHA-256").digest(keyBytes);
-            }
-            SecretKey key = Keys.hmacShaKeyFor(keyBytes);
-            Instant now = Instant.now();
-            return Jwts.builder()
-                .subject(user.getId().toString())
-                .claim("tokenType", "ACCESS")
-                .issuedAt(Date.from(now.minusSeconds(3_600)))
-                .expiration(Date.from(now.minusSeconds(60)))
-                .signWith(key)
-                .compact();
-        } catch (Exception ex) {
-            throw new IllegalStateException("Could not build the expired token", ex);
-        }
     }
 
     /**

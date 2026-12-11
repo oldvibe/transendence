@@ -14,10 +14,10 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 /**
  * Keeps {@link OnlineUserService} in sync with the STOMP session lifecycle.
  *
- * <p>A user connects over STOMP with an access token, which
- * {@code JwtStompAuthenticationInterceptor} validates while handling the
+ * <p>A user connects over STOMP with an authenticated HTTP session, which
+ * {@code SessionStompAuthenticationInterceptor} checks while handling the
  * CONNECT frame. {@link SessionConnectedEvent} is published once that frame
- * is accepted, so a client whose token is rejected never appears online.
+ * is accepted, so an anonymous client never appears online.
  * Closing the WebSocket session publishes {@link SessionDisconnectEvent},
  * which is where the user goes offline.
  */

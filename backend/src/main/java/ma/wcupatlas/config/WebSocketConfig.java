@@ -11,7 +11,7 @@ works between Angular and Spring Boot
 package ma.wcupatlas.config;
 
 import java.util.Arrays;
-import ma.wcupatlas.modules.auth.security.JwtStompAuthenticationInterceptor;
+import ma.wcupatlas.modules.auth.security.SessionStompAuthenticationInterceptor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.ChannelRegistration;
@@ -25,11 +25,11 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 public class WebSocketConfig
         implements WebSocketMessageBrokerConfigurer {
 
-    private final JwtStompAuthenticationInterceptor authenticationInterceptor;
+    private final SessionStompAuthenticationInterceptor authenticationInterceptor;
     private final String[] allowedOrigins;
 
     public WebSocketConfig(
-            JwtStompAuthenticationInterceptor authenticationInterceptor,
+            SessionStompAuthenticationInterceptor authenticationInterceptor,
             @Value("${app.cors.origin:http://localhost:4200}") String allowedOrigins) {
         this.authenticationInterceptor = authenticationInterceptor;
         this.allowedOrigins = Arrays.stream(allowedOrigins.split(","))
@@ -39,9 +39,8 @@ public class WebSocketConfig
     }
 
     /**
-     * Requires a valid access token in the STOMP CONNECT frame. The HTTP
-     * handshake stays public because browsers cannot send an Authorization
-     * header on it; authentication happens on the first STOMP frame instead.
+     * The WebSocket handshake reuses the authenticated HTTP session. The
+     * inbound interceptor rejects STOMP connections without that Principal.
      */
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
@@ -55,7 +54,7 @@ public class WebSocketConfig
         // Same allow-list as the REST API (APP_CORS_ORIGIN), so a deployment
         // configures browser origins in exactly one place.
         registry.addEndpoint("/ws")
-                .setAllowedOriginPatterns(allowedOrigins);
+                .setAllowedOrigins(allowedOrigins);
     }
 
     @Override
