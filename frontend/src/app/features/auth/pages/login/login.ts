@@ -168,7 +168,7 @@ export class Login {
     if ((response as TwoFactorChallengeResponse).twoFactorRequired) {
       // Handle two-factor authentication
       console.log('Two-factor authentication required. Redirecting to 2FA page.');
-      this.navigation.goto(APP_ROUTES.twoFactor, {
+      this.navigation.goto(APP_ROUTES.twoFactorVerify, {
         queryParams: {
           [RETURN_URL_PARAM]: this.navigation.readReturnUrl(),
           [REASON_PARAM]: REASONS.AUTH_REQUIRED,

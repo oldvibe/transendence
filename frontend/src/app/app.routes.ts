@@ -20,6 +20,7 @@ import { ROUTE_PATTERNS } from './app-routes';
 import { Matches } from './features/matches/pages/matches/matches';
 import { MatchDetail } from './features/matches/pages/match-detail/match-detail';
 import { Admin } from './features/admin/pages/admin/admin';
+import { TwoFactorVerify } from './features/auth/pages/2fa-verify/two-factor-verify';
 import { Catalog } from './features/catalog/catalog';
 import { Forbidden } from './errors/pages/forbidden/forbidden';
 import { LegalDocument } from './features/legal/legal-document/legal-document';
@@ -177,6 +178,11 @@ export const routes: Routes = [
     title: 'titles.admin',
     data: { roles: ['ADMIN'] },
     canActivate: [authGuard, roleGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.twoFactorVerify,
+    component: TwoFactorVerify,
+    title: 'titles.twoFactorAuth',
   },
   {
     path: ROUTE_PATTERNS.login,
