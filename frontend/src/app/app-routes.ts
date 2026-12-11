@@ -28,6 +28,7 @@ export const ROUTE_PATTERNS = {
   accountSecurity: 'account/security',
   accountDelete: 'account/delete',
   admin: 'admin',
+  twoFactorAuth: 'auth/2fa/verify',
   legalTerms: 'legal/terms',
   legalPrivacy: 'legal/privacy',
   sessionCheck: 'session-check',
