@@ -19,7 +19,7 @@ These apply to every module: auth, users, cities, matches, hotels, restaurants, 
 | Empty values | A field that can be empty is always present and set to `null`; it is never omitted |
 | Enums | Stable uppercase codes such as `QUARTER_FINAL`. The API never returns display text for an enum; the frontend translates the code |
 | Money | Moroccan dirhams (MAD). Hotels expose `pricePerNight` and transport exposes `price`; restaurants expose a `priceRange` category |
-| Auth | Catalog `GET` requests need no token. Account requests need `Authorization: Bearer <accessToken>` |
+| Auth | Catalog `GET` requests need no session. Account requests use the HttpOnly `JSESSIONID` cookie; browser calls include credentials. Unsafe methods require the CSRF token from `/api/v1/auth/csrf` in `X-XSRF-TOKEN`. |
 | Errors | One error shape for every error, as defined in the project doc (timestamp, status, code, message, path, fieldErrors) |
 | Lists | One pagination shape for every list: content, page, size, totalElements, totalPages |
 | Sorting | A single \`sort=field\[,asc |
@@ -131,14 +131,15 @@ Each module owner checks the DTOs of their module against section 1 before mergi
 
 These come from the project doc and keep their URLs. Section 1 now applies to them: every one accepts `lang`, every list is paginated, and every list has a documented sort whitelist.
 
-| Method | URL | Token | Query parameters or body | Response |
+| Method | URL | Session / CSRF | Query parameters or body | Response |
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/register` | No | body `{ email, password, displayName }` | `201 RegisterResponse` |
-| POST | `/api/v1/auth/login` | No | body `{ email, password }` | `200 TokenResponse` |
-| POST | `/api/v1/auth/refresh` | No | body `{ refreshToken }` | `200 TokenResponse` |
-| POST | `/api/v1/auth/logout` | No | body `{ refreshToken }` | `204`, no body |
-| GET | `/api/v1/users/me` | Yes | none | `200 User` |
-| PATCH | `/api/v1/users/me` | Yes | body with any of `displayName`, `email`, `image` | `200 User` |
+| GET | `/api/v1/auth/csrf` | No | none | `200 { token }` and sets `XSRF-TOKEN` |
+| POST | `/api/v1/auth/login` | CSRF token | body `{ email, password }` | `200 {}` or `200 { twoFactorRequired: true }`; sets session on completed login |
+| POST | `/api/v1/auth/2fa/verify` | CSRF token | body `{ code }`; uses pending session | `200 {}` and completes session login |
+| POST | `/api/v1/auth/logout` | CSRF token | no body | `204`, invalidates session |
+| GET | `/api/v1/users/me` | Session cookie | none | `200 User` |
+| PATCH | `/api/v1/users/me` | Session cookie + CSRF token | body with any of `displayName`, `email`, `image` | `200 User` |
 | GET | `/api/v1/hotels` | No | `cityId`, `minPrice`, `maxPrice`, `minStars`, `minRating`, `maxDistanceKm`, `page`, `size`, `sort` | Page of Hotel |
 | GET | `/api/v1/hotels/{hotelId}` | No | none | HotelDetail |
 | GET | `/api/v1/restaurants` | No | `cityId`, `cuisine`, `priceRange`, `minRating`, `page`, `size`, `sort` | Page of Restaurant |
@@ -222,14 +223,8 @@ export interface LoginRequest {
   password: string;
 }
 
-export interface RefreshRequest {   // also the body of logout
-  refreshToken: string;
-}
-
-export interface TokenResponse {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;         // seconds, currently 900 (15 minutes)
+export interface AuthResponse {
+  twoFactorRequired?: true;
 }
 
 export type UserRole = 'USER' | 'ADMIN';

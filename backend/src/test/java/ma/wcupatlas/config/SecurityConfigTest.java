@@ -20,7 +20,7 @@ class SecurityConfigTest {
             .withBean(BCryptPasswordEncoder.class, BCryptPasswordEncoder::new);
 
     @Test
-    void securityConfigLoadsWithoutJwtFilterBean() {
+    void securityConfigLoadsWithSessionAuthentication() {
         contextRunner.run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context).hasSingleBean(SecurityConfig.class);

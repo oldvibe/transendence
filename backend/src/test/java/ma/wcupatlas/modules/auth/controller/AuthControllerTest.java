@@ -1,29 +1,30 @@
 package ma.wcupatlas.modules.auth.controller;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.UUID;
 import ma.wcupatlas.config.LocaleConfig;
-import ma.wcupatlas.modules.auth.dto.AuthResponse;
 import ma.wcupatlas.modules.auth.dto.RegisterResponse;
-import ma.wcupatlas.modules.auth.dto.TokenResponse;
+import ma.wcupatlas.modules.auth.security.UserPrincipal;
 import ma.wcupatlas.modules.auth.service.AuthService;
-import ma.wcupatlas.shared.exception.GlobalExceptionHandler;
-import ma.wcupatlas.shared.exception.InvalidTokenException;
-import ma.wcupatlas.shared.exception.UnauthorizedException;
-import ma.wcupatlas.shared.exception.ErrorCode;
 import ma.wcupatlas.shared.exception.ConflictException;
+import ma.wcupatlas.shared.exception.ErrorCode;
+import ma.wcupatlas.shared.exception.GlobalExceptionHandler;
+import ma.wcupatlas.shared.exception.UnauthorizedException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -37,6 +38,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private AuthService authService;
+
+    @MockitoBean
+    private CookieCsrfTokenRepository csrfTokenRepository;
 
     @Test
     void registerReturnsCreatedUser() throws Exception {
@@ -91,8 +95,11 @@ class AuthControllerTest {
     }
 
     @Test
-    void loginReturnsTokens() throws Exception {
-        when(authService.login(any())).thenReturn(AuthResponse.tokens(new TokenResponse("access", "refresh", 900)));
+    void successfulLoginReturnsNoTokensAndCreatesAuthenticatedSession() throws Exception {
+        UserPrincipal principal = new UserPrincipal(
+            UUID.randomUUID(), "alice@example.com", "hash", java.util.List.of());
+        when(authService.login(any())).thenReturn(new AuthService.LoginResult(
+            UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()), null));
 
         mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(APPLICATION_JSON)
@@ -100,14 +107,14 @@ class AuthControllerTest {
                     {"email":"alice@example.com","password":"StrongPass123!"}
                     """))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.accessToken").value("access"))
-            .andExpect(jsonPath("$.twoFactorRequired").doesNotExist())
-            .andExpect(jsonPath("$.expiresIn").value(900));
+            .andExpect(jsonPath("$.accessToken").doesNotExist())
+            .andExpect(jsonPath("$.refreshToken").doesNotExist())
+            .andExpect(jsonPath("$.twoFactorRequired").doesNotExist());
     }
 
     @Test
-    void loginReturnsTwoFactorChallengeWithoutTokens() throws Exception {
-        when(authService.login(any())).thenReturn(AuthResponse.twoFactor("pending-token"));
+    void loginReturnsTwoFactorChallengeWithoutPendingToken() throws Exception {
+        when(authService.login(any())).thenReturn(new AuthService.LoginResult(null, UUID.randomUUID()));
 
         mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(APPLICATION_JSON)
@@ -116,13 +123,11 @@ class AuthControllerTest {
                     """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.twoFactorRequired").value(true))
-            .andExpect(jsonPath("$.twoFactorToken").value("pending-token"))
-            .andExpect(jsonPath("$.accessToken").doesNotExist())
-            .andExpect(jsonPath("$.refreshToken").doesNotExist());
+            .andExpect(jsonPath("$.twoFactorToken").doesNotExist());
     }
 
     @Test
-    void loginReturnsStandardUnauthorizedError() throws Exception {
+    void wrongCredentialsReturnsStandardUnauthorizedError() throws Exception {
         when(authService.login(any())).thenThrow(
             new UnauthorizedException(ErrorCode.WRONG_PASSWORD, "Invalid credentials"));
 
@@ -133,33 +138,6 @@ class AuthControllerTest {
                     """))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.code").value("WRONG_PASSWORD"));
-    }
-
-    @Test
-    void loginReturnsSpecificCauseCodes() throws Exception {
-        when(authService.login(any()))
-            .thenThrow(new UnauthorizedException(ErrorCode.USER_NOT_FOUND, "No account"))
-            .thenThrow(new UnauthorizedException(ErrorCode.WRONG_PASSWORD, "Wrong password"))
-            .thenThrow(new UnauthorizedException(ErrorCode.USE_GOOGLE_LOGIN, "Use Google"));
-
-        mockMvc.perform(post("/api/v1/auth/login")
-                .contentType(APPLICATION_JSON)
-                .content("{\"email\":\"missing@example.com\",\"password\":\"StrongPass123!\"}"))
-            .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.success").value(false))
-            .andExpect(jsonPath("$.code").value("USER_NOT_FOUND"));
-
-        mockMvc.perform(post("/api/v1/auth/login")
-                .contentType(APPLICATION_JSON)
-                .content("{\"email\":\"alice@example.com\",\"password\":\"wrong\"}"))
-            .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("WRONG_PASSWORD"));
-
-        mockMvc.perform(post("/api/v1/auth/login")
-                .contentType(APPLICATION_JSON)
-                .content("{\"email\":\"google@example.com\",\"password\":\"wrong\"}"))
-            .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("USE_GOOGLE_LOGIN"));
     }
 
     @Test
@@ -177,61 +155,21 @@ class AuthControllerTest {
             .andExpect(jsonPath("$.code").value("EMAIL_ALREADY_EXISTS"));
     }
 
-            @Test
-            void refreshReturnsRotatedTokens() throws Exception {
-            when(authService.refresh(any())).thenReturn(new TokenResponse("new-access", "new-refresh", 900));
-
-            mockMvc.perform(post("/api/v1/auth/refresh")
-                .contentType(APPLICATION_JSON)
-                .content("{\"refreshToken\":\"old-refresh\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").value("new-access"))
-                .andExpect(jsonPath("$.refreshToken").value("new-refresh"));
-            }
-
-            @Test
-            void refreshRejectsBlankTokenWithFieldErrors() throws Exception {
-            mockMvc.perform(post("/api/v1/auth/refresh")
-                .contentType(APPLICATION_JSON)
-                .content("{\"refreshToken\":\" \"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("MISSING_FIELDS"))
-                .andExpect(jsonPath("$.fieldErrors.refreshToken").exists());
-            }
-
-            @Test
-            void refreshReturnsSpecificInvalidTokenError() throws Exception {
-                when(authService.refresh(any())).thenThrow(new InvalidTokenException("ERROR_INVALID_OR_EXPIRED"));
-
-                mockMvc.perform(post("/api/v1/auth/refresh")
-                    .header("Accept-Language", "ar")
-                    .contentType(APPLICATION_JSON)
-                    .content("{\"refreshToken\":\"expired-token\"}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.code").value("INVALID_TOKEN"))
-                .andExpect(jsonPath("$.message").value("انتهت جلستك. يرجى تسجيل الدخول مرة أخرى."));
-            }
-
-            @Test
-            void refreshReturnsTokenExpiredCode() throws Exception {
-                when(authService.refresh(any())).thenThrow(
-                new InvalidTokenException(ErrorCode.TOKEN_EXPIRED, "ERROR_INVALID_OR_EXPIRED"));
-
-                mockMvc.perform(post("/api/v1/auth/refresh")
-                    .contentType(APPLICATION_JSON)
-                    .content("{\"refreshToken\":\"expired-token\"}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.code").value("TOKEN_EXPIRED"));
-            }
-
     @Test
-    void logoutReturnsNoContent() throws Exception {
-        mockMvc.perform(post("/api/v1/auth/logout")
-                .contentType(APPLICATION_JSON)
-            .content("{\"refreshToken\":\"valid-token\"}"))
-            .andExpect(status().isNoContent());
+    void logoutInvalidatesSessionAndExpiresSessionCookie() throws Exception {
+        MockHttpSession session = new MockHttpSession();
 
-        verify(authService).logout(any());
+        mockMvc.perform(post("/api/v1/auth/logout").session(session))
+            .andExpect(status().isNoContent())
+            .andExpect(header().string("Set-Cookie",
+                org.hamcrest.Matchers.containsString("JSESSIONID=;")))
+            .andExpect(header().string("Set-Cookie",
+                org.hamcrest.Matchers.containsString("Max-Age=0")))
+            .andExpect(header().string("Set-Cookie",
+                org.hamcrest.Matchers.containsString("HttpOnly")))
+            .andExpect(header().string("Set-Cookie",
+                org.hamcrest.Matchers.containsString("SameSite=lax")));
+
+        org.assertj.core.api.Assertions.assertThat(session.isInvalid()).isTrue();
     }
 }

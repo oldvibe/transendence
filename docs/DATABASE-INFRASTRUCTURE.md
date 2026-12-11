@@ -76,8 +76,8 @@ Copy [`.env.example`](../.env.example) to `.env` and adjust. **Never commit `.en
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/atlas` | JDBC URL. `localhost` when the API runs on the host; `db` when the API runs inside Compose. |
 | `SPRING_DATASOURCE_USERNAME` | `atlas` | Must match `POSTGRES_USER` in `docker-compose.yml`. |
 | `SPRING_DATASOURCE_PASSWORD` | `atlas` | Must match `POSTGRES_PASSWORD` in `docker-compose.yml`. |
-| `APP_JWT_SECRET` | `change-me-…` | ≥256-bit random string in any real environment. |
 | `APP_CORS_ORIGIN` | `http://localhost:4200` | Allowed frontend origin. |
+| `SESSION_COOKIE_SECURE` | `false` in dev, `true` in prod | Set `true` when serving over HTTPS. |
 
 Where these are used:
 

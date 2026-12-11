@@ -19,7 +19,7 @@
 - [ ] Angular shell + routing skeleton, lazy `features/` folders
 - [ ] `proxy.conf.json` proxies `/api` and `/ws` → `localhost:8080` (no CORS pain locally)
 - [ ] Environments: `environment.ts` / `environment.development.ts`
-- [ ] `authInterceptor` attaches `Authorization: Bearer` and skips `/auth/**`; 401 → refresh flow (M2's contract)
+- [ ] Configure credentialed API requests, CSRF bootstrap/header handling, and session-based auth state.
 - [ ] Guards: unauthenticated users blocked from private routes
 - [ ] Login/register pages wired to M2's endpoints (phase 2)
 - [ ] Global loading / error handling UX pattern all features reuse
@@ -27,7 +27,7 @@
 ## Dependencies
 
 - **From M1:** the backend contracts (error + pagination shapes) — your error toast / table pagination must match them.
-- **From M2:** register/login/refresh/me endpoints and token JSON.
+- **From M2:** register/login/logout/me endpoints and the session-cookie + CSRF contract.
 - **To M5:** components and services you expose (`AuthService`, guards, layout, HTTP patterns) are M5's building blocks — keep them small and documented.
 
 ## Watch out for
