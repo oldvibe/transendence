@@ -156,6 +156,8 @@
     "capacity": "السعة",
     "unavailable": "تفاصيل المدينة غير متاحة.",
     "stadiumImageAlt": "{{stadium}} في {{city}}",
+    "photoGallery": "اكتشف المدينة بالصور",
+    "galleryImageAlt": "صورة {{number}} من {{city}}",
     "cityImageAlt": "منظر لـ {{city}}",
     "exploreCity": "استكشف {{city}}",
     "hostedMatches": "{{count}} مباريات مستضافة",
