@@ -343,6 +343,8 @@
     "capacity": "Capacity",
     "unavailable": "City details are unavailable.",
     "stadiumImageAlt": "{{stadium}} in {{city}}",
+    "photoGallery": "Discover the city in pictures",
+    "galleryImageAlt": "{{city}} photo {{number}}",
     "cityImageAlt": "View of {{city}}",
     "exploreCity": "Explore {{city}}",
     "hostedMatches": "{{count}} hosted matches",

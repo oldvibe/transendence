@@ -156,6 +156,8 @@
     "capacity": "Capacité",
     "unavailable": "Les détails de la ville ne sont pas disponibles.",
     "stadiumImageAlt": "{{stadium}} à {{city}}",
+    "photoGallery": "Découvrez la ville en images",
+    "galleryImageAlt": "Photo {{number}} de {{city}}",
     "cityImageAlt": "Vue de {{city}}",
     "exploreCity": "Explorer {{city}}",
     "hostedMatches": "{{count}} matchs organisés",
