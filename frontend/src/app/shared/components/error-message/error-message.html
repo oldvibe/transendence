@@ -1,17 +1,66 @@
-<div class="error-message" [class.error-message--inline]="inline()" role="alert" aria-live="polite">
-    <span class="material-symbols-outlined error-message__icon" aria-hidden="true">error</span>
-    <div class="error-message__body">
-        @if (errorMessageTitle()) {
-            <h2 class="am-headline-sm error-message__title">{{ errorMessageTitle() | transloco }}</h2>
-        }
-        @if (errorMessageDescription()) {
-            <p class="error-message__description" [class.am-body-sm]="inline()" [class.am-body-md]="!inline()">{{ errorMessageDescription() | transloco }}</p>
-        }
+<div
+  *transloco="let t"
+  class="box-border w-full border border-[var(--am-error)]/20 bg-[var(--am-error-container)]/70 text-[var(--am-on-error-container)]"
+  [ngClass]="{
+    'flex': true,
+    'flex-col': !inline(),
+    'flex-row': inline(),
+    'items-center': !inline(),
+    'items-start': inline(),
+    'gap-4': !inline(),
+    'gap-3': inline(),
+    'max-w-[40rem]': !inline(),
+    'max-w-none': inline(),
+    'mx-auto': !inline(),
+    'p-[clamp(1.5rem,4vw,2.5rem)]': !inline(),
+    'px-4': inline(),
+    'py-3.5': inline(),
+    'rounded-[var(--am-radius-md)]': !inline(),
+    'rounded-[var(--am-radius-sm)]': inline(),
+    'text-center': !inline(),
+    'text-start': inline()
+  }"
+  role="alert"
+  aria-live="polite"
+>
+    <span
+      class="material-symbols-outlined leading-none"
+      [ngClass]="{
+        'text-[40px]': !inline(),
+        'text-[20px]': inline(),
+        'mt-px': inline()
+      }"
+      aria-hidden="true"
+    >error</span>
+    <div>
+      @if (errorMessageTitle()) {
+        <h2 class="am-headline-sm m-0 [overflow-wrap:anywhere]">{{ errorMessageTitle() }}</h2>
+      }
+      @if (errorMessageDescription()) {
+        <p
+          class="[overflow-wrap:anywhere]"
+          [class.am-body-sm]="inline()"
+          [class.am-body-md]="!inline()"
+          [ngClass]="{
+            'mx-0': true,
+            'mb-0': true,
+            'mt-0': inline(),
+            'mt-1.5': !inline(),
+            'max-w-[36rem]': !inline(),
+            'max-w-none': inline()
+          }"
+        >{{ errorMessageDescription() }}</p>
+      }
     </div>
     @if (retry()) {
-        <button type="button" class="am-btn am-btn-primary error-message__retry" (click)="onRetry()">
-            <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
-            {{ 'errorMessage.retry' | transloco }}
-        </button>
+      <button
+        type="button"
+        class="am-btn am-btn-primary"
+        [ngClass]="{ 'self-center': true, 'ms-auto': inline() }"
+        (click)="onRetry()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+        {{ t('errorMessage.retry') }}
+      </button>
     }
 </div>

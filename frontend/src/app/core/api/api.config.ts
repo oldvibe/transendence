@@ -12,6 +12,7 @@ const relativeApiPath = (endpoint: string): string => {
 export const API_CONFIG = {
     BASE_URL: BASE_URL,
     AUTH: {
+        CSRF: '/auth/csrf' as const,
         REGISTER: '/auth/register' as const,
         LOGIN: '/auth/login' as const,
         GOOGLE: '/auth/google' as const,

@@ -43,6 +43,7 @@
     "mobile": "Mobile navigation",
     "toggleMenu": "Toggle navigation menu",
     "changeLanguage": "Change language",
+    "logoAlt": "Imag e of a lion's head representing the AtlasMatch logo",
     "signUp": "Register",
     "signIn": "Login",
     "account": {
@@ -239,7 +240,28 @@
       }
     },
     "shared": {
-      "or": "or"
+      "or": "or",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Password is required.",
+      "passwordBlank": "Password cannot be blank.",
+      "errors": {
+        "emailRequired": "Email is required.",
+        "emailInvalid": "Enter a valid email address.",
+        "emailBlank": "Email cannot be blank.",
+        "emailWhitespace": "Email cannot contain only whitespace.",
+        "passwordRequired": "Password is required.",
+        "passwordBlank": "Password cannot be blank.",
+        "usernameRequired": "Username is required.",
+        "usernameBlank": "Username cannot be blank.",
+        "usernameLength": "Username must be at least 3 characters.",
+        "usernameMaxLength": "Username must be 50 characters or fewer.",
+        "termsAccepted": "You must accept the terms and conditions."
+      },
+      "password": {
+        "required": "Password is required.",
+        "minLength": "Password must be at least 8 characters long."
+      }
     },
     "google": {
       "eyebrow": "Sign in with Google",
@@ -270,19 +292,40 @@
         "uppercase": "Password must contain at least one uppercase letter.",
         "lowercase": "Password must contain at least one lowercase letter.",
         "number": "Password must contain at least one number."
-      },
-      "errors": {
-        "usernameTaken": "This username is already taken.",
-        "emailTaken": "This email is already registered.",
-        "termsAccepted": "You must accept the terms and conditions.",
-        "emailRequired": "Email is required.",
-        "emailInvalid": "Enter a valid email address.",
-        "usernameRequired": "Username is required.",
-        "usernameBlank": "Username cannot be blank.",
-        "usernameLength": "Username must be at least 3 characters.",
-        "passwordBlank": "Password cannot be blank.",
-        "unknown": "An unknown error occurred. Please try again."
       }
+    },
+    "errors": {
+      "missingField": "Please fill in all required fields.",
+      "missingFields": "Please fill in all required fields.",
+      "invalidEmail": "Please enter a valid email address.",
+      "passwordTooShort": "Password must be at least 8 characters long.",
+      "termsNotAccepted": "You must accept the terms and privacy policy to create an account.",
+      "invalidValue": "You have invalid values in your form",
+      "malformedRequest": "The request was malformed. Please check your input.",
+      "missingFile": "Missing required file upload.",
+      "tooLarge": "The uploaded file is too large.",
+      "authRequired": "You must be signed in to access this resource.",
+      "userNotFound": "No user was found with the provided credentials.",
+      "wrongPassword": "The password you entered is incorrect.",
+      "useGoogleLogin": "This account was created with Google sign-in. Please use the Google login option.",
+      "twoFactorRequired": "Login requires two-factor verification step.",
+      "twoFactorAlreadyEnabled": "Two-factor authentication is already enabled.",
+      "twoFactorNotEnabled": "Two-factor authentication is not enabled.",
+      "twoFactorLocked": "Too many 2FA attempts. Please wait before trying again.",
+      "twoFactorInvalidCode": "2FA verification or recovery code is invalid.",
+      "towFactorLocked": "Too many 2FA attempts. Please wait before trying again.",
+      "towFactorInvalidCode": "2FA verification or recovery code is invalid.",
+      "googleNotConfigured": "Google sign-in is not configured.",
+      "googleLoginInvalid": "Invalid Google Sign-In identity token.",
+      "emailAlreadyRegistered": "Email already registered.",
+      "emailAlreadyExists": "Email already registered.",
+      "tokenExpired": "Your session has expired. Please sign in again.",
+      "tokenInvalid": "Your session has expired. Please sign in again.",
+      "tokenRevoked": "Your session has expired. Please sign in again.",
+      "forbidden": "You do not have permission to access this resource.",
+      "notFound": "The requested resource could not be found.",
+      "serverError": "An unexpected server error occurred. Please try again later.",
+      "unknownError": "An unexpected error occurred. Please try again later."
     }
   },
   "account": {
@@ -495,6 +538,8 @@
     "hotelsInCity": "Hotels in {{city}}",
     "restaurantsInCity": "Restaurants in {{city}}",
     "stadiumImageAlt": "{{stadium}} in {{city}}",
+    "photoGallery": "Discover the city in pictures",
+    "galleryImageAlt": "{{city}} photo {{number}}",
     "cityImageAlt": "View of {{city}}",
     "exploreCity": "Explore {{city}}",
     "exploreCityShort": "Explore city",
@@ -885,9 +930,16 @@
     "matches": "AtlasMatch | Matches",
     "city": "AtlasMatch | City",
     "cities": "AtlasMatch | Cities",
+    "catalog": "AtlasMatch | Catalog",
     "trips": "AtlasMatch | Trips",
+    "createTrip": "AtlasMatch | Create Trip",
+    "editTrip": "AtlasMatch | Edit Trip",
+    "createTripItem": "AtlasMatch | Add Itinerary Item",
     "community": "AtlasMatch | Community",
     "places": "AtlasMatch | Places",
+    "hotels": "AtlasMatch | Hotels",
+    "restaurants": "AtlasMatch | Restaurants",
+    "transport": "AtlasMatch | Transport",
     "account": "AtlasMatch | Account",
     "admin": "AtlasMatch | Admin",
     "login": "AtlasMatch | Login",
@@ -900,6 +952,7 @@
   },
   "defaults": {
     "close": "Close",
+    "loading": "Loading…",
     "dialogue": {
       "cancel": "Cancel",
       "confirm": "Confirm",

@@ -6,10 +6,10 @@
     </header>
 
     @if (serverError(); as error) {
-        <app-error-message
-            [inline]="true"
-            [errorMessageDescription]="error.message"
-        />
+      <app-error-message
+          [inline]="true"
+          [errorMessageDescription]="error.message"
+      />
     }
 
     <form class="flex flex-col gap-5" [formGroup]="form" (ngSubmit)="login()">

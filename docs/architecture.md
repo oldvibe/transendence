@@ -25,7 +25,7 @@ PostgreSQL 17 (port 5432)
 
 | Module | Owns | Depends on |
 |---|---|---|
-| `auth` | login, register, refresh/logout, JWT service + filter | `user` (repos only) |
+| `auth` | login, register, session/logout | `user` (repos only) |
 | `user` | `User`, `Role`, user_roles, `/users/me` profile | — (nothing) |
 | `cities`, `matches` | World Cup context: host cities, stadiums, fixtures | — |
 | `hotels`, `restaurants`, `transport`, `places` | catalog + list filters | — |
@@ -59,7 +59,7 @@ modules/<name>/
 4. **Catalog is read-only from other modules' perspective** (trips reference
    hotel/restaurant/match ids; they don't modify catalog rows).
 5. **`shared/` has no dependencies on any module** — it is the bottom layer:
-   `AuditableEntity`, `PageResponse`, `GlobalExceptionHandler`, error codes, JWT wiring.
+   `AuditableEntity`, `PageResponse`, `GlobalExceptionHandler`, error codes.
 6. **Flyway owns the schema.** Entities are validated against it
    (`spring.jpa.hibernate.ddl-auto: validate`), never generated from.
 
@@ -67,7 +67,7 @@ modules/<name>/
 
 ```
 FilterChain (SecurityConfig)
-  → JwtAuthenticationFilter        (M2)  — populates SecurityContext or 401
+  → HttpSessionSecurityContextRepository — restores the session SecurityContext
   → Controller                     (module) — validates @Valid DTOs
   → Service                        (module) — @Transactional business logic
   → Repository                     (module) — Spring Data JPA
@@ -100,8 +100,8 @@ src/app/
 - `docker compose` gains `api` (multi-stage Dockerfile on Java 17) and `web`
   (Angular build served by nginx; nginx proxies `/api` and `/ws` to `api`).
 - One Postgres instance + named volume; Flyway migrates on api startup.
-- Profile `prod`: all config from env vars (`SPRING_DATASOURCE_*`, `APP_JWT_SECRET`,
-  `APP_CORS_ORIGIN` — names match `application.yml` keys).
+- Profile `prod`: all config from env vars (`SPRING_DATASOURCE_*`,
+  `SESSION_COOKIE_SECURE`, `APP_CORS_ORIGIN` — names match `application.yml` keys).
 
 ### Phase: hosted (Render / similar)
 - Managed Postgres; api as a web service (Docker); web as static site + reverse proxy
