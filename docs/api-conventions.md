@@ -1,4 +1,3 @@
-
 # API Conventions
 
 > The expanded reference for the contract summarized in
@@ -54,45 +53,23 @@ Accept-Language: fr-MA
 - Media fields contain a path beginning with `/`, not an environment-specific
   host name. The client uses that value unchanged.
 - A missing image is represented as `null`; it is never omitted.
-- `POST /api/v1/users/me/avatar` uploads the signed-in user's image using a
-  `multipart/form-data` part named `file`; it returns `UserDto` with an `image`
-  path. `DELETE /api/v1/users/me/avatar` removes the current image and returns
-  the updated `UserDto`.
-- Uploads accept JPEG or PNG up to 5 MiB, at most 4096 pixels per side and 16
-  million pixels total. The server checks the image contents and decodes it;
-  the filename and claimed MIME type are not trusted. Invalid images return
-  400; requests over the configured multipart limit return 413.
-- Uploaded images are stored in PostgreSQL and served publicly by their opaque
-  URLs. Replacing or deleting an uploaded image invalidates its former URL.
-  Profile images are removed when their owning account is deleted.
 
 ## Authentication
 
-- Protected routes use the `JSESSIONID` HTTP session cookie. Login, Google
-  login, and successful 2FA verification establish the session; logout
-  invalidates it.
-- The session expires after 30 minutes of inactivity. The cookie is HttpOnly,
-  SameSite=Lax, and Secure is configurable (enabled by default in production).
-- CSRF protection uses the `XSRF-TOKEN` cookie. Call `GET /api/v1/auth/csrf`
-  first, then send its `token` value in the `X-XSRF-TOKEN` header on unsafe
-  requests (`POST`, `PUT`, `PATCH`, `DELETE`). Browser requests must include
-  credentials (`credentials: 'include'`).
-- Credentialed CORS uses the explicit `APP_CORS_ORIGIN` allow-list; wildcard
-  origins are rejected.
+- Header on protected routes: `Authorization: Bearer <accessToken>`.
+- Access token TTL ~15 min; refresh token ~7 days (`POST /api/v1/auth/refresh`).
+- Token payload (unverified claims for reference): `sub` (userId), `role`, `iat`, `exp`.
 
-### Public (no authenticated session required)
+### Public (no token)
 
 - `GET` on `cities`, `matches`, `hotels`, `restaurants`, `transport`, `places`
-- `GET /api/v1/auth/csrf`
-- `POST /api/v1/auth/register`, `POST /api/v1/auth/login`,
-  `POST /api/v1/auth/google`, `POST /api/v1/auth/2fa/verify`,
-  `POST /api/v1/auth/logout`
+- `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`
 - Swagger UI: `/swagger-ui.html`, docs: `/v3/api-docs`
 - Health: `/actuator/health`
 
-### Protected (any authenticated session)
+### Protected (any authenticated user)
 
-- `/api/v1/users/me`, `/api/v1/trips/**`,
+- `/api/v1/users/me`, `/api/v1/trips/**`, `/api/v1/reviews/**`,
   `/api/v1/community/**`, `/api/v1/chat/**`
 
 ### Admin only (`ROLE_ADMIN`)
@@ -104,25 +81,20 @@ Accept-Language: fr-MA
 ### Auth — M2
 ```
 POST /api/v1/auth/register    { email, password, displayName }        → 201 { id, email, displayName }
-POST /api/v1/auth/login       { email, password }                     → 200 {} (sets JSESSIONID)
-POST /api/v1/auth/logout                                             → 204 (invalidates session)
-GET  /api/v1/auth/csrf                                               → 200 { token } (sets XSRF-TOKEN)
+POST /api/v1/auth/login       { email, password }                     → 200 { accessToken, refreshToken, expiresIn }
+POST /api/v1/auth/refresh     { refreshToken }                        → 200 { accessToken, refreshToken, expiresIn }
+POST /api/v1/auth/logout      { refreshToken }                        → 204
 ```
-
-Login on an account with 2FA enabled returns `{ "twoFactorRequired": true }`.
-The pending challenge is bound to the server session; complete it with
-`POST /api/v1/auth/2fa/verify { "code": "123456" }`. Success establishes the
-authenticated session and returns `{}`. There is no refresh endpoint.
 
 ### Users — M2
 ```
 GET   /api/v1/users/me                                                → 200 UserDto
 PATCH /api/v1/users/me          { displayName?, email?, ... }          → 200 UserDto
-DELETE /api/v1/users/me                                               → 204
 ```
 
 `UserDto` contains `id`, `email`, `displayName`, nullable `image`,
-`anonymous`, and `roles` (uppercase role codes).
+`anonymous`, and `roles` (uppercase role codes). `TokenResponse` contains
+only `accessToken`, `refreshToken`, and `expiresIn` (seconds).
 
 ### Cities & matches — M3
 ```
@@ -163,7 +135,7 @@ All catalog DTOs use `lat`/`lon`.
 ```
 GET  /api/v1/hotels                     ?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceToStadiumKm=&maxDistanceToTransportKm=&type=&page=&size=&sort=
 GET  /api/v1/hotels/{hotelId}
-GET  /api/v1/restaurants                ?cityId=&cuisine=&priceRange=&minRating=&maxDistanceToStadiumKm=&search=&page=&size=&sort=
+GET  /api/v1/restaurants                ?cityId=&cuisine=&priceRange=&minRating=&maxDistanceToStadiumKm=&page=&size=&sort=
 GET  /api/v1/restaurants/{restaurantId}
 GET  /api/v1/transport                  ?cityId=&mode=&page=&size=&sort=
 GET  /api/v1/places                     ?cityId=&type=ATTRACTION|FAN_ZONE|EVENT|STATION&page=&size=&sort=
@@ -171,10 +143,6 @@ GET  /api/v1/places/{placeId}
 ```
 
 Filter semantics agreed with M5:
-- Restaurant `search` is an optional, trimmed, case-insensitive literal substring of the
-  original name or its translation for the selected language. Blank values are ignored;
-  the maximum is 120 characters. `%`, `_` and `\` are literal characters, not wildcards.
-  The filter combines with city, cuisine, rating, sorting and pagination.
 - `minPrice`/`maxPrice` in MAD; distance filters are km to the city's primary stadium or transport option.
 - `HotelDto.pricePerNight` and `TransportOptionDto.price` are amounts in MAD.
   Restaurants deliberately expose `priceRange`, not a numeric price.
@@ -189,7 +157,7 @@ Filter semantics agreed with M5:
 
 ### Trips — phase 4
 
-All trip routes require an authenticated session and are strictly owner-scoped: another
+All trip routes require an access token and are strictly owner-scoped: another
 user's trip or item is returned as `404 NOT_FOUND`.
 
 ```
@@ -210,6 +178,18 @@ items and resolved card display data. Moving dates or positions renumbers that
 day; changing a trip range that would exclude an item is rejected with 400.
 Trips can span at most 366 calendar days, inclusive.
 
+### Reviews — phase 4
+
+```
+POST   /api/v1/reviews                       { targetType, targetId, overallRating, locationRating?, valueRating?, transportRating?, comment? } → 201 Review
+GET    /api/v1/reviews                       ?targetType=&targetId=&page=&size=       → Page<Review>
+PATCH  /api/v1/reviews/{reviewId}            rating/comment fields                     → Review
+DELETE /api/v1/reviews/{reviewId}                                                      → 204
+```
+
+`targetType` is `CITY`, `MATCH`, `HOTEL`, `RESTAURANT`, `TRANSPORT`, or
+`PLACE`; all ratings are 1.0–5.0 with at most one decimal place. A user may leave one review per target.
+
 ### Community and chat — phase 4
 
 ```
@@ -227,7 +207,7 @@ POST   /api/v1/chat/channels/{channelId}/messages          { body }             
 
 Users are automatically joined when they create a channel; joining is required
 before reading/posting discussions or chat. Chat is also available through
-STOMP: connect to `/ws` with the authenticated HTTP session cookie, send to
+STOMP: connect to `/ws` with `Authorization: Bearer <accessToken>`, send to
 `/app/channels/{channelId}/messages`, and subscribe to
 `/topic/channels/{channelId}`. The server persists, authorizes, then broadcasts
 the same `ChatMessage` returned by REST.
@@ -240,7 +220,7 @@ the same `ChatMessage` returned by REST.
 | 201 | resource created (register) — include `Location` when applicable |
 | 204 | success with no body (logout, delete) |
 | 400 | validation error (`VALIDATION_ERROR` + `fieldErrors`) |
-| 401 | missing or invalid session (`AUTH_REQUIRED`) |
+| 401 | missing/expired/invalid token (`UNAUTHORIZED`) |
 | 403 | authenticated but not allowed (`FORBIDDEN`, e.g. non-admin on `/admin/**`) |
 | 404 | resource not found (`NOT_FOUND`) |
 | 409 | conflict (`CONFLICT`, e.g. email already registered) |
@@ -258,13 +238,10 @@ the same `ChatMessage` returned by REST.
 }
 ```
 
-- Produced by the shared exception handler and Spring Security handlers using the same shape — never hand-rolled in a controller.
+- Produced only by `GlobalExceptionHandler` (shared) — never hand-rolled in a controller.
 - `code` is a stable uppercase machine-readable string: `VALIDATION_ERROR`, `UNAUTHORIZED`,
   `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `INTERNAL_ERROR`. Frontend switches on `code`.
 - `fieldErrors` present only for `VALIDATION_ERROR`; keys are request field names.
-- Error `message` and `fieldErrors` values follow the `Accept-Language` request header for English (`en`),
-  French (`fr`), and Arabic (`ar`). English is the default when the header is missing or unsupported;
-  machine-readable error codes and field names do not change.
 
 ## Pagination shape (every list)
 
@@ -286,7 +263,7 @@ the same `ChatMessage` returned by REST.
 
 - Endpoint: `/ws` (STOMP over SockJS fallback allowed in dev).
 - Server prefix: `/app`; topic prefix: `/topic` (broadcast) and `/queue` (per-user).
-- Auth: authenticated HTTP session cookie on the WebSocket handshake; anonymous connections are rejected.
+- Auth: access token in STOMP `Authorization` header on CONNECT; rejected connections get an error frame.
 - Payloads reuse the same error shape inside message-error frames.
 
 ## Swagger / OpenAPI

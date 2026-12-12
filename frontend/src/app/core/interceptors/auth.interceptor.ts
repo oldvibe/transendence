@@ -6,7 +6,6 @@ import { inject } from '@angular/core';
 import { API_CONFIG } from '@/core/api/api.config';
 import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, throwError, switchMap } from 'rxjs';
-import { TokenStorage } from '../services/token-storage.service';
 
 /*
     error class
@@ -49,37 +48,18 @@ const isApiRequest = (url: string) => API_CONFIG.isApiEndpoint(url);
 
 const isLogoutRequest = (url: string) => API_CONFIG.matchesApiRoute(url, API_CONFIG.AUTH.LOGOUT);
 
-const isRefreshRequest = (url: string) => API_CONFIG.matchesApiRoute(url, API_CONFIG.AUTH.REFRESH);
-
 const isProtectedEndpoint = (url: string) => {
     return !API_CONFIG.isPublicEndpoint(url);
 }
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-    
-  if (API_CONFIG.isPublicEndpoint(req.url) || !isApiRequest(req.url)) {
-    return next(req);
-  }
-
-  const accessToken = inject(TokenStorage).getAccessToken();
-  if (accessToken) {
-    const authReq = req.clone({
-        setHeaders: {
-            Authorization: `Bearer ${accessToken}`,
-        },
-    });
-    return next(authReq);
-  }
-
+  
   return next(req);
 };
 
 export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
-  const auth = inject(AuthService);
-  const tokenStorage = inject(TokenStorage);
 
   // save old access token to compare with ....
-  const oldAccessToken = tokenStorage.getAccessToken();
 
   return next(req).pipe(
     catchError((error: unknown) => {
@@ -102,9 +82,6 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
       // [2a] TOKEN CHANGED (another request refreshed the token while this
       // request was in flight). The caller gets the 401, because it was made
       // with the old token.
-      if (tokenStorage.getAccessToken() !== oldAccessToken) {
-        return next(req);
-      }
 
       // console.log('token has not changed, trying to recover from 401');
 
@@ -114,11 +91,7 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
       //     the session is dead, so clear it. Any other refresh failure
       //     (timeout, 5xx) never reaches this line, so the session is
       //     left intact: "unknown" is not "dead".
-      if (isRefreshRequest(req.url)) {
-        
-        auth.clearSession('session-expired');
-        return throwError(() => error);
-      }
+
       // console.log('is not a refresh request, session is still alive');
 
       // [4] LOGOUT: AuthService owns clearing the local session,
@@ -138,27 +111,11 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
       // [6] NO SESSION TO RECOVER (anonymous user reached a protected
       //     endpoint). Nothing to refresh, and no state change because
       //     no session ended. The caller gets the 401.
-      if (!tokenStorage.getRefreshToken()) {
-        return throwError(() => error);
-      }
+    
     
       // console.log('Session is alive, trying to recover from 401 by refreshing the token');
       // [7] RECOVER: refresh, then replay once.
-      return auth.refresh().pipe(
-        // [7a] Refresh failed: the caller gets the ORIGINAL 401 (the answer
-        //      to the request it made), not the refresh endpoint's error.
-        //      If the refresh was rejected, [3] already cleared the session.
-        catchError(() => throwError(() => {
-          // console.log('Refresh failed, returning original 401 error to caller');
-          return error;
-        })),
-
-        // [7b] Refresh worked: replay through the chain, so authInterceptor
-        //      reads the NEW token. No catchError here: a failed replay is
-        //      forwarded as it is, and it can't loop back into this
-        //      interceptor, which guarantees at most one retry.
-        switchMap(() => next(req)),
-      );
+      return next(req);
     }),
   );
 };

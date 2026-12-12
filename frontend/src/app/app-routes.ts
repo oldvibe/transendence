@@ -35,7 +35,6 @@ export const ROUTE_PATTERNS = {
   forbidden: 'forbidden'
 } as const;
 
-// Absolute URLs: what navigation and redirects use
 export const APP_ROUTES = {
   home: '/',
   login: `/${ROUTE_PATTERNS.login}`,

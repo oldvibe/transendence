@@ -37,10 +37,10 @@ newcomer would spend days discovering the possibilities. AtlasMatch brings all o
 together in one place and lets fans talk to each other.
 
 **Objective:** build a production-style full-stack application (travel discovery, trip
-planning, community, real-time chat, recommendations) while practicing databases,
+planning, community, real-time chat, reviews, recommendations) while practicing databases,
 REST APIs, authentication, WebSockets, Docker and CI/CD.
 
-**MVP scope:** cities, matches, hotels, restaurants, transport, places, trips,
+**MVP scope:** cities, matches, hotels, restaurants, transport, places, trips, reviews,
 community, real-time chat. **Later:** bookings, favorites, AI itinerary generator, maps
 clustering, i18n (EN/FR/AR).
 
@@ -50,7 +50,7 @@ clustering, i18n (EN/FR/AR).
 
 ```
 Match → City → Explore → Hotel + Food + Transport → Create Trip → Join Community
-→ Discuss → Experience → Help future visitors
+→ Discuss → Experience → Review → Help future visitors
 ```
 
 ---
@@ -71,7 +71,7 @@ location, and type. Save hotels to your personal trip.
 
 ### 🍽️ Restaurants
 Discover by cuisine, price range, rating, location, and distance from stadium. Leave
-and discuss with other visitors.
+reviews and discuss with other visitors.
 
 ### 🚋 Transportation
 Understand how to move around a city (e.g. **Hotel → Stadium**) via train, bus, tram,
@@ -89,6 +89,10 @@ Create/join channels by city, match, team, hotel, restaurant, or topic
 ### 💬 Real-time chat
 Channels with WebSocket (STOMP): instant practical answers from people at the same event.
 
+### ⭐ Reviews
+Multi-criteria ratings (e.g. Hotel XYZ — Overall 4.4/5, Transport 4.6/5, Location 4.5/5,
+Value 4.2/5) + comments, combined with community discussions.
+
 ### 🗺️ Map (later)
 Interactive city map: hotels, restaurants, stadiums, stations, fan zones, attractions,
 events — select a location and add it to your trip.
@@ -103,7 +107,7 @@ a structured suggested itinerary from platform data.
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 17, Spring Boot 4.1.1, Spring Web MVC, Spring Data JPA, Spring Security (HTTP sessions), Spring WebSocket (STOMP), Validation, Lombok |
+| Backend | Java 17, Spring Boot 4.1.1, Spring Web MVC, Spring Data JPA, Spring Security (JWT), Spring WebSocket (STOMP), Validation, Lombok |
 | Database | PostgreSQL 17, Flyway migrations |
 | Frontend | Angular (standalone components, signals), TypeScript, SCSS, `@stomp/stompjs` |
 | DevOps | Docker + docker-compose, GitHub Actions CI |
@@ -121,10 +125,10 @@ Angular SPA (port 4200)
       │  REST /api/v1  +  WebSocket /ws (STOMP)
       ▼
 Spring Boot modular monolith (port 8080)
-  ├── auth / user          sessions, roles, profiles
+  ├── auth / user          JWT, roles, profiles
   ├── cities / matches     World Cup context
   ├── hotels / restaurants / transport / places   catalog
-  ├── trips                personal planning
+  ├── trips / reviews      personal planning + ratings
   ├── community / chat     discussions + real-time
   └── shared               security wiring, exceptions, DTOs, auditing
       ▼
@@ -159,12 +163,12 @@ Rules:
 │   └── src/main/java/ma/wcupatlas/
 │       ├── AtlasApiApplication.java
 │       ├── config/                 # Security, CORS, WebSocket, OpenAPI, Jackson
-│       ├── shared/                 # AuditableEntity, PageResponse, exceptions
+│       ├── shared/                 # AuditableEntity, PageResponse, exceptions, JWT filter hook point
 │       └── modules/
 │           ├── auth/  user/
 │           ├── cities/  matches/
 │           ├── hotels/  restaurants/  transport/  places/
-│           ├── trips/  favorites/  bookings/
+│           ├── trips/  reviews/  favorites/  bookings/
 │           ├── community/  chat/  admin/  ai/
 │   └── src/main/resources/
 │       ├── application.yml  application-dev.yml
@@ -217,15 +221,16 @@ The Angular dev server proxies `/api` and `/ws` to `localhost:8080` — no CORS 
 
 Copy `.env.example` → `.env` and fill values. **Never commit `.env`.**
 
-Names must match `application.yml` keys — don't invent new ones.
+Names must match `application.yml` keys (`app.jwt.*`, `app.cors.*`) — don't invent new ones.
 
 | Variable | Used by | Example |
 |---|---|---|
 | `SPRING_DATASOURCE_URL` | backend | `jdbc:postgresql://localhost:5432/atlas` |
 | `SPRING_DATASOURCE_USERNAME` | backend | `atlas` |
 | `SPRING_DATASOURCE_PASSWORD` | backend | `atlas` |
+| `APP_JWT_SECRET` | backend | ≥256-bit random string |
+| `APP_JWT_ACCESS_TTL` / `APP_JWT_REFRESH_TTL` | backend | `15m` / `7d` |
 | `APP_CORS_ORIGIN` | backend | `http://localhost:4200` |
-| `SESSION_COOKIE_SECURE` | backend | `false` in dev; set `true` in production |
 | `MAPS_API_KEY` | later (map feature) | — |
 
 Spring profiles: `dev` (local defaults) / `prod` (env-var driven).
@@ -235,21 +240,17 @@ Spring profiles: `dev` (local defaults) / `prod` (env-var driven).
 ## 9. API conventions
 
 - Base path: `/api/v1` · UUID ids · camelCase JSON · ISO-8601 timestamps.
-- Auth: the browser carries the server-side session id in an HttpOnly `JSESSIONID` cookie.
-  Include credentials on requests. Fetch `/api/v1/auth/csrf` first and send its token as
-  `X-XSRF-TOKEN` on unsafe methods.
-- Public (no session): `GET` on cities, matches, hotels, restaurants, transport, places,
+- Auth: `Authorization: Bearer <accessToken>` (access ~15 min, refresh ~7 days).
+- Public (no token): `GET` on cities, matches, hotels, restaurants, transport, places,
   Swagger, `/actuator/health`. Everything else requires auth; `/api/v1/admin/**` requires `ADMIN`.
 
 ### Endpoints (frozen contract — announce changes in the team channel before merging)
 
 ```
 POST   /api/v1/auth/register          POST /api/v1/auth/login
-POST   /api/v1/auth/logout
-GET    /api/v1/auth/csrf
+POST   /api/v1/auth/refresh           POST /api/v1/auth/logout
 
 GET    /api/v1/users/me               PATCH /api/v1/users/me
-DELETE /api/v1/users/me
 
 GET    /api/v1/cities                 GET /api/v1/cities/{cityId}
 GET    /api/v1/cities/{cityId}/matches
@@ -264,20 +265,7 @@ GET    /api/v1/restaurants/{restaurantId}
 GET    /api/v1/transport              ?cityId=&mode=
 GET    /api/v1/places                 ?cityId=&type=ATTRACTION|FAN_ZONE|EVENT|STATION
 GET    /api/v1/places/{placeId}
-
-GET    /api/v1/admin/users            ?q=&page=&size=&sort=
-GET    /api/v1/admin/users/{userId}
-PATCH  /api/v1/admin/users/{userId}/status   {"enabled": true|false}
-PATCH  /api/v1/admin/users/{userId}/roles    {"roles": ["USER"|"ADMIN"]}
-DELETE /api/v1/admin/users/{userId}
-GET    /api/v1/admin/moderation       ?type=TRIP|CHAT_MESSAGE|DISCUSSION|DISCUSSION_REPLY&hidden=
-PATCH  /api/v1/admin/moderation/{type}/{contentId}   {"hidden": true|false}
 ```
-
-Admin routes require the `ADMIN` role in the session. All write routes require a
-valid CSRF token. User and moderation lists are paginated; moderation hides and
-restores trips, chat messages, discussions, and replies. Admins cannot disable,
-demote, or delete themselves or remove the last enabled admin.
 
 ### Error shape (every error)
 
@@ -311,7 +299,6 @@ demote, or delete themselves or remove the last enabled admin.
 | `V1__create_core_schema.sql` | M1 | users, roles, user_roles, cities, matches |
 | `V2__create_catalog_schema.sql` | M3 | hotels, restaurants, transport, places |
 | `V3__seed_demo_data.sql` | M3 | 6 host cities + demo data (idempotent) |
-| `V15__create_auth_refresh_tokens.sql` | Historical | Created legacy refresh-token storage; V26 removes the table for existing databases |
 
 - Indexes on every `city_id` FK, plus `city_id + rating_avg` for filtered lists.
 - Seed data uses `ON CONFLICT DO NOTHING`.
@@ -331,7 +318,7 @@ git push -u origin feature/auth-login     # open PR on GitHub
 **Conventional Commits:**
 
 ```
-feat(auth): establish session on login
+feat(auth): add refresh token endpoint
 fix(catalog): correct distance filter rounding
 chore(ci): cache maven dependencies
 docs(api): document pagination shape
@@ -345,8 +332,8 @@ docs(api): document pagination shape
 
 | # | Role | Owns | Details |
 |---|---|---|---|
-| 1 | Backend lead | `config/`, session security chain, `shared/`, `pom.xml`, `application*.yml`, Docker, CI, Flyway coordination, V1 migration | `docs/team/01-backend-lead.md` |
-| 2 | Backend auth | `modules/auth/`, `modules/user/`, session login/logout, roles, `/users/me` | `docs/team/02-backend-auth.md` |
+| 1 | Backend lead | `config/`, security filter chain (JWT filter hook point), `shared/`, `pom.xml`, `application*.yml`, Docker, CI, Flyway coordination, V1 migration | `docs/team/01-backend-lead.md` |
+| 2 | Backend auth | `modules/auth/`, `modules/user/`, JWT service + filter, roles, `/users/me` | `docs/team/02-backend-auth.md` |
 | 3 | Backend catalog | `modules/{cities,matches,hotels,restaurants,transport,places}/`, V2+V3 migrations, filters & seed | `docs/team/03-backend-catalog.md` |
 | 4 | Frontend foundation | `core/` (auth, interceptors, guards, layout), routing, environments, proxy, styles | `docs/team/04-frontend-foundation.md` |
 | 5 | Frontend features | `shared/` components, `features/cities/`, `features/matches/` (+ hotels/restaurants later) | `docs/team/05-frontend-features.md` |
@@ -354,7 +341,7 @@ docs(api): document pagination shape
 **Ownership rule:** this table is the single source of truth — the same table lives in
 the root [README](../README.md#team--ownership-canonical). If an old doc or diagram
 shows a different split (e.g. member 3 = Trips, member 4 = Community), it is **outdated**.
-Trips, community, chat, map and AI are **phase-4 team deliverables**: ownership
+Trips, reviews, community, chat, map and AI are **phase-4 team deliverables**: ownership
 is assigned before the phase starts, not owned by a single member today.
 
 **Dependency graph:**
@@ -375,9 +362,9 @@ Daily ritual (10 min): yesterday / today / blockers / contract changes.
 | Phase | When | Who | Deliverable |
 |---|---|---|---|
 | 1 | Days 1–2 | M1, M4 | Backend boots with Postgres, Docker, CI, error/pagination contracts · Angular shell, routing, environments, layout |
-| 2 | Days 3–5 | M2, M3, M4 | Register/login/logout/me · cities + matches schema, seed, read APIs · credentialed requests, guards, login pages |
+| 2 | Days 3–5 | M2, M3, M4 | Register/login/refresh/me · cities + matches schema, seed, read APIs · interceptor, guards, login pages |
 | 3 | Week 2 | M5 (+M4) | Cities & matches UI on real data → **vertical slice complete:** register → cities → city detail → matches → save to trip |
-| 4 | Week 3+ | All (ownership assigned at phase start) | Trips planner, community channels, WebSocket chat, map, AI itinerary |
+| 4 | Week 3+ | All (ownership assigned at phase start) | Trips planner, reviews, community channels, WebSocket chat, map, AI itinerary — in that order |
 
 ---
 

@@ -1,5 +1,5 @@
 import { AuthService } from '@/core/auth/auth.service';
-import { AuthResponse, isTokenResponse, LoginRequest, TwoFactorChallengeResponse } from '@/core/auth/auth.models';
+import { AuthResponse, LoginRequest, TwoFactorChallengeResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
@@ -178,14 +178,14 @@ export class Login {
       return;
     }
 
-    if (!isTokenResponse(response)) {
-      this.state = 'error';
-      this.serverError.set({
-        code: 'TWO_FACTOR_REQUIRED',
-        message: translateServerErrorMessage('TWO_FACTOR_REQUIRED', this.transloco),
-      });
-      return;
-    }
+    // if (!isTokenResponse(response)) {
+    //   this.state = 'error';
+    //   this.serverError.set({
+    //     code: 'TWO_FACTOR_REQUIRED',
+    //     message: translateServerErrorMessage('TWO_FACTOR_REQUIRED', this.transloco),
+    //   });
+    //   return;
+    // }
 
     this.authService.getUser().subscribe({
       next: (user) => {

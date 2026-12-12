@@ -1,5 +1,5 @@
 import { AuthService } from '@/core/auth/auth.service';
-import { isTokenResponse, RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
+import { RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
 import { translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -146,6 +146,7 @@ export class Register {
 
     this.setFormBusy(true);
     const request = this.form.getRawValue() as RegisterRequest;
+    console.log(request);
 
     this.authService.register(request).subscribe({
       next: (_) => {
@@ -208,15 +209,7 @@ export class Register {
     this.setFormBusy(true);
     this.authService.googleLogin({ idToken }).subscribe({
       next: (response) => {
-        if (!isTokenResponse(response)) {
-          this.setFormBusy(false);
-          this.state = 'error';
-          this.serverError.set({
-            code: 'TWO_FACTOR_REQUIRED',
-            message: this.transloco.translate('auth.google.twoFactorPending'),
-          });
-          return;
-        }
+        
 
         this.state = 'loading';
         this.authService.getUser().subscribe({

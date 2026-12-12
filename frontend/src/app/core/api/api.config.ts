@@ -12,6 +12,7 @@ const relativeApiPath = (endpoint: string): string => {
 export const API_CONFIG = {
     BASE_URL: BASE_URL,
     AUTH: {
+        CSRF: '/auth/csrf' as const,
         REGISTER: '/auth/register' as const,
         LOGIN: '/auth/login' as const,
         GOOGLE: '/auth/google' as const,
@@ -58,13 +59,13 @@ export const API_CONFIG = {
     },
 
     joinPaths(...paths: string[]): string {
-        return paths.map((path, index) => {
-            if (index === 0) {
-                return path.replace(/\/+$/, ''); // Remove trailing slashes from the first path
-            } else {
-                return path.replace(/^\/+|\/+$/g, ''); // Remove leading and trailing slashes from subsequent paths
-            }
-        }).join('');
+      return paths.map((path, index) => {
+        if (index === 0) {
+          return path.replace(/\/+$/, '');
+        } else {
+          return path.replace(/^\/+|\/+$/g, '');
+        }
+      }).join('');
     }
 };
 

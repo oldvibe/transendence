@@ -8,7 +8,7 @@ Draft for sign-off by the catalog owner. Section 1 holds the global rules and ap
 
 ## 1. Global rules for every module
 
-These apply to every module: auth, users, cities, matches, hotels, restaurants, transport, places, trips, community and chat. A module whose DTOs differ changes to match these rules, not the other way round.
+These apply to every module: auth, users, cities, matches, hotels, restaurants, transport, places, trips, reviews, community and chat. A module whose DTOs differ changes to match these rules, not the other way round.
 
 | Topic | Rule |
 | --- | --- |
@@ -19,7 +19,7 @@ These apply to every module: auth, users, cities, matches, hotels, restaurants, 
 | Empty values | A field that can be empty is always present and set to `null`; it is never omitted |
 | Enums | Stable uppercase codes such as `QUARTER_FINAL`. The API never returns display text for an enum; the frontend translates the code |
 | Money | Moroccan dirhams (MAD). Hotels expose `pricePerNight` and transport exposes `price`; restaurants expose a `priceRange` category |
-| Auth | Catalog `GET` requests need no session. Account requests use the HttpOnly `JSESSIONID` cookie; browser calls include credentials. Unsafe methods require the CSRF token from `/api/v1/auth/csrf` in `X-XSRF-TOKEN`. |
+| Auth | Catalog `GET` requests need no token. Account requests need `Authorization: Bearer <accessToken>` |
 | Errors | One error shape for every error, as defined in the project doc (timestamp, status, code, message, path, fieldErrors) |
 | Lists | One pagination shape for every list: content, page, size, totalElements, totalPages |
 | Sorting | A single \`sort=field\[,asc |
@@ -131,15 +131,14 @@ Each module owner checks the DTOs of their module against section 1 before mergi
 
 These come from the project doc and keep their URLs. Section 1 now applies to them: every one accepts `lang`, every list is paginated, and every list has a documented sort whitelist.
 
-| Method | URL | Session / CSRF | Query parameters or body | Response |
+| Method | URL | Token | Query parameters or body | Response |
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/register` | No | body `{ email, password, displayName }` | `201 RegisterResponse` |
-| GET | `/api/v1/auth/csrf` | No | none | `200 { token }` and sets `XSRF-TOKEN` |
-| POST | `/api/v1/auth/login` | CSRF token | body `{ email, password }` | `200 {}` or `200 { twoFactorRequired: true }`; sets session on completed login |
-| POST | `/api/v1/auth/2fa/verify` | CSRF token | body `{ code }`; uses pending session | `200 {}` and completes session login |
-| POST | `/api/v1/auth/logout` | CSRF token | no body | `204`, invalidates session |
-| GET | `/api/v1/users/me` | Session cookie | none | `200 User` |
-| PATCH | `/api/v1/users/me` | Session cookie + CSRF token | body with any of `displayName`, `email`, `image` | `200 User` |
+| POST | `/api/v1/auth/login` | No | body `{ email, password }` | `200 TokenResponse` |
+| POST | `/api/v1/auth/refresh` | No | body `{ refreshToken }` | `200 TokenResponse` |
+| POST | `/api/v1/auth/logout` | No | body `{ refreshToken }` | `204`, no body |
+| GET | `/api/v1/users/me` | Yes | none | `200 User` |
+| PATCH | `/api/v1/users/me` | Yes | body with any of `displayName`, `email`, `image` | `200 User` |
 | GET | `/api/v1/hotels` | No | `cityId`, `minPrice`, `maxPrice`, `minStars`, `minRating`, `maxDistanceKm`, `page`, `size`, `sort` | Page of Hotel |
 | GET | `/api/v1/hotels/{hotelId}` | No | none | HotelDetail |
 | GET | `/api/v1/restaurants` | No | `cityId`, `cuisine`, `priceRange`, `minRating`, `page`, `size`, `sort` | Page of Restaurant |
@@ -164,7 +163,7 @@ These differ from the project doc and are announced in the team channel before t
 
 The project doc names these modules and their filters but gives no DTOs. The fields below follow the rules of section 1 and cover what the filters and the planned features need. The full types are in section 9.
 
-- **Hotel:** a `type` code, `stars` (null for unrated places), `pricePerNight` in MAD, `ratingAvg` (0 to 5, nullable) with `ratingCount`, `address`, `lat` and `lon`, the two distances `distanceToStadiumKm` and `distanceToTransportKm`, and `imageUrl`. HotelDetail adds `description`.
+- **Hotel:** a `type` code, `stars` (null for unrated places), `pricePerNight` in MAD, `ratingAvg` (0 to 5, null until the first review) with `ratingCount`, `address`, `lat` and `lon`, the two distances `distanceToStadiumKm` and `distanceToTransportKm`, and `imageUrl`. HotelDetail adds `description`. The per-criterion ratings (overall, transport, location, value) arrive with the reviews module in a later phase.
 - **Restaurant:** a `cuisine` code and a `priceRange` code, never a numeric price, plus `ratingAvg`, `ratingCount`, `address`, `lat`, `lon`, `distanceToStadiumKm` and `imageUrl`. RestaurantDetail adds `description`.
 - **TransportOption:** a `mode` code, `name`, `description` (how to use it), `price` in MAD (null when free or not applicable), and `lat` and `lon` (null when the option has no single location).
 - **Place:** a `type` code, `name`, `address`, `lat`, `lon`, `imageUrl`, and `startsAt` and `endsAt` in UTC, which are set for events and null for everything else. PlaceDetail adds `description`.
@@ -173,7 +172,7 @@ The project doc names these modules and their filters but gives no DTOs. The fie
 ### Still to settle
 
 1. The cuisine codes, the hotel type codes and the price range codes. Section 9 proposes a first list for each.
-2. The rating scale. Section 8 assumes 0 to 5, null when no rating is available.
+2. The rating scale. Section 8 assumes 0 to 5, null when there are no reviews.
 3. What anonymous on the user means, noted in section 9 under Auth and users.
 
 ## 9. DTOs in code
@@ -223,8 +222,14 @@ export interface LoginRequest {
   password: string;
 }
 
-export interface AuthResponse {
-  twoFactorRequired?: true;
+export interface RefreshRequest {   // also the body of logout
+  refreshToken: string;
+}
+
+export interface TokenResponse {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;         // seconds, currently 900 (15 minutes)
 }
 
 export type UserRole = 'USER' | 'ADMIN';
@@ -252,47 +257,6 @@ Decisions against the global rules:
 - **Image.** The user's `image` is a URL, stored as given. The path form of the media rule covers only files the backend hosts itself.
 - **Anonymous.** Left as it is for now; its meaning is not documented yet.
 
-### Admin
-
-All admin routes require a session whose current authorities include `ROLE_ADMIN`.
-Unsafe requests require the session's CSRF cookie/header pair described in the
-auth handoff. Lists use the shared `PageResponse<T>` shape and default to page
-`0`, size `20` (maximum `100`).
-
-| Method | Path | Parameters/body | Response |
-| --- | --- | --- | --- |
-| GET | `/api/v1/admin/users` | optional `q`, `page`, `size`, `sort=createdAt|email|displayName|enabled|id[,asc|desc]` | `PageResponse<AdminUser>` |
-| GET | `/api/v1/admin/users/{userId}` | — | `AdminUser` |
-| PATCH | `/api/v1/admin/users/{userId}/status` | `{"enabled": boolean}` | `AdminUser` |
-| PATCH | `/api/v1/admin/users/{userId}/roles` | `{"roles": ["USER"|"ADMIN"]}` | `AdminUser` |
-| DELETE | `/api/v1/admin/users/{userId}` | — | `204 No Content` |
-| GET | `/api/v1/admin/moderation` | required `type`; optional `hidden`, `page`, `size`, `sort=createdAt|id[,asc|desc]` | `PageResponse<ModerationItem>` |
-| PATCH | `/api/v1/admin/moderation/{type}/{contentId}` | `{"hidden": boolean}` | `204 No Content` |
-
-Moderation `type` values are `TRIP`, `CHAT_MESSAGE`, `DISCUSSION`, and
-`DISCUSSION_REPLY`. Hidden content is omitted from regular user-facing lists
-and can be restored. `AdminUser` includes account status, roles, 2FA/password
-presence, Google-link status, and creation time; it does not expose credentials.
-Self-disable, self-demotion, self-deletion, and disabling/demoting/deleting the
-last enabled admin are rejected with `409` and code `ADMIN_SELF_LOCKOUT` or
-`LAST_ADMIN_REQUIRED`. Invalid input returns `400`; missing resources return
-`404`; anonymous and non-admin access return JSON `401` and `403` respectively.
-
-```ts
-export interface AdminUser {
-  id: string; email: string; displayName: string; image: string | null;
-  anonymous: boolean; enabled: boolean; twoFactorEnabled: boolean;
-  hasPassword: boolean; googleLinked: boolean; roles: UserRole[];
-  createdAt: string;
-}
-
-export type ModerationType = 'TRIP' | 'CHAT_MESSAGE' | 'DISCUSSION' | 'DISCUSSION_REPLY';
-export interface ModerationItem {
-  id: string; type: ModerationType; title: string | null; content: string;
-  authorId: string; authorName: string; createdAt: string; hiddenAt: string | null;
-}
-```
-
 ### Cities
 
 ```ts
@@ -306,7 +270,6 @@ export interface City {
   lat: number;
   lon: number;
   imageUrl: string | null;    // path starting with a slash
-  isWorldCupHost: boolean;
 }
 
 export interface CityDetail extends City {
@@ -378,7 +341,7 @@ export interface Hotel {
   type: HotelType;
   stars: number | null;       // 1 to 5, null for unrated places
   pricePerNight: number;      // MAD
-  ratingAvg: number | null;   // 0 to 5, null when unavailable
+  ratingAvg: number | null;   // 0 to 5, null until the first review
   ratingCount: number;
   address: string;
   lat: number;
@@ -412,7 +375,7 @@ export interface Restaurant {
   name: string;               // translated
   cuisine: Cuisine;
   priceRange: PriceRange;     // a category, never a numeric price
-  ratingAvg: number | null;   // 0 to 5, null when unavailable
+  ratingAvg: number | null;   // 0 to 5, null until the first review
   ratingCount: number;
   address: string;
   lat: number;
