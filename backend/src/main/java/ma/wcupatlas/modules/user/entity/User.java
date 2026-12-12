@@ -30,6 +30,9 @@ public class User extends AuditableEntity {
     @Column(name = "is_anonymous", nullable = false)
     private boolean anonymous = false;
 
+    @Column(name = "is_enabled", nullable = false)
+    private boolean enabled = true;
+
     @Column(name = "google_id", unique = true, length = 255)
     private String googleId;
 

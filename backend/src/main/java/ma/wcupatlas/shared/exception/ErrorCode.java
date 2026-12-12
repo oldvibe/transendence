@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 /**
  * Stable, machine-readable error codes from docs/api-conventions.md ("Error
  * shape"). The frontend switches on {@link #name()} — never rename or remove a
- * value; add-only if the contract ever grows.
+ * value unless the corresponding API behavior is intentionally retired.
  *
  * <p>The six contract codes are {@code VALIDATION_ERROR}, {@code UNAUTHORIZED},
  * {@code FORBIDDEN}, {@code NOT_FOUND}, {@code CONFLICT}, and
@@ -62,8 +62,9 @@ public enum ErrorCode {
 	USE_GOOGLE_LOGIN(HttpStatus.UNAUTHORIZED),
 	AUTH_REQUIRED(HttpStatus.UNAUTHORIZED),
 	EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT),
-	INVALID_TOKEN(HttpStatus.UNAUTHORIZED),
-	TOKEN_EXPIRED(HttpStatus.UNAUTHORIZED),
+	ADMIN_SELF_LOCKOUT(HttpStatus.CONFLICT),
+	LAST_ADMIN_REQUIRED(HttpStatus.CONFLICT),
+	ACCOUNT_DISABLED(HttpStatus.UNAUTHORIZED),
 	INVALID_GOOGLE_TOKEN(HttpStatus.UNAUTHORIZED),
 	TWO_FACTOR_ALREADY_ENABLED(HttpStatus.BAD_REQUEST),
 	TWO_FACTOR_NOT_ENABLED(HttpStatus.BAD_REQUEST),
@@ -74,7 +75,7 @@ public enum ErrorCode {
 	CONFLICT(HttpStatus.CONFLICT),
 	SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR),
 	METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED),
-	PAYLOAD_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE),
+	PAYLOAD_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE),
 	UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
 
 	private final HttpStatus status;

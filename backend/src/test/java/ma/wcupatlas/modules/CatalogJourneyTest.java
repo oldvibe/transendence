@@ -158,7 +158,7 @@ class CatalogJourneyTest {
 	@Test
 	void journey_writesStay401UntilM2AuthLands() throws Exception {
 		// The whitelist is GET-only: a write with a CSRF token but no credentials
-		// still hits the chain and gets 401 — M2's JWT filter will own this path.
+		// still hits the chain and gets 401 — authenticated sessions own writes.
 		mockMvc.perform(post("/api/v1/cities").with(csrf()))
 				.andExpect(status().isUnauthorized());
 	}

@@ -51,7 +51,7 @@ class ChatServiceTest {
         ChatMessage message = message("hello atlas");
         when(conversations.findFirstByType(ConversationType.GLOBAL))
             .thenReturn(Optional.of(globalConversation));
-        when(messages.findByConversationId(eq(globalConversation.getId()), any(Pageable.class)))
+        when(messages.findByConversationIdAndDeletedAtIsNull(eq(globalConversation.getId()), any(Pageable.class)))
             .thenReturn(new PageImpl<>(List.of(message)));
 
         PageResponse<ChatMessageResponse> page = service.history(PageRequest.of(0, 20));
@@ -63,7 +63,7 @@ class ChatServiceTest {
         assertThat(page.totalElements()).isEqualTo(1);
 
         ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-        verify(messages).findByConversationId(eq(globalConversation.getId()), pageable.capture());
+        verify(messages).findByConversationIdAndDeletedAtIsNull(eq(globalConversation.getId()), pageable.capture());
         assertThat(pageable.getValue().getSort())
             .isEqualTo(Sort.by(Sort.Direction.ASC, "createdAt"));
     }
@@ -73,7 +73,7 @@ class ChatServiceTest {
         when(conversations.findFirstByType(ConversationType.GLOBAL)).thenReturn(Optional.empty());
         when(conversations.save(any()))
             .thenAnswer(invocation -> persistedConversation(invocation.getArgument(0)));
-        when(messages.findByConversationId(any(), any(Pageable.class)))
+        when(messages.findByConversationIdAndDeletedAtIsNull(any(), any(Pageable.class)))
             .thenReturn(new PageImpl<>(List.of()));
 
         PageResponse<ChatMessageResponse> page = service.history(PageRequest.of(0, 20));
