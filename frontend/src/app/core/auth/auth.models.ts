@@ -1,4 +1,6 @@
 
+export const CSRF_HEADER_NAME = 'X-CSRF-TOKEN';
+
 export interface RegisterRequest {
   email: string;
   password: string;
@@ -6,21 +8,15 @@ export interface RegisterRequest {
   termsAccepted: boolean;
 }
 
-export interface RegisterResponse {
-  id: string;
-  email: string;
-  displayName: string;
-}
-
 export interface LoginRequest {
   email: string;
   password: string;
 }
 
-export interface TokenResponse {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
+
+export interface CrsfTokenResponse {
+
+  token: string;
 }
 
 export interface GoogleLoginRequest {
@@ -32,11 +28,7 @@ export interface TwoFactorChallengeResponse {
   twoFactorToken: string;
 }
 
-export type AuthResponse = TokenResponse | TwoFactorChallengeResponse;
-
-export function isTokenResponse(response: AuthResponse): response is TokenResponse {
-  return 'accessToken' in response;
-}
+export type AuthResponse = TwoFactorChallengeResponse | {};
 
 export interface TwoFactorSetupResponse {
   secret: string;

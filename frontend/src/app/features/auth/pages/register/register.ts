@@ -1,5 +1,5 @@
 import { AuthService } from '@/core/auth/auth.service';
-import { isTokenResponse, RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
+import {  RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
 import { translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -147,8 +147,12 @@ export class Register {
     this.setFormBusy(true);
     const request = this.form.getRawValue() as RegisterRequest;
 
+
+
+
     this.authService.register(request).subscribe({
-      next: (_) => {
+      next: (response) => {
+        console.log(response);
         this.state = 'success';
         this.setFormBusy(false);
         this.navigation.goToLoginWithEmail(this.form.controls.email.value);
@@ -208,7 +212,7 @@ export class Register {
     this.setFormBusy(true);
     this.authService.googleLogin({ idToken }).subscribe({
       next: (response) => {
-        if (!isTokenResponse(response)) {
+        if (!(response)) {
           this.setFormBusy(false);
           this.state = 'error';
           this.serverError.set({
@@ -271,7 +275,7 @@ export class Register {
   private readBackendError(error: HttpErrorResponse): ErrorResponse | null {
     const body = error.error;
     if (body && typeof body === 'object' && typeof body.message === 'string') {
-        return body as ErrorResponse;
+      return body as ErrorResponse;
     }
     return null;
   }

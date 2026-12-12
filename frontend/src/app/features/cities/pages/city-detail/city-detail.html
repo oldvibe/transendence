@@ -56,46 +56,11 @@
             </div>
           </section>
 
-<<<<<<< HEAD
           <div class="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 py-12 sm:px-6 lg:px-8">
             <section class="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-7" [attr.aria-label]="t('citiesPage.atGlance')">
               <div class="flex items-center gap-2.5">
                 <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">stadium</span>
                 <span class="am-label-sm uppercase text-primary">{{ t('citiesPage.stadium') }}</span>
-=======
-          <nav class="mt-5"><a class="inline-flex text-sm font-bold text-[var(--atlas-accent)]" routerLink="/cities">{{ t('citiesPage.back') }}</a></nav>
-
-          <section class="mt-10 grid gap-4 sm:grid-cols-3" [attr.aria-label]="t('citiesPage.atGlance')">
-            @if (selectedCity.stadiumName) {
-              <div class="city-glance-item"><p>{{ t('citiesPage.stadium') }}</p><strong>{{ selectedCity.stadiumName }}</strong></div>
-            }
-            @if (selectedCity.stadiumCapacity) {
-              <div class="city-glance-item"><p>{{ t('citiesPage.capacity') }}</p><strong>{{ selectedCity.stadiumCapacity | number }}</strong></div>
-            }
-            @if (selectedCity.matchCount > 0) {
-              <div class="city-glance-item"><p>{{ t('citiesPage.matches') }}</p><strong>{{ selectedCity.matchCount }}</strong></div>
-            }
-          </section>
-
-          @if (gallery().length) {
-            <section class="mt-16" aria-labelledby="city-gallery-title">
-              <h2 id="city-gallery-title" class="city-section-title">{{ t('citiesPage.photoGallery') }}</h2>
-              <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @for (photo of gallery(); track photo; let i = $index) {
-                  <img class="h-56 w-full rounded-lg object-cover" [src]="photo" [alt]="t('citiesPage.galleryImageAlt', { city: selectedCity.name, number: i + 1 })" loading="lazy" />
-                }
-              </div>
-            </section>
-          }
-
-          @if (matches().length > 0) {
-            <section class="mt-16" aria-labelledby="stadium-matches-title">
-              <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-                <div><p class="city-eyebrow">{{ t('citiesPage.onTheCalendar') }}</p><h2 id="stadium-matches-title" class="city-section-title">{{ t('citiesPage.stadiumMatches') }}</h2></div>
-                @if (matchesUrl(); as link) {
-                  <a class="city-link" [routerLink]="link.url" [queryParams]="link.queryParams">{{ t('citiesPage.viewAllMatches') }}</a>
-                }
->>>>>>> dev
               </div>
               <h2 class="am-headline-sm m-0 break-words">{{ selectedCity.stadiumName }}</h2>
               @if (selectedCity.stadiumCapacity) {

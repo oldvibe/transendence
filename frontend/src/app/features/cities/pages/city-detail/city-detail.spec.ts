@@ -27,14 +27,11 @@ describe('city detail', () => {
     expect(getDetail).toHaveBeenCalledWith('city-1');
     expect(getHotels).toHaveBeenCalledWith('city-1');
     expect(page.city()?.name).toBe('Rabat');
-<<<<<<< HEAD
     expect(page.locations().map((location) => location.name)).toEqual(['Stadium', 'Kasbah']);
     expect(page.googleMapsUrl(page.locations()[1])).toBe(
       `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('34.1,-6.9')}`,
     );
-=======
     expect(page.gallery()).toEqual(['/assets/images/cities/rabat1.jpeg', '/assets/images/cities/rabat.jpg']);
->>>>>>> dev
   });
   it('exposes an error when the city cannot be loaded', () => {
     TestBed.configureTestingModule({ providers: [
