@@ -1,111 +1,278 @@
-<main *transloco="let t" class="admin-page mx-auto max-w-5xl px-4 py-10">
-  <div class="admin-header">
-    <h1 class="text-3xl font-bold">{{ t('admin.hello') }}</h1>
-    <button type="button" class="btn-secondary" (click)="loadUsers()" [disabled]="loading()">
+<!--
+  ============================================================================
+  Mini Documentation — admin.html (Admin User Management Template)
+  ============================================================================
+  Sections:
+    1. Page Header      -> Title, total user count badge, and Refresh button.
+    2. Error Alert      -> Shows HTTP 401 / 403 / generic errors with Retry.
+    3. Search Bar       -> Submits `?search=` to `/api/v1/admin/users`.
+    4. Users Table      -> Loading skeletons, empty state, user rows with
+                           status badges and actions (View, Profile,
+                           Enable/Disable, Delete), plus pagination bar.
+    5. Inspector Panel  -> Shows either Account Details or Profile Card.
+  ============================================================================
+-->
+<main *transloco="let t" class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 lg:px-8">
+  <!-- 1. Page Header -->
+  <header class="flex flex-wrap items-end justify-between gap-4 border-b border-outline-variant pb-6">
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block h-0.5 w-6 bg-primary" aria-hidden="true"></span>
+        <span class="am-label-sm uppercase text-primary">Administration</span>
+      </div>
+      <div class="flex  items-center gap-3">
+        <h1 class="am-headline-lg m-0">{{ t('admin.hello') }}</h1>
+        @if (!loading()) {
+          <app-badge>{{ totalElements() }} users</app-badge>
+        }
+      </div>
+      <p class="am-body-sm m-0 text-on-surface-variant">
+        Search users, inspect accounts, enable or disable access, and remove users.
+      </p>
+    </div>
+
+    <button type="button" class="am-btn am-btn-secondary am-btn-md" (click)="loadUsers()" [disabled]="loading()">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
       Refresh
     </button>
-  </div>
+  </header>
 
-  @if (error()) {
-    <div class="admin-alert" role="alert">
-      <span>{{ error() }}</span>
-      <button type="button" class="btn-secondary" (click)="loadUsers()">Retry</button>
+  <!-- 2. Error Banner -->
+  @if (error(); as errorMessage) {
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-error bg-error-container p-4" role="alert">
+      <div class="flex items-center gap-2.5 text-on-error-container">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">error</span>
+        <span class="am-body-sm">{{ errorMessage }}</span>
+      </div>
+      <button type="button" class="am-btn am-btn-secondary am-btn-sm" (click)="loadUsers()">Retry</button>
     </div>
   }
 
-  @if (loading()) {
-    <p class="admin-status">Loading users...</p>
-  } @else if (users().length === 0) {
-    <p class="admin-status">No users found.</p>
-  } @else {
-    <div class="admin-table-wrap">
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Roles</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (user of users(); track user.id) {
-            <tr>
-              <td>{{ user.displayName || '—' }}</td>
-              <td>{{ user.email }}</td>
-              <td>{{ user.roles.join(', ') }}</td>
-              <td>
-                <div class="admin-actions">
-                  <button type="button" class="btn-secondary" (click)="viewUser(user)">
-                    View user
-                  </button>
-                  <button type="button" class="btn-secondary" (click)="viewProfile(user)">
-                    View profile
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-danger"
-                    (click)="deleteUser(user)"
-                    [disabled]="deletingId() === user.id"
-                  >
-                    {{ deletingId() === user.id ? 'Deleting...' : 'Delete user' }}
-                  </button>
-                </div>
-              </td>
+  <!-- 3. Search Bar (submits `?search=` to the backend) -->
+  <form
+    class="flex flex-wrap items-center gap-3"
+    (submit)="$event.preventDefault(); applySearch(searchInput.value)">
+    <label class="flex w-full max-w-sm flex-col gap-1">
+      <span class="sr-only">Search users</span>
+      <input
+        #searchInput
+        type="search"
+        class="am-field__input"
+        placeholder="Search by name or email..."
+        [value]="search()" />
+    </label>
+    <button type="submit" class="am-btn am-btn-primary am-btn-sm" [disabled]="loading()">
+      Search
+    </button>
+    @if (search()) {
+      <button
+        type="button"
+        class="am-btn am-btn-secondary am-btn-sm"
+        [disabled]="loading()"
+        (click)="searchInput.value = ''; clearSearch()">
+        Clear
+      </button>
+    }
+  </form>
+
+  <!-- 4. Main Table / Loading / Empty States -->
+  <section aria-live="polite" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <!-- Loading skeleton rows -->
+      <div class="flex flex-col gap-3" role="status">
+        <span class="sr-only">Loading users...</span>
+        @for (skeleton of skeletons; track $index) {
+          <div class="h-14 animate-pulse rounded-xl border border-outline-variant bg-surface-container-lowest motion-reduce:animate-none"></div>
+        }
+      </div>
+    } @else if (users().length === 0) {
+      <!-- Empty state (no users or no search matches) -->
+      <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-8 text-center">
+        <p class="am-body-md m-0 text-on-surface-variant">
+          {{ search() ? 'No users match "' + search() + '".' : 'No users found.' }}
+        </p>
+      </div>
+    } @else {
+      <!-- Users Table -->
+      <div class="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest">
+        <table class="w-full border-collapse text-start">
+          <thead>
+            <tr class="border-b border-outline-variant bg-surface-container-low">
+              <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">User</th>
+              <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">Email</th>
+              <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">Roles</th>
+              <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">Status</th>
+              <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">Actions</th>
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr class="border-b border-outline-variant last:border-b-0">
+                <!-- Name + small avatar/initial -->
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-3">
+                    @if (user.image) {
+                      <img [src]="user.image" [alt]="user.displayName || user.email" class="size-8 rounded-full object-cover" />
+                    } @else {
+                      <span class="inline-flex size-8 items-center justify-center rounded-full bg-surface-container-high am-label-sm text-on-surface">
+                        {{ userInitial(user) }}
+                      </span>
+                    }
+                    <div class="flex items-center gap-2">
+                      <span class="am-label-md text-on-surface">{{ user.displayName || '—' }}</span>
+                      @if (isSelf(user)) {
+                        <app-badge variant="neutral">You</app-badge>
+                      }
+                    </div>
+                  </div>
+                </td>
 
+                <!-- Email -->
+                <td class="px-4 py-3 am-body-sm text-on-surface-variant">{{ user.email }}</td>
+
+                <!-- Roles as badges -->
+                <td class="px-4 py-3">
+                  <div class="flex flex-wrap gap-1.5">
+                    @for (role of user.roles; track role) {
+                      <app-badge [variant]="role === 'ADMIN' ? 'brand' : 'neutral'">{{ role }}</app-badge>
+                    }
+                  </div>
+                </td>
+
+                <!-- Account enabled/disabled badge -->
+                <td class="px-4 py-3">
+                  <app-badge [variant]="isEnabled(user) ? 'success' : 'warning'">
+                    {{ isEnabled(user) ? 'Active' : 'Disabled' }}
+                  </app-badge>
+                </td>
+
+                <!-- Row Action Buttons -->
+                <td class="px-4 py-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" class="am-btn am-btn-secondary am-btn-sm" (click)="viewUser(user)">
+                      View user
+                    </button>
+                    <button type="button" class="am-btn am-btn-secondary am-btn-sm" (click)="viewProfile(user)">
+                      View profile
+                    </button>
+                    <button
+                      type="button"
+                      class="am-btn am-btn-secondary am-btn-sm"
+                      (click)="toggleStatus(user)"
+                      [disabled]="isSelf(user) || togglingId() === user.id">
+                      @if (togglingId() === user.id) {
+                        Updating...
+                      } @else {
+                        {{ isEnabled(user) ? 'Disable' : 'Enable' }}
+                      }
+                    </button>
+                    <button
+                      type="button"
+                      class="am-btn am-btn-danger am-btn-sm"
+                      (click)="deleteUser(user)"
+                      [disabled]="isSelf(user) || deletingId() === user.id">
+                      {{ deletingId() === user.id ? 'Deleting...' : 'Delete user' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls (shown when results span multiple pages) -->
+      @if (totalPages() > 1) {
+        <nav class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4" aria-label="Users pagination">
+          <span class="am-mono-sm tabular-nums text-on-surface-variant">
+            Page {{ page() + 1 }} of {{ totalPages() }}
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="am-btn am-btn-secondary am-btn-sm"
+              [disabled]="page() <= 0 || loading()"
+              (click)="goToPage(page() - 1)">
+              Previous
+            </button>
+            <button
+              type="button"
+              class="am-btn am-btn-secondary am-btn-sm"
+              [disabled]="page() >= totalPages() - 1 || loading()"
+              (click)="goToPage(page() + 1)">
+              Next
+            </button>
+          </div>
+        </nav>
+      }
+    }
+  </section>
+
+  <!-- 5. Inspector Panel (shown when "View user" or "View profile" is clicked) -->
   @if (selectedUser(); as user) {
-    <section class="admin-panel" aria-live="polite">
-      <div class="admin-panel-header">
-        <h2>{{ panelMode() === 'profile' ? 'User Profile' : 'User Details' }}</h2>
-        <button type="button" class="btn-secondary" (click)="closePanel()">Close</button>
+    <section class="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6" aria-live="polite">
+      <div class="flex items-center justify-between gap-4 border-b border-outline-variant pb-4">
+        <h2 class="am-title-md m-0">
+          {{ panelMode() === 'profile' ? 'User Profile' : 'User Details' }}
+        </h2>
+        <button type="button" class="am-btn am-btn-secondary am-btn-sm" (click)="closePanel()">
+          Close
+        </button>
       </div>
 
       @if (panelMode() === 'profile') {
-        <div class="profile-card">
+        <!-- Profile Card Mode -->
+        <div class="flex flex-wrap items-center gap-4">
           @if (user.image) {
-            <img [src]="user.image" [alt]="user.displayName" class="profile-avatar" />
+            <img [src]="user.image" [alt]="user.displayName || user.email" class="size-16 rounded-full object-cover" />
           } @else {
-            <div class="profile-avatar profile-avatar-fallback">
-              {{ (user.displayName || user.email).charAt(0).toUpperCase() }}
+            <div class="flex size-16 items-center justify-center rounded-full bg-surface-container-high am-headline-sm text-on-surface">
+              {{ userInitial(user) }}
             </div>
           }
-          <div class="profile-info">
-            <p class="profile-name">{{ user.displayName || 'No display name' }}</p>
-            <p class="profile-email">{{ user.email }}</p>
-            <p class="profile-roles">Roles: {{ user.roles.join(', ') }}</p>
+          <div class="flex flex-col gap-1">
+            <p class="am-title-md m-0">{{ user.displayName || 'No display name' }}</p>
+            <p class="am-body-sm m-0 text-on-surface-variant">{{ user.email }}</p>
+            <div class="mt-1 flex flex-wrap gap-1.5">
+              @for (role of user.roles; track role) {
+                <app-badge [variant]="role === 'ADMIN' ? 'brand' : 'neutral'">{{ role }}</app-badge>
+              }
+              <app-badge [variant]="isEnabled(user) ? 'success' : 'warning'">
+                {{ isEnabled(user) ? 'Active' : 'Disabled' }}
+              </app-badge>
+            </div>
           </div>
         </div>
       } @else {
-        <dl class="user-details">
-          <div>
-            <dt>ID</dt>
-            <dd>{{ user.id }}</dd>
+        <!-- Raw Account Details Mode -->
+        <dl class="m-0 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">ID</dt>
+            <dd class="am-mono-sm m-0 break-all">{{ user.id }}</dd>
           </div>
-          <div>
-            <dt>Display Name</dt>
-            <dd>{{ user.displayName || '—' }}</dd>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">Display Name</dt>
+            <dd class="am-body-sm m-0">{{ user.displayName || '—' }}</dd>
           </div>
-          <div>
-            <dt>Email</dt>
-            <dd>{{ user.email }}</dd>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">Email</dt>
+            <dd class="am-body-sm m-0 break-all">{{ user.email }}</dd>
           </div>
-          <div>
-            <dt>Roles</dt>
-            <dd>{{ user.roles.join(', ') }}</dd>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">Roles</dt>
+            <dd class="am-body-sm m-0">{{ user.roles.join(', ') }}</dd>
           </div>
-          <div>
-            <dt>2FA Enabled</dt>
-            <dd>{{ user.twoFactorEnabled ? 'Yes' : 'No' }}</dd>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">Status</dt>
+            <dd class="am-body-sm m-0">{{ isEnabled(user) ? 'Active' : 'Disabled' }}</dd>
           </div>
-          <div>
-            <dt>Anonymous</dt>
-            <dd>{{ user.anonymous ? 'Yes' : 'No' }}</dd>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">2FA Enabled</dt>
+            <dd class="am-body-sm m-0">{{ user.twoFactorEnabled ? 'Yes' : 'No' }}</dd>
+          </div>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">Anonymous</dt>
+            <dd class="am-body-sm m-0">{{ user.anonymous ? 'Yes' : 'No' }}</dd>
           </div>
         </dl>
       }
