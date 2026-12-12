@@ -1,4 +1,18 @@
+<!--
+  ============================================================================
+  Mini Documentation — trips.html (My Trips List Template)
+  ============================================================================
+  Sections:
+    1. Page Header     -> Eyebrow, title, subtitle, and "Create trip" button.
+    2. Live Region     -> Switches between 4 UI states:
+                          - loading() : 9 animated skeleton placeholder cards
+                          - error()   : Error banner with a Retry button
+                          - empty     : Friendly empty state with a Create CTA
+                          - results   : Trip cards grid + Previous/Next pagination
+  ============================================================================
+-->
 <main *transloco="let t" class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
+  <!-- 1. Page Header -->
   <header class="flex flex-wrap items-end justify-between gap-6 border-b border-outline-variant pb-8">
     <div class="flex flex-col gap-3">
       <div class="flex items-center gap-2.5">
@@ -8,14 +22,17 @@
       <h1 class="am-headline-lg m-0">{{ t('tripsPage.title') }}</h1>
       <p class="am-body-lg max-w-2xl text-pretty text-on-surface-variant">{{ t('tripsPage.description') }}</p>
     </div>
+
     <a class="am-btn am-btn-primary am-btn-md no-underline" [routerLink]="createUrl">
       <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
       {{ t('tripsPage.create') }}
     </a>
   </header>
 
+  <!-- 2. Main Content Area (screen-reader polite region while loading) -->
   <section aria-live="polite" [attr.aria-busy]="loading()">
     @if (loading()) {
+      <!-- State A: Loading skeletons -->
       <p class="sr-only" role="status">{{ t('errors.loading') }}</p>
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         @for (skeleton of skeletons; track $index) {
@@ -30,6 +47,7 @@
         }
       </div>
     } @else if (error()) {
+      <!-- State B: API request failed -->
       <app-error-message
         errorMessageTitle="tripsPage.errorTitle"
         errorMessageDescription="tripsPage.errorDescription"
@@ -37,6 +55,7 @@
         [retryFn]="retry" />
     } @else if (result(); as data) {
       @if (data.content.length === 0) {
+        <!-- State C: User has no trips yet -->
         <app-empty-message icon="luggage" title="tripsPage.emptyTitle" description="tripsPage.emptyDescription">
           <a class="am-btn am-btn-primary am-btn-md no-underline" [routerLink]="createUrl">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
@@ -44,6 +63,7 @@
           </a>
         </app-empty-message>
       } @else {
+        <!-- State D: Trip cards grid -->
         <div class="flex flex-col gap-6">
           <p class="am-body-sm m-0 text-on-surface-variant">
             {{ t('tripsPage.results', { count: data.totalElements }) }}
@@ -52,30 +72,36 @@
           <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
             @for (trip of data.content; track trip.id) {
               <article class="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-6">
+                <!-- Card top row: date range + item count badge -->
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="am-mono-sm tabular-nums text-primary">{{ dateRange(trip) }}</span>
                   <app-badge>{{ t('tripsPage.itemCount', { count: trip.itemCount }) }}</app-badge>
                 </div>
 
+                <!-- Card body: trip title, city, optional next match, optional hotel -->
                 <div class="flex flex-col gap-1.5">
                   <h2 class="am-title-md m-0 break-words">{{ trip.title }}</h2>
                   <p class="am-body-sm m-0 text-on-surface-variant">{{ trip.cityName }}</p>
+
                   @if (trip.nextMatch; as nextMatch) {
                     <p class="am-body-sm m-0 text-on-surface-variant">
                       {{ t('tripsPage.nextMatch', { home: nextMatch.homeTeam, away: nextMatch.awayTeam }) }}
                       · {{ nextMatch.stadiumName }} · {{ kickoffDate(nextMatch.kickoffAt) }}
                     </p>
                   }
+
                   @if (trip.hotelName) {
                     <p class="am-body-sm m-0 text-on-surface-variant">{{ t('tripsPage.hotel', { hotel: trip.hotelName }) }}</p>
                   }
                 </div>
 
+                <!-- Card footer: Open Itinerary link + Edit / Delete icon buttons -->
                 <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4">
                   <a class="inline-flex items-center gap-1.5 am-label-md text-primary no-underline hover:underline" [routerLink]="tripUrl(trip.id)">
                     {{ t('tripsPage.openItinerary') }}
                     <span class="material-symbols-outlined text-[16px] rtl:rotate-180" aria-hidden="true">arrow_forward</span>
                   </a>
+
                   <div class="flex items-center gap-2">
                     <a
                       class="inline-flex size-9 items-center justify-center rounded-md border border-outline-variant text-on-surface-variant no-underline"
@@ -97,6 +123,7 @@
           </div>
         </div>
 
+        <!-- Pagination bar (only shown when there is more than 1 page) -->
         @if (data.totalPages > 1) {
           <nav
             class="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4"
@@ -104,11 +131,17 @@
             <span class="am-mono-sm tabular-nums text-on-surface-variant">
               {{ t('tripsPage.pageIndicator', { current: data.page + 1, total: data.totalPages }) }}
             </span>
+
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" class="am-btn am-btn-secondary am-btn-sm" [disabled]="data.page <= 0" (click)="goToPage(data.page - 1)">
+              <button
+                type="button"
+                class="am-btn am-btn-secondary am-btn-sm"
+                [disabled]="data.page <= 0"
+                (click)="goToPage(data.page - 1)">
                 <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_left</span>
                 {{ t('tripsPage.previousPage') }}
               </button>
+
               <button
                 type="button"
                 class="am-btn am-btn-secondary am-btn-sm"

@@ -1,3 +1,18 @@
+/**
+ * ============================================================================
+ * Mini Documentation — trips.spec.ts
+ * ============================================================================
+ * Purpose:
+ *   Unit tests for the `Trips` list page component.
+ *
+ * What Is Tested:
+ *   1. Initial load fetches page 0 (size 9) with `Accept-Language: en-US`
+ *      and renders the empty state when `content` is empty.
+ *   2. Reading `?page=1` from the URL requests page 1 and renders trip cards.
+ *   3. Server errors (HTTP 500) set `error() === true` and `loading() === false`.
+ * ============================================================================
+ */
+
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -11,6 +26,10 @@ import { Trips } from './trips';
 describe('trips list', () => {
   let http: HttpTestingController;
 
+  /**
+   * Helper to mount the `Trips` component with fake router, fake HTTP,
+   * English locale, and optional URL query parameters (like `{ page: '1' }`).
+   */
   async function render(queryParams: Record<string, string> = {}): Promise<ComponentFixture<Trips>> {
     TestBed.configureTestingModule({
       imports: [Trips, translocoTesting()],
@@ -43,12 +62,14 @@ describe('trips list', () => {
   it('loads the first page of trips with the active language', async () => {
     const fixture = await render();
 
+    // Expect one GET request to `/api/v1/trips?page=0&size=9`.
     const request = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/trips'));
     const params = new URLSearchParams(request.request.urlWithParams.split('?')[1]);
     expect(params.get('page')).toBe('0');
     expect(params.get('size')).toBe('9');
     expect(request.request.headers.get('Accept-Language')).toBe('en-US');
 
+    // Simulate an empty response from the backend.
     request.flush({ content: [], page: 0, size: 9, totalElements: 0, totalPages: 0 });
     fixture.detectChanges();
     http.verify();
@@ -63,6 +84,8 @@ describe('trips list', () => {
     const request = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/trips'));
     const params = new URLSearchParams(request.request.urlWithParams.split('?')[1]);
     expect(params.get('page')).toBe('1');
+
+    // Simulate a backend response with 1 trip card on page 1.
     request.flush({
       content: [{
         id: 'trip-1',
@@ -91,6 +114,7 @@ describe('trips list', () => {
   it('shows the error state when the request fails', async () => {
     const fixture = await render();
 
+    // Simulate a 500 server error.
     http
       .expectOne((r) => r.urlWithParams.startsWith('/api/v1/trips'))
       .flush({}, { status: 500, statusText: 'Error' });

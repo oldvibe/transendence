@@ -1,3 +1,18 @@
+/**
+ * ============================================================================
+ * Mini Documentation — trip-item-form.spec.ts
+ * ============================================================================
+ * Purpose:
+ *   Unit tests for the `TripItemForm` page component.
+ *
+ * What Is Tested:
+ *   1. Adding a personal `NOTE` item within the trip's date range.
+ *   2. Loading catalog choices (e.g. `RESTAURANT`) filtered by `cityId`,
+ *      blocking submission if no choice is selected, then submitting once selected.
+ *   3. Rejecting an item date that falls outside the trip's `[startDate, endDate]`.
+ * ============================================================================
+ */
+
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -12,6 +27,7 @@ import { TripItemForm } from './trip-item-form';
 describe('trip item form', () => {
   let http: HttpTestingController;
 
+  /** Sample parent trip returned on component initialization. */
   const trip = {
     id: 'trip-1',
     title: 'Rabat weekend',
@@ -23,6 +39,9 @@ describe('trip item form', () => {
     updatedAt: '2030-06-01T10:00:00Z',
   };
 
+  /**
+   * Helper to mount `TripItemForm` with route param `tripId = 'trip-1'`.
+   */
   async function render(): Promise<ReturnType<typeof TestBed.createComponent<TripItemForm>>> {
     TestBed.configureTestingModule({
       imports: [TripItemForm, translocoTesting()],
@@ -81,6 +100,7 @@ describe('trip item form', () => {
     const page = fixture.componentInstance;
     http.expectOne('/api/v1/trips/trip-1').flush(trip);
 
+    // Switch to RESTAURANT and load choices for `city-1`.
     page.form.controls.type.setValue('RESTAURANT');
     page.loadChoices();
     const choices = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/restaurants'));
@@ -88,10 +108,12 @@ describe('trip item form', () => {
     expect(params.get('cityId')).toBe('city-1');
     choices.flush({ content: [{ id: 'rest-1', name: 'Dar El Medina' }], page: 0, size: 20, totalElements: 1, totalPages: 1 });
 
+    // Trying to submit without picking a restaurant should be blocked.
     page.submit();
     http.expectNone('/api/v1/trips/trip-1/items');
     expect(page.choiceRequired()).toBe(true);
 
+    // Select the restaurant and submit again -> POST should succeed.
     page.form.controls.refId.setValue('rest-1');
     page.submit();
     const request = http.expectOne('/api/v1/trips/trip-1/items');
@@ -105,6 +127,7 @@ describe('trip item form', () => {
     const page = fixture.componentInstance;
     http.expectOne('/api/v1/trips/trip-1').flush(trip);
 
+    // 2030-07-01 is after endDate (2030-06-19).
     page.form.controls.date.setValue('2030-07-01');
     page.form.controls.note.setValue('Out of range');
     page.submit();

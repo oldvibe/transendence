@@ -1,9 +1,23 @@
+<!--
+  ============================================================================
+  Mini Documentation — trip-item-form.html (Add Item to Trip Template)
+  ============================================================================
+  Sections:
+    1. Back Link        -> Returns to the trip detail itinerary (`/trips/:tripId`).
+    2. Loading / Error  -> Shown while loading the parent trip.
+    3. Header & Alerts  -> Trip title + date range, server or validation errors.
+    4. Item Form        -> Type selector, conditional catalog picker (with paging),
+                           Date/Time inputs, Note input, and Cancel/Add buttons.
+  ============================================================================
+-->
 <main *transloco="let t" class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-12 sm:px-6">
+  <!-- 1. Back link -->
   <a class="inline-flex items-center gap-2 am-label-md self-start text-primary no-underline hover:underline" [routerLink]="detailUrl()">
     <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">arrow_back</span>
     {{ t('tripsPage.item.backToItinerary') }}
   </a>
 
+  <!-- 2. Loading or Load Error while fetching the parent trip -->
   @if (loading()) {
     <div class="flex flex-col gap-4" role="status" aria-busy="true">
       <span class="sr-only">{{ t('errors.loading') }}</span>
@@ -19,12 +33,14 @@
       <a class="am-btn am-btn-secondary am-btn-md self-start no-underline" [routerLink]="tripsUrl">{{ t('tripsPage.backToTrips') }}</a>
     </div>
   } @else {
+    <!-- 3. Header -->
     <header class="flex flex-col gap-2">
       <span class="am-label-sm uppercase text-primary">{{ t('tripsPage.item.eyebrow', { trip: trip()!.title }) }}</span>
       <h1 class="am-headline-lg m-0">{{ t('tripsPage.item.title') }}</h1>
       <p class="am-body-sm m-0 text-on-surface-variant">{{ tripRange() }}</p>
     </header>
 
+    <!-- Alert Banners -->
     @if (serverError()) {
       <div class="flex items-start gap-3 rounded-lg border border-error bg-error-container p-4" role="alert">
         <span class="material-symbols-outlined text-[20px] text-on-error-container" aria-hidden="true">error</span>
@@ -42,11 +58,13 @@
       </div>
     }
 
+    <!-- 4. Add Item Form -->
     <form class="flex flex-col gap-6 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 sm:p-8" [formGroup]="form" (ngSubmit)="submit()">
+      <!-- Item Type Selector (NOTE, MATCH, HOTEL, RESTAURANT, PLACE) -->
       <div class="flex flex-col">
         <label for="item-type" class="am-field__label am-label-md">{{ t('tripsPage.item.type') }}</label>
         <div class="am-field__control">
-          <select id="item-type" class="am-field__input am-field__select" formControlName="type" (change)="onTypeChange($event)">
+          <select id="item-type" class="am-field__input am-field__select" formControlName="type" (change)="onTypeChange()">
             @for (type of itemTypes; track type) {
               <option [value]="type">{{ t('tripsPage.item.types.' + type) }}</option>
             }
@@ -55,6 +73,7 @@
         </div>
       </div>
 
+      <!-- Catalog Item Picker (hidden for NOTE, shown for MATCH/HOTEL/RESTAURANT/PLACE) -->
       @if (!isNote()) {
         <div class="flex flex-col">
           <label for="item-choice" class="am-field__label am-label-md">{{ t('tripsPage.item.choice') }}</label>
@@ -75,16 +94,26 @@
           @if (choiceRequired()) {
             <p id="item-choice-error" class="am-field__error am-body-sm">{{ t('tripsPage.item.choiceRequired') }}</p>
           }
+
+          <!-- Optional pagination when catalog has more than 20 entries -->
           @if (choiceTotalPages() > 1) {
             <div class="mt-2 flex items-center gap-3">
-              <button type="button" class="am-btn am-btn-secondary am-btn-sm" [disabled]="choicePage() === 0 || choicesLoading()" (click)="loadChoices(choicePage() - 1)">
+              <button
+                type="button"
+                class="am-btn am-btn-secondary am-btn-sm"
+                [disabled]="choicePage() === 0 || choicesLoading()"
+                (click)="loadChoices(choicePage() - 1)">
                 <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_left</span>
                 {{ t('tripsPage.previousPage') }}
               </button>
               <span class="am-mono-sm tabular-nums text-on-surface-variant">
                 {{ t('tripsPage.pageIndicator', { current: choicePage() + 1, total: choiceTotalPages() }) }}
               </span>
-              <button type="button" class="am-btn am-btn-secondary am-btn-sm" [disabled]="choicePage() + 1 >= choiceTotalPages() || choicesLoading()" (click)="loadChoices(choicePage() + 1)">
+              <button
+                type="button"
+                class="am-btn am-btn-secondary am-btn-sm"
+                [disabled]="choicePage() + 1 >= choiceTotalPages() || choicesLoading()"
+                (click)="loadChoices(choicePage() + 1)">
                 {{ t('tripsPage.nextPage') }}
                 <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_right</span>
               </button>
@@ -93,6 +122,7 @@
         </div>
       }
 
+      <!-- Date (restricted to the trip's range) & Optional Time -->
       <div class="grid gap-4 sm:grid-cols-2">
         <div class="flex flex-col">
           <label for="item-date" class="am-field__label am-label-md">{{ t('tripsPage.item.date') }}</label>
@@ -116,6 +146,7 @@
         </div>
       </div>
 
+      <!-- Note Input (required for NOTE, optional for catalog items) -->
       <div class="flex flex-col">
         <label for="item-note" class="am-field__label am-label-md">{{ t('tripsPage.item.note') }}</label>
         <input
@@ -132,6 +163,7 @@
         }
       </div>
 
+      <!-- Form Footer Buttons -->
       <div class="flex flex-wrap items-center justify-end gap-3 border-t border-outline-variant pt-4">
         <a class="am-btn am-btn-secondary am-btn-md no-underline" [routerLink]="detailUrl()">{{ t('tripsPage.cancel') }}</a>
         <button type="submit" class="am-btn am-btn-primary am-btn-md" [disabled]="busy()">

@@ -1,3 +1,17 @@
+/**
+ * ============================================================================
+ * Mini Documentation — trip-detail.spec.ts
+ * ============================================================================
+ * Purpose:
+ *   Unit tests for the `TripDetail` page component.
+ *
+ * What Is Tested:
+ *   1. Renders trip details, day timeline items, and computed `itemCount()`.
+ *   2. Renders the empty itinerary message when all days have 0 items.
+ *   3. Switches to `'notFound'` state when the backend returns HTTP 404.
+ * ============================================================================
+ */
+
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -11,6 +25,9 @@ import { TripDetail } from './trip-detail';
 describe('trip detail', () => {
   let http: HttpTestingController;
 
+  /**
+   * Helper to mount `TripDetail` with route parameter `tripId = 'trip-1'`.
+   */
   async function render(): Promise<ComponentFixture<TripDetail>> {
     TestBed.configureTestingModule({
       imports: [TripDetail, translocoTesting()],
@@ -40,6 +57,7 @@ describe('trip detail', () => {
     return fixture;
   }
 
+  /** Sample trip fixture returned by mock HTTP responses. */
   const trip = {
     id: 'trip-1',
     title: 'Rabat weekend',
@@ -83,6 +101,7 @@ describe('trip detail', () => {
   it('renders the empty itinerary state when no items are stored', async () => {
     const fixture = await render();
 
+    // Flush a trip whose days contain no items.
     http.expectOne((r) => r.url === '/api/v1/trips/trip-1').flush({ ...trip, days: [{ date: '2030-06-14', items: [] }] });
     fixture.detectChanges();
     http.verify();
@@ -93,6 +112,7 @@ describe('trip detail', () => {
   it('shows the not-found state for a 404', async () => {
     const fixture = await render();
 
+    // Simulate a 404 response from the backend.
     http
       .expectOne((r) => r.url === '/api/v1/trips/trip-1')
       .flush({}, { status: 404, statusText: 'Not Found' });

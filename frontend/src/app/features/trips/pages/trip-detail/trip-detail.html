@@ -1,9 +1,24 @@
+<!--
+  ============================================================================
+  Mini Documentation — trip-detail.html (Trip Itinerary Template)
+  ============================================================================
+  Sections:
+    1. Back Link     -> Navigates back to `/trips`.
+    2. State Switch  -> Renders one of 4 states based on `state().status`:
+                        - 'loading'  : Pulse skeleton blocks
+                        - 'notFound' : 404 empty message + Back link
+                        - 'error'    : Error banner with Retry + Back link
+                        - 'success'  : Trip header card + day-by-day timeline
+  ============================================================================
+-->
 <main *transloco="let t" class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
+  <!-- 1. Back link -->
   <a class="inline-flex items-center gap-2 am-label-md self-start text-primary no-underline hover:underline" [routerLink]="tripsUrl">
     <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">arrow_back</span>
     {{ t('tripsPage.backToTrips') }}
   </a>
 
+  <!-- 2. Main state switch -->
   @switch (state().status) {
     @case ('loading') {
       <div role="status" aria-busy="true">
@@ -15,12 +30,14 @@
         </div>
       </div>
     }
+
     @case ('notFound') {
       <div class="flex flex-col items-center gap-6 py-10">
         <app-empty-message icon="search_off" title="tripsPage.notFoundTitle" description="tripsPage.notFoundDescription" />
         <a class="am-btn am-btn-secondary am-btn-md no-underline" [routerLink]="tripsUrl">{{ t('tripsPage.backToTrips') }}</a>
       </div>
     }
+
     @case ('error') {
       <div class="flex flex-col gap-6">
         <app-error-message
@@ -31,8 +48,10 @@
         <a class="am-btn am-btn-secondary am-btn-md self-start no-underline" [routerLink]="tripsUrl">{{ t('tripsPage.backToTrips') }}</a>
       </div>
     }
+
     @case ('success') {
       @if (trip(); as currentTrip) {
+        <!-- Trip Header Card: date range, city pill, title, item count, and action buttons -->
         <section class="flex flex-wrap items-start justify-between gap-6 rounded-xl border border-outline-variant bg-surface-container-low p-7 sm:p-8">
           <div class="flex max-w-2xl flex-col gap-2">
             <div class="flex flex-wrap items-center gap-3">
@@ -63,10 +82,12 @@
           </div>
         </section>
 
+        <!-- Saved Itinerary Section -->
         <section class="flex flex-col gap-4" [attr.aria-label]="t('tripsPage.savedItinerary')">
           <h2 class="am-headline-sm m-0">{{ t('tripsPage.savedItinerary') }}</h2>
 
           @if (itemCount() === 0) {
+            <!-- Empty itinerary state when no items exist on any day -->
             <app-empty-message icon="event_note" title="tripsPage.noItemsTitle" description="tripsPage.noItemsDescription">
               <a class="am-btn am-btn-primary am-btn-md no-underline" [routerLink]="addItemUrl(currentTrip.id)">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
@@ -74,6 +95,7 @@
               </a>
             </app-empty-message>
           } @else {
+            <!-- Day-by-day groups -->
             @for (day of currentTrip.days; track day.date) {
               <div class="flex flex-col gap-3">
                 <h3 class="am-title-md m-0 border-b border-outline-variant pb-2">{{ dayLabel(day.date) }}</h3>
@@ -83,12 +105,15 @@
                     {{ t('tripsPage.emptyDay') }}
                   </p>
                 } @else {
+                  <!-- Items inside this day (`first` / `last` disable Move Up / Move Down at edges) -->
                   @for (item of day.items; track item.id; let first = $first; let last = $last) {
                     <article class="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-5">
                       <div class="flex min-w-0 items-start gap-4">
+                        <!-- Item type icon -->
                         <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-md bg-surface-container-low text-secondary" aria-hidden="true">
                           <span class="material-symbols-outlined text-[22px]">{{ icon(item.type) }}</span>
                         </span>
+
                         <div class="flex min-w-0 flex-col gap-1">
                           <div class="flex flex-wrap items-center gap-2">
                             <span class="am-mono-sm tabular-nums text-primary">{{ itemDate(item) }}</span>
@@ -97,6 +122,7 @@
                             </span>
                           </div>
                           <h4 class="am-title-md m-0 break-words">{{ item.title }}</h4>
+
                           @if (item.subtitle) {
                             <p class="am-body-sm m-0 text-on-surface-variant">{{ item.subtitle }}</p>
                           }
@@ -104,6 +130,7 @@
                             <p class="am-body-sm m-0 text-pretty text-on-surface-variant">{{ item.note }}</p>
                           }
 
+                          <!-- Inline edit panel using native HTML <details> toggle -->
                           <details class="mt-1">
                             <summary class="am-label-md cursor-pointer text-primary">{{ t('tripsPage.editItem') }}</summary>
                             <div class="mt-3 grid gap-3 sm:grid-cols-3">
@@ -130,6 +157,7 @@
                         </div>
                       </div>
 
+                      <!-- Reorder and Remove buttons -->
                       <div class="flex items-center gap-1">
                         <button
                           type="button"

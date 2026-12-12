@@ -1,3 +1,17 @@
+/**
+ * ============================================================================
+ * Mini Documentation — trip-form.spec.ts
+ * ============================================================================
+ * Purpose:
+ *   Unit tests for the `TripForm` component (create mode).
+ *
+ * What Is Tested:
+ *   1. Blocks submission when required fields are empty.
+ *   2. Rejects submission when `endDate` is before `startDate` (`rangeInvalid()`).
+ *   3. Sends `POST /api/v1/trips` with form data and navigates to `/trips/:id`.
+ * ============================================================================
+ */
+
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -13,6 +27,9 @@ import { TripForm } from './trip-form';
 describe('trip form', () => {
   let http: HttpTestingController;
 
+  /**
+   * Helper to mount `TripForm` in create mode (no `tripId` param).
+   */
   function render(): ReturnType<typeof TestBed.createComponent<TripForm>> {
     TestBed.configureTestingModule({
       imports: [TripForm, translocoTesting()],
@@ -44,6 +61,7 @@ describe('trip form', () => {
   it('blocks submission while the form is invalid', () => {
     const fixture = render();
 
+    // Submit without filling any fields -> no HTTP request should be sent.
     fixture.componentInstance.submit();
     fixture.detectChanges();
 
@@ -79,6 +97,7 @@ describe('trip form', () => {
     });
     fixture.componentInstance.submit();
 
+    // Expect a POST with the exact form payload.
     const request = http.expectOne('/api/v1/trips');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
@@ -98,6 +117,7 @@ describe('trip form', () => {
       updatedAt: '2030-06-01T10:00:00Z',
     });
 
+    // After saving, user should be redirected to the new trip's detail page.
     expect(navigate).toHaveBeenCalledWith(['/trips/trip-1']);
     http.verify();
   });
