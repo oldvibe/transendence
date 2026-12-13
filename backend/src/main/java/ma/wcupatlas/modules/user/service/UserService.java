@@ -91,6 +91,7 @@ public class UserService {
     }
 
     private void verifyCurrentPassword(User user, String currentPassword) {
+        if (user.getPasswordHash() == null) return; // OAuth user - no password to check
         if (user.getPasswordHash() == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw new UnauthorizedException(ErrorCode.WRONG_PASSWORD,
                 "Incorrect password. Try again or reset it.");

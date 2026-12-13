@@ -76,6 +76,17 @@ class UserControllerTest {
         verify(userService).deleteCurrentUser(USER_ID, new DeleteUser("password"));
     }
 
+    @Test
+    @WithUserDetails("alice@example.com")
+    void deleteMeWithNoPasswordDeletesGoogleUser() throws Exception {
+        mockMvc.perform(delete("/api/v1/users/me")
+                .contentType(APPLICATION_JSON)
+                .content("{\"password\":null}"))
+            .andExpect(status().isNoContent());
+
+        verify(userService).deleteCurrentUser(USER_ID, new DeleteUser(null));
+    }
+
     @TestConfiguration
     static class UserDetailsConfig {
 
