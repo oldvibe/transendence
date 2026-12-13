@@ -27,6 +27,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.web.servlet.MockMvc;
+import ma.wcupatlas.modules.user.dto.DeleteUser;
 
 @WebMvcTest(UserController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -70,7 +71,7 @@ class UserControllerTest {
         mockMvc.perform(delete("/api/v1/users/me"))
             .andExpect(status().isNoContent());
 
-        verify(userService).deleteCurrentUser(USER_ID);
+        verify(userService).deleteCurrentUser(USER_ID, new DeleteUser("password"));
     }
 
     @TestConfiguration
