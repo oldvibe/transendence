@@ -11,23 +11,8 @@ import ma.wcupatlas.shared.pagination.WebPageables;
 import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-/**
- * Trip planner endpoints (docs/atlasmatch-trips-contract.md). Every route
- * requires a session (SecurityConfig: not in the public whitelist) and only
- * ever acts on the signed-in user's own trips. {@code lang} selects the
- * language of catalog names in the response (en, fr, ar).
- */
 @RestController
 @RequestMapping("/api/v1/trips")
 public class TripController {
@@ -40,7 +25,6 @@ public class TripController {
         this.languageResolver = languageResolver;
     }
 
-    /** POST /api/v1/trips → 201 with the new trip's detail. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TripDtos.Detail createTrip(
@@ -51,7 +35,6 @@ public class TripController {
         return tripService.create(principal.userId(), request, languageResolver.resolve(lang));
     }
 
-    /** GET /api/v1/trips?cityId=&page=&size= → page of the user's trip summaries (unsorted). */
     @GetMapping
     public PageResponse<TripDtos.Summary> listTrips(
         @AuthenticationPrincipal UserPrincipal principal,
@@ -68,7 +51,6 @@ public class TripController {
         );
     }
 
-    /** GET /api/v1/trips/{tripId} → trip detail with its days; 404 when it is not the user's trip. */
     @GetMapping("/{tripId}")
     public TripDtos.Detail getTrip(
         @AuthenticationPrincipal UserPrincipal principal,
@@ -78,7 +60,6 @@ public class TripController {
         return tripService.get(principal.userId(), tripId, languageResolver.resolve(lang));
     }
 
-    /** PATCH /api/v1/trips/{tripId} → updated trip detail. */
     @PatchMapping("/{tripId}")
     public TripDtos.Detail updateTrip(
         @AuthenticationPrincipal UserPrincipal principal,
@@ -89,7 +70,6 @@ public class TripController {
         return tripService.update(principal.userId(), tripId, request, languageResolver.resolve(lang));
     }
 
-    /** DELETE /api/v1/trips/{tripId} → 204; the trip and its items are deleted. */
     @DeleteMapping("/{tripId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTrip(
@@ -99,7 +79,6 @@ public class TripController {
         tripService.delete(principal.userId(), tripId);
     }
 
-    /** POST /api/v1/trips/{tripId}/items → 201 with the item, appended to its day. */
     @PostMapping("/{tripId}/items")
     @ResponseStatus(HttpStatus.CREATED)
     public TripDtos.Item addItem(
@@ -111,7 +90,6 @@ public class TripController {
         return tripService.addItem(principal.userId(), tripId, request, languageResolver.resolve(lang));
     }
 
-    /** PATCH /api/v1/trips/{tripId}/items/{itemId} → updated item (date, time, note, position). */
     @PatchMapping("/{tripId}/items/{itemId}")
     public TripDtos.Item updateItem(
         @AuthenticationPrincipal UserPrincipal principal,
@@ -129,7 +107,6 @@ public class TripController {
         );
     }
 
-    /** DELETE /api/v1/trips/{tripId}/items/{itemId} → 204; the day's positions are renumbered. */
     @DeleteMapping("/{tripId}/items/{itemId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeItem(

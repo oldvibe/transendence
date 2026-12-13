@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import ma.wcupatlas.modules.hotels.dto.HotelQuery;
 import ma.wcupatlas.modules.hotels.entity.Hotel;
-import ma.wcupatlas.modules.hotels.entity.HotelType;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
@@ -18,7 +17,6 @@ public final class HotelSpecifications {
 	private HotelSpecifications() {
 	}
 
-	/** AND of every filter in the (already validated) query; null fields add no predicate. */
 	public static Specification<Hotel> of(HotelQuery q) {
 		return hasCity(q.cityId())
 				.and(priceAtLeast(q.minPrice()))
@@ -30,49 +28,41 @@ public final class HotelSpecifications {
 				.and(hasType(q.type() == null ? null : q.type().toEnum()));
 	}
 
-	/** Hotels in the given city. */
 	private static Specification<Hotel> hasCity(UUID cityId) {
 		return (root, query, cb) -> cityId == null ? null : cb.equal(root.get("city").get("id"), cityId);
 	}
 
-	/** Price per night ≥ minPrice (MAD). */
 	private static Specification<Hotel> priceAtLeast(BigDecimal minPrice) {
 		return (root, query, cb) -> minPrice == null ? null
 				: cb.greaterThanOrEqualTo(root.get("pricePerNight"), minPrice);
 	}
 
-	/** Price per night ≤ maxPrice (MAD). */
 	private static Specification<Hotel> priceAtMost(BigDecimal maxPrice) {
 		return (root, query, cb) -> maxPrice == null ? null
 				: cb.lessThanOrEqualTo(root.get("pricePerNight"), maxPrice);
 	}
 
-	/** Stars ≥ minStars; unrated hotels (null stars) never match. */
 	private static Specification<Hotel> starsAtLeast(Integer minStars) {
 		return (root, query, cb) -> minStars == null ? null
 				: cb.greaterThanOrEqualTo(root.get("stars"), minStars);
 	}
 
-	/** Average rating ≥ minRating; unrated hotels never match. */
 	private static Specification<Hotel> ratingAtLeast(BigDecimal minRating) {
 		return (root, query, cb) -> minRating == null ? null
 				: cb.greaterThanOrEqualTo(root.get("ratingAvg"), minRating);
 	}
 
-	/** Straight-line distance to the city's primary stadium ≤ the limit (km). */
 	private static Specification<Hotel> distanceToStadiumAtMost(BigDecimal distanceKm) {
 		return (root, query, cb) -> distanceKm == null ? null
 				: cb.lessThanOrEqualTo(root.get("distanceKm"), distanceKm);
 	}
 
-	/** Distance to the nearest transport option ≤ the limit (km); hotels without the value never match. */
 	private static Specification<Hotel> distanceToTransportAtMost(BigDecimal distanceKm) {
 		return (root, query, cb) -> distanceKm == null ? null
 				: cb.lessThanOrEqualTo(root.get("distanceToTransportKm"), distanceKm);
 	}
 
-	/** Hotels of one accommodation type. */
-	private static Specification<Hotel> hasType(HotelType type) {
+	private static Specification<Hotel> hasType(ma.wcupatlas.modules.hotels.entity.HotelType type) {
 		return (root, query, cb) -> type == null ? null : cb.equal(root.get("type"), type);
 	}
 }

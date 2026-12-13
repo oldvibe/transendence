@@ -14,6 +14,7 @@ import ma.wcupatlas.modules.matches.dto.MatchDto;
 import ma.wcupatlas.modules.matches.service.MatchService;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.BusinessException;
+import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ErrorCode;
 import ma.wcupatlas.shared.pagination.WebPageables;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,10 +59,8 @@ public class MatchController {
 			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
 			@Parameter(description = "Whitelisted: kickoffAt, matchCode") @RequestParam(required = false) String sort,
 			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
-		LocalDate fromDay = parseDate(dateFrom);
-		LocalDate toDay = parseDate(dateTo);
-		Instant from = fromDay == null ? null : startOfMoroccoDay(fromDay);
-		Instant toExclusive = toDay == null ? null : startOfMoroccoDay(toDay.plusDays(1));
+		Instant from = startOfMoroccoDay(dateFrom, "dateFrom");
+		Instant toExclusive = startOfNextMoroccoDay(dateTo, "dateTo");
 		return matchService.list(cityId, from, toExclusive,
 				WebPageables.of(page, size, sort, "kickoffAt", "matchCode"), apiLanguageResolver.resolve(lang));
 	}
@@ -74,25 +73,25 @@ public class MatchController {
 		return matchService.get(matchId, apiLanguageResolver.resolve(lang));
 	}
 
-	/**
-	 * Parses an optional ISO date ({@code YYYY-MM-DD}).
-	 *
-	 * @return null for a missing or blank value
-	 * @throws BusinessException 400 INVALID_DATE when the value is not a valid date
-	 */
-	private static LocalDate parseDate(String value) {
+	private static Instant startOfMoroccoDay(String value, String field) {
 		if (value == null || value.isBlank()) {
 			return null;
 		}
 		try {
-			return LocalDate.parse(value);
+			return LocalDate.parse(value).atStartOfDay(MOROCCO_TIME).toInstant();
 		} catch (DateTimeParseException e) {
 			throw new BusinessException(ErrorCode.INVALID_DATE, "Please enter a valid date in YYYY-MM-DD format.");
 		}
 	}
 
-	/** Midnight of {@code day} in Morocco time, so date filters follow the local match calendar. */
-	private static Instant startOfMoroccoDay(LocalDate day) {
-		return day.atStartOfDay(MOROCCO_TIME).toInstant();
+	private static Instant startOfNextMoroccoDay(String value, String field) {
+		if (value == null || value.isBlank()) {
+			return null;
+		}
+		try {
+			return LocalDate.parse(value).plusDays(1).atStartOfDay(MOROCCO_TIME).toInstant();
+		} catch (DateTimeParseException e) {
+			throw new BusinessException(ErrorCode.INVALID_DATE, "Please enter a valid date in YYYY-MM-DD format.");
+		}
 	}
 }

@@ -9,7 +9,6 @@ import ma.wcupatlas.modules.cities.dto.CityDetailDto;
 import ma.wcupatlas.modules.cities.dto.CityDto;
 import ma.wcupatlas.modules.cities.service.CityService;
 import ma.wcupatlas.modules.matches.dto.MatchDto;
-import ma.wcupatlas.modules.matches.service.MatchService;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.pagination.WebPageables;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,10 +27,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class CityController {
 
 	private final CityService cityService;
-	private final MatchService matchService;
+	private final ma.wcupatlas.modules.matches.service.MatchService matchService;
 	private final ApiLanguageResolver apiLanguageResolver;
 
-	public CityController(CityService cityService, MatchService matchService,
+	public CityController(CityService cityService, ma.wcupatlas.modules.matches.service.MatchService matchService,
 			ApiLanguageResolver apiLanguageResolver) {
 		this.cityService = cityService;
 		this.matchService = matchService;

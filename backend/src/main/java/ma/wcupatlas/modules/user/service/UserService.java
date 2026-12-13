@@ -4,7 +4,6 @@ import java.util.UUID;
 import java.util.Locale;
 import ma.wcupatlas.modules.user.dto.ChangeEmailRequest;
 import ma.wcupatlas.modules.user.dto.ChangePasswordRequest;
-import ma.wcupatlas.modules.user.dto.DeleteUser;
 import ma.wcupatlas.modules.user.dto.UserDto;
 import ma.wcupatlas.modules.user.dto.UserUpdateRequest;
 import ma.wcupatlas.modules.user.entity.User;
@@ -48,6 +47,15 @@ public class UserService {
             user.setDisplayName(request.displayName().trim());
         }
 
+        if (request.email() != null && !request.email().isBlank()) {
+            String email = request.email().trim().toLowerCase(Locale.ROOT);
+            if (!email.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
+                throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS,
+                    LocalizedMessage.of("error.conflict.emailRegistered", email));
+            }
+            user.setEmail(email);
+        }
+
         if (request.image() != null) {
             user.setImage(request.image().trim());
         }
@@ -59,13 +67,7 @@ public class UserService {
     public UserDto changeEmail(UUID userId, ChangeEmailRequest request) {
         User user = findById(userId);
         verifyCurrentPassword(user, request.currentPassword());
-        String email = request.email().trim().toLowerCase(Locale.ROOT);
-        if (!email.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
-            throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS,
-                LocalizedMessage.of("error.conflict.emailRegistered", email));
-        }
-        user.setEmail(email);
-        return UserDto.from(userRepository.save(user));
+        return updateCurrentUser(userId, new UserUpdateRequest(null, request.email(), null));
     }
 
     @Transactional
@@ -77,9 +79,8 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteCurrentUser(UUID userId, DeleteUser request) {
+    public void deleteCurrentUser(UUID userId) {
         User user = findById(userId);
-        verifyCurrentPassword(user, request.password());
         if (user.getRoles().stream().anyMatch(role -> "ADMIN".equals(role.getName()))) {
             throw new ConflictException(ErrorCode.ADMIN_SELF_LOCKOUT,
                 LocalizedMessage.of("error.admin.selfLockout"));
@@ -88,7 +89,6 @@ public class UserService {
     }
 
     private void verifyCurrentPassword(User user, String currentPassword) {
-        if (user.getPasswordHash() == null) return; // OAuth user - no password to check
         if (user.getPasswordHash() == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw new UnauthorizedException(ErrorCode.WRONG_PASSWORD,
                 "Incorrect password. Try again or reset it.");

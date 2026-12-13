@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Hotels endpoints — contract: docs/api-conventions.md "Catalog — M3".
  * GETs are public (no session required) — SecurityConfig whitelists GET /api/v1/hotels/**.
  *
- * Sort whitelist uses public contract keys translated to entity properties —
+	 * Sort whitelist uses public contract keys translated to entity properties —
  * unknown key → 400 VALIDATION_ERROR.
  */
 @RestController

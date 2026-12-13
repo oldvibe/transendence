@@ -1,5 +1,6 @@
 package ma.wcupatlas.modules.hotels.service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -10,7 +11,6 @@ import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.hotels.dto.HotelDetailDto;
 import ma.wcupatlas.modules.hotels.dto.HotelDto;
 import ma.wcupatlas.modules.hotels.dto.HotelQuery;
-import ma.wcupatlas.modules.hotels.entity.Hotel;
 import ma.wcupatlas.modules.hotels.mapper.HotelMapper;
 import ma.wcupatlas.modules.hotels.repository.HotelRepository;
 import ma.wcupatlas.shared.dto.PageResponse;
@@ -20,7 +20,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Read-only hotel search and detail, with names/descriptions in the requested language. */
 @Service
 @Transactional(readOnly = true)
 public class HotelService {
@@ -37,29 +36,27 @@ public class HotelService {
 	}
 
 	/**
-	 * GET /api/v1/hotels with the optional filters of {@link HotelQuery}.
-	 * Unknown cityId → 404 (not an empty page). Validation
+	 * GET /api/v1/hotels?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceKm=
+	 * All filters optional; unknown cityId → 404 (not an empty page). Validation
 	 * of ranges happened in {@link HotelQuery#of} → 400 on violation.
 	 */
 	public PageResponse<HotelDto> list(HotelQuery query, Pageable pageable, String language) {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
-		Page<Hotel> hotels = hotelRepository.findAll(HotelSpecifications.of(query), pageable);
-		List<UUID> hotelIds = hotels.getContent().stream().map(Hotel::getId).toList();
+		Page<ma.wcupatlas.modules.hotels.entity.Hotel> hotels = hotelRepository.findAll(HotelSpecifications.of(query), pageable);
 		Map<UUID, CatalogTranslation> hotelTranslations = catalogLocalizationService.forResources(
-				TranslatableResource.HOTEL, hotelIds, language);
+				TranslatableResource.HOTEL, hotels.getContent().stream().map(ma.wcupatlas.modules.hotels.entity.Hotel::getId).toList(), language);
 		Page<HotelDto> page = hotels.map(hotel -> HotelMapper.toDto(hotel,
 				hotelTranslations.get(hotel.getId())));
 		return PageResponse.from(page);
 	}
 
-	/** GET /api/v1/hotels/{hotelId} — unknown id → 404 via the shared handler. */
+	/** GET /api/v1/hotels/{hotelId} — unknown id → 404 via shared handler. */
 	public HotelDetailDto get(UUID hotelId, String language) {
-		Hotel hotel = hotelRepository.findById(hotelId)
+		return hotelRepository.findById(hotelId)
+				.map(hotel -> HotelMapper.toDetailDto(hotel,
+						catalogLocalizationService.forResources(TranslatableResource.HOTEL, Collections.singletonList(hotel.getId()), language).get(hotel.getId())))
 				.orElseThrow(() -> new ResourceNotFoundException("Hotel", hotelId));
-		CatalogTranslation translation = catalogLocalizationService
-				.forResources(TranslatableResource.HOTEL, List.of(hotelId), language).get(hotelId);
-		return HotelMapper.toDetailDto(hotel, translation);
 	}
 }

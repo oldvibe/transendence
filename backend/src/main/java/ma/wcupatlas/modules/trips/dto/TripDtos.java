@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.UUID;
 import ma.wcupatlas.modules.trips.entity.TripItemType;
 
-/** Response shapes of the trip endpoints (docs/atlasmatch-trips-contract.md §4). */
 public final class TripDtos {
 
     private TripDtos() {}
