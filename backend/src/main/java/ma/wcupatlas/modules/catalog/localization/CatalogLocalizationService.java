@@ -26,6 +26,12 @@ public class CatalogLocalizationService {
         this.catalogTranslationRepository = catalogTranslationRepository;
     }
 
+    /**
+     * Loads the {@code language} translation rows of the given resources in a single query.
+     *
+     * @return translations keyed by resource id; resources without a row are absent,
+     *         and the map is empty for English or an empty id list (no query is run)
+     */
     public Map<UUID, CatalogTranslation> forResources(TranslatableResource resourceType,
             Collection<UUID> resourceIds, String language) {
         if (resourceIds.isEmpty() || DEFAULT_LANGUAGE.equals(language)) {

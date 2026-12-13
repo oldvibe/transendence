@@ -10,10 +10,8 @@ import lombok.Setter;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
 /**
- * World Cup host city — V1 table `cities` (owner: M1).
- * Column names per docs/database.md V1 spec; M1 must confirm exact names
- * when filling V1 (see docs/todo-m3-catalog.md blockers). `ddl-auto: validate`
- * will catch any drift the moment V1 lands.
+ * World Cup host city — V1 table `cities` ({@code image_url} added in V28).
+ * {@code ddl-auto: validate} checks this mapping against the migrations at boot.
  */
 @Getter
 @Setter
