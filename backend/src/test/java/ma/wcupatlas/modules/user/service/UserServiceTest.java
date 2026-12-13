@@ -76,6 +76,18 @@ class UserServiceTest {
     }
 
     @Test
+    void deleteCurrentUserWithGoogleAccountSkipsPasswordCheck() {
+        user.setPasswordHash(null);
+        user.setGoogleId("google-123");
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+
+        userService.deleteCurrentUser(USER_ID, new DeleteUser(null));
+
+        verify(userRepository).delete(user);
+        verify(passwordEncoder, never()).matches(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
     void deleteCurrentUserReturnsNotFoundForUnknownId() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
