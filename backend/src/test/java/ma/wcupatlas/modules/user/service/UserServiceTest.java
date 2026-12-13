@@ -19,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import ma.wcupatlas.modules.user.dto.DeleteUser;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -62,7 +63,7 @@ class UserServiceTest {
     void deleteCurrentUserDeletesExistingUser() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
 
-        userService.deleteCurrentUser(USER_ID);
+        userService.deleteCurrentUser(USER_ID, new DeleteUser("password"));
 
         verify(userRepository).delete(user);
     }
@@ -71,7 +72,7 @@ class UserServiceTest {
     void deleteCurrentUserReturnsNotFoundForUnknownId() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.deleteCurrentUser(USER_ID))
+        assertThatThrownBy(() -> userService.deleteCurrentUser(USER_ID, new DeleteUser("password")))
             .isInstanceOf(ResourceNotFoundException.class);
         verify(userRepository, never()).delete(user);
     }
