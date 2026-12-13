@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Places", description = "Points of interest per city — attractions, fan zones, events, stations (frozen contract: docs/api-conventions.md, Catalog — M3)")
 public class PlaceController {
 
-	/** Allowed sort keys (lower-cased public key → entity property). */
 	private static final Map<String, String> SORT_ALIASES = Map.of("name", "name");
 
 	private final PlaceService placeService;
@@ -50,9 +49,9 @@ public class PlaceController {
 	public PageResponse<PlaceDto> list(
 			@Parameter(description = "Optional — restrict to this city (UUID). Unknown cityId → 404.") @RequestParam(required = false) UUID cityId,
 			@Parameter(description = "Optional — one of ATTRACTION, FAN_ZONE, EVENT, STATION; anything else → 400") @RequestParam(required = false) String type,
-			@Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") int page,
-			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
-			@Parameter(description = "Allowed fields: name") @RequestParam(required = false) String sort,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "20") int size,
+			@RequestParam(required = false) String sort,
 			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
 		return placeService.list(new PlaceQuery(cityId, PlaceQuery.TypeParam.of(type)),
 				WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));

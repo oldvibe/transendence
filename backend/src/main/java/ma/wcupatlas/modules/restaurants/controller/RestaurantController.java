@@ -23,9 +23,9 @@ import org.springframework.web.bind.annotation.RestController;
  * Restaurants endpoints — contract: docs/api-conventions.md "Catalog — M3".
  * Public GETs — SecurityConfig whitelists GET /api/v1/restaurants/**.
  *
- * Sort whitelist uses the public camelCase keys ({@code name}, {@code ratingAvg},
- * {@code distanceToStadiumKm}) translated to entity properties — unknown key →
- * 400 VALIDATION_ERROR.
+ * Sort whitelist uses the frozen contract keys ({@code rating_avg},
+ * {@code distance_km}) translated to entity properties — unknown key → 400
+ * VALIDATION_ERROR.
  */
 @RestController
 @RequestMapping("/api/v1/restaurants")

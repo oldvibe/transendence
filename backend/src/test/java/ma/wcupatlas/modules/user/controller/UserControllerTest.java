@@ -27,7 +27,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.web.servlet.MockMvc;
-import ma.wcupatlas.modules.user.dto.DeleteUser;
 
 @WebMvcTest(UserController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -56,33 +55,22 @@ class UserControllerTest {
 
     @Test
     @WithUserDetails("alice@example.com")
-    void patchMeRejectsDisplayNameThatIsTooLong() throws Exception {
+    void patchMeRejectsInvalidEmail() throws Exception {
         mockMvc.perform(patch("/api/v1/users/me")
                 .contentType(APPLICATION_JSON)
-                .content("{\"displayName\":\"" + "a".repeat(121) + "\"}"))
-            .andExpect(status().isBadRequest());
+            .content("{\"email\":\"not-an-email\"}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("INVALID_EMAIL"))
+            .andExpect(jsonPath("$.fieldErrors.email").exists());
     }
 
     @Test
     @WithUserDetails("alice@example.com")
     void deleteMeReturnsNoContent() throws Exception {
-        mockMvc.perform(delete("/api/v1/users/me")
-                .contentType(APPLICATION_JSON)
-                .content("{\"password\":\"password\"}"))
+        mockMvc.perform(delete("/api/v1/users/me"))
             .andExpect(status().isNoContent());
 
-        verify(userService).deleteCurrentUser(USER_ID, new DeleteUser("password"));
-    }
-
-    @Test
-    @WithUserDetails("alice@example.com")
-    void deleteMeWithNoPasswordDeletesGoogleUser() throws Exception {
-        mockMvc.perform(delete("/api/v1/users/me")
-                .contentType(APPLICATION_JSON)
-                .content("{\"password\":null}"))
-            .andExpect(status().isNoContent());
-
-        verify(userService).deleteCurrentUser(USER_ID, new DeleteUser(null));
+        verify(userService).deleteCurrentUser(USER_ID);
     }
 
     @TestConfiguration

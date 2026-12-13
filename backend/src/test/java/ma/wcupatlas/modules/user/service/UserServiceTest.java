@@ -11,18 +11,14 @@ import java.util.UUID;
 import ma.wcupatlas.modules.user.dto.UserUpdateRequest;
 import ma.wcupatlas.modules.user.entity.User;
 import ma.wcupatlas.modules.user.repository.UserRepository;
+import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
-import ma.wcupatlas.modules.user.dto.DeleteUser;
-import ma.wcupatlas.modules.user.dto.ChangeEmailRequest;
-import ma.wcupatlas.shared.exception.ConflictException;
-import ma.wcupatlas.shared.exception.UnauthorizedException;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -32,21 +28,16 @@ class UserServiceTest {
     @Mock
     private UserRepository userRepository;
 
-    @Mock
-    private PasswordEncoder passwordEncoder;
-
     private UserService userService;
     private User user;
 
     @BeforeEach
     void setUp() {
         userService = new UserService(userRepository);
-        userService.setPasswordEncoder(passwordEncoder);
         user = new User();
         ReflectionTestUtils.setField(user, "id", USER_ID);
         user.setEmail("alice@example.com");
         user.setDisplayName("Alice");
-        user.setPasswordHash("hashed-password");
     }
 
     @Test
@@ -70,30 +61,17 @@ class UserServiceTest {
     @Test
     void deleteCurrentUserDeletesExistingUser() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("password", "hashed-password")).thenReturn(true);
 
-        userService.deleteCurrentUser(USER_ID, new DeleteUser("password"));
-
-        verify(userRepository).delete(user);
-    }
-
-    @Test
-    void deleteCurrentUserWithGoogleAccountSkipsPasswordCheck() {
-        user.setPasswordHash(null);
-        user.setGoogleId("google-123");
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
-
-        userService.deleteCurrentUser(USER_ID, new DeleteUser(null));
+        userService.deleteCurrentUser(USER_ID);
 
         verify(userRepository).delete(user);
-        verify(passwordEncoder, never()).matches(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 
     @Test
     void deleteCurrentUserReturnsNotFoundForUnknownId() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.deleteCurrentUser(USER_ID, new DeleteUser("password")))
+        assertThatThrownBy(() -> userService.deleteCurrentUser(USER_ID))
             .isInstanceOf(ResourceNotFoundException.class);
         verify(userRepository, never()).delete(user);
     }
@@ -102,34 +80,34 @@ class UserServiceTest {
     void updateCurrentUserReturnsNotFoundForUnknownId() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.updateCurrentUser(USER_ID, new UserUpdateRequest(null, null)))
+        assertThatThrownBy(() -> userService.updateCurrentUser(USER_ID, new UserUpdateRequest(null, null, null)))
             .isInstanceOf(ResourceNotFoundException.class);
         verify(userRepository, never()).save(user);
     }
 
     @Test
-    void updateCurrentUserAppliesChanges() {
+    void updateCurrentUserAppliesChangesAndNormalizesEmail() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(userRepository.existsByEmailIgnoreCase("new@example.com")).thenReturn(false);
         when(userRepository.save(user)).thenReturn(user);
 
         var result = userService.updateCurrentUser(
-            USER_ID, new UserUpdateRequest("Alice Updated", " image.png "));
+            USER_ID, new UserUpdateRequest("Alice Updated", " NEW@example.com ", " image.png "));
 
         assertThat(result.displayName()).isEqualTo("Alice Updated");
-        assertThat(result.email()).isEqualTo("alice@example.com");
+        assertThat(result.email()).isEqualTo("new@example.com");
         assertThat(result.image()).isEqualTo("image.png");
     }
 
     @Test
-    void updateCurrentUserDoesNotChangeEmail() {
+    void updateCurrentUserRejectsEmailUsedByAnotherAccount() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
-        when(userRepository.save(user)).thenReturn(user);
+        when(userRepository.existsByEmailIgnoreCase("other@example.com")).thenReturn(true);
 
-        var result = userService.updateCurrentUser(
-            USER_ID, new UserUpdateRequest("Alice Updated", null));
-
-        assertThat(result.email()).isEqualTo("alice@example.com");
-        verify(userRepository, never()).existsByEmailIgnoreCase(org.mockito.ArgumentMatchers.anyString());
+        assertThatThrownBy(() -> userService.updateCurrentUser(
+            USER_ID, new UserUpdateRequest(null, "other@example.com", null)))
+            .isInstanceOf(ConflictException.class);
+        verify(userRepository, never()).save(user);
     }
 
     @Test
@@ -137,43 +115,10 @@ class UserServiceTest {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.save(user)).thenReturn(user);
 
-        var result = userService.updateCurrentUser(USER_ID, new UserUpdateRequest(null, null));
+        var result = userService.updateCurrentUser(USER_ID, new UserUpdateRequest(null, null, null));
 
         assertThat(result.displayName()).isEqualTo("Alice");
         assertThat(result.email()).isEqualTo("alice@example.com");
         verify(userRepository, never()).existsByEmailIgnoreCase(org.mockito.ArgumentMatchers.anyString());
     }
-
-    @Test
-    void changeEmailUpdatesEmailAndNormalizes() {
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("password", "hashed-password")).thenReturn(true);
-        when(userRepository.existsByEmailIgnoreCase("new@example.com")).thenReturn(false);
-        when(userRepository.save(user)).thenReturn(user);
-
-        var result = userService.changeEmail(USER_ID, new ChangeEmailRequest(" NEW@example.com ", "password"));
-
-        assertThat(result.email()).isEqualTo("new@example.com");
-        verify(userRepository).save(user);
-    }
-
-    @Test
-    void changeEmailRejectsWrongPassword() {
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("wrong", "hashed-password")).thenReturn(false);
-
-        assertThatThrownBy(() -> userService.changeEmail(USER_ID, new ChangeEmailRequest("new@example.com", "wrong")))
-            .isInstanceOf(UnauthorizedException.class);
-        verify(userRepository, never()).save(user);
-    }
-
-    @Test
-    void changeEmailRejectsEmailAlreadyTaken() {
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("password", "hashed-password")).thenReturn(true);
-        when(userRepository.existsByEmailIgnoreCase("taken@example.com")).thenReturn(true);
-
-        assertThatThrownBy(() -> userService.changeEmail(USER_ID, new ChangeEmailRequest("taken@example.com", "password")))
-            .isInstanceOf(ConflictException.class);
-        verify(userRepository, never()).save(user);
-    }}
+}
