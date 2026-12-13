@@ -1,19 +1,35 @@
-<main *transloco="let t" class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-  <header class="mb-8">
-    <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('citiesPage.country') }}</p>
-    <h1 class="text-4xl font-bold text-[var(--atlas-text)]">{{ t('citiesPage.title') }}</h1>
-    <p class="mt-2 max-w-2xl text-[var(--atlas-muted)]">
-      {{ t('citiesPage.description') }}
-    </p>
+<main *transloco="let t" class="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6 lg:px-8">
+  <header class="flex flex-col gap-2 border-b border-outline-variant pb-8">
+    <h1 class="am-headline-lg">{{ t('citiesPage.title') }}</h1>
+    <p class="am-body-lg max-w-2xl text-pretty text-on-surface-variant">{{ t('citiesPage.description') }}</p>
   </header>
 
-  @if (hasCities()) {
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      @for (city of cities(); track city.id) {
-        <app-city-card [city]="city" />
+  @switch (loadState()) {
+    @case ('loading') {
+      <app-grid-placeholder />
+    }
+    @case ('error') {
+      <app-error-message
+        [errorMessageTitle]="'citiesPage.errorTitle'"
+        [errorMessageDescription]="'citiesPage.errorDescription'"
+        [retry]="true"
+        [retryFn]="retry" />
+    }
+    @default {
+      @if (hasCities()) {
+        <div class="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+          @for (city of cities(); track city.id) {
+            <app-city-card [city]="city" />
+          }
+        </div>
+      } @else {
+        <app-empty-message
+          icon="location_city"
+          title="citiesPage.emptyTitle"
+          description="citiesPage.emptyDescription">
+          <a class="am-btn am-btn-primary am-btn-md" [routerLink]="matchesUrl">{{ t('citiesPage.exploreMatches') }}</a>
+        </app-empty-message>
       }
-    </div>
-  } @else {
-    <app-grid-placeholder />
+    }
   }
 </main>

@@ -1,50 +1,112 @@
-import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { vi } from 'vitest';
+import { ApiClient } from '@/core/api/client/api-client.service';
+import { API_CONFIG } from '@/core/api/api.config';
 import { LanguageService } from '@/core/services/language.service';
+import { CitiesService } from '@/features/cities/cities.service';
+import { translocoTesting } from '../../testing/transloco-testing';
 import { Catalog } from './catalog';
 
-describe('catalog browser', () => {
-  let page: Catalog;
-  let http: HttpTestingController;
-  beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(),
-      { provide: LanguageService, useValue: { locale: signal('ar') } },
-      { provide: ActivatedRoute, useValue: { snapshot: { data: { category: 'places' }, queryParamMap: convertToParamMap({ cityId: 'city-1' }) } } }] });
-    page = TestBed.runInInjectionContext(() => new Catalog());
-    http = TestBed.inject(HttpTestingController);
-  });
-  afterEach(() => http.verify());
+describe('Catalog', () => {
+  const api = { get: vi.fn() };
 
-  it('uses the route category and city for the first search', () => {
-    page.ngOnInit();
-    http.expectOne(r => r.url === '/api/v1/cities').flush({ content: [] });
-    const request = http.expectOne(r => r.url === '/api/v1/places');
-    expect(request.request.params.get('cityId')).toBe('city-1');
-    expect(request.request.params.get('lang')).toBe('ar');
-    expect(request.request.params.get('sort')).toBe('name,asc');
-    expect(request.request.params.get('page')).toBe('0');
-    request.flush({ content: [], page: 0, size: 9, totalPages: 0, totalElements: 0 });
+  async function render(
+    category: string,
+    queryParams: Record<string, string> = {},
+  ): Promise<ComponentFixture<Catalog>> {
+    TestBed.configureTestingModule({
+      imports: [Catalog, translocoTesting()],
+      providers: [
+        provideRouter([]),
+        { provide: ApiClient, useValue: api },
+        { provide: CitiesService, useValue: { cities: () => [] } },
+        {
+          provide: LanguageService,
+          useValue: { locale: () => 'en', languages: [{ code: 'en', region: 'US' }] },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ category }),
+            queryParamMap: of(convertToParamMap(queryParams)),
+            snapshot: {
+              data: { category },
+              queryParamMap: convertToParamMap(queryParams),
+            },
+          },
+        },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(Catalog);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  beforeEach(() => {
+    api.get.mockReset();
+  });
+
+  it('loads the selected category with the city filter from the URL', async () => {
+    const results = {
+      content: [{ id: 'place-1', name: 'Old Town', type: 'ATTRACTION' }],
+      page: 0,
+      size: 9,
+      totalElements: 1,
+      totalPages: 1,
+    };
+    api.get.mockReturnValue(of(results));
+
+    const fixture = await render('places', { cityId: 'city-1' });
+    const page = fixture.componentInstance;
+
+    expect(api.get).toHaveBeenCalledWith(`${API_CONFIG.BASE_URL}${API_CONFIG.PLACES}`, {
+      page: 0,
+      size: 9,
+      sort: 'name,asc',
+      cityId: 'city-1',
+    });
+    expect(page.category()).toBe('places');
+    expect(page.result()).toEqual(results);
     expect(page.loading()).toBe(false);
   });
 
-  it('cancels an older search when the category changes', () => {
-    page.search();
-    const old = http.expectOne(r => r.url === '/api/v1/hotels');
-    page.category = 'transport';
-    page.search(1);
-    expect(old.cancelled).toBe(true);
-    const current = http.expectOne(r => r.url === '/api/v1/transport');
-    expect(current.request.params.get('page')).toBe('1');
-    current.flush({ content: [{ id: '1', name: 'Tram T1' }], page: 1, size: 9, totalPages: 2, totalElements: 10 });
-    expect(page.result()?.content[0].name).toBe('Tram T1');
+  it('sends hotel type and sort filters', async () => {
+    api.get.mockReturnValue(of({ content: [], page: 0, size: 9, totalElements: 0, totalPages: 0 }));
+
+    await render('hotels', { type: 'RIAD', sort: 'pricePerNight,asc' });
+
+    expect(api.get).toHaveBeenCalledWith(`${API_CONFIG.BASE_URL}${API_CONFIG.HOTELS}`, {
+      page: 0,
+      size: 9,
+      sort: 'pricePerNight,asc',
+      type: 'RIAD',
+    });
   });
 
-  it('shows an error when the search fails', () => {
-    page.search();
-    http.expectOne(r => r.url === '/api/v1/hotels').flush({}, { status: 500, statusText: 'Error' });
+  it('sends transport modes as the mode parameter', async () => {
+    api.get.mockReturnValue(of({ content: [], page: 0, size: 9, totalElements: 0, totalPages: 0 }));
+
+    await render('transport', { type: 'TRAIN' });
+
+    expect(api.get).toHaveBeenCalledWith(`${API_CONFIG.BASE_URL}${API_CONFIG.TRANSPORT}`, {
+      page: 0,
+      size: 9,
+      sort: 'name,asc',
+      mode: 'TRAIN',
+    });
+  });
+
+  it('shows an error when the catalog request fails', async () => {
+    api.get.mockReturnValue(throwError(() => new Error('request failed')));
+
+    const fixture = await render('hotels');
+    const page = fixture.componentInstance;
+
     expect(page.error()).toBe(true);
     expect(page.loading()).toBe(false);
   });

@@ -11,15 +11,26 @@ describe('city detail', () => {
   it('loads the selected city and its related catalog data', () => {
     const getDetail = vi.fn(() => of({ id: 'city-1', slug: 'rabat', name: 'Rabat', stadiumName: 'Stadium', lat: 34, lon: -6, imageUrl: null }));
     const getHotels = vi.fn(() => of(emptyPage));
+    const getPlaces = vi.fn(() => of({
+      ...emptyPage,
+      content: [
+        { id: 'place-1', cityId: 'city-1', type: 'ATTRACTION' as const, name: 'Kasbah', address: 'Old town', lat: 34.1, lon: -6.9, startsAt: null, endsAt: null, imageUrl: null },
+        { id: 'place-2', cityId: 'city-1', type: 'EVENT' as const, name: 'Unknown location', address: null, lat: null, lon: null, startsAt: null, endsAt: null, imageUrl: null },
+      ],
+    }));
     TestBed.configureTestingModule({ providers: [
       { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ cityId: 'city-1' })) } },
-      { provide: CitiesService, useValue: { getDetail, getHotels, getPlaces: () => of(emptyPage), getRestaurants: () => of(emptyPage), getTransport: () => of(emptyPage) } },
+      { provide: CitiesService, useValue: { getDetail, getHotels, getPlaces, getRestaurants: () => of(emptyPage), getTransport: () => of(emptyPage) } },
       { provide: MatchesService, useValue: { getPage: () => of(emptyPage) } },
     ] });
     const page = TestBed.runInInjectionContext(() => new CityDetail());
     expect(getDetail).toHaveBeenCalledWith('city-1');
     expect(getHotels).toHaveBeenCalledWith('city-1');
     expect(page.city()?.name).toBe('Rabat');
+    expect(page.locations().map((location) => location.name)).toEqual(['Stadium', 'Kasbah']);
+    expect(page.googleMapsUrl(page.locations()[1])).toBe(
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('34.1,-6.9')}`,
+    );
     expect(page.gallery()).toEqual(['/assets/images/cities/rabat1.jpeg', '/assets/images/cities/rabat.jpg']);
   });
   it('exposes an error when the city cannot be loaded', () => {

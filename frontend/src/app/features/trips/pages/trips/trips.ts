@@ -5,7 +5,11 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LanguageService } from '@/core/services/language.service';
-import { City } from '@/features/cities/city.model';
+import { NotificationService } from '@/core/services/notification.service';
+import { Badge } from '@/shared/components/badge/badge';
+import { ConfirmDialogue } from '@/shared/components/confirm-dialogue/confirm-dialogue';
+import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { PageResponse } from '@/shared/models/page-response';
 
 /** Card in the "My trips" list (backend `TripDtos.Summary`, fields used here). */

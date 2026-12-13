@@ -1,0 +1,25 @@
+<button #buttonHost
+  type="{{ type() }}"
+  [disabled]="disabled() || loading()"
+  [class.am-btn]="true"
+  [class.am-btn-primary]="variant() === 'primary'"
+  [class.am-btn-secondary]="variant() === 'secondary'"
+  [class.am-btn-outline]="variant() === 'outline'"
+  [class.am-btn-ghost]="variant() === 'ghost'"
+  [class.am-btn-danger]="variant() === 'danger'"
+  [class.am-btn-sm]="size() === 'small'"
+  [class.am-btn-md]="size() === 'medium'"
+  [class.am-btn-lg]="size() === 'large'"
+  [class.am-btn-block]="block()"
+  (click)="handleClick($event)">
+
+  @if (icon()) {
+    <span class="material-symbols-outlined" aria-hidden="true">{{ icon() }}</span>
+  }
+
+  <ng-content></ng-content>
+
+  @if (loading()) {
+    <span class="am-btn-spinner" aria-hidden="true"></span>
+  }
+</button>

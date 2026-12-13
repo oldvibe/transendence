@@ -1,0 +1,4 @@
+/* Shares `.am-field__*` from the global component layer with `app-text-field`. */
+:host {
+  display: block;
+}

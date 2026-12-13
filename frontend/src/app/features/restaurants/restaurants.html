@@ -1,69 +1,215 @@
-<main *transloco="let t" class="mx-auto max-w-6xl space-y-6 px-4 py-10">
-  <h1 class="text-3xl font-bold">{{ t('m3.restaurants') }}</h1>
+<main *transloco="let t" class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
+  <header class="flex flex-col gap-3 border-b border-outline-variant pb-8">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-block h-0.5 w-6 bg-primary" aria-hidden="true"></span>
+      <span class="am-label-sm uppercase text-primary">{{ t('restaurantsPage.eyebrow') }}</span>
+    </div>
+    <h1 class="am-headline-lg m-0">{{ t('restaurantsPage.title') }}</h1>
+    <p class="am-body-lg max-w-2xl text-pretty text-on-surface-variant">{{ t('restaurantsPage.description') }}</p>
+  </header>
 
-  <form (ngSubmit)="search()" class="flex flex-wrap items-end gap-4">
-    <label>
-      {{ t('m3.searchName') }}
-      <input class="block rounded border p-2 text-black" type="search" name="search" maxlength="120" [(ngModel)]="text">
-    </label>
-    <label>
-      {{ t('m3.city') }}
-      <select class="block rounded border p-2 text-black" name="city" [(ngModel)]="cityId">
-        <option value="">{{ t('m3.all') }}</option>
-        @for (city of cities(); track city.id) {
-          <option [value]="city.id">{{ city.name }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      {{ t('m3.cuisine') }}
-      <select class="block rounded border p-2 text-black" name="cuisine" [(ngModel)]="cuisine">
-        <option value="">{{ t('m3.all') }}</option>
-        @for (code of cuisines; track code) {
-          <option [value]="code">{{ code }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      {{ t('m3.minRating') }}
-      <input class="block w-24 rounded border p-2 text-black" type="number" min="0" max="5" step="0.5" name="rating" [(ngModel)]="minRating">
-    </label>
-    <label>
-      {{ t('m3.sort') }}
-      <select class="block rounded border p-2 text-black" name="sort" [(ngModel)]="sort">
-        <option value="name,asc">{{ t('m3.name') }}</option>
-        <option value="ratingAvg,desc">{{ t('m3.rating') }}</option>
-        <option value="distanceToStadiumKm,asc">{{ t('m3.distance') }}</option>
-      </select>
-    </label>
-    <button class="rounded bg-green-700 px-4 py-2 text-white" type="submit">{{ t('m3.search') }}</button>
+  <form
+    class="grid grid-cols-1 items-end gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-5 sm:grid-cols-2 lg:grid-cols-6"
+    (submit)="$event.preventDefault()">
+    <div class="flex flex-col sm:col-span-2">
+      <label for="restaurants-search" class="am-field__label am-label-md">{{ t('restaurantsPage.searchLabel') }}</label>
+      <input
+        id="restaurants-search"
+        type="search"
+        maxlength="120"
+        class="am-field__input"
+        [value]="searchText()"
+        [attr.placeholder]="t('restaurantsPage.searchPlaceholder')"
+        (input)="onSearchInput($event)" />
+    </div>
+
+    <div class="flex flex-col">
+      <label for="restaurants-city" class="am-field__label am-label-md">{{ t('restaurantsPage.city') }}</label>
+      <div class="am-field__control">
+        <select
+          id="restaurants-city"
+          class="am-field__input am-field__select"
+          [value]="filters().cityId"
+          (change)="onSelect($event, 'cityId')">
+          <option value="">{{ t('restaurantsPage.allCities') }}</option>
+          @for (city of cities(); track city.id) {
+            <option [value]="city.id">{{ city.name }}</option>
+          }
+        </select>
+        <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col">
+      <label for="restaurants-cuisine" class="am-field__label am-label-md">{{ t('restaurantsPage.cuisine') }}</label>
+      <div class="am-field__control">
+        <select
+          id="restaurants-cuisine"
+          class="am-field__input am-field__select"
+          [value]="filters().cuisine"
+          (change)="onSelect($event, 'cuisine')">
+          <option value="">{{ t('restaurantsPage.allCuisines') }}</option>
+          @for (cuisine of cuisines; track cuisine) {
+            <option [value]="cuisine">{{ t('restaurantsPage.cuisines.' + cuisine) }}</option>
+          }
+        </select>
+        <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col">
+      <label for="restaurants-rating" class="am-field__label am-label-md">{{ t('restaurantsPage.minRating') }}</label>
+      <div class="am-field__control">
+        <select
+          id="restaurants-rating"
+          class="am-field__input am-field__select"
+          [value]="filters().minRating"
+          (change)="onSelect($event, 'minRating')">
+          <option value="">{{ t('restaurantsPage.anyRating') }}</option>
+          @for (rating of ratingValues; track rating) {
+            <option [value]="rating">{{ t(ratingLabelKey(rating)) }}</option>
+          }
+        </select>
+        <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col">
+      <label for="restaurants-sort" class="am-field__label am-label-md">{{ t('restaurantsPage.sort') }}</label>
+      <div class="am-field__control">
+        <select
+          id="restaurants-sort"
+          class="am-field__input am-field__select"
+          [value]="filters().sort"
+          (change)="onSelect($event, 'sort')">
+          @for (sort of sortValues; track sort) {
+            <option [value]="sort">{{ t('restaurantsPage.sortOptions.' + sort) }}</option>
+          }
+        </select>
+        <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+    </div>
+
+    @if (hasFilters()) {
+      <button
+        type="button"
+        class="am-btn am-btn-secondary am-btn-sm justify-center lg:col-span-2 lg:justify-self-start"
+        (click)="clearFilters()">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+        {{ t('restaurantsPage.clearFilters') }}
+      </button>
+    }
   </form>
 
-  @if (loading()) { <p role="status">{{ t('m3.loading') }}</p> }
-  @if (error()) { <p role="alert">{{ t('m3.error') }}</p> }
-
-  @if (!loading() && !error() && result(); as data) {
-    <p>{{ t('m3.results') }}: {{ data.totalElements }}</p>
-    @if (!data.content.length) { <p>{{ t('m3.empty') }}</p> }
-
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      @for (r of data.content; track r.id) {
-        <article class="rounded border p-4">
-          @if (r.imageUrl; as image) {
-            <img [src]="image" [alt]="r.name" class="mb-3 h-40 w-full rounded object-cover">
+  <section aria-live="polite" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p class="sr-only" role="status">{{ t('errors.loading') }}</p>
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        @for (skeleton of skeletons; track $index) {
+          <article class="flex flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest" aria-hidden="true">
+            <div class="h-48 animate-pulse bg-surface-container motion-reduce:animate-none"></div>
+            <div class="flex flex-col gap-3 p-6">
+              <div class="h-3 w-1/2 animate-pulse rounded bg-surface-container motion-reduce:animate-none"></div>
+              <div class="h-5 w-2/3 animate-pulse rounded bg-surface-container motion-reduce:animate-none"></div>
+              <div class="h-4 w-full animate-pulse rounded bg-surface-container motion-reduce:animate-none"></div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else if (error()) {
+      <app-error-message
+        errorMessageTitle="restaurantsPage.errorTitle"
+        errorMessageDescription="restaurantsPage.errorDescription"
+        [retry]="true"
+        [retryFn]="retry" />
+    } @else if (result(); as data) {
+      @if (data.content.length === 0) {
+        <app-empty-message
+          icon="restaurant"
+          title="restaurantsPage.emptyTitle"
+          [description]="hasFilters() ? 'restaurantsPage.emptyFiltered' : 'restaurantsPage.emptyDescription'">
+          @if (hasFilters()) {
+            <button type="button" class="am-btn am-btn-primary am-btn-md" (click)="clearFilters()">
+              {{ t('restaurantsPage.clearFilters') }}
+            </button>
           }
-          <h2 class="text-xl font-bold">{{ r.name }}</h2>
-          <p>{{ r.cuisine }} · {{ r.priceRange }}</p>
-          <p>{{ t('m3.rating') }}: {{ r.ratingAvg ?? '—' }}</p>
-          <p>{{ r.address }}</p>
-        </article>
-      }
-    </div>
+        </app-empty-message>
+      } @else {
+        <div class="flex flex-col gap-6">
+          <p class="am-body-sm m-0 text-on-surface-variant">
+            {{ t('restaurantsPage.results', { count: data.totalElements }) }}
+          </p>
 
-    <div class="flex gap-4">
-      <button type="button" [disabled]="page === 0" (click)="search(page - 1)">{{ t('m3.previous') }}</button>
-      <span>{{ page + 1 }} / {{ data.totalPages || 1 }}</span>
-      <button type="button" [disabled]="page + 1 >= data.totalPages" (click)="search(page + 1)">{{ t('m3.next') }}</button>
-    </div>
-  }
+          <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+            @for (restaurant of data.content; track restaurant.id) {
+              <article class="flex flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+                <div class="h-48 overflow-hidden bg-stadium-midnight">
+                  @if (restaurant.imageUrl) {
+                    <img class="h-full w-full object-cover" [src]="restaurant.imageUrl" [alt]="restaurant.name" />
+                  } @else {
+                    <div class="flex h-full w-full items-center justify-center bg-atlas-forest" aria-hidden="true">
+                      <span class="material-symbols-outlined text-[36px] text-sandstone">restaurant</span>
+                    </div>
+                  }
+                </div>
+
+                <div class="flex flex-1 flex-col gap-3 p-6">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="am-label-sm uppercase text-primary">
+                      {{ t('restaurantsPage.cuisines.' + restaurant.cuisine) }}
+                      @if (restaurant.priceRange) {
+                        · {{ t('restaurantsPage.priceRange.' + restaurant.priceRange) }}
+                      }
+                    </span>
+                    @if (restaurant.ratingAvg != null) {
+                      <span class="inline-flex items-center gap-1 text-on-surface">
+                        <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">star</span>
+                        <span class="am-mono-sm tabular-nums">{{ ratingText(restaurant.ratingAvg) }}</span>
+                      </span>
+                    }
+                  </div>
+
+                  <h2 class="am-title-md m-0 break-words">{{ restaurant.name }}</h2>
+
+                  @if (restaurant.address) {
+                    <p class="am-body-sm m-0 text-on-surface-variant">{{ restaurant.address }}</p>
+                  }
+
+                  @if (restaurant.distanceToStadiumKm != null) {
+                    <p class="am-mono-sm m-0 mt-auto border-t border-outline-variant pt-3 text-on-surface-variant">
+                      {{ t('restaurantsPage.distanceToStadium', { distance: distanceText(restaurant.distanceToStadiumKm) }) }}
+                    </p>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+
+        @if (data.totalPages > 1) {
+          <nav
+            class="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4"
+            [attr.aria-label]="t('restaurantsPage.pagination')">
+            <span class="am-mono-sm tabular-nums text-on-surface-variant">
+              {{ t('restaurantsPage.pageIndicator', { current: data.page + 1, total: data.totalPages }) }}
+            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="am-btn am-btn-secondary am-btn-sm" [disabled]="data.page <= 0" (click)="goToPage(data.page - 1)">
+                <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_left</span>
+                {{ t('restaurantsPage.previousPage') }}
+              </button>
+              <button
+                type="button"
+                class="am-btn am-btn-secondary am-btn-sm"
+                [disabled]="data.page >= data.totalPages - 1"
+                (click)="goToPage(data.page + 1)">
+                {{ t('restaurantsPage.nextPage') }}
+                <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </nav>
+        }
+      }
+    }
+  </section>
 </main>

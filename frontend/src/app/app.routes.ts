@@ -5,6 +5,9 @@ import { Register } from './features/auth/pages/register/register';
 import { Cities } from './features/cities/pages/cities/cities';
 import { CityDetail } from './features/cities/pages/city-detail/city-detail';
 import { Trips } from './features/trips/pages/trips/trips';
+import { TripDetail } from './features/trips/pages/trip-detail/trip-detail';
+import { TripForm } from './features/trips/pages/trip-form/trip-form';
+import { TripItemForm } from './features/trips/pages/trip-item-form/trip-item-form';
 import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
@@ -17,143 +20,197 @@ import { ROUTE_PATTERNS } from './app-routes';
 import { Matches } from './features/matches/pages/matches/matches';
 import { MatchDetail } from './features/matches/pages/match-detail/match-detail';
 import { Admin } from './features/admin/pages/admin/admin';
+import { TwoFactorVerify } from './features/auth/pages/2fa-verify/two-factor-verify';
 import { Catalog } from './features/catalog/catalog';
 import { Forbidden } from './errors/pages/forbidden/forbidden';
 import { LegalDocument } from './features/legal/legal-document/legal-document';
 import { roleGuard } from './core/guards/role.guard';
-import { inject } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
-
-const translatedTitle = (key: string) => () =>
-  inject(TranslocoService).selectTranslate(key);
 
 export const routes: Routes = [
   {
     path: ROUTE_PATTERNS.home,
     component: Home,
-    title: translatedTitle('titles.home'),
+    title: 'titles.home',
   },
   {
     path: ROUTE_PATTERNS.matches,
     component: Matches,
-    title: translatedTitle('titles.matches'),
-    // canActivate: [authGuard],
+    title: 'titles.matches',
   },
   {
     path: ROUTE_PATTERNS.matchDetail,
     component: MatchDetail,
-    title: translatedTitle('titles.matches'),
   },
   {
     path: ROUTE_PATTERNS.cityDetail,
     component: CityDetail,
-    title: translatedTitle('titles.city'),
+    title: 'titles.cities',
   },
   {
     path: ROUTE_PATTERNS.cities,
     component: Cities,
-    title: translatedTitle('titles.cities'),
-    // canActivate: [authGuard],
+    title: 'titles.cities',
   },
-  { path: 'catalog', component: Catalog, title: 'AtlasMatch | Catalog' },
+  { path: 'catalog', component: Catalog, title: 'titles.catalog' },
   { path: 'restaurants', redirectTo: ROUTE_PATTERNS.restaurants, pathMatch: 'full' },
   {
     path: ROUTE_PATTERNS.trips,
     component: Trips,
-    title: 'AtlasMatch | Trips',
+    title: 'titles.trips',
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripsNew,
+    component: TripForm,
+    title: 'titles.createTrip',
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripDetail,
+    component: TripDetail,
+    title: 'titles.trips',
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripEdit,
+    component: TripForm,
+    data: { mode: 'edit' },
+    title: 'titles.editTrip',
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripItemNew,
+    component: TripItemForm,
+    title: 'titles.createTripItem',
     canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.community,
     component: Community,
-    title: translatedTitle('titles.community'),
+    title: 'titles.community',
     canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.places,
     component: Catalog,
     data: { category: 'places' },
-    title: translatedTitle('titles.places'),
-    // canActivate: [authGuard],
+    title: 'titles.places',
   },
   {
     path: ROUTE_PATTERNS.hotels,
     component: Catalog,
     data: { category: 'hotels' },
-    title: translatedTitle('nav.links.hotels'),
+    title: 'titles.hotels',
   },
   {
     path: ROUTE_PATTERNS.restaurants,
     component: Restaurants,
-    title: translatedTitle('nav.links.restaurants'),
+    title: 'titles.restaurants',
   },
   {
     path: ROUTE_PATTERNS.transport,
     component: Catalog,
     data: { category: 'transport' },
-    title: translatedTitle('nav.links.transport'),
+    title: 'titles.transport',
   },
   {
     path: ROUTE_PATTERNS.account,
+    pathMatch: 'full',
+    redirectTo: ROUTE_PATTERNS.accountProfile,
+  },
+  {
+    path: ROUTE_PATTERNS.accountProfile,
     component: Account,
-    title: translatedTitle('titles.account'),
+    data: { section: 'profile' },
+    title: 'titles.account',
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.accountPhoto,
+    component: Account,
+    data: { section: 'photo' },
+    title: 'titles.account',
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.accountPreferences,
+    component: Account,
+    data: { section: 'preferences' },
+    title: 'titles.account',
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.accountSecurity,
+    component: Account,
+    data: { section: 'security' },
+    title: 'titles.account',
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.accountDelete,
+    component: Account,
+    data: { section: 'delete' },
+    title: 'titles.account',
     canDeactivate: [(component: Account) => component.canDeactivate()],
     canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.legalTerms,
     component: LegalDocument,
-    title: translatedTitle('titles.legalTerms'),
+    title: 'titles.legalTerms',
     data: { legalDocument: 'terms' },
   },
   {
     path: ROUTE_PATTERNS.legalPrivacy,
     component: LegalDocument,
-    title: translatedTitle('titles.legalPrivacy'),
+    title: 'titles.legalPrivacy',
     data: { legalDocument: 'privacy' },
   },
   {
     path: ROUTE_PATTERNS.admin,
     component: Admin,
-    title: translatedTitle('titles.admin'),
+    title: 'titles.admin',
     data: { roles: ['ADMIN'] },
     canActivate: [authGuard, roleGuard],
   },
   {
-    path: ROUTE_PATTERNS.login,
+    path: '',
     component: AuthLayout,
     children: [
       {
-        path: '',
+        path: ROUTE_PATTERNS.login,
         component: Login,
-        title: translatedTitle('titles.login'),
+        title: 'titles.login',
       },
-    ],
-  },
-  {
-    path: ROUTE_PATTERNS.register,
-    component: AuthLayout,
-    children: [
       {
-        path: '',
+        path: ROUTE_PATTERNS.register,
         component: Register,
-        title: translatedTitle('titles.register'),
+        title: 'titles.register',
       },
+      {
+        path: ROUTE_PATTERNS.twoFactorVerify,
+        component: TwoFactorVerify,
+        title: 'titles.twoFactorVerify',
+      }
     ],
   },
   {
     path: ROUTE_PATTERNS.sessionCheck,
     component: SessionCheck,
-    title: translatedTitle('titles.sessionCheck'),
+    title: 'titles.sessionCheck',
   },
   {
     path: ROUTE_PATTERNS.forbidden,
     component: Forbidden,
-    title: translatedTitle('titles.forbidden'),
+    title: 'titles.forbidden',
   },
   {
     path: '**',
     component: NotFound,
-    title: translatedTitle('titles.notFound'),
+    title: 'titles.notFound',
   }
 ];

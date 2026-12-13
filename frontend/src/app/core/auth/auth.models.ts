@@ -1,4 +1,6 @@
 
+export const CSRF_HEADER_NAME = 'X-CSRF-TOKEN';
+
 export interface RegisterRequest {
   email: string;
   password: string;
@@ -6,21 +8,15 @@ export interface RegisterRequest {
   termsAccepted: boolean;
 }
 
-export interface RegisterResponse {
-  id: string;
-  email: string;
-  displayName: string;
-}
-
 export interface LoginRequest {
   email: string;
   password: string;
 }
 
-export interface TokenResponse {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
+
+export interface CrsfTokenResponse {
+
+  token: string;
 }
 
 export interface GoogleLoginRequest {
@@ -32,11 +28,7 @@ export interface TwoFactorChallengeResponse {
   twoFactorToken: string;
 }
 
-export type AuthResponse = TokenResponse | TwoFactorChallengeResponse;
-
-export function isTokenResponse(response: AuthResponse): response is TokenResponse {
-  return 'accessToken' in response;
-}
+export type AuthResponse = TwoFactorChallengeResponse | {};
 
 export interface TwoFactorSetupResponse {
   secret: string;
@@ -56,6 +48,20 @@ export interface TwoFactorDisableRequest {
   code: string;
 }
 
+export interface ChangeEmailRequest {
+  newEmail: string;
+  currentPassword: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface DeleteUserRequest {
+  currentPassword: string;
+}
+
 export type Role = 'ADMIN' | 'USER';
 export interface TermsAcceptedContract {
   version: string; // Semantic version string, e.g. "1.0.0"
@@ -68,11 +74,12 @@ export interface User {
   displayName: string;
   image: string | null;
   anonymous: boolean;
+  hasPassword: boolean;
+  googleLinked: boolean;
   twoFactorEnabled: boolean;
   roles: Role[];
 }
 
-// This interface represents the structure of an error response returned by the backend API.
 export interface ErrorResponse {
   timestamp: string,
   status: number,

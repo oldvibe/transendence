@@ -6,8 +6,6 @@ import { LanguageService } from './core/services/language.service';
 import { inject } from '@angular/core';
 import { ToastContainer } from './shared/components/toast/toast';
 import { SplashComponent } from './core/layout/auth-layout/splash/splash';
-import { AuthBannerComponent } from './core/layout/auth-layout/banner/banner';
-import { NavigationBarComponent } from './core/layout/navigation-bar/navigation-bar';
 
 import { Dir } from '@angular/cdk/bidi';
 
@@ -19,9 +17,7 @@ import { Dir } from '@angular/cdk/bidi';
     FooterComponent,
     Dir,
     ToastContainer,
-    SplashComponent,
-    AuthBannerComponent,
-    NavigationBarComponent
+    SplashComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
@@ -29,4 +25,6 @@ import { Dir } from '@angular/cdk/bidi';
 
 export class App {
   protected readonly language = inject(LanguageService);
+
+  down = false
 }

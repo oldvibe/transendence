@@ -72,6 +72,31 @@ const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve));
     request.flush({ secret: 'test-secret', otpauthUri: 'otpauth://totp/test' });
   });
 
+  it('uploads the current user avatar as multipart form data', () => {
+    const auth = setup({ token: 'a1' });
+    const file = new File(['image'], 'avatar.png', { type: 'image/png' });
+    auth.uploadCurrentUserAvatar(file).subscribe();
+
+    const request = http.expectOne(at(API_CONFIG.USERS.AVATAR));
+    expect(request.request.method).toBe('POST');
+    const body = request.request.body;
+    expect(body).toBeInstanceOf(FormData);
+    if (!(body instanceof FormData)) {
+      throw new Error('Expected avatar upload body to be FormData');
+    }
+    expect(body.get('file')).toBe(file);
+    request.flush({});
+  });
+
+  it('removes the current user avatar through the users service endpoint', () => {
+    const auth = setup({ token: 'a1' });
+    auth.removeCurrentUserAvatar().subscribe();
+
+    const request = http.expectOne(at(API_CONFIG.USERS.AVATAR));
+    expect(request.request.method).toBe('DELETE');
+    request.flush({});
+  });
+
   it('token + 200: authenticated with the user loaded', () => {
     const auth = setup({ token: 'a1' });
     auth.init();

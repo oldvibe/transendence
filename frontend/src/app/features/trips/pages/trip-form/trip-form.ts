@@ -1,0 +1,112 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { APP_ROUTES } from '@/app-routes';
+import { CitiesService } from '@/features/cities/cities.service';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
+import { TripPayload } from '../../models/trip.model';
+import { TripsApi } from '../../trips-api.service';
+
+@Component({
+  selector: 'app-trip-form',
+  imports: [ErrorMessage, ReactiveFormsModule, RouterLink, TranslocoDirective],
+  templateUrl: './trip-form.html',
+})
+export class TripForm {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly api = inject(TripsApi);
+  private readonly citiesService = inject(CitiesService);
+
+  private readonly routeParams = toSignal(this.route.paramMap, {
+    initialValue: this.route.snapshot.paramMap,
+  });
+
+  readonly tripsUrl = APP_ROUTES.trips;
+  readonly tripId = computed(() => this.routeParams().get('tripId'));
+  readonly isEdit = computed(() => this.tripId() !== null);
+  readonly cities = computed(() => this.citiesService.cities());
+
+  readonly form = new FormGroup({
+    title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(120)] }),
+    cityId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    endDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+  });
+
+  readonly loading = signal(this.tripId() !== null);
+  readonly loadError = signal(false);
+  readonly busy = signal(false);
+  readonly submitted = signal(false);
+  readonly serverError = signal(false);
+
+  constructor() {
+    this.loadTrip();
+  }
+
+  retryLoad = () => this.loadTrip();
+
+  private loadTrip(): void {
+    const tripId = this.tripId();
+    if (!tripId) {
+      this.loading.set(false);
+      return;
+    }
+
+    this.loading.set(true);
+    this.loadError.set(false);
+    this.api.get(tripId).subscribe({
+      next: (trip) => {
+        this.form.patchValue({
+          title: trip.title,
+          cityId: trip.cityId,
+          startDate: trip.startDate,
+          endDate: trip.endDate,
+        });
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loadError.set(true);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  rangeInvalid(): boolean {
+    const { startDate, endDate } = this.form.getRawValue();
+    return Boolean(startDate && endDate && endDate < startDate);
+  }
+
+  showError(name: 'title' | 'cityId' | 'startDate' | 'endDate'): boolean {
+    const control = this.form.controls[name];
+    return control.invalid && (control.touched || this.submitted());
+  }
+
+  submit(): void {
+    this.submitted.set(true);
+    this.serverError.set(false);
+
+    if (this.form.invalid || this.rangeInvalid()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const payload: TripPayload = this.form.getRawValue();
+    const tripId = this.tripId();
+    this.busy.set(true);
+
+    const request = tripId ? this.api.update(tripId, payload) : this.api.create(payload);
+    request.subscribe({
+      next: (trip) => {
+        this.busy.set(false);
+        void this.router.navigate([APP_ROUTES.tripDetail(trip.id)]);
+      },
+      error: () => {
+        this.busy.set(false);
+        this.serverError.set(true);
+      },
+    });
+  }
+}
