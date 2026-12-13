@@ -26,12 +26,14 @@ public class TeamController {
         this.languageResolver = languageResolver;
     }
 
+    /** GET /api/v1/teams/{teamId} → team with its name in the requested language; 404 unknown id. */
     @GetMapping("/{teamId}")
     @Operation(summary = "Team detail")
     public TeamDto get(@PathVariable UUID teamId, @RequestParam(required = false) String lang) {
         return teamService.get(teamId, languageResolver.resolve(lang));
     }
 
+    /** GET /api/v1/teams/{teamId}/squad → manager and players in jersey-number order; 404 unknown id. */
     @GetMapping("/{teamId}/squad")
     @Operation(summary = "Team squad")
     public SquadDto squad(@PathVariable UUID teamId) {
