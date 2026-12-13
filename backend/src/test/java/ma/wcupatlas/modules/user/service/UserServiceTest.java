@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 import ma.wcupatlas.modules.user.dto.DeleteUser;
 
@@ -29,16 +30,21 @@ class UserServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
     private UserService userService;
     private User user;
 
     @BeforeEach
     void setUp() {
         userService = new UserService(userRepository);
+        userService.setPasswordEncoder(passwordEncoder);
         user = new User();
         ReflectionTestUtils.setField(user, "id", USER_ID);
         user.setEmail("alice@example.com");
         user.setDisplayName("Alice");
+        user.setPasswordHash("hashed-password");
     }
 
     @Test
@@ -62,6 +68,7 @@ class UserServiceTest {
     @Test
     void deleteCurrentUserDeletesExistingUser() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("password", "hashed-password")).thenReturn(true);
 
         userService.deleteCurrentUser(USER_ID, new DeleteUser("password"));
 
