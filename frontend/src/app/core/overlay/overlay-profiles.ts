@@ -55,7 +55,8 @@ export const dropdownProfile = (
           offsetY: -8,
         },
       ])
-      .withPush(true),
+      .withPush(true)
+      .withViewportMargin(8),
     scrollStrategy: overlay.scrollStrategies.reposition(),
   }),
   dismissOn: ['escape', 'outside'],

@@ -1,39 +1,86 @@
-
-
 @if (type() !== 'checkbox') {
-  <label [for]="inputId()" class="block text-sm font-bold text-[var(--atlas-text)]">{{ label() }}</label>
-  <input
-    [id]="inputId()"
-    [type]="type()"
-    [value]="value()"
-    [class]="className()"
-    [class.text-field--invalid]="hasInvalidValue()"
-    [class.text-field--valid]="hasValidValue()"
-    [disabled]="disabled()"
-    [attr.placeholder]="placeholder()"
-    [attr.autocomplete]="autocomplete()"
-    [attr.aria-invalid]="ariaInvalid() ?? isInvalid()"
-    [attr.aria-describedby]="ariaDescribedBy()"
-    (input)="onInput($any($event.target).value)"
-    (blur)="onBlur()"
-  />
+  <label class="am-field__label am-label-md" [for]="inputId()">{{ label() }}</label>
+  <div class="am-field__control">
+    @if (leadingIcon(); as icon) {
+      <span class="am-field__icon material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
+    }
+
+    @if (isTextarea()) {
+      <textarea
+        [id]="inputId()"
+        [class]="controlClass()"
+        [value]="value()"
+        [rows]="rows() || 4"
+        [disabled]="disabled()"
+        [attr.placeholder]="placeholder()"
+        [attr.autocomplete]="autocomplete()"
+        [attr.inputmode]="inputMode()"
+        [attr.maxlength]="maxLength()"
+        [attr.pattern]="pattern()"
+        [attr.aria-invalid]="ariaInvalid() ?? isInvalid()"
+        [attr.aria-describedby]="describedBy()"
+        (input)="onInput($any($event.target).value)"
+        (blur)="onBlur()"
+      ></textarea>
+    } @else {
+      <input
+        [id]="inputId()"
+        [type]="resolvedType()"
+        [class]="controlClass()"
+        [value]="value()"
+        [disabled]="disabled()"
+        [attr.placeholder]="placeholder()"
+        [attr.autocomplete]="autocomplete()"
+        [attr.inputmode]="inputMode()"
+        [attr.maxlength]="maxLength()"
+        [attr.pattern]="pattern()"
+        [attr.aria-invalid]="ariaInvalid() ?? isInvalid()"
+        [attr.aria-describedby]="describedBy()"
+        (input)="onInput($any($event.target).value)"
+        (blur)="onBlur()"
+      />
+    }
+
+    @if (passwordToggle() && type() === 'password') {
+      <button
+        type="button"
+        class="am-field__icon--trailing am-field__toggle"
+        [attr.aria-label]="(revealed() ? 'shared.hidePassword' : 'shared.showPassword') | transloco"
+        [attr.aria-pressed]="revealed()"
+        (click)="togglePassword()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">{{ revealed() ? 'visibility_off' : 'visibility' }}</span>
+      </button>
+    } @else if (trailingIcon(); as icon) {
+      <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
+    }
+  </div>
+
+  @if (isInvalid()) {
+    <p class="am-field__error am-body-sm" [id]="errorId()">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ errorMessage() }}</span>
+    </p>
+  } @else if (hint()) {
+    <p class="am-field__hint am-body-sm" [id]="hintId()">{{ hint() }}</p>
+  }
 } @else {
   <input
     [id]="inputId()"
     type="checkbox"
     [checked]="value() === true"
-    [class]="className()"
-    [class.text-field--invalid]="hasInvalidValue()"
-    [class.text-field--valid]="hasValidValue()"
+    [class]="checkboxClass()"
     [disabled]="disabled()"
     [attr.aria-invalid]="ariaInvalid() ?? isInvalid()"
-    [attr.aria-describedby]="ariaDescribedBy()"
+    [attr.aria-describedby]="describedBy()"
     (change)="onCheckboxChange($any($event.target).checked)"
     (blur)="onBlur()"
   />
-}
-
-<ng-content></ng-content>
-@if (isInvalid()) {
-  <span class="block mt-3 text-sm text-[var(--atlas-error)]"> {{ errorMessage() }}</span>
+  <ng-content></ng-content>
+  @if (isInvalid()) {
+    <span class="am-field__error am-body-sm" [id]="errorId()">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ errorMessage() }}</span>
+    </span>
+  }
 }

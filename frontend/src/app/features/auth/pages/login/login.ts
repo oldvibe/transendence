@@ -1,8 +1,9 @@
 import { AuthService } from '@/core/auth/auth.service';
-import { AuthResponse, isTokenResponse, LoginRequest } from '@/core/auth/auth.models';
+import { AuthResponse, LoginRequest, TwoFactorChallengeResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TranslocoService } from '@jsverse/transloco';
@@ -11,15 +12,16 @@ import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { REASONS, RETURN_URL_PARAM, REASON_PARAM } from '@/core/utils/url.utils';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
 
 
-type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
+type LoginState = 'idle' | 'submitting' | 'success' | 'error';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, TextFieldComponent, GoogleAuthButton],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, TextFieldComponent, GoogleAuthButton, ErrorMessage],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -34,8 +36,9 @@ export class Login {
   private readonly transloco = inject(TranslocoService);
 
   readonly registerUrl = this.navigation.to(APP_ROUTES.register);
-  readonly emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
-  readonly passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
+  passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
   
   form = new FormGroup({
     email: new FormControl('', {
@@ -54,6 +57,26 @@ export class Login {
   };
 
   serverError = signal<{ code: string; message: string } | null>(null);
+
+  constructor() {
+    this.transloco.langChanges$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.refreshTranslatedFieldErrors());
+  }
+
+  private refreshTranslatedFieldErrors() {
+    this.emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
+    this.passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
+
+    if (this.form.controls.email.invalid && this.fieldErrors.email !== null) {
+      this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
+    }
+    if (this.form.controls.password.invalid && this.fieldErrors.password !== null) {
+      this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
+    }
+    this.changeDetector.markForCheck();
+  }
+
   ngOnInit() {
     const email = history['state']?.email;
     const reason = this.route.snapshot.queryParamMap.get(REASON_PARAM);
@@ -65,13 +88,11 @@ export class Login {
     if (typeof email === 'string') {
       this.form.controls.email.setValue(email);
     }
-    // session expired or refresh failed
+
     if (logoutReason && returnUrl && reason === REASONS.AUTH_REQUIRED) {
       this.notificationService.info(logoutReason);
     } else if (returnUrl && reason === REASONS.AUTH_REQUIRED) {
-      // user was redirected to login page by auth guard
       this.notificationService.info(this.transloco.translate('notifications.authRequired'));
-      // remove the returnUrl from the query params to avoid showing the message again on page refresh
     }
     this.navigation.removeQureryParam(REASON_PARAM);
   }
@@ -83,7 +104,6 @@ export class Login {
 
   login() {
     this.state = 'submitting';
-
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
@@ -97,24 +117,33 @@ export class Login {
       error: (error) => {
         this.state = 'error';
         const backendError = readBackendError(error);
+        console.log('Login error:', backendError);
         if (backendError?.code == 'VALIDATION_ERROR' && backendError.fieldErrors) {
           this.updateServerFieldErrors(backendError.fieldErrors);
           return;
 		    }
-        if (backendError?.code == 'UNAUTHORIZED') {
-          this.serverError.set({ code: backendError.code, message: backendError.message || this.transloco.translate('notifications.invalidCredentials') });
+
+        if (backendError?.status == 400 || backendError?.status == 401) {
+          this.serverError.set({
+            code: backendError.code,
+            message: translateServerErrorMessage(backendError.code, this.transloco)
+          });
           return;
         }
 
-        this.serverError.set({ code: backendError?.code || 'UNKNOWN_ERROR', message: backendError?.message || this.transloco.translate('notifications.unknownError') });
+        this.serverError.set({
+          code: backendError?.code || 'UNKNOWN_ERROR',
+          message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco)
+        });
       }
     });
   }
 
   googleLogin(idToken: string) {
-    if (this.state === 'submitting' || this.state === 'loading') {
+    if (this.state === 'submitting') {
       return;
     }
+
     this.state = 'submitting';
     this.serverError.set(null);
     this.authService.googleLogin({ idToken }).subscribe({
@@ -124,18 +153,34 @@ export class Login {
         const backendError = readBackendError(error);
         this.serverError.set({
           code: backendError?.code || 'UNKNOWN_ERROR',
-          message: backendError?.message || this.transloco.translate('auth.google.signInError'),
+          message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco)
         });
       }
     });
   }
 
   private completeAuthentication(response: AuthResponse) {
-    if (!isTokenResponse(response)) {
+    console.log('Authentication response:', response);
+    // 
+
+    if ((response as TwoFactorChallengeResponse).twoFactorRequired) {
+      // Handle two-factor authentication
+      console.log('Two-factor authentication required. Redirecting to 2FA page.');
+      this.navigation.goto(APP_ROUTES.twoFactorVerify, {
+        queryParams: {
+          [RETURN_URL_PARAM]: this.navigation.readReturnUrl(),
+          [REASON_PARAM]: REASONS.AUTH_REQUIRED,
+          twoFactorToken: (response as TwoFactorChallengeResponse).twoFactorToken
+        }
+      });
+      return;
+    }
+
+    if (!(response)) {
       this.state = 'error';
       this.serverError.set({
         code: 'TWO_FACTOR_REQUIRED',
-        message: this.transloco.translate('auth.google.twoFactorPending'),
+        message: translateServerErrorMessage('TWO_FACTOR_REQUIRED', this.transloco),
       });
       return;
     }
@@ -152,7 +197,7 @@ export class Login {
         const backendError = readBackendError(error);
         this.serverError.set({
           code: backendError?.code || 'UNKNOWN_ERROR',
-          message: backendError?.message || this.transloco.translate('notifications.unknownError'),
+          message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco)
         });
       }
     });

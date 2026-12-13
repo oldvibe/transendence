@@ -1,48 +1,59 @@
 /* something about authentication is happening here */
 
-import { Injectable, inject, computed, DestroyRef } from '@angular/core';
-import { Observable, tap, throwError, map, BehaviorSubject, timer } from 'rxjs';
-import { finalize, shareReplay, filter, take } from 'rxjs/operators';
-import { Subscription } from 'rxjs';
+import { Injectable, inject, computed } from '@angular/core';
+import { Observable, tap, map, BehaviorSubject } from 'rxjs';
+import { finalize, filter, take, switchMap } from 'rxjs/operators';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
+import { REASONS } from '../utils/url.utils';
+
 import {
-    LoginRequest,
-    AuthResponse,
-    GoogleLoginRequest,
-    isTokenResponse,
-    RegisterRequest,
-    RegisterResponse,
-    TokenResponse,
-    TwoFactorCodeRequest,
-    TwoFactorDisableRequest,
-    TwoFactorEnableResponse,
-    TwoFactorSetupResponse,
-    User,
+  CrsfTokenResponse,
+  LoginRequest,
+  AuthResponse,
+  GoogleLoginRequest,
+  RegisterRequest,
+  TwoFactorCodeRequest,
+  TwoFactorDisableRequest,
+  TwoFactorEnableResponse,
+  TwoFactorSetupResponse,
+  User,
+  Role,
+  CSRF_HEADER_NAME,
+  ChangeEmailRequest,
+  ChangePasswordRequest,
+  DeleteUserRequest
 } from './auth.models';
+
 import { API_CONFIG } from '../api/api.config';
 import { signal } from '@angular/core';
-import { TokenStorage } from '../services/token-storage.service';
 import { ApiClient } from '../api/client/api-client.service';
 
 const AUTH_ENDPOINTS = {
-    REGISTER: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REGISTER}`,
-    LOGIN: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGIN}`,
-    GOOGLE: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.GOOGLE}`,
-    TWO_FACTOR_SETUP: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_SETUP}`,
-    TWO_FACTOR_ENABLE: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_ENABLE}`,
-    TWO_FACTOR_DISABLE: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_DISABLE}`,
-    LOGOUT: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGOUT}`,
-    REFRESH: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REFRESH}`,
-    USERS: {
-        ME: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.ME}`
-    }
-}   
+  CSRF: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.CSRF}`,
+  REGISTER: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REGISTER}`,
+  LOGIN: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGIN}`,
+  GOOGLE: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.GOOGLE}`,
+  TWO_FACTOR_SETUP: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_SETUP}`,
+  TWO_FACTOR_ENABLE: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_ENABLE}`,
+  TWO_FACTOR_DISABLE: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_DISABLE}`,
+  TWO_FACTOR_VERIFY: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_VERIFY}`,
+  LOGOUT: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGOUT}`,
+  REFRESH: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REFRESH}`,
+  USERS: {
+    ME: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.ME}`,
+    AVATAR: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.AVATAR}`,
+    CHANGE_EMAIL: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.CHANGE_EMAIL}`,
+    CHANGE_PASSWORD: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.CHANGE_PASSWORD}`,
+  }
+}
+
+const WAS_LOGGED_IN_KEY = 'wasLoggedIn';
 
 export type AuthState = 'initializing' | 'authenticated' | 'unauthenticated' | 'unverified';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class AuthService {
 
@@ -50,226 +61,189 @@ export class AuthService {
   readonly currentUser = this._currentUser.asReadonly();
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
   readonly isAdmin = computed(() => this.currentUser()?.roles.includes('ADMIN') ?? false);
-  private refreshState: Observable<string> | null = null;
-  private tokenStorage = inject(TokenStorage);
+  private wasLoggedIn = localStorage.getItem(WAS_LOGGED_IN_KEY) === 'true';
   private readonly api = inject(ApiClient);
 
   private readonly stateSubject = new BehaviorSubject<AuthState>('initializing');
   readonly authState$ = this.stateSubject.asObservable();
-  readonly authState = toSignal(this.authState$, { requireSync: true });
+  readonly authState = toSignal<AuthState>(this.authState$, { requireSync: true });
   private http = inject(HttpClient);
   private logoutReason: string | null = null;
   private loading = false;
-  private loadingSub: Subscription | null = null;
 
-    readLogoutReason() {
-      return this.logoutReason;
+  readonly ready$ = this.authState$.pipe(
+    filter((state: AuthState) => state !== 'initializing'),
+    take(1),
+  );
+
+  readLogoutReason() {
+    return this.logoutReason;
+  }
+
+  setAuthState(state: AuthState, logoutReason: string | null = null): void {
+    this.stateSubject.next(state);
+    this.logoutReason = logoutReason;
+
+    if (state === 'unauthenticated') {
+      localStorage.removeItem(WAS_LOGGED_IN_KEY);
+      this.wasLoggedIn = false;
+    } else if (state === 'authenticated') {
+      localStorage.setItem(WAS_LOGGED_IN_KEY, 'true');
+      this.wasLoggedIn = true;
     }
+  }
 
-    private updateTokens(accessToken: string, refreshToken: string): void {
-      this.tokenStorage.set(accessToken, refreshToken);
-    }
+  setCurrentUser(user: User | null): void {
+    this._currentUser.set(user);
+    this.setAuthState(user ? 'authenticated' : 'unauthenticated');        
+  }
 
-    setAuthState(state: AuthState, logoutReason: string | null = null): void {
-      this.stateSubject.next(state);
-      if (state === 'unauthenticated' && logoutReason) {
+  hasRole(role: string): boolean {
+    return this.currentUser()?.roles.includes(role as Role) ?? false;
+  }
+
+  register(request: RegisterRequest): Observable<RegisterRequest> {
+    return this.getCsrfToken().pipe(
+      switchMap(response => {
+        return this.http.post<RegisterRequest>(AUTH_ENDPOINTS.REGISTER, request, {
+          headers: {
+            [CSRF_HEADER_NAME]: response.token
+          }
+        });
+      })
+    )
+  }
+
+  login(request: LoginRequest): Observable<AuthResponse> {
+    this.cancelInFlightRequests();
+    return this.http.post<AuthResponse>(AUTH_ENDPOINTS.LOGIN, request);
+  }
+
+  googleLogin(request: GoogleLoginRequest): Observable<AuthResponse> {
+    this.cancelInFlightRequests();
+    return this.http.post<AuthResponse>(AUTH_ENDPOINTS.GOOGLE, request);
+  }
+
+  setupTwoFactor(): Observable<TwoFactorSetupResponse> {
+    return this.api.post<TwoFactorSetupResponse>(AUTH_ENDPOINTS.TWO_FACTOR_SETUP, null);
+  }
+
+  enableTwoFactor(request: TwoFactorCodeRequest): Observable<TwoFactorEnableResponse> {
+    return this.api.post<TwoFactorEnableResponse>(AUTH_ENDPOINTS.TWO_FACTOR_ENABLE, request);
+  }
+
+  disableTwoFactor(request: TwoFactorDisableRequest): Observable<void> {
+    return this.api.post<void>(AUTH_ENDPOINTS.TWO_FACTOR_DISABLE, request);
+  }
+
+  verifyTwoFactorCode(request: TwoFactorCodeRequest): Observable<void> {
+    return this.api.post<void>(AUTH_ENDPOINTS.TWO_FACTOR_VERIFY, request);
+  }
+
+  logout(): void {
+    this.http.post<void>(AUTH_ENDPOINTS.LOGOUT, {}).subscribe({
+      next: () => {
+        console.log('Logout successful');
+        this.clearSession();
+      },
+      error: (_) => {
+        console.error('Logout failed, clearing session anyway');
+        this.clearSession();
+      },
+      
+    });
+  }
+
+  getUser(): Observable<User> {
+    return this.http.get<User>(AUTH_ENDPOINTS.USERS.ME);
+  }
   
-        this.logoutReason = logoutReason;
-      }
-    }
+  patchUser(request: Pick<User, 'displayName'> & Partial<Pick<User, 'image'>>): Observable<User> {
+    return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
+  }
 
-    setCurrentUser(user: User | null): void {
-        this._currentUser.set(user);
-        this.setAuthState(user ? 'authenticated' : 'unauthenticated');        
-    }
+  uploadCurrentUserAvatar(file: File): Observable<void> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<void>(AUTH_ENDPOINTS.USERS.AVATAR, body);
+  }
 
-    hasRole(role: string): boolean {
-        return this.currentUser()?.roles.includes(role as import('./auth.models').Role) ?? false;
-    }
+  removeCurrentUserAvatar(): Observable<void> {
+    return this.http.delete<void>(AUTH_ENDPOINTS.USERS.AVATAR);
+  }
 
-    register(request: RegisterRequest): Observable<RegisterResponse> {
-        return this.http.post<RegisterResponse>(AUTH_ENDPOINTS.REGISTER, request);
-    }
-
-    login(request: LoginRequest): Observable<AuthResponse> {
-        this.cancelInFlightRequests();
-        return this.http.post<AuthResponse>(AUTH_ENDPOINTS.LOGIN, request)
-        .pipe(
-            tap((response) => {
-                if (isTokenResponse(response)) {
-                    this.updateTokens(response.accessToken, response.refreshToken);
-                }
-            }),
-        );
-    }
-
-    googleLogin(request: GoogleLoginRequest): Observable<AuthResponse> {
-      this.cancelInFlightRequests();
-      return this.http.post<AuthResponse>(AUTH_ENDPOINTS.GOOGLE, request).pipe(
-          tap((response) => {
-              if (isTokenResponse(response)) {
-                  this.updateTokens(response.accessToken, response.refreshToken);
-              }
-          }),
-      );
-    }
-
-    setupTwoFactor(): Observable<TwoFactorSetupResponse> {
-      return this.api.post<TwoFactorSetupResponse>(AUTH_ENDPOINTS.TWO_FACTOR_SETUP, null);
-    }
-
-    enableTwoFactor(request: TwoFactorCodeRequest): Observable<TwoFactorEnableResponse> {
-      return this.api.post<TwoFactorEnableResponse>(AUTH_ENDPOINTS.TWO_FACTOR_ENABLE, request);
-    }
-
-    disableTwoFactor(request: TwoFactorDisableRequest): Observable<void> {
-      return this.api.post<void>(AUTH_ENDPOINTS.TWO_FACTOR_DISABLE, request);
-    }
-
-    logout(): void {
-      const refreshToken = this.tokenStorage.getRefreshToken();
-      if (refreshToken) {
-        this.http.post(AUTH_ENDPOINTS.LOGOUT, { refreshToken }).subscribe();
-      }
-      this.clearSession();
-    }
-
-    refresh(): Observable<string> {
-        if (this.refreshState) {
-            return this.refreshState;
-        }
-
-        if (!this.tokenStorage.getRefreshToken()) {
-            return throwError(() => new Error('No refresh token available'));
-        }
-
-        const usedRefreshToken = this.tokenStorage.getRefreshToken();
-        this.refreshState = this.http
-        .post<TokenResponse>(AUTH_ENDPOINTS.REFRESH, {
-            refreshToken: this.tokenStorage.getRefreshToken(),
-        })
-        .pipe(
-            tap((response) => {
-                if (usedRefreshToken !== this.tokenStorage.getRefreshToken()) {
-                    throw new Error('Refresh token changed during refresh process');
-                }
-                this.updateTokens(response.accessToken, response.refreshToken)
-            }
-        ),
-        map((response) => response.accessToken),
-        finalize(() => {
-            this.refreshState = null;
-        }),
-        shareReplay(1)
-        );
-
-        return this.refreshState;
-    }
-
-    // public api
-    getUser(): Observable<User> {
-      return this.http.get<User>(AUTH_ENDPOINTS.USERS.ME);
-    }
-    
-    patchUser(request: Pick<User, 'displayName' | 'email'> & Partial<Pick<User, 'image'>>): Observable<User> {
-      return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
-    }
-
-    loadCurrentUser(): Observable<User> {
-      return this.getUser().pipe(
-        tap((user) => this.setCurrentUser(user)),
-      );
-    }
-
-    deleteUser(): Observable<void> {
-      return this.http.delete<void>(AUTH_ENDPOINTS.USERS.ME);
-    }
-
-    updateCurrentUser(request: Pick<User, 'displayName' | 'email' | 'image'>): Observable<User> {
-        return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
-    }
-    
-    // runs at startup
-    private startupLoad(): Subscription | null {
-        if (this.loading) {
-            return null;
-        }
-        
-        this.loading = true;
-        this.loadingSub = this.getUser()
-        .pipe(finalize(() => { this.loading = false; }))
-        .subscribe({
-            next: (user) => this.setCurrentUser(user),
-            error: (error) => {
-                if (error.status === 401) {
-                    this.clearSession('session-expired');
-                    return;
-                }
-                this.setAuthState('unverified');
-            },
-        });
-        return this.loadingSub;
-    }
-
-    clearSession(logoutReason: string | null = null) {
-        this.cancelInFlightRequests();
-        this.setAuthState('unauthenticated', logoutReason);
-        this.tokenStorage.clear();
-        this.setCurrentUser(null);
-    }
-
-    init(): void {
-        this.watch();
-
-        this.setAuthState(this.tokenStorage.getAccessToken()
-            ? 'initializing' : 'unauthenticated');
-        if (this.stateSubject.value !== 'initializing') {
-            return;
-        }
-
-        const timeout = timer(5000).subscribe(() => {
-            if (this.stateSubject.value === 'initializing') {
-                this.stateSubject.next('unverified');
-            }
-        });
-
-        this.startupLoad()?.add(() => {timeout.unsubscribe()});
-    }
-
-    readonly ready$ = this.authState$.pipe(
-        filter((state: AuthState) => state !== 'initializing'),
-        take(1),
+  loadCurrentUser(): Observable<User> {
+    return this.getUser().pipe(
+      tap((user) => this.setCurrentUser(user)),
     );
+  }
 
-    retryLoad(): void {
-        if (this.stateSubject.value !== 'unverified') {
-            return;
+  private getCsrfToken(): Observable<CrsfTokenResponse> {
+    return this.http.get<CrsfTokenResponse>(`${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.CSRF}`);
+  }
+
+  changeEmail(request: ChangeEmailRequest): Observable<void> {
+    return this.http.patch<void>(AUTH_ENDPOINTS.USERS.CHANGE_EMAIL, request);
+  }
+
+  changePassword(request: ChangePasswordRequest): Observable<void> {
+    return this.http.patch<void>(AUTH_ENDPOINTS.USERS.CHANGE_PASSWORD, request);
+  }
+
+  deleteUser(request: DeleteUserRequest): Observable<void> {
+    return this.http.delete<void>(AUTH_ENDPOINTS.USERS.ME, { body: request });
+  }
+
+  updateCurrentUser(request: Pick<User, 'displayName' | 'email' | 'image'>): Observable<User> {
+    return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
+  }
+  
+  private startupLoad(): void {
+    if (this.loading) {
+      return;
+    }
+        
+    console.log('AuthService: startupLoad() called');
+    this.loading = true;
+    this.getUser()
+    .pipe(finalize(() => { this.loading = false; }))
+    .subscribe({
+      next: (user) => this.setCurrentUser(user),
+      error: (error) => {
+        if (error.status === 401) {
+          this.clearSession(REASONS.SESSION_EXPIRED);
+          return;
         }
+        this.setAuthState('unverified');
+      },
+    });
+  }
 
-        this.startupLoad();
+  clearSession(logoutReason: string | null = null) {
+    this.cancelInFlightRequests();
+    this.setAuthState('unauthenticated', logoutReason);
+    this.setCurrentUser(null);
+  }
+
+  init(): void {
+    console.log(this.wasLoggedIn)
+    if (this.wasLoggedIn) {
+      this.setAuthState('initializing')
+      this.startupLoad();
+      return;
     }
+    this.setAuthState('unauthenticated');
+  }
 
-    private cancelInFlightRequests(): void {
-        this.loadingSub?.unsubscribe();
-        this.loadingSub = null;
+  retryLoad(): void {
+    if (this.stateSubject.value !== 'unverified') {
+      return;
     }
+    this.startupLoad();
+  }
 
-    private watch(): void {
-        this.tokenStorage.changes$.subscribe((change) => {
-            const state = this.stateSubject.value;
-            if (state === 'initializing') {
-                return;
-            }
-
-            if (change === 'cleared' && state !== 'unauthenticated') {
-                this.clearSession();
-                return;
-            }
-
-            if (state === 'unauthenticated' || state === 'unverified') {
-                this.startupLoad();
-            }
-        });
-    }
+  private cancelInFlightRequests(): void {
+    
+  }
    
 }

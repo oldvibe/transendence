@@ -43,6 +43,7 @@
     "mobile": "Mobile navigation",
     "toggleMenu": "Toggle navigation menu",
     "changeLanguage": "Change language",
+    "logoAlt": "Imag e of a lion's head representing the AtlasMatch logo",
     "signUp": "Register",
     "signIn": "Login",
     "account": {
@@ -60,6 +61,7 @@
       "toDark": "Switch to dark theme"
     },
     "links": {
+      "home": "Home",
       "matches": "Matches",
       "cities": "Cities",
       "trip": "Trip",
@@ -73,8 +75,11 @@
   },
   "footer": {
     "homeAria": "AtlasMatch home",
-    "description": "Explore, connect, and plan your next experience.",
+    "description": "Welcome to Morocco 2030.",
     "copyright": "All rights reserved.",
+    "explore": "Explore",
+    "account": "Account",
+    "legal": "Legal",
     "links": {
       "github": "GitHub",
       "privacyPolicy": "Privacy Policy",
@@ -98,20 +103,106 @@
   "home": {
     "hero": {
       "visualAlt": "A football stadium glowing under the night sky in Morocco",
-      "eyebrow": "AtlasMatch / Morocco 2030",
-      "title": "Morocco 2030.",
-      "titleAccent": "More than a match.",
-      "description": "Follow the fixtures, find your city, and turn every match into a story worth travelling for.",
+      "eyebrow": "Where the world meets Morocco",
+      "titleLine1": "Welcome to Morocco 2030.",
+      "description": "Discover the cities, feel the passion, and plan your unforgettable football journey.",
       "exploreMatches": "Explore matches",
-      "discoverMorocco": "Discover Morocco"
-    },
-    "matches": {
-      "eyebrow": "On the pitch",
-      "title": "Featured matches"
+      "discoverCities": "Discover cities",
+      "hostCities": "Host cities"
     },
     "cities": {
-      "eyebrow": "Beyond the stadium",
-      "title": "Discover Morocco"
+      "eyebrow": "Destinations",
+      "title": "Six cities, one unforgettable journey.",
+      "viewAll": "View all host cities",
+      "names": {
+        "casablanca": "Casablanca",
+        "rabat": "Rabat",
+        "marrakech": "Marrakech",
+        "tangier": "Tangier",
+        "fez": "Fez",
+        "agadir": "Agadir"
+      },
+      "items": {
+        "casablanca": {
+          "tag": "Atlantic metropolis",
+          "name": "Casablanca",
+          "description": "Art Deco boulevards, Atlantic oceanfront, and grand stadium nights.",
+          "imageAlt": "Casablanca skyline with the Hassan II Mosque at golden hour"
+        },
+        "marrakech": {
+          "tag": "Imperial warmth",
+          "name": "Marrakech",
+          "description": "Terracotta courtyards, gardens, and Atlas horizons.",
+          "imageAlt": "Koutoubia mosque rising above the gardens of Marrakech"
+        },
+        "tangier": {
+          "tag": "Mediterranean gateway",
+          "name": "Tangier",
+          "description": "Where the Atlantic meets the Mediterranean.",
+          "imageAlt": "Whitewashed Tangier hillside above the Strait of Gibraltar"
+        }
+      }
+    },
+    "matches": {
+      "eyebrow": "Match center",
+      "title": "Upcoming matches.",
+      "open": "Open Match Center",
+      "groupStage": "Group stage",
+      "status": "Scheduled",
+      "toBeDecided": "To be decided",
+      "kickoffTbd": "Kickoff TBD"
+    },
+    "discovery": {
+      "eyebrow": "Local discovery",
+      "title": "Experience every city like a guest, not a tourist.",
+      "description": "Browse curated stays, Moroccan dining, cultural landmarks, and intercity transport across all host cities.",
+      "imageAlt": "Moroccan mint tea being poured beside artisanal ceramics in a riad courtyard",
+      "items": {
+        "hotels": {
+          "label": "Hotels",
+          "description": "Riads, coastal resorts, and city stays with MAD pricing."
+        },
+        "restaurants": {
+          "label": "Restaurants",
+          "description": "Moroccan gastronomy filtered by cuisine, rating, and stadium distance."
+        },
+        "places": {
+          "label": "Places",
+          "description": "Historic medinas, museums, coastlines, and cultural attractions."
+        },
+        "transport": {
+          "label": "Transport",
+          "description": "High-speed rail, tramways, and stadium transit options."
+        }
+      }
+    },
+    "planner": {
+      "eyebrow": "Personal trip planner",
+      "title": "Organize your matchdays, day by day.",
+      "description": "Combine football fixtures, hotels, restaurants, cultural places, and personal notes into one clear itinerary for every Moroccan host city.",
+      "cta": "Open My Trips",
+      "sampleTitle": "Casablanca matchweek",
+      "sampleCount": "3 items",
+      "items": {
+        "hotel": {
+          "label": "Corniche Boutique Hotel",
+          "meta": "Hotel · 14:00"
+        },
+        "match": {
+          "label": "Casablanca stadium fixture",
+          "meta": "Match · 20:00"
+        },
+        "dinner": {
+          "label": "Habous Quarter dinner",
+          "meta": "Restaurant · 22:30"
+        }
+      }
+    },
+    "closing": {
+      "title": "Create a journey that belongs to you.",
+      "description": "Sign in or create your AtlasMatch account to save your personal itinerary across Morocco.",
+      "register": "Create account",
+      "discover": "Discover cities"
     }
   },
   "auth": {
@@ -128,9 +219,11 @@
       "email": "Email address",
       "username": "Username",
       "usernamePlaceholder": "Your fan name",
+      "usernameHint": "Minimum 3 characters.",
       "password": "Password",
       "passwordPlaceholder": "Your password",
-      "passwordRegisterPlaceholder": "At least 8 characters"
+      "passwordRegisterPlaceholder": "At least 8 characters",
+      "passwordHint": "Minimum 8 characters."
     },
     "login": {
       "eyebrow": "Welcome back",
@@ -144,6 +237,45 @@
         "emailInvalid": "Enter a valid email address.",
         "passwordRequired": "Password is required.",
         "passwordBlank": "Password cannot be blank."
+      }
+    },
+    "twoFactorVerify": {
+      "eyebrow": "Two-factor authentication",
+      "title": "Verify your identity",
+      "description": "Enter the six-digit code from your authenticator app to continue.",
+      "fields": {
+        "code": "Two-factor authentication code"
+      },
+      "errors": {
+        "codeRequired": "Two-factor authentication code is required.",
+        "codeInvalid": "Two-factor authentication code is invalid."
+      },
+      "submit": "Verify"
+    },
+    "shared": {
+      "or": "or",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Password is required.",
+      "passwordBlank": "Password cannot be blank.",
+      "errors": {
+        "emailRequired": "Email is required.",
+        "emailInvalid": "Enter a valid email address.",
+        "emailBlank": "Email cannot be blank.",
+        "emailWhitespace": "Email cannot contain only whitespace.",
+        "passwordRequired": "Password is required.",
+        "passwordBlank": "Password cannot be blank.",
+        "usernameRequired": "Username is required.",
+        "usernameBlank": "Username cannot be blank.",
+        "usernameLength": "Username must be at least 3 characters.",
+        "usernameMaxLength": "Username must be 50 characters or fewer.",
+        "termsAccepted": "You must accept the terms and conditions.",
+        "twoFactorCodeRequired": "Two-factor authentication code is required.",
+        "twoFactorCodeInvalid": "Two-factor authentication code is invalid."
+      },
+      "password": {
+        "required": "Password is required.",
+        "minLength": "Password must be at least 8 characters long."
       }
     },
     "google": {
@@ -175,23 +307,62 @@
         "uppercase": "Password must contain at least one uppercase letter.",
         "lowercase": "Password must contain at least one lowercase letter.",
         "number": "Password must contain at least one number."
-      },
-      "errors": {
-        "usernameTaken": "This username is already taken.",
-        "emailTaken": "This email is already registered.",
-        "termsAccepted": "You must accept the terms and conditions.",
-        "emailRequired": "Email is required.",
-        "emailInvalid": "Enter a valid email address.",
-        "usernameRequired": "Username is required.",
-        "usernameBlank": "Username cannot be blank.",
-        "usernameLength": "Username must be at least 3 characters.",
-        "passwordBlank": "Password cannot be blank.",
-        "unknown": "An unknown error occurred. Please try again."
       }
+    },
+    "errors": {
+      "missingField": "Please fill in all required fields.",
+      "missingFields": "Please fill in all required fields.",
+      "invalidEmail": "Please enter a valid email address.",
+      "passwordTooShort": "Password must be at least 8 characters long.",
+      "termsNotAccepted": "You must accept the terms and privacy policy to create an account.",
+      "invalidValue": "You have invalid values in your form",
+      "malformedRequest": "The request was malformed. Please check your input.",
+      "missingFile": "Missing required file upload.",
+      "tooLarge": "The uploaded file is too large.",
+      "authRequired": "You must be signed in to access this resource.",
+      "userNotFound": "No user was found with the provided credentials.",
+      "wrongPassword": "The password you entered is incorrect.",
+      "useGoogleLogin": "This account was created with Google sign-in. Please use the Google login option.",
+      "twoFactorRequired": "Login requires two-factor verification step.",
+      "twoFactorAlreadyEnabled": "Two-factor authentication is already enabled.",
+      "twoFactorNotEnabled": "Two-factor authentication is not enabled.",
+      "twoFactorLocked": "Too many 2FA attempts. Please wait before trying again.",
+      "twoFactorInvalidCode": "2FA verification or recovery code is invalid.",
+      "towFactorLocked": "Too many 2FA attempts. Please wait before trying again.",
+      "towFactorInvalidCode": "2FA verification or recovery code is invalid.",
+      "googleNotConfigured": "Google sign-in is not configured.",
+      "googleLoginInvalid": "Invalid Google Sign-In identity token.",
+      "emailAlreadyRegistered": "Email already registered.",
+      "emailAlreadyExists": "Email already registered.",
+      "tokenExpired": "Your session has expired. Please sign in again.",
+      "tokenInvalid": "Your session has expired. Please sign in again.",
+      "tokenRevoked": "Your session has expired. Please sign in again.",
+      "forbidden": "You do not have permission to access this resource.",
+      "notFound": "The requested resource could not be found.",
+      "serverError": "An unexpected server error occurred. Please try again later.",
+      "unknownError": "An unexpected error occurred. Please try again later."
     }
   },
   "account": {
     "eyebrow": "Account",
+    "nav": {
+      "title": "Account settings",
+      "profile": "Profile details",
+      "photo": "Profile photo",
+      "preferences": "Preferences",
+      "security": "Account security",
+      "delete": "Delete account"
+    },
+    "header": {
+      "title": "Profile details",
+      "description": "Manage your traveler identity and the preferences stored on this device."
+    },
+    "summary": {
+      "changePhoto": "Change photo"
+    },
+    "preferences": {
+      "title": "Preferences"
+    },
     "description": "Update your account details.",
     "displayName": "Display name",
     "email": "Email",
@@ -203,7 +374,40 @@
     "updated": "Your account has been updated.",
     "updateFailed": "Account update failed. Please try again.",
     "welcome": "Welcome",
+    "welcomeUser": "Welcome, {{name}}!",
     "user": "User",
+    "avatar": {
+      "heading": "Profile image",
+      "imageAlt": "Profile image",
+      "noImage": "No profile image",
+      "chooseFile": "Choose a JPEG or PNG image (maximum 5 MiB)",
+      "selectImage": "Choose image",
+      "upload": "Upload image",
+      "uploading": "Uploading...",
+      "remove": "Remove image",
+      "cancel": "Cancel",
+      "confirmRemove": "Remove your profile image?",
+      "invalidFile": "Choose a JPEG or PNG image of at most 5 MiB.",
+      "uploadSuccess": "Profile image updated.",
+      "uploadFailed": "Image upload failed.",
+      "uploadRefreshFailed": "Image saved, but the profile could not be refreshed.",
+      "removeSuccess": "Profile image removed.",
+      "removeFailed": "Could not remove the profile image.",
+      "removeRefreshFailed": "Image removed, but the profile could not be refreshed."
+    },
+    "quickSettings": {
+      "title": "Quick settings",
+      "themeHint": "Applies to this device immediately.",
+      "description": "Changes apply immediately and are saved on this device.",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "language": "Language",
+      "direction": "Typography direction",
+      "followLanguage": "Automatic (follow language)",
+      "leftToRight": "Left to right (LTR)",
+      "rightToLeft": "Right to left (RTL)"
+    },
     "changeEmail": {
       "title": "Change email address",
       "newEmail": "New email address",
@@ -342,12 +546,25 @@
     "back": "Back to cities",
     "capacity": "Capacity",
     "unavailable": "City details are unavailable.",
+    "unavailableDescription": "We couldn't load this city right now. Head back to the directory to pick another destination.",
+    "hostCityGuide": "Host city guide",
+    "matchesInCity": "Matches in {{city}}",
+    "scheduledFixtures": "Scheduled fixtures",
+    "hotelsInCity": "Hotels in {{city}}",
+    "restaurantsInCity": "Restaurants in {{city}}",
     "stadiumImageAlt": "{{stadium}} in {{city}}",
     "photoGallery": "Discover the city in pictures",
     "galleryImageAlt": "{{city}} photo {{number}}",
     "cityImageAlt": "View of {{city}}",
     "exploreCity": "Explore {{city}}",
+    "exploreCityShort": "Explore city",
     "hostedMatches": "{{count}} hosted matches",
+    "matchCountShort": "{{count}} matches",
+    "emptyTitle": "No host cities available yet",
+    "emptyDescription": "City guides will appear here once destination information is published.",
+    "exploreMatches": "Explore matches",
+    "errorTitle": "Could not load host cities",
+    "errorDescription": "We couldn't reach the destination service right now. Please try again.",
     "loading": "Loading city",
     "unavailableEyebrow": "City unavailable",
     "atGlance": "City at a glance",
@@ -357,16 +574,19 @@
     "stadiumMatches": "Stadium and matches",
     "viewAllMatches": "View all matches",
     "exploreTheCity": "Explore the city",
-    "cityMap": "City map",
-    "mapFilters": "Map categories",
-    "selectLocation": "Select a location on the map",
+    "cityLocations": "City locations",
+    "locationFilters": "Filter locations",
+    "filterByType": "Filter by type",
+    "noLocations": "No locations in this category.",
+    "seeOnGoogleMaps": "See on Google Maps",
     "viewDetails": "View details",
-    "mapCategories": {
+    "locationCategories": {
       "all": "All",
       "stadium": "Stadium",
       "attraction": "Places",
       "fan-zone": "Fan zones",
       "event": "Events",
+      "station": "Stations",
       "transport": "Transport",
       "hotel": "Hotels",
       "restaurant": "Restaurants"
@@ -380,6 +600,225 @@
     "planYourVisit": "Plan your visit",
     "stayAndDine": "Stay and dine",
     "viewAll": "View all"
+  },
+  "tripsPage": {
+    "eyebrow": "Personal travel workspace",
+    "title": "My trips",
+    "description": "Organise your 2030 matchdays, host-city stays and rail connections into personal itineraries.",
+    "create": "Create trip",
+    "createTitle": "Create trip",
+    "createEyebrow": "New itinerary",
+    "editTitle": "Edit trip",
+    "editEyebrow": "Your itinerary",
+    "openItinerary": "Open itinerary",
+    "edit": "Edit trip",
+    "delete": "Delete trip",
+    "cancel": "Cancel",
+    "itemCount": "{{count}} items",
+    "results": "{{count}} trips",
+    "nextMatch": "Next match: {{home}} vs {{away}}",
+    "hotel": "Staying at {{hotel}}",
+    "emptyTitle": "No trips planned yet",
+    "emptyDescription": "Create your first itinerary to save matches, stays, restaurants and rail connections across the host cities.",
+    "emptyCta": "Create your first trip",
+    "errorTitle": "Could not load your trips",
+    "errorDescription": "The trips service is unreachable right now. Try again.",
+    "pagination": "Trip pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "pageIndicator": "Page {{current}} of {{total}}",
+    "backToTrips": "Back to my trips",
+    "savedItinerary": "Saved itinerary",
+    "noItemsTitle": "This itinerary has no items yet",
+    "noItemsDescription": "Add matches, hotels, restaurants, landmarks or transport links to build your day-by-day plan.",
+    "addFirstItem": "Add first item",
+    "addItem": "Add itinerary item",
+    "emptyDay": "No items planned for this day.",
+    "editItem": "Edit item",
+    "remove": "Remove",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "notFoundTitle": "Trip not found",
+    "notFoundDescription": "This trip may no longer exist, or the link may be incorrect.",
+    "detailErrorTitle": "Could not load this trip",
+    "detailErrorDescription": "The trip could not be loaded right now. Try again.",
+    "deleteConfirm": "Delete {{title}} and all its items?",
+    "deleted": "Trip deleted.",
+    "deleteError": "The trip could not be deleted. Try again.",
+    "itemUpdateError": "The itinerary could not be updated. Try again.",
+    "removeError": "The item could not be removed. Try again.",
+    "form": {
+      "titleLabel": "Trip title",
+      "titlePlaceholder": "e.g. Casablanca & Rabat group stage",
+      "city": "Primary host city",
+      "cityPlaceholder": "Choose a city",
+      "start": "Start date",
+      "end": "End date",
+      "create": "Create trip",
+      "save": "Save changes",
+      "creating": "Creating trip...",
+      "saving": "Saving...",
+      "errorTitle": "Check the highlighted fields",
+      "errorDescription": "Trip title is required and the end date must be on or after the start date.",
+      "titleRequired": "Enter a trip title.",
+      "cityRequired": "Choose a host city.",
+      "startRequired": "Choose a start date.",
+      "endRequired": "Choose an end date.",
+      "endBeforeStart": "The end date must be on or after the start date.",
+      "loadError": "The trip could not be loaded",
+      "serverError": "The trip could not be saved. Try again."
+    },
+    "item": {
+      "eyebrow": "Add to {{trip}}",
+      "title": "Add itinerary item",
+      "type": "Item type",
+      "types": {
+        "NOTE": "Personal note",
+        "MATCH": "Match",
+        "HOTEL": "Hotel",
+        "RESTAURANT": "Restaurant",
+        "PLACE": "Place"
+      },
+      "choice": "Catalog selection",
+      "choicePlaceholder": "Choose an item",
+      "choiceRequired": "Choose a catalog item.",
+      "date": "Date",
+      "time": "Time (optional)",
+      "note": "Personal note",
+      "notePlaceholder": "Lunch before the evening fan zone",
+      "noteRequired": "Write a note before adding it.",
+      "submit": "Add to itinerary",
+      "adding": "Adding item...",
+      "errorTitle": "Check the highlighted fields",
+      "validation": "Select a catalog item and a date within your trip range.",
+      "dateOutOfRange": "Choose a date within the trip range.",
+      "errorMessage": "The item could not be added. Try again.",
+      "loadError": "The itinerary could not be loaded",
+      "backToItinerary": "Back to itinerary"
+    }
+  },
+  "restaurantsPage": {
+    "eyebrow": "Moroccan gastronomy",
+    "title": "Restaurants",
+    "description": "Search restaurants across host cities by cuisine, minimum rating, and distance to the stadium.",
+    "searchLabel": "Restaurant name",
+    "searchPlaceholder": "Search by name...",
+    "city": "City",
+    "allCities": "All cities",
+    "cuisine": "Cuisine",
+    "allCuisines": "All cuisines",
+    "minRating": "Min. rating",
+    "anyRating": "Any rating",
+    "rating35": "3.5+",
+    "rating40": "4.0+",
+    "rating45": "4.5+",
+    "sort": "Sort by",
+    "sortOptions": {
+      "name,asc": "Name",
+      "ratingAvg,desc": "Rating",
+      "distanceToStadiumKm,asc": "Distance to stadium"
+    },
+    "cuisines": {
+      "MOROCCAN": "Moroccan",
+      "MEDITERRANEAN": "Mediterranean",
+      "SEAFOOD": "Seafood",
+      "INTERNATIONAL": "International",
+      "FAST_FOOD": "Fast food",
+      "CAFE": "Café"
+    },
+    "priceRange": {
+      "BUDGET": "$",
+      "MODERATE": "$$",
+      "PREMIUM": "$$$"
+    },
+    "results": "{{count}} restaurants",
+    "distanceToStadium": "{{distance}} km to stadium",
+    "clearFilters": "Clear filters",
+    "emptyTitle": "No restaurants found",
+    "emptyDescription": "Restaurants will appear here once they are published.",
+    "emptyFiltered": "No restaurants match these filters. Try another city or cuisine.",
+    "errorTitle": "Could not load restaurants",
+    "errorDescription": "The restaurant service is unreachable right now. Try again.",
+    "pagination": "Restaurant pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "pageIndicator": "Page {{current}} of {{total}}"
+  },
+  "catalogPage": {
+    "eyebrow": {
+      "hotels": "Stays across Morocco",
+      "places": "Culture & landmarks",
+      "transport": "Intercity & local mobility"
+    },
+    "title": {
+      "hotels": "Hotels & stays",
+      "places": "Places & attractions",
+      "transport": "Transport options"
+    },
+    "description": {
+      "hotels": "Browse riads, hotels and apartments across the host cities, filtered by city and stay type.",
+      "places": "Discover historic medinas, coastal promenades, museums and cultural landmarks across Morocco.",
+      "transport": "Browse high-speed rail, tramways, buses and local connections across Morocco."
+    },
+    "tabs": {
+      "hotels": "Hotels",
+      "places": "Places",
+      "transport": "Transport"
+    },
+    "tabsLabel": "Catalog categories",
+    "restaurants": "Browse restaurants",
+    "city": "City",
+    "allCities": "All cities",
+    "filterLabel": {
+      "hotels": "Type",
+      "places": "Category",
+      "transport": "Mode"
+    },
+    "allTypes": {
+      "hotels": "All types",
+      "places": "All categories",
+      "transport": "All modes"
+    },
+    "sort": "Sort by",
+    "sortOptions": {
+      "name,asc": "Name",
+      "ratingAvg,desc": "Rating",
+      "pricePerNight,asc": "Price · low to high",
+      "pricePerNight,desc": "Price · high to low",
+      "stars,desc": "Stars",
+      "distanceToStadiumKm,asc": "Distance to stadium",
+      "price,asc": "Price · low to high",
+      "price,desc": "Price · high to low"
+    },
+    "entryTypes": {
+      "HOTEL": "Hotel",
+      "RIAD": "Riad",
+      "APARTMENT": "Apartment",
+      "HOSTEL": "Hostel",
+      "ATTRACTION": "Attraction",
+      "FAN_ZONE": "Fan zone",
+      "EVENT": "Event",
+      "STATION": "Station",
+      "TRAM": "Tram",
+      "BUS": "Bus",
+      "TRAIN": "Train",
+      "TAXI": "Taxi",
+      "WALKING": "Walking"
+    },
+    "results": "{{count}} catalog entries",
+    "emptyTitle": "No catalog entries found",
+    "emptyDescription": "Catalog entries will appear here once they are published.",
+    "emptyFiltered": "No entries match these filters. Try another city or category.",
+    "errorTitle": "Could not load the catalog",
+    "errorDescription": "The catalog service is unreachable right now. Try again.",
+    "clearFilters": "Clear filters",
+    "pagination": "Catalog pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "pageIndicator": "Page {{current}} of {{total}}",
+    "perNight": "night",
+    "rating": "Rating",
+    "addressUnknown": "Address not available"
   },
   "matchCard": {
     "toBeDecided": "To be decided",
@@ -395,6 +834,7 @@
       "FINAL": "Final"
     },
     "status": {
+      "scheduled": "Scheduled",
       "live": "Live",
       "fullTime": "Full time",
       "postponed": "Postponed",
@@ -402,6 +842,7 @@
     }
   },
   "matchesPage": {
+    "eyebrow": "Fixtures & venues",
     "country": "Morocco",
     "title": "Explore matches",
     "description": "Discover every fixture, host city, stadium, and team in the AtlasMatch calendar.",
@@ -409,6 +850,7 @@
     "allCities": "All cities",
     "dateFrom": "From",
     "dateTo": "To",
+    "filters": "Filters",
     "clearFilters": "Clear filters",
     "invalidDateRange": "The start date must be on or before the end date.",
     "emptyTitle": "No matches found",
@@ -422,6 +864,10 @@
   },
   "matchDetailPage": {
     "backToMatches": "Back to all matches",
+    "homeTeam": "Home team",
+    "awayTeam": "Away team",
+    "venue": "Venue",
+    "viewCityGuide": "View city guide",
     "notFoundTitle": "Match not found",
     "notFoundDescription": "This match may no longer be available, or the link may be incorrect.",
     "toBeDecided": "To be decided",
@@ -465,6 +911,7 @@
     "signIn": "Sign in",
     "alreadySignedIn": "You are already signed in.",
     "alreadySignedInAs": "You are already signed in as {{name}}.",
+    "alreadySignedInDescription": "Continue to the page you originally requested.",
     "currentSessionUnverified": "We couldn't verify your current session.",
     "loadingSession": "Loading current user session"
   },
@@ -483,7 +930,6 @@
     "loading": "Loading"
   },
   "notifications": {
-    "welcome": "Welcome to Transcendence!",
     "authRequired": "You must sign in to view this page.",
     "welcomeBack": "Welcome back, {{name}}!",
     "registrationSuccess": "Registration successful! You can now log in to your account.",
@@ -498,13 +944,21 @@
     "matches": "AtlasMatch | Matches",
     "city": "AtlasMatch | City",
     "cities": "AtlasMatch | Cities",
+    "catalog": "AtlasMatch | Catalog",
     "trips": "AtlasMatch | Trips",
+    "createTrip": "AtlasMatch | Create Trip",
+    "editTrip": "AtlasMatch | Edit Trip",
+    "createTripItem": "AtlasMatch | Add Itinerary Item",
     "community": "AtlasMatch | Community",
     "places": "AtlasMatch | Places",
+    "hotels": "AtlasMatch | Hotels",
+    "restaurants": "AtlasMatch | Restaurants",
+    "transport": "AtlasMatch | Transport",
     "account": "AtlasMatch | Account",
     "admin": "AtlasMatch | Admin",
     "login": "AtlasMatch | Login",
     "register": "AtlasMatch | Register",
+    "twoFactorVerify": "AtlasMatch | Two-Factor Verification",
     "sessionCheck": "AtlasMatch | Session Check",
     "legalTerms": "AtlasMatch | Terms of Service",
     "legalPrivacy": "AtlasMatch | Privacy Policy",
@@ -512,6 +966,8 @@
     "notFound": "Page Not Found"
   },
   "defaults": {
+    "close": "Close",
+    "loading": "Loading…",
     "dialogue": {
       "cancel": "Cancel",
       "confirm": "Confirm",
@@ -520,27 +976,18 @@
       }
     }
   },
+  "shared": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
   "m3": {
     "restaurants": "Restaurants",
     "city": "City",
-    "all": "All",
-    "cuisine": "Cuisine",
-    "minRating": "Minimum rating",
-    "sort": "Sort by",
-    "name": "Name",
-    "rating": "Rating",
-    "distance": "Distance to stadium",
-    "search": "Search",
     "loading": "Loading…",
     "error": "Could not complete the request. Check your input and try again.",
-    "results": "Results",
-    "empty": "No results found.",
     "previous": "Previous",
     "next": "Next",
-    "cities": "Cities",
-    "findRestaurants": "Find restaurants",
     "matches": "Matches",
-    "tbd": "To be determined",
     "trips": "My trips",
     "title": "Trip title",
     "select": "Choose a city",
@@ -562,14 +1009,7 @@
     "item": "Item",
     "addItem": "Add item",
     "confirmDelete": "Delete this trip and all its items?",
-    "details": "Details",
-    "goals": "Goals",
-    "lineups": "Lineups",
     "save": "Save changes",
-    "catalog": "Hotels, places and transport",
-    "category": "Category",
-    "transport": "Transport",
-    "night": "night",
     "editItem": "Edit item",
     "time": "Time",
     "searchName": "Restaurant name"
@@ -618,6 +1058,7 @@
     "chatError": "Message could not be sent or received. Check your connection.",
     "messageLabel": "Message",
     "messagePlaceholder": "Write a message…",
-    "send": "Send"
+    "send": "Send",
+    "time": "Time"
   }
 }

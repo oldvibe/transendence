@@ -142,7 +142,12 @@ export class Matches {
     ),
   );
   readonly skeletons = Array.from({ length: 6 });
+  readonly filtersOpen = signal(this.hasFilters());
   readonly retry = () => this.retryCount.update((count) => count + 1);
+
+  toggleFilters(): void {
+    this.filtersOpen.update((open) => !open);
+  }
 
   constructor() {
     effect(() => {

@@ -1,32 +1,33 @@
 <div class="toast-container" aria-live="polite">
     @for (toast of toasts(); track toast.id) {
         <div
-            [class]="toast.type + '-toast toast'"
+            class="toast"
+            [class.toast--success]="toast.type === 'success'"
+            [class.toast--error]="toast.type === 'error'"
+            [class.toast--warning]="toast.type === 'warning'"
+            [class.toast--info]="toast.type === 'info'"
             [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
             (click)="$event.stopPropagation()"
             animate.enter="toast-enter"
             animate.leave="toast-leave"
         >
-            <span class="toast-icon">
-
-                @if (toast.type === 'success') {
-                    <mat-icon aria-hidden="true">check_circle</mat-icon>
-                } @else if (toast.type === 'error') {
-                    <mat-icon aria-hidden="true">error</mat-icon>
-                } @else if (toast.type === 'warning') {
-                    <mat-icon aria-hidden="true">warning</mat-icon>
-                } @else if (toast.type === 'info') {
-                    <mat-icon aria-hidden="true">info</mat-icon>
-                }
+            <span class="material-symbols-outlined toast__icon" aria-hidden="true">
+                {{ toast.type === 'success'
+                    ? 'check_circle'
+                    : toast.type === 'error'
+                        ? 'error'
+                        : toast.type === 'warning'
+                            ? 'warning'
+                            : 'info' }}
             </span>
-            <span class="toast-message">{{ toast.message }}</span>
+            <span class="toast__message am-label-md">{{ toast.message }}</span>
             <button
                 type="button"
-                class="toast-close"
+                class="toast__close"
                 [attr.aria-label]="'errors.closeNotification' | transloco"
                 (click)="dismiss(toast.id)"
             >
-                <mat-icon aria-hidden="true">close</mat-icon>
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
         </div>
     }

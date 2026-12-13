@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@angular/platform-server": "^21.2.27",
+    "@angular/ssr": "^22.3.1",
+    "@nguniversal/express-engine": "^16.2.0"
+  }
+}
