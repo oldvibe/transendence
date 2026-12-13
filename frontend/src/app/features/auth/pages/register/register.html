@@ -99,7 +99,7 @@
       <span class="h-px flex-1 bg-outline-variant"></span>
     </div>
 
-    @if (!form.controls.termsAccepted.value) {
+    @if (!form.controls.termsAccepted.value || termsInvalid()) {
       <p class="am-body-sm m-0 text-center text-on-surface-variant">
         {{ t('auth.register.acceptTermsForGoogle') }}
       </p>

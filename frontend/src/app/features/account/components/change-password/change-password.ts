@@ -1,10 +1,14 @@
 import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
-import { ChangeDetectorRef, Component, inject, output } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { notBlank, getFormErrorMessage } from '@/shared/validators/form.validators';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
+import { ChangePasswordRequest } from '@/core/auth/auth.models';
+import { readBackendError } from '@/core/auth/auth.utils';
+import { AuthService } from '@/core/auth/auth.service';
+import { NotificationService } from '@/core/services/notification.service';
 
 type ChangePasswordFormState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -32,6 +36,8 @@ const passwordsMatch: ValidatorFn = (control) => {
 export class ChangePasswordForm {
   private readonly transloco = inject(TranslocoService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly auth = inject(AuthService);
+  private readonly notification = inject(NotificationService);
   private _state: ChangePasswordFormState = 'idle';
 
   get state(): ChangePasswordFormState {
@@ -59,6 +65,7 @@ export class ChangePasswordForm {
     })
   }, { validators: passwordsMatch });
 
+  serverError = signal<string | null>(null);
   fieldErrors = {
     currentPassword: null as string | null,
     newPassword: null as string | null,
@@ -102,6 +109,40 @@ export class ChangePasswordForm {
 
   changePassword() {
     this._state = 'submitting';
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.updateFieldErrors();
+      this._state = 'error';
+      return;
+    }
+
+    this.form.disable({ emitEvent: false });
+    const formValue = this.form.getRawValue();
+    const request: ChangePasswordRequest = {
+      currentPassword: formValue.currentPassword,
+      newPassword: formValue.newPassword
+    };
+
+    this.auth.changePassword(request)
+    .subscribe({
+      next: () => {
+        this._state = 'success';
+        this.form.enable({ emitEvent: false });
+        this.notification.success(this.transloco.translate('changePassword.successMessage'));
+      },
+      error: (err) => {
+        this._state = 'error';
+        const error = readBackendError(err);
+        if (error) {
+          this.serverError.set(translateServerErrorMessage(error.code, this.transloco));
+          this.form.enable({ emitEvent: false });
+        } else {
+          this.serverError.set(this.transloco.translate('changePassword.unknownError'));
+          this.form.enable({ emitEvent: false });
+        }
+      }
+    });
   }
 
   clearFeedback() {

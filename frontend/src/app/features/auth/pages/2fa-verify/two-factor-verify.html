@@ -1,0 +1,41 @@
+<main
+  *transloco="let t"
+  class="w-full flex flex-col gap-8">
+  <header class="flex flex-col gap-4">
+    <p class="am-label-sm m-0 uppercase text-primary">{{ t('auth.twoFactorVerify.eyebrow') }}</p>
+    <h2 class="am-headline-lg m-0 text-balance">{{ t('auth.twoFactorVerify.title') }}</h2>
+    <p class="am-body-lg m-0 text-pretty text-on-surface-variant">{{ t('auth.twoFactorVerify.description') }}</p>
+  </header>
+  @if (serverError(); as error) {
+    <app-error-message
+      [inline]="true"
+      [errorMessageDescription]="error"
+    />
+  }
+  <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="verify()">
+    <app-text-field
+      [label]="t('auth.twoFactorVerify.fields.code')"
+      [type]="'text'"
+      [placeholder]="'123456'"
+      [errorMessages]="codeErrorMessages"
+      formControlName="code"
+      (blur)="updateFieldErrors()"
+      autocomplete="one-time-code"
+    />
+    <button
+      class="am-btn am-btn-primary am-btn-md am-btn-block mt-1"
+      type="submit"
+      [disabled]="form.invalid || state === 'submitting'"
+      [attr.aria-busy]="state === 'submitting'"
+    >
+      @if (state === 'submitting') {
+        <span class="am-btn-spinner" aria-hidden="true"></span>
+        <span class="sr-only">{{ t('auth.twoFactorVerify.submit') }}</span>
+      } @else {
+        {{ t('auth.twoFactorVerify.submit') }}
+      }
+    </button>
+  </form>
+  <p class="am-body-sm m-0 text-on-surface-variant">
+  </p>
+</main>

@@ -6,7 +6,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { notBlank, getFormErrorMessage } from '@/shared/validators/form.validators';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
+import { ChangeEmailRequest } from '@/core/auth/auth.models';
+import { NotificationService } from '@/core/services/notification.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { readBackendError } from '@/core/auth/auth.utils';
 
 type ChangeEmailFormState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -24,6 +28,7 @@ export class ChangeEmailForm {
   private readonly auth = inject(AuthService);
   private readonly transloco = inject(TranslocoService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly notification = inject(NotificationService);
   readonly cancel = output<void>();
   private _state: ChangeEmailFormState = 'idle';
 
@@ -76,6 +81,39 @@ export class ChangeEmailForm {
 
   changeEmail() {
     this._state = 'submitting';
+    this.clearFeedback();
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.updateFieldErrors();
+      this._state = 'error';
+      return;
+    }
+    this.form.disable({ emitEvent: false });
+    const formValue = this.form.getRawValue();
+    const request: ChangeEmailRequest = {
+      newEmail: formValue.email,
+      currentPassword: formValue.password
+    };
+    this.auth.changeEmail(request)
+    .subscribe({
+      next: () => {
+        this._state = 'success';
+        this.form.enable({ emitEvent: false });
+        this.notification.success(this.transloco.translate('changeEmail.successMessage'));
+      },
+      error: (err: HttpErrorResponse) => {
+        this._state = 'error';
+        const error = readBackendError(err);
+        if (error) {
+          this.serverError.set(translateServerErrorMessage(error.code, this.transloco));
+          this.form.enable({ emitEvent: false });
+        } else {
+          this.serverError.set(this.transloco.translate('changeEmail.unknownError'));
+          this.form.enable({ emitEvent: false });
+        }
+      }
+    });
   }
 
   clearFeedback() {

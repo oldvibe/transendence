@@ -191,35 +191,37 @@
         }
 
         @case ('security') {
-          <section aria-labelledby="security-heading">
-            <h2 id="security-heading" class="sr-only">{{ t('account.nav.security') }}</h2>
-
-            <div class="flex flex-col divide-y divide-outline-variant overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
-              <div class="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
-                <div class="flex flex-col gap-1">
-                  <p class="am-label-md m-0 text-on-surface">{{ t('account.accountSecurity.actions.changeEmail.title') }}</p>
-                  <p class="am-body-sm m-0 max-w-[50ch] text-on-surface-variant">{{ t('account.accountSecurity.actions.changeEmail.detail') }}</p>
+          @if (currentUser()?.hasPassword) {
+            <section aria-labelledby="security-heading">
+              <h2 id="security-heading" class="sr-only">{{ t('account.nav.security') }}</h2>
+              
+              <div class="flex flex-col divide-y divide-outline-variant overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+                <div class="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+                  <div class="flex flex-col gap-1">
+                    <p class="am-label-md m-0 text-on-surface">{{ t('account.accountSecurity.actions.changeEmail.title') }}</p>
+                    <p class="am-body-sm m-0 max-w-[50ch] text-on-surface-variant">{{ t('account.accountSecurity.actions.changeEmail.detail') }}</p>
+                  </div>
+                  <button type="button" class="am-btn am-btn-secondary am-btn-md w-full sm:w-auto" (click)="openModal('CHANGE_EMAIL')">
+                    {{ t('account.accountSecurity.actions.changeEmail.title') }}
+                  </button>
                 </div>
-                <button type="button" class="am-btn am-btn-secondary am-btn-md w-full sm:w-auto" (click)="openModal('CHANGE_EMAIL')">
-                  {{ t('account.accountSecurity.actions.changeEmail.title') }}
-                </button>
-              </div>
-
-              <div class="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
-                <div class="flex flex-col gap-1">
-                  <p class="am-label-md m-0 text-on-surface">{{ t('account.accountSecurity.actions.changePassword.title') }}</p>
-                  <p class="am-body-sm m-0 max-w-[50ch] text-on-surface-variant">{{ t('account.accountSecurity.actions.changePassword.detail') }}</p>
+                
+                <div class="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+                  <div class="flex flex-col gap-1">
+                    <p class="am-label-md m-0 text-on-surface">{{ t('account.accountSecurity.actions.changePassword.title') }}</p>
+                    <p class="am-body-sm m-0 max-w-[50ch] text-on-surface-variant">{{ t('account.accountSecurity.actions.changePassword.detail') }}</p>
+                  </div>
+                  <button type="button" class="am-btn am-btn-secondary am-btn-md w-full sm:w-auto" (click)="openModal('CHANGE_PASSWORD')">
+                    {{ t('account.accountSecurity.actions.changePassword.title') }}
+                  </button>
                 </div>
-                <button type="button" class="am-btn am-btn-secondary am-btn-md w-full sm:w-auto" (click)="openModal('CHANGE_PASSWORD')">
-                  {{ t('account.accountSecurity.actions.changePassword.title') }}
-                </button>
+                
+                <div class="p-4 sm:p-5">
+                  <app-two-factor-settings />
+                </div>
               </div>
-
-              <div class="p-4 sm:p-5">
-                <app-two-factor-settings />
-              </div>
-            </div>
-          </section>
+            </section>
+          }
         }
 
         @case ('delete') {
