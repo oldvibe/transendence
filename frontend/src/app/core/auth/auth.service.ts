@@ -191,7 +191,7 @@ export class AuthService {
   }
 
   deleteUser(request: DeleteUserRequest): Observable<void> {
-    return this.http.post<void>(AUTH_ENDPOINTS.USERS.ME, request);
+    return this.http.delete<void>(AUTH_ENDPOINTS.USERS.ME, { body: request });
   }
 
   updateCurrentUser(request: Pick<User, 'displayName' | 'email' | 'image'>): Observable<User> {
