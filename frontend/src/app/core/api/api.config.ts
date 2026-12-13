@@ -5,8 +5,8 @@ const BASE_URL = '/api/v1';
 const withoutQueryOrFragment = (endpoint: string): string => endpoint.split(/[?#]/, 1)[0];
 
 const relativeApiPath = (endpoint: string): string => {
-    const path = withoutQueryOrFragment(endpoint);
-    return path.startsWith(BASE_URL) ? path.slice(BASE_URL.length) || '/' : path;
+  const path = withoutQueryOrFragment(endpoint);
+  return path.startsWith(BASE_URL) ? path.slice(BASE_URL.length) || '/' : path;
 };
 
 export const API_CONFIG = {
@@ -26,6 +26,8 @@ export const API_CONFIG = {
     USERS: {
         ME: '/users/me',
         AVATAR: '/users/me/avatar',
+        CHANGE_EMAIL: '/users/me/email',
+        CHANGE_PASSWORD: '/users/me/password',
     } as const,
     CITIES: '/cities' as const,
     MATCHES: '/matches' as const,

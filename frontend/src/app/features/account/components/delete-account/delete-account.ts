@@ -1,10 +1,15 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ChangeDetectorRef, Component, inject, output } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { notBlank, getFormErrorMessage } from '@/shared/validators/form.validators';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
+import { AuthService } from '@/core/auth/auth.service';
+import { NotificationService } from '@/core/services/notification.service';
+import { DeleteUserRequest } from '@/core/auth/auth.models';
+import { NavigationService } from '@/core/services/navigation.service';
+
 
 type DeleteAccountFormState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -20,8 +25,13 @@ type DeleteAccountFormState = 'idle' | 'submitting' | 'success' | 'error';
 })
 export class DeleteAccountForm {
   private readonly transloco = inject(TranslocoService);
+  private readonly auth = inject(AuthService);
+  private readonly notification = inject(NotificationService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly navigation = inject(NavigationService);
+
   private _state: DeleteAccountFormState = 'idle';
+  serverError = signal<string | null>(null);
 
   get state(): DeleteAccountFormState {
     return this._state;
@@ -59,11 +69,39 @@ export class DeleteAccountForm {
     this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
   }
 
-  deleteAccount() {
-    this._state = 'submitting';
+  clearFeedback() {
+    this.serverError.set(null);
+    this.fieldErrors.password = null;
   }
 
-  clearFeedback() {
-    this.fieldErrors.password = null;
+  deleteAccount() {
+    this._state = 'submitting';
+    this.clearFeedback();
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.updateFieldErrors();
+      this._state = 'error';
+      return;
+    }
+
+    this.form.disable({ emitEvent: false });
+    const formValue = this.form.getRawValue();
+    const request: DeleteUserRequest = {
+      currentPassword: formValue.password
+    };
+
+    this.auth.deleteUser(request).subscribe({
+      next: () => {
+        this._state = 'success';
+        this.auth.setCurrentUser(null);
+        this.navigation.goHome();
+        this.notification.success(this.transloco.translate('auth.deleteAccount.successMessage'));
+      },
+      error: (error) => {
+        this._state = 'error';
+        this.serverError.set(error.message);
+      }
+    });
   }
 }

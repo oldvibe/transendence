@@ -13,6 +13,7 @@ interface GoogleAccountsId {
     client_id: string;
     callback: (response: GoogleCredentialResponse) => void;
   }): void;
+
   renderButton(
     parent: HTMLElement,
     options: {
@@ -38,6 +39,7 @@ declare global {
 }
 
 const SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
+
 const POLL_INTERVAL_MS = 100;
 const LOAD_TIMEOUT_MS = 10_000;
 
@@ -46,6 +48,7 @@ export class GoogleIdentityService {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly credentialsSubject = new Subject<string>();
+
   private accountsId: GoogleAccountsId | null = null;
   private initialization: Promise<void> | null = null;
 
@@ -137,6 +140,7 @@ export class GoogleIdentityService {
         clearInterval(timer);
         script.removeEventListener('error', onError);
       };
+      
       const fail = (message: string): void => {
         stop();
         script.remove(); // a failed tag is useless; the next attempt appends a fresh one

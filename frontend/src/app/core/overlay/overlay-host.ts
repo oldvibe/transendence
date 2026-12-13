@@ -1,4 +1,4 @@
-// core/overlay/overlay-host.ts
+
 import { Injectable, Injector, TemplateRef, ViewContainerRef, inject } from '@angular/core';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal, ComponentType, TemplatePortal } from '@angular/cdk/portal';
