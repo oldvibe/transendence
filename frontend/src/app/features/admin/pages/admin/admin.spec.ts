@@ -60,7 +60,12 @@ describe('admin page', () => {
   /**
    * Helper to mount `Admin` with fake HTTP, English locale, and signed-in `admin-1`.
    */
-  function render(): ComponentFixture<Admin> {
+  function render(initialLocale: 'en' | 'fr' | 'ar' = 'en'): {
+    fixture: ComponentFixture<Admin>;
+    locale: ReturnType<typeof signal<'en' | 'fr' | 'ar'>>;
+  } {
+    const locale = signal<'en' | 'fr' | 'ar'>(initialLocale);
+
     TestBed.configureTestingModule({
       imports: [Admin, translocoTesting()],
       providers: [
@@ -72,7 +77,14 @@ describe('admin page', () => {
         },
         {
           provide: LanguageService,
-          useValue: { locale: signal('en'), languages: [{ code: 'en', region: 'US' }] },
+          useValue: {
+            locale,
+            languages: [
+              { code: 'en', region: 'US' },
+              { code: 'fr', region: 'FR' },
+              { code: 'ar', region: 'MA' },
+            ],
+          },
         },
       ],
     });
@@ -80,7 +92,7 @@ describe('admin page', () => {
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(Admin);
     fixture.detectChanges();
-    return fixture;
+    return { fixture, locale };
   }
 
   /** Flushes the initial `GET /api/v1/admin/users?page=0&size=20` request. */
@@ -99,7 +111,7 @@ describe('admin page', () => {
   }
 
   it('loads paginated users on init and renders them in the table', () => {
-    const fixture = render();
+    const { fixture } = render();
     flushInitialPage();
     fixture.detectChanges();
     http.verify();
@@ -111,7 +123,7 @@ describe('admin page', () => {
   });
 
   it('sends the search query parameter to the backend', () => {
-    const fixture = render();
+    const { fixture } = render();
     flushInitialPage();
     fixture.detectChanges();
 
@@ -137,7 +149,7 @@ describe('admin page', () => {
   });
 
   it('disables another user via PATCH /status and prevents self-disable', () => {
-    const fixture = render();
+    const { fixture } = render();
     flushInitialPage();
     fixture.detectChanges();
 
@@ -159,7 +171,7 @@ describe('admin page', () => {
   });
 
   it('opens user details and profile panels, then closes them', () => {
-    const fixture = render();
+    const { fixture } = render();
     flushInitialPage();
     fixture.detectChanges();
     http.verify();
@@ -180,7 +192,7 @@ describe('admin page', () => {
   });
 
   it('deletes a user after confirmation and closes their open panel', () => {
-    const fixture = render();
+    const { fixture } = render();
     flushInitialPage();
     fixture.detectChanges();
 
@@ -202,7 +214,7 @@ describe('admin page', () => {
   });
 
   it('shows a clear 403 message when access is forbidden', () => {
-    const fixture = render();
+    const { fixture } = render();
 
     http
       .expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users'))
@@ -212,5 +224,28 @@ describe('admin page', () => {
 
     expect(fixture.componentInstance.loading()).toBe(false);
     expect(fixture.componentInstance.error()).toContain('403');
+  });
+
+  it('updates admin UI copy and active errors when the language changes', () => {
+    const { fixture, locale } = render();
+    http
+      .expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users'))
+      .flush({}, { status: 403, statusText: 'Forbidden' });
+    fixture.detectChanges();
+    http.verify();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Refresh');
+    expect(el.textContent).toContain('Not allowed (403)');
+
+    locale.set('fr');
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Actualiser');
+    expect(el.textContent).toContain('Action non autorisée (403)');
+
+    locale.set('ar');
+    fixture.detectChanges();
+    expect(el.textContent).toContain('تحديث');
+    expect(el.textContent).toContain('غير مسموح (403)');
   });
 });

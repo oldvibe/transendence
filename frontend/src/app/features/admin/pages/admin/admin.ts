@@ -26,10 +26,12 @@ import { Dialog } from '@angular/cdk/dialog';
 import { Subscription } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '@/core/auth/auth.service';
+import { LanguageService } from '@/core/services/language.service';
 import { NotificationService } from '@/core/services/notification.service';
 import { Badge } from '@/shared/components/badge/badge';
 import { ConfirmDialogue } from '@/shared/components/confirm-dialogue/confirm-dialogue';
 import { AdminApi } from '../../admin-api.service';
+import { ADMIN_TRANSLATIONS, AdminErrorKey } from '../../i18n/admin.i18n';
 import { AdminPanelMode, AdminUser } from '../../models/admin.model';
 
 /** Default page size shown in the Admin API Guide examples. */
@@ -46,6 +48,7 @@ export class Admin implements OnInit {
   private readonly api = inject(AdminApi);
   private readonly auth = inject(AuthService);
   private readonly dialog = inject(Dialog);
+  private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
 
   /** Tracks the active fetch request so rapid clicks cancel older requests. */
@@ -66,8 +69,18 @@ export class Admin implements OnInit {
   readonly users = signal<AdminUser[]>([]);
   /** True while fetching users from the backend. */
   readonly loading = signal(true);
+  /** Localized UI copy derived from the active `LanguageService` locale. */
+  readonly copy = computed(
+    () => ADMIN_TRANSLATIONS[this.language.locale()] ?? ADMIN_TRANSLATIONS.en,
+  );
+
+  /** Active error key, or `null` when there is no error. */
+  private readonly errorKey = signal<AdminErrorKey | null>(null);
   /** Error banner message, or `null` when there is no error. */
-  readonly error = signal<string | null>(null);
+  readonly error = computed(() => {
+    const key = this.errorKey();
+    return key ? this.copy().errors[key] : null;
+  });
   /** ID of the user whose status is currently being toggled. */
   readonly togglingId = signal<string | null>(null);
   /** ID of the user currently being deleted. */
@@ -96,7 +109,7 @@ export class Admin implements OnInit {
     this.currentRequest?.unsubscribe();
     this.page.set(page);
     this.loading.set(true);
-    this.error.set(null);
+    this.errorKey.set(null);
 
     this.currentRequest = this.api.listUsers(page, PAGE_SIZE, this.search()).subscribe({
       next: (result) => {
@@ -107,7 +120,7 @@ export class Admin implements OnInit {
         this.loading.set(false);
       },
       error: (err: unknown) => {
-        this.error.set(this.readErrorMessage(err, 'Failed to load users. Please try again.'));
+        this.errorKey.set(this.readErrorKey(err, 'loadFailed'));
         this.loading.set(false);
       },
     });
@@ -199,7 +212,7 @@ export class Admin implements OnInit {
     const label = user.displayName || user.email;
 
     this.togglingId.set(user.id);
-    this.error.set(null);
+    this.errorKey.set(null);
 
     this.api.updateStatus(user.id, nextEnabled).subscribe({
       next: (updatedUser) => {
@@ -218,15 +231,16 @@ export class Admin implements OnInit {
         }
 
         this.togglingId.set(null);
+        const notifications = this.copy().notifications;
         this.notifications.success(
-          nextEnabled ? `Enabled account "${label}".` : `Disabled account "${label}".`,
+          nextEnabled ? notifications.accountEnabled(label) : notifications.accountDisabled(label),
         );
       },
       error: (err: unknown) => {
-        const message = this.readErrorMessage(err, 'Failed to update user status.');
+        const key = this.readErrorKey(err, 'updateStatusFailed');
         this.togglingId.set(null);
-        this.error.set(message);
-        this.notifications.error(message);
+        this.errorKey.set(key);
+        this.notifications.error(this.copy().errors[key]);
       },
     });
   }
@@ -241,11 +255,12 @@ export class Admin implements OnInit {
 
     const label = user.displayName || user.email;
 
+    const confirmCopy = this.copy().confirmDelete;
     const dialogRef = this.dialog.open(ConfirmDialogue, {
       data: {
-        prompt: `Delete user "${label}" from the database? This cannot be undone.`,
-        confirm: 'Delete user',
-        cancel: 'Cancel',
+        prompt: confirmCopy.prompt(label),
+        confirm: confirmCopy.confirm,
+        cancel: confirmCopy.cancel,
       },
     });
 
@@ -255,7 +270,7 @@ export class Admin implements OnInit {
       }
 
       this.deletingId.set(user.id);
-      this.error.set(null);
+      this.errorKey.set(null);
 
       this.api.deleteUser(user.id).subscribe({
         next: () => {
@@ -267,28 +282,28 @@ export class Admin implements OnInit {
           }
 
           this.deletingId.set(null);
-          this.notifications.success(`Deleted user "${label}".`);
+          this.notifications.success(this.copy().notifications.userDeleted(label));
         },
         error: (err: unknown) => {
-          const message = this.readErrorMessage(err, 'Failed to delete user.');
+          const key = this.readErrorKey(err, 'deleteFailed');
           this.deletingId.set(null);
-          this.error.set(message);
-          this.notifications.error(message);
+          this.errorKey.set(key);
+          this.notifications.error(this.copy().errors[key]);
         },
       });
     });
   }
 
   /**
-   * Maps HTTP 401 and 403 responses to clear messages per the Admin API Guide.
+   * Maps HTTP 401 and 403 responses to localized error keys per the Admin API Guide.
    */
-  private readErrorMessage(err: unknown, fallback: string): string {
+  private readErrorKey(err: unknown, fallback: AdminErrorKey): AdminErrorKey {
     if (err instanceof HttpErrorResponse) {
       if (err.status === 401) {
-        return 'Session expired or not logged in (401). Please sign in again.';
+        return 'unauthorized';
       }
       if (err.status === 403) {
-        return 'Not allowed (403): admin role or valid CSRF token is required.';
+        return 'forbidden';
       }
     }
     return fallback;
