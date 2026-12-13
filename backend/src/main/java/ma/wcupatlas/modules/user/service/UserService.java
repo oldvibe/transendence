@@ -4,6 +4,7 @@ import java.util.UUID;
 import java.util.Locale;
 import ma.wcupatlas.modules.user.dto.ChangeEmailRequest;
 import ma.wcupatlas.modules.user.dto.ChangePasswordRequest;
+import ma.wcupatlas.modules.user.dto.DeleteUser;
 import ma.wcupatlas.modules.user.dto.UserDto;
 import ma.wcupatlas.modules.user.dto.UserUpdateRequest;
 import ma.wcupatlas.modules.user.entity.User;
@@ -79,8 +80,9 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteCurrentUser(UUID userId) {
+    public void deleteCurrentUser(UUID userId, DeleteUser request) {
         User user = findById(userId);
+        verifyCurrentPassword(user, request.password());
         if (user.getRoles().stream().anyMatch(role -> "ADMIN".equals(role.getName()))) {
             throw new ConflictException(ErrorCode.ADMIN_SELF_LOCKOUT,
                 LocalizedMessage.of("error.admin.selfLockout"));
