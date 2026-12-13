@@ -48,15 +48,6 @@ public class UserService {
             user.setDisplayName(request.displayName().trim());
         }
 
-        if (request.email() != null && !request.email().isBlank()) {
-            String email = request.email().trim().toLowerCase(Locale.ROOT);
-            if (!email.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
-                throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS,
-                    LocalizedMessage.of("error.conflict.emailRegistered", email));
-            }
-            user.setEmail(email);
-        }
-
         if (request.image() != null) {
             user.setImage(request.image().trim());
         }
@@ -68,7 +59,13 @@ public class UserService {
     public UserDto changeEmail(UUID userId, ChangeEmailRequest request) {
         User user = findById(userId);
         verifyCurrentPassword(user, request.currentPassword());
-        return updateCurrentUser(userId, new UserUpdateRequest(null, request.email(), null));
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (!email.equalsIgnoreCase(user.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
+            throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS,
+                LocalizedMessage.of("error.conflict.emailRegistered", email));
+        }
+        user.setEmail(email);
+        return UserDto.from(userRepository.save(user));
     }
 
     @Transactional
