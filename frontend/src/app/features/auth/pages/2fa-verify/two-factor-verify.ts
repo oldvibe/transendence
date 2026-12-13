@@ -63,6 +63,7 @@ export class TwoFactorVerify {
       error: (error) => {
         this.state = 'error';
         this.serverError.set(error.message);
+        this.codeError = null;
         this.setFormBusy(false);
       }
     });
