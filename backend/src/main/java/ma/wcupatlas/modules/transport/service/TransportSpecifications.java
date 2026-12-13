@@ -2,6 +2,7 @@ package ma.wcupatlas.modules.transport.service;
 
 import java.util.UUID;
 import ma.wcupatlas.modules.transport.dto.TransportQuery;
+import ma.wcupatlas.modules.transport.entity.TransportMode;
 import ma.wcupatlas.modules.transport.entity.TransportOption;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -15,16 +16,19 @@ public final class TransportSpecifications {
 	private TransportSpecifications() {
 	}
 
+	/** AND of the optional city and mode filters; null adds no predicate. */
 	public static Specification<TransportOption> of(TransportQuery q) {
 		return hasCity(q.cityId())
 				.and(hasMode(q.mode() == null ? null : q.mode().toEnum()));
 	}
 
+	/** Options in the given city. */
 	private static Specification<TransportOption> hasCity(UUID cityId) {
 		return (root, query, cb) -> cityId == null ? null : cb.equal(root.get("city").get("id"), cityId);
 	}
 
-	private static Specification<TransportOption> hasMode(ma.wcupatlas.modules.transport.entity.TransportMode mode) {
+	/** Options of one transport mode. */
+	private static Specification<TransportOption> hasMode(TransportMode mode) {
 		return (root, query, cb) -> mode == null ? null : cb.equal(root.get("mode"), mode);
 	}
 }

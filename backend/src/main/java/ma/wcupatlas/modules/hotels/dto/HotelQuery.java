@@ -3,6 +3,7 @@ package ma.wcupatlas.modules.hotels.dto;
 import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.UUID;
+import ma.wcupatlas.modules.hotels.entity.HotelType;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ErrorCode;
@@ -24,6 +25,15 @@ public record HotelQuery(
 		BigDecimal maxDistanceToTransportKm,
 		HotelTypeParam type) {
 
+	/** Upper bound of the 0–5 rating scale. */
+	private static final BigDecimal MAX_RATING = new BigDecimal("5");
+
+	/**
+	 * Validates and builds the query; every argument may be null (= no filter).
+	 *
+	 * @throws BusinessException 400 for a negative price or distance, stars outside 1–5,
+	 *                           rating outside 0–5 or maxPrice below minPrice
+	 */
 	public static HotelQuery of(UUID cityId, BigDecimal minPrice, BigDecimal maxPrice,
 			Integer minStars, BigDecimal minRating, BigDecimal maxDistanceToStadiumKm,
 			BigDecimal maxDistanceToTransportKm, HotelTypeParam type) {
@@ -38,7 +48,7 @@ public record HotelQuery(
 		if (minStars != null && (minStars < 1 || minStars > 5)) {
 			throw new BusinessException(ErrorCode.INVALID_RATING, "Star rating must be between 1 and 5.");
 		}
-		if (minRating != null && (minRating.signum() < 0 || minRating.compareTo(new BigDecimal("5")) > 0)) {
+		if (minRating != null && (minRating.signum() < 0 || minRating.compareTo(MAX_RATING) > 0)) {
 			throw new BusinessException(ErrorCode.INVALID_RATING,
 				LocalizedMessage.of("error.validation.between", "minRating", 0, 5));
 		}
@@ -55,24 +65,34 @@ public record HotelQuery(
 				maxDistanceToStadiumKm, maxDistanceToTransportKm, type);
 	}
 
-	/** Compatibility helper for internal tests while the public parameter is renamed. */
+	/** Test convenience: the original six filters, without transport distance or type. */
 	public static HotelQuery of(UUID cityId, BigDecimal minPrice, BigDecimal maxPrice,
 			Integer minStars, BigDecimal minRating, BigDecimal maxDistanceKm) {
 		return of(cityId, minPrice, maxPrice, minStars, minRating, maxDistanceKm, null, null);
 	}
 
+	/**
+	 * Raw {@code type} request value, kept as text so an unknown value becomes
+	 * a clear 400 instead of Spring's generic enum conversion error.
+	 */
 	public record HotelTypeParam(String value) {
 
+		/** Wraps the raw request value (may be null). */
 		public static HotelTypeParam of(String value) {
 			return new HotelTypeParam(value);
 		}
 
-		public ma.wcupatlas.modules.hotels.entity.HotelType toEnum() {
+		/**
+		 * Parses the value case-insensitively; blank → null (no filter).
+		 *
+		 * @throws BusinessException 400 INVALID_HOTEL_TYPE for an unknown type
+		 */
+		public HotelType toEnum() {
 			if (value == null || value.isBlank()) {
 				return null;
 			}
 			try {
-				return ma.wcupatlas.modules.hotels.entity.HotelType.valueOf(value.trim().toUpperCase(Locale.ROOT));
+				return HotelType.valueOf(value.trim().toUpperCase(Locale.ROOT));
 			}
 			catch (IllegalArgumentException ex) {
 				throw new BusinessException(ErrorCode.INVALID_HOTEL_TYPE, "Choose a supported hotel type.");

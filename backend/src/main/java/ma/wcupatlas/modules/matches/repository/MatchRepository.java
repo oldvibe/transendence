@@ -1,5 +1,6 @@
 package ma.wcupatlas.modules.matches.repository;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -13,6 +14,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Match queries: filtered fixture pages, city fixtures, match counts and team history aggregates. */
 public interface MatchRepository extends JpaRepository<Match, UUID>, JpaSpecificationExecutor<Match> {
 
 	/** Aggregate persisted results for both sides, excluding the current fixture and future results. */
@@ -34,19 +36,24 @@ public interface MatchRepository extends JpaRepository<Match, UUID>, JpaSpecific
 		) side group by side.team_id
 		""", nativeQuery = true)
 	List<TeamHistoryProjection> aggregateTeamHistory(@Param("teamIds") Collection<UUID> teamIds,
-			@Param("cutoff") java.time.Instant cutoff, @Param("now") java.time.Instant now);
+			@Param("cutoff") Instant cutoff, @Param("now") Instant now);
 
+	/** One row of {@link #aggregateTeamHistory}: totals for one team. */
 	interface TeamHistoryProjection {
 		UUID getTeamId(); long getMatchesPlayed(); long getWins(); long getDraws(); long getLosses();
 		long getGoalsScored(); long getGoalsConceded(); long getCleanSheets();
 	}
 
-	/** Fetch the DTO's city fields with the page instead of issuing one query per match. */
-	@EntityGraph(attributePaths = "city")
+	/**
+	 * Filtered fixture page. City and both team references are fetched with
+	 * the page (all to-one joins, so paging stays in SQL) instead of one
+	 * query per match while mapping.
+	 */
+	@EntityGraph(attributePaths = {"city", "homeTeamReference", "awayTeamReference"})
 	Page<Match> findAll(Specification<Match> specification, Pageable pageable);
 
-	/** City fixtures view — GET /api/v1/cities/{cityId}/matches. */
-	@EntityGraph(attributePaths = "city")
+	/** City fixtures view — GET /api/v1/cities/{cityId}/matches; same fetch plan as the filtered findAll above. */
+	@EntityGraph(attributePaths = {"city", "homeTeamReference", "awayTeamReference"})
 	Page<Match> findByCityId(UUID cityId, Pageable pageable);
 
 	/**
@@ -61,6 +68,7 @@ public interface MatchRepository extends JpaRepository<Match, UUID>, JpaSpecific
 			""")
 	List<CityMatchCount> countByCityIdIn(@Param("cityIds") Collection<UUID> cityIds);
 
+	/** One row of {@link #countByCityIdIn}: number of matches in one city. */
 	interface CityMatchCount {
 		UUID getCityId();
 

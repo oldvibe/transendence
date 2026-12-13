@@ -64,38 +64,27 @@ public class CatalogTranslation extends AuditableEntity {
     @Column(name = "to_area", columnDefinition = "text")
     private String toArea;
 
+    /** Translated name, or {@code fallback} (the English value) when missing or blank. */
     public String nameOr(String fallback) {
         return valueOr(name, fallback);
     }
 
+    /** Translated description, or {@code fallback} when missing or blank. */
     public String descriptionOr(String fallback) {
         return valueOr(description, fallback);
     }
 
+    /** Translated stadium name (cities only), or {@code fallback} when missing or blank. */
     public String stadiumNameOr(String fallback) {
         return valueOr(stadiumName, fallback);
     }
 
+    /** Translated official name (teams only), or {@code fallback} when missing or blank. */
     public String officialNameOr(String fallback) {
         return valueOr(officialName, fallback);
     }
 
-    public String cuisineOr(String fallback) {
-        return valueOr(cuisine, fallback);
-    }
-
-    public String lineNameOr(String fallback) {
-        return valueOr(lineName, fallback);
-    }
-
-    public String fromAreaOr(String fallback) {
-        return valueOr(fromArea, fallback);
-    }
-
-    public String toAreaOr(String fallback) {
-        return valueOr(toArea, fallback);
-    }
-
+    /** Shared fallback rule: a null or blank translation never hides the English value. */
     private static String valueOr(String translated, String fallback) {
         return translated == null || translated.isBlank() ? fallback : translated;
     }
