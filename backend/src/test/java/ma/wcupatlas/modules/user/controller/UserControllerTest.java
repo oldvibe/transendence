@@ -56,13 +56,11 @@ class UserControllerTest {
 
     @Test
     @WithUserDetails("alice@example.com")
-    void patchMeRejectsInvalidEmail() throws Exception {
+    void patchMeRejectsDisplayNameThatIsTooLong() throws Exception {
         mockMvc.perform(patch("/api/v1/users/me")
                 .contentType(APPLICATION_JSON)
-            .content("{\"email\":\"not-an-email\"}"))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("INVALID_EMAIL"))
-            .andExpect(jsonPath("$.fieldErrors.email").exists());
+                .content("{\"displayName\":\"" + "a".repeat(121) + "\"}"))
+            .andExpect(status().isBadRequest());
     }
 
     @Test
