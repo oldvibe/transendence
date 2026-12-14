@@ -221,8 +221,10 @@ export class AuthService {
 
   clearSession(logoutReason: string | null = null) {
     this.cancelInFlightRequests();
+    // Clear the user first: setCurrentUser(null) would reset the state with no
+    // reason and erase logoutReason (the login page reads it to show "session expired").
+    this._currentUser.set(null);
     this.setAuthState('unauthenticated', logoutReason);
-    this.setCurrentUser(null);
   }
 
   init(): void {

@@ -8,7 +8,6 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
-import { RouterLink } from '@angular/router';
 import { getFormErrorMessage } from '@/shared/validators/form.validators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -21,8 +20,7 @@ type state = 'idle' | 'submitting' | 'success' | 'error';
   imports: [TranslocoDirective,
     ErrorMessage,
     ReactiveFormsModule,
-    TextFieldComponent,
-    RouterLink],
+    TextFieldComponent],
 })
 
 export class TwoFactorVerify {
