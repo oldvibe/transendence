@@ -11,7 +11,8 @@ import ma.wcupatlas.modules.user.entity.User;
  * directly, so account-internal fields such as the email, password hash and
  * two-factor secret never reach a client.
  */
-public final class FriendDtos {
+public final class FriendDtos 
+{
 
     private FriendDtos() {}
 
@@ -21,8 +22,10 @@ public final class FriendDtos {
         String displayName,
         String image,
         boolean anonymous
-    ) {
-        public static FriendUserSummary from(User user) {
+    ) 
+    {
+        public static FriendUserSummary from(User user) 
+        {
             return new FriendUserSummary(
                 user.getId(),
                 user.getDisplayName(),
@@ -42,12 +45,12 @@ public final class FriendDtos {
         String image,
         boolean anonymous,
         OffsetDateTime createdAt
-    ) {
+    ) 
+    {
         /** Maps a friendship row to the friend of {@code viewerId}. */
-        public static FriendResponse from(Friend friendship, UUID viewerId) {
-            User friend = friendship.getRequester().getId().equals(viewerId)
-                ? friendship.getAddressee()
-                : friendship.getRequester();
+        public static FriendResponse from(Friend friendship, UUID viewerId) 
+        {
+            User friend = friendship.getRequester().getId().equals(viewerId)? friendship.getAddressee(): friendship.getRequester();
             return new FriendResponse(
                 friend.getId(),
                 friend.getDisplayName(),
@@ -69,8 +72,10 @@ public final class FriendDtos {
         FriendStatus status,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt
-    ) {
-        public static FriendRequestResponse from(Friend request) {
+    ) 
+    {
+        public static FriendRequestResponse from(Friend request)
+        {
             return new FriendRequestResponse(
                 request.getId(),
                 FriendUserSummary.from(request.getRequester()),

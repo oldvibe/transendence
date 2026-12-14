@@ -65,11 +65,6 @@ public class SecurityConfig {
 			"/v3/api-docs.yaml"
 	};
 
-	private static final String[] PUBLIC_OPS = {
-			"/actuator/health",
-			"/actuator/health/**"
-	};
-
 	/** STOMP handshake endpoint registered by WebSocketConfig. */
 	private static final String[] PUBLIC_WEBSOCKET = {
 			"/ws", "/ws/**"
@@ -154,7 +149,6 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.requestMatchers(HttpMethod.GET, PUBLIC_GET_CATALOG).permitAll()
 				.requestMatchers(PUBLIC_DOCS).permitAll()
-				.requestMatchers(PUBLIC_OPS).permitAll()
 				.requestMatchers(PUBLIC_WEBSOCKET).permitAll()
 				.requestMatchers("/api/admin/**", "/api/v1/admin/**").hasRole("ADMIN")
 				.requestMatchers(HttpMethod.POST,

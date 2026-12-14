@@ -33,7 +33,7 @@ Key features:
 |---|---|---|---|
 | Mohamed Ouahmane | `TODO` | `TODO` | Frontend foundation: layout, navbar/footer, shared component library, auth pages, account settings, cities & matches pages |
 | Yasyn Nait Edderhm | `yanait-e` | `TODO` | Backend catalog (cities, matches, teams, hotels, restaurants, transport, places), trips, community, catalog/trips frontend integration |
-| El Hassane El M'barki | `elel-m-b` | `TODO` | Infrastructure: Docker Compose, Makefile, CI, database setup, WebSocket chat backend, friends API, HTTPS (Caddy, branch `websocket`), monitoring |
+| El Hassane El M'barki | `elel-m-b` | `TODO` | Infrastructure: Docker Compose, Makefile, CI, database setup, HTTPS (Caddy), WebSocket chat backend, friends API |
 | Ossama Essmiri | `oessmiri` | `TODO` | Backend auth & users: registration/login, sessions, Google sign-in, 2FA, account management, admin & moderation API |
 | `TODO: full name` (N0ViP) | `TODO` | `TODO` | Frontend: admin user-management UI, trips pages |
 
@@ -69,6 +69,7 @@ What the repository shows:
 | ORM | **Hibernate / Spring Data JPA** (`ddl-auto: validate`) | Type-safe repositories and query specifications for filtering and pagination. |
 | API docs | **springdoc OpenAPI / Swagger UI** | Interactive API reference at `/swagger-ui.html`. |
 | DevOps | **Docker Compose + Make** | The whole stack starts with one command (`make`). |
+| HTTPS | **Caddy 2** reverse proxy | Automatic TLS (`tls internal`) in front of the API, WebSocket and frontend, with almost no configuration. |
 
 ---
 
@@ -138,7 +139,7 @@ More detail: [docs/database.md](docs/database.md) and [docs/uml/](docs/uml/READM
 | i18n & RTL | English, French, Arabic; RTL layout for Arabic; localized API content | Mohamed (frontend), Yasyn (backend catalog) |
 | Themes | Light / dark mode | Mohamed |
 | Legal pages | Privacy Policy and Terms of Service, linked from the footer | `TODO` (content still to be written) |
-| Infrastructure | Docker Compose, Makefile, CI, Flyway | El Hassane |
+| Infrastructure | Docker Compose, Makefile, CI, Flyway, HTTPS with Caddy | El Hassane |
 
 ---
 
@@ -206,13 +207,15 @@ cp .env.example .env   # optional: every value has a working default
 make
 ```
 
-Then open the frontend URL printed at the end (default **http://localhost:4200**).
-
-> **TODO:** HTTPS is required by the subject. It currently exists only on branch
-> `websocket` (Caddy). Once it is merged, update the URLs in this section.
+Then open **https://localhost:4200**.
 
 `make` starts PostgreSQL, waits until it is healthy, builds and starts the backend
-(Flyway applies all migrations and seeds the demo data), then starts the frontend.
+(Flyway applies all migrations and seeds the demo data), starts the frontend, and
+starts **Caddy**, the HTTPS reverse proxy. Caddy is the only service published to the
+host: every browser connection (pages, `/api`, WebSocket `/ws`) is encrypted.
+
+Caddy signs its certificate with its own local CA (`tls internal`), so the browser
+shows a warning on the first visit: accept it once to continue.
 
 ### Configuration (`.env`)
 
@@ -221,10 +224,12 @@ Then open the frontend URL printed at the end (default **http://localhost:4200**
 | Variable | Default | Purpose |
 |---|---|---|
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `atlas` | Database credentials (also used by the backend) |
-| `POSTGRES_PORT` / `API_PORT` / `WEB_PORT` | `5432` / `8080` / `4200` | Host ports |
+| `HTTPS_PORT` | `4200` | Host port of the app (HTTPS, through Caddy) |
+| `HTTP_PORT` | `8081` | Host HTTP port; only redirects to HTTPS |
+| `POSTGRES_PORT` | `5432` | Host port of PostgreSQL (for psql / DBeaver) |
 | `SPRING_PROFILES_ACTIVE` | `dev` | Spring profile |
-| `SESSION_COOKIE_SECURE` / `SESSION_COOKIE_SAME_SITE` / `SESSION_TIMEOUT` | `false` / `lax` / `30m` | Session cookie settings (`Secure=true` behind HTTPS) |
-| `APP_CORS_ORIGIN` | `http://localhost:4200` | Origin allowed to call the API |
+| `SESSION_COOKIE_SECURE` / `SESSION_COOKIE_SAME_SITE` / `SESSION_TIMEOUT` | `true` / `lax` / `30m` | Session cookie settings |
+| `APP_CORS_ORIGIN` | `https://localhost:4200` | Origin allowed to call the API and open the WebSocket |
 | `APP_2FA_ENCRYPTION_KEY` | *(empty)* | **Required for 2FA**: `openssl rand -base64 32` |
 | `GOOGLE_CLIENT_ID` | *(empty)* | **Required for Google sign-in** |
 | `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD` | *(empty)* | Seeds the first admin account on startup |
@@ -233,10 +238,10 @@ Then open the frontend URL printed at the end (default **http://localhost:4200**
 
 | What | URL |
 |---|---|
-| Frontend | http://localhost:4200 |
-| Backend API | http://localhost:8080/api/v1 |
-| Swagger UI | http://localhost:8080/swagger-ui.html |
-| Health | http://localhost:8080/actuator/health |
+| Frontend | https://localhost:4200 |
+| Backend API | https://localhost:4200/api/v1 |
+| WebSocket | wss://localhost:4200/ws |
+| Swagger UI | https://localhost:4200/swagger-ui.html |
 
 ### Make commands
 
@@ -246,7 +251,8 @@ Then open the frontend URL printed at the end (default **http://localhost:4200**
 | `make down` | Stop (keeps the database volume) |
 | `make logs [SERVICE=api]` | Follow logs |
 | `make status` | Containers + Flyway history |
-| `make verify` | Check containers, migrations, tables, seed data and endpoints |
+| `make verify` | Check containers, Flyway migrations and the HTTPS endpoints |
+| `make check-ports` | Check that the configured host ports are free |
 | `make db-reset` | Delete the database volume and rebuild it from V1 |
 | `make clean` | Remove containers and images built from this repo |
 | `make help` | List all commands |

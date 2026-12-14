@@ -1,5 +1,5 @@
 # AtlasMatch — full development stack: PostgreSQL + Spring Boot API + Angular dev
-# server.
+# server, all served over HTTPS by Caddy (https://localhost:4200).
 #
 #   make            # or: make up
 #
@@ -52,23 +52,26 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-atlas}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-atlas}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-atlas}
-      APP_CORS_ORIGIN: ${APP_CORS_ORIGIN:-http://localhost:4200}
-      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      # The browser reaches the app through Caddy, so this is the HTTPS origin. It is
+      # also the Origin checked on the WebSocket handshake (wss://localhost:4200/ws).
+      APP_CORS_ORIGIN: ${APP_CORS_ORIGIN:-https://localhost:4200}
+      # Every browser request goes through HTTPS, so cookies are Secure by default.
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
       SESSION_COOKIE_SAME_SITE: ${SESSION_COOKIE_SAME_SITE:-lax}
       SESSION_TIMEOUT: ${SESSION_TIMEOUT:-30m}
       APP_2FA_ENCRYPTION_KEY: ${APP_2FA_ENCRYPTION_KEY:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
-    ports:
-      - "${API_PORT:-8080}:8080"
+    # Internal Docker network only: the browser reaches the API through Caddy (HTTPS).
+    expose:
+      - "8080"
     depends_on:
       db:
         condition: service_healthy
     healthcheck:
       # The JRE image has no curl/wget; bash's /dev/tcp proves the JVM is
-      # listening. Spring Boot's /actuator/health is the real check, run via the
-      # Makefile once the app answers.
+      # listening; `make verify` then checks the API end to end through Caddy.
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
       interval: 3s
       timeout: 5s
@@ -94,8 +97,9 @@ services:
       - "1000"
       - --proxy-config
       - proxy.conf.docker.json
-    ports:
-      - "${WEB_PORT:-4200}:4200"
+    # Internal Docker network only: the browser reaches Angular through Caddy (HTTPS).
+    expose:
+      - "4200"
     volumes:
       - ./frontend/src:/app/src
       - ./frontend/public:/app/public
@@ -106,7 +110,33 @@ services:
     stdin_open: true
     restart: unless-stopped
 
+  # ------------------------------------------------------ HTTPS reverse proxy
+  # Single public entry point. TLS terminates here (`tls internal`: Caddy's local
+  # CA); /api and /ws go to Spring Boot, everything else to Angular.
+  caddy:
+    image: caddy:2
+    container_name: atlas-caddy
+    environment:
+      # Used by the Caddyfile to redirect HTTP to the right HTTPS host port.
+      HTTPS_PORT: ${HTTPS_PORT:-4200}
+    ports:
+      - "${HTTP_PORT:-8081}:80"        # redirects to HTTPS
+      - "${HTTPS_PORT:-4200}:443"      # main entry point
+      - "${HTTPS_PORT:-4200}:443/udp"  # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
+  caddy_data:
+  caddy_config:
   # Persists the database across `make down` / `make up`.
   # `make db-reset` removes it and recreates the schema from V1.
   atlas_pgdata:

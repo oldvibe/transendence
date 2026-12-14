@@ -32,7 +32,8 @@ import ma.wcupatlas.shared.entity.AuditableEntity;
         columnNames = { "conversation_id", "user_id" }
     )
 )
-public class ConversationParticipant extends AuditableEntity {
+public class ConversationParticipant extends AuditableEntity 
+{
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "conversation_id", nullable = false)
