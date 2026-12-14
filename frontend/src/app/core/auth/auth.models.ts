@@ -63,6 +63,7 @@ export interface DeleteUserRequest {
 }
 
 export type Role = 'ADMIN' | 'USER';
+
 export interface TermsAcceptedContract {
   version: string; // Semantic version string, e.g. "1.0.0"
   acceptedAt: string; // ISO 8601 date string
