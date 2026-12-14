@@ -37,6 +37,7 @@ interface CatalogState {
 
 const PAGE_SIZE = 9;
 const CATEGORIES: readonly Category[] = ['hotels', 'places', 'transport'];
+
 const CATEGORY_ENDPOINTS: Record<Category, string> = {
   hotels: `${API_CONFIG.BASE_URL}${API_CONFIG.HOTELS}`,
   places: `${API_CONFIG.BASE_URL}${API_CONFIG.PLACES}`,

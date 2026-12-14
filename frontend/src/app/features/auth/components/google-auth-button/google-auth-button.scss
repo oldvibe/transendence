@@ -3,12 +3,14 @@
   display: block;
   width: 100%;
   overflow: hidden;
+  display: flex;
+  justify-content: center;
 }
 
 .google-button-host {
   display: flex;
   justify-content: center;
-  width: 100%;
+  width: 400px;
   height: 40px;
   max-width: 100%;
   min-height: 40px;
@@ -18,25 +20,4 @@
   background: none;
   border: 0;
   padding: 0;
-}
-
-// Google Identity Services caps `renderButton` at 400px; stretch its own rendered
-// frame to the parent width so it lines up with the sibling buttons.
-:host ::ng-deep .google-button-host > div {
-  width: 100% !important;
-  max-width: 100%;
-}
-
-:host ::ng-deep .google-button-host iframe {
-  width: 100% !important;
-  min-width: 0;
-  max-width: 100%;
-}
-
-:host ::ng-deep .google-button-host [role='button'] {
-  position: relative;
-  top: -4px;
-  height: 48px !important;
-  border: 0 !important;
-  box-sizing: border-box;
 }

@@ -1,14 +1,12 @@
 /* something about authentication is happening here */
 
 import { Injectable, inject, computed } from '@angular/core';
-import { Observable, tap, map, BehaviorSubject } from 'rxjs';
-import { finalize, filter, take, switchMap } from 'rxjs/operators';
+import { Observable, tap, BehaviorSubject } from 'rxjs';
+import { finalize, filter, take } from 'rxjs/operators';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
-import { REASONS } from '../utils/url.utils';
 
 import {
-  CrsfTokenResponse,
   LoginRequest,
   AuthResponse,
   GoogleLoginRequest,
@@ -19,10 +17,10 @@ import {
   TwoFactorSetupResponse,
   User,
   Role,
-  CSRF_HEADER_NAME,
   ChangeEmailRequest,
   ChangePasswordRequest,
-  DeleteUserRequest
+  DeleteUserRequest,
+  LogoutReason
 } from './auth.models';
 
 import { API_CONFIG } from '../api/api.config';
@@ -68,7 +66,7 @@ export class AuthService {
   readonly authState$ = this.stateSubject.asObservable();
   readonly authState = toSignal<AuthState>(this.authState$, { requireSync: true });
   private http = inject(HttpClient);
-  private logoutReason: string | null = null;
+  private logoutReason: LogoutReason | null = null;
   private loading = false;
 
   readonly ready$ = this.authState$.pipe(
@@ -76,11 +74,11 @@ export class AuthService {
     take(1),
   );
 
-  readLogoutReason() {
+  readLogoutReason(): LogoutReason | null {
     return this.logoutReason;
   }
 
-  setAuthState(state: AuthState, logoutReason: string | null = null): void {
+  setAuthState(state: AuthState, logoutReason: LogoutReason | null = null): void {
     this.stateSubject.next(state);
     this.logoutReason = logoutReason;
 
@@ -199,7 +197,7 @@ export class AuthService {
       next: (user) => this.setCurrentUser(user),
       error: (error) => {
         if (error.status === 401) {
-          this.clearSession(REASONS.SESSION_EXPIRED);
+          this.clearSession('SESSION_EXPIRED');
           return;
         }
         this.setAuthState('unverified');
@@ -207,7 +205,7 @@ export class AuthService {
     });
   }
 
-  clearSession(logoutReason: string | null = null) {
+  clearSession(logoutReason: LogoutReason | null = null) {
     this.cancelInFlightRequests();
     this.setAuthState('unauthenticated', logoutReason);
     this.setCurrentUser(null);

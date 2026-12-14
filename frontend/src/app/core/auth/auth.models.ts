@@ -1,6 +1,8 @@
 
 export const CSRF_HEADER_NAME = 'X-XSRF-TOKEN';
 
+export type LogoutReason = 'AUTH_REQUIRED' | 'SESSION_EXPIRED' | '2FA_REQUIRED' | 'SESSION_CHECK';
+
 export interface RegisterRequest {
   email: string;
   password: string;
@@ -12,7 +14,6 @@ export interface LoginRequest {
   email: string;
   password: string;
 }
-
 
 export interface CrsfTokenResponse {
 
