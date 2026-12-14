@@ -1,5 +1,5 @@
 
-export const CSRF_HEADER_NAME = 'X-CSRF-TOKEN';
+export const CSRF_HEADER_NAME = 'X-XSRF-TOKEN';
 
 export interface RegisterRequest {
   email: string;

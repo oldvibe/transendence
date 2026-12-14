@@ -18,14 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Transport endpoints — contract: docs/api-conventions.md "Catalog — M3".
- * List-only: GET /api/v1/transport?cityId=&mode= — no detail route. Public GET — SecurityConfig
- * whitelists GET /api/v1/transport.
+ * List-only: GET /api/v1/transport?cityId=&mode=&page=&size=&sort= — no detail
+ * route. Public GET — SecurityConfig whitelists GET /api/v1/transport.
  */
 @RestController
 @RequestMapping("/api/v1/transport")
-@Tag(name = "Transport", description = "Transport options per city (frozen contract: docs/api-conventions.md, Catalog — M3) — unpaginated list, no detail route")
+@Tag(name = "Transport", description = "Transport options per city (frozen contract: docs/api-conventions.md, Catalog — M3) — paginated list, no detail route")
 public class TransportController {
 
+	/** Allowed sort keys (lower-cased public key → entity property). */
 	private static final Map<String, String> SORT_ALIASES = Map.of("name", "name", "price", "price");
 
 	private final TransportOptionService transportOptionService;
@@ -47,9 +48,9 @@ public class TransportController {
 	public PageResponse<TransportOptionDto> list(
 			@Parameter(description = "Optional — restrict to this city (UUID). Unknown cityId → 404.") @RequestParam(required = false) UUID cityId,
 			@Parameter(description = "Optional — one of TRAM, BUS, TRAIN, TAXI, WALKING; anything else → 400") @RequestParam(required = false) String mode,
-			@RequestParam(defaultValue = "0") int page,
-			@RequestParam(defaultValue = "20") int size,
-			@RequestParam(required = false) String sort,
+			@Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") int page,
+			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
+			@Parameter(description = "Allowed fields: name, price") @RequestParam(required = false) String sort,
 			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
 		return transportOptionService.list(new TransportQuery(cityId, TransportQuery.ModeParam.of(mode)),
 				WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));
