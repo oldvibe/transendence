@@ -7,13 +7,16 @@
  *
  * What Is Tested:
  *   1. Fetching paginated `/api/v1/admin/users?page=0&size=20` on init.
- *   2. Submitting a search query sends `?search=ali` and resets to page 0.
- *   3. Toggling account status calls `PATCH /api/v1/admin/users/:id/status`
- *      with `{ enabled: false }`.
+ *   2. Submitting a search query sends `?q=ali` and resets to page 0.
+ *   3. Toggling account status primes CSRF and calls
+ *      `PATCH /api/v1/admin/users/:id/status` with `{ enabled: false }`.
  *   4. Self-protection prevents disabling or deleting the signed-in admin.
  *   5. Opening `'details'` and `'profile'` inspector panels, and closing them.
- *   6. Confirming deletion calls `DELETE /api/v1/admin/users/:id`.
+ *   6. Confirming deletion primes CSRF, calls `DELETE /api/v1/admin/users/:id`,
+ *      and reloads the table (stepping back if the last item on a page was deleted).
  *   7. Displaying a clear error message when the server returns HTTP 403.
+ *   8. Switching language updates UI copy and active error messages.
+ *   9. Route guards allow ADMIN users on `/admin` and block others.
  * ============================================================================
  */
 
@@ -22,9 +25,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { BehaviorSubject, filter, of, take } from 'rxjs';
 import { vi } from 'vitest';
-import { AuthService } from '@/core/auth/auth.service';
+import { routes } from '@/app.routes';
+import { AuthService, AuthState } from '@/core/auth/auth.service';
 import { LanguageService } from '@/core/services/language.service';
 import { AdminUser } from '../../models/admin.model';
 import { translocoTesting } from '../../../../testing/transloco-testing';
@@ -133,7 +139,7 @@ describe('admin page', () => {
     const params = new URLSearchParams(searchReq.request.urlWithParams.split('?')[1]);
     expect(params.get('page')).toBe('0');
     expect(params.get('size')).toBe('20');
-    expect(params.get('search')).toBe('ali');
+    expect(params.get('q')).toBe('ali');
 
     searchReq.flush({
       content: [sampleUsers[0]],
@@ -157,8 +163,10 @@ describe('admin page', () => {
     fixture.componentInstance.toggleStatus(sampleUsers[0]);
     http.expectNone('/api/v1/admin/users/admin-1/status');
 
-    // Disabling `user-2` sends PATCH with `{ enabled: false }`.
+    // Disabling `user-2` primes CSRF and sends PATCH with `{ enabled: false }`.
     fixture.componentInstance.toggleStatus(sampleUsers[1]);
+    http.expectOne('/api/v1/auth/csrf').flush({ token: 'csrf-token' });
+
     const patchReq = http.expectOne('/api/v1/admin/users/user-2/status');
     expect(patchReq.request.method).toBe('PATCH');
     expect(patchReq.request.body).toEqual({ enabled: false });
@@ -203,14 +211,61 @@ describe('admin page', () => {
 
     fixture.componentInstance.deleteUser(sampleUsers[1]);
 
+    http.expectOne('/api/v1/auth/csrf').flush({ token: 'csrf-token' });
+
     const deleteReq = http.expectOne('/api/v1/admin/users/user-2');
     expect(deleteReq.request.method).toBe('DELETE');
     deleteReq.flush(null);
+
+    const reloadReq = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users'));
+    expect(new URLSearchParams(reloadReq.request.urlWithParams.split('?')[1]).get('page')).toBe('0');
+    reloadReq.flush({
+      content: [sampleUsers[0]],
+      page: 0,
+      size: 20,
+      totalElements: 1,
+      totalPages: 1,
+    });
     fixture.detectChanges();
     http.verify();
 
     expect(fixture.componentInstance.users().map((u) => u.id)).toEqual(['admin-1']);
     expect(fixture.componentInstance.selectedUser()).toBeNull();
+  });
+
+  it('steps back one page when deleting the last user on a later page', () => {
+    const { fixture } = render();
+    flushInitialPage();
+
+    fixture.componentInstance.goToPage(0);
+    http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users')).flush({
+      content: [sampleUsers[1]],
+      page: 1,
+      size: 20,
+      totalElements: 21,
+      totalPages: 2,
+    });
+    fixture.detectChanges();
+
+    const dialog = TestBed.inject(Dialog);
+    vi.spyOn(dialog, 'open').mockReturnValue({ closed: of(true) } as ReturnType<Dialog['open']>);
+
+    fixture.componentInstance.deleteUser(sampleUsers[1]);
+    http.expectOne('/api/v1/auth/csrf').flush({ token: 'csrf-token' });
+    http.expectOne('/api/v1/admin/users/user-2').flush(null);
+
+    const reloadReq = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users'));
+    expect(new URLSearchParams(reloadReq.request.urlWithParams.split('?')[1]).get('page')).toBe('0');
+    reloadReq.flush({
+      content: [sampleUsers[0]],
+      page: 0,
+      size: 20,
+      totalElements: 1,
+      totalPages: 1,
+    });
+    http.verify();
+
+    expect(fixture.componentInstance.page()).toBe(0);
   });
 
   it('shows a clear 403 message when access is forbidden', () => {
@@ -247,5 +302,70 @@ describe('admin page', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('تحديث');
     expect(el.textContent).toContain('غير مسموح (403)');
+  });
+});
+
+describe('/admin route access', () => {
+  function setupRouteTest(initialState: AuthState, roles: string[] = []) {
+    const state$ = new BehaviorSubject<AuthState>(initialState);
+    const authMock = {
+      authState: signal(initialState),
+      authState$: state$.asObservable(),
+      ready$: state$.pipe(
+        filter((s) => s !== 'initializing'),
+        take(1),
+      ),
+      currentUser: signal(roles.length ? { id: 'user-1', roles } : null),
+      hasRole: (role: string) => roles.includes(role),
+      readLogoutReason: () => null,
+    };
+
+    TestBed.configureTestingModule({
+      imports: [translocoTesting()],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: authMock },
+        {
+          provide: LanguageService,
+          useValue: {
+            locale: signal('en'),
+            languages: [{ code: 'en', region: 'US', label: 'English', dir: 'ltr' }],
+          },
+        },
+      ],
+    });
+  }
+
+  it('redirects unauthenticated users to /login', async () => {
+    setupRouteTest('unauthenticated');
+    await RouterTestingHarness.create('/admin');
+    expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Fadmin&reason=AUTH_REQUIRED');
+  });
+
+  it('redirects authenticated non-admins to /forbidden', async () => {
+    setupRouteTest('authenticated', ['USER']);
+    await RouterTestingHarness.create('/admin');
+    expect(TestBed.inject(Router).url).toBe('/forbidden');
+  });
+
+  it('allows authenticated ADMIN users to open /admin', async () => {
+    setupRouteTest('authenticated', ['ADMIN']);
+    const harness = await RouterTestingHarness.create('/admin');
+
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users')).flush({
+      content: [],
+      page: 0,
+      size: 20,
+      totalElements: 0,
+      totalPages: 0,
+    });
+    harness.detectChanges();
+    http.verify();
+
+    expect(TestBed.inject(Router).url).toBe('/admin');
+    expect(harness.routeNativeElement?.textContent).toContain('Hello admin');
   });
 });

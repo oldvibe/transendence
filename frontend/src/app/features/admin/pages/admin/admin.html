@@ -5,7 +5,7 @@
   Sections:
     1. Page Header      -> Title, total user count badge, and Refresh button.
     2. Error Alert      -> Shows HTTP 401 / 403 / generic errors with Retry.
-    3. Search Bar       -> Submits `?search=` to `/api/v1/admin/users`.
+    3. Search Bar       -> Submits `?q=` to `/api/v1/admin/users`.
     4. Users Table      -> Loading skeletons, empty state, user rows with
                            status badges and actions (View, Profile,
                            Enable/Disable, Delete), plus pagination bar.
@@ -48,7 +48,7 @@
     </div>
   }
 
-  <!-- 3. Search Bar (submits `?search=` to the backend) -->
+  <!-- 3. Search Bar (submits `?q=` to the backend) -->
   <form
     class="flex flex-wrap items-center gap-3"
     (submit)="$event.preventDefault(); applySearch(searchInput.value)">

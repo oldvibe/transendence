@@ -11,7 +11,7 @@
  *   delete users safely.
  *
  * Alignment with Admin API Guide:
- *   - `GET /api/v1/admin/users?page=&size=&search=` for paginated search.
+ *   - `GET /api/v1/admin/users?q=&page=&size=` for paginated search.
  *   - `PATCH /api/v1/admin/users/:id/status` (`{ enabled }`) to enable/disable.
  *   - `DELETE /api/v1/admin/users/:id` to delete a user.
  *   - Safety rule: prevents an admin from disabling or deleting themselves.
@@ -21,7 +21,7 @@
  */
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
 import { Subscription } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -43,7 +43,7 @@ const PAGE_SIZE = 20;
   templateUrl: './admin.html',
   styleUrl: './admin.scss',
 })
-export class Admin implements OnInit {
+export class Admin implements OnInit, OnDestroy {
   // --- Injected services ---
   private readonly api = inject(AdminApi);
   private readonly auth = inject(AuthService);
@@ -102,8 +102,12 @@ export class Admin implements OnInit {
     this.loadUsers();
   }
 
+  ngOnDestroy(): void {
+    this.currentRequest?.unsubscribe();
+  }
+
   /**
-   * Loads one page of users from `/api/v1/admin/users?page=&size=&search=`.
+   * Loads one page of users from `/api/v1/admin/users?q=&page=&size=`.
    */
   loadUsers(page = this.page()): void {
     this.currentRequest?.unsubscribe();
@@ -274,8 +278,9 @@ export class Admin implements OnInit {
 
       this.api.deleteUser(user.id).subscribe({
         next: () => {
-          this.users.update((list) => list.filter((item) => item.id !== user.id));
-          this.totalElements.update((count) => Math.max(0, count - 1));
+          // If we deleted the last user on page > 0, step back one page so the table isn't empty.
+          const nextPage =
+            this.users().length === 1 && this.page() > 0 ? this.page() - 1 : this.page();
 
           if (this.selectedUser()?.id === user.id) {
             this.closePanel();
@@ -283,6 +288,7 @@ export class Admin implements OnInit {
 
           this.deletingId.set(null);
           this.notifications.success(this.copy().notifications.userDeleted(label));
+          this.loadUsers(nextPage);
         },
         error: (err: unknown) => {
           const key = this.readErrorKey(err, 'deleteFailed');
