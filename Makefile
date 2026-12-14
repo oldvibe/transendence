@@ -231,8 +231,14 @@ verify:
 
 	@printf '\nHTTPS endpoints\n'
 	@if command -v curl >/dev/null 2>&1; then \
-	  code=$$(curl -ksS -o /dev/null -w '%{http_code}' \
-	    --max-time 15 "$(HTTPS_URL)/" 2>/dev/null || true); \
+	  deadline=$$(( $$(date +%s) + 180 )); \
+	  while :; do \
+	    code=$$(curl -ksS -o /dev/null -w '%{http_code}' \
+	      --max-time 15 "$(HTTPS_URL)/" 2>/dev/null || true); \
+	    [ "$$code" = "200" ] && break; \
+	    [ $$(date +%s) -ge $$deadline ] && break; \
+	    sleep 3; \
+	  done; \
 	  if [ "$$code" != "200" ]; then \
 	    printf '   ✖ Frontend returned HTTP %s\n' "$$code"; exit 1; \
 	  fi; \
