@@ -9,7 +9,9 @@ describe('language switcher', () => {
   const setLocale = vi.fn();
   const locale = signal<'en' | 'fr' | 'ar'>('en');
 
-  function render(): HTMLElement {
+  function render() {
+    setLocale.mockClear();
+    locale.set('en');
     TestBed.configureTestingModule({
       imports: [LanguageSwitcher, translocoTesting()],
       providers: [{
@@ -17,6 +19,7 @@ describe('language switcher', () => {
         useValue: {
           locale,
           setLocale,
+          dir: () => 'ltr',
           languages: [
             { code: 'en', region: 'US', label: 'English', dir: 'ltr' },
             { code: 'fr', region: 'FR', label: 'Français', dir: 'ltr' },
@@ -27,17 +30,25 @@ describe('language switcher', () => {
     });
     const fixture = TestBed.createComponent(LanguageSwitcher);
     fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
+    return { element: fixture.nativeElement as HTMLElement, component: fixture.componentInstance };
   }
 
-  it('marks the active language as pressed and switches on click', () => {
-    const element = render();
-    const buttons = Array.from(element.querySelectorAll('button'));
+  it('shows the current language on a closed menu trigger', () => {
+    const { element } = render();
+    const trigger = element.querySelector('button[aria-haspopup="menu"]');
 
-    expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    expect(trigger).not.toBeNull();
+    expect(trigger?.textContent).toContain('English');
+    expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+  });
 
-    buttons[1].click();
+  it('switches to another language and ignores the active one', () => {
+    const { component } = render();
 
+    component.select('en');
+    expect(setLocale).not.toHaveBeenCalled();
+
+    component.select('fr');
     expect(setLocale).toHaveBeenCalledWith('fr');
   });
 });
