@@ -103,15 +103,7 @@ export class AuthService {
   }
 
   register(request: RegisterRequest): Observable<RegisterRequest> {
-    return this.getCsrfToken().pipe(
-      switchMap(response => {
-        return this.http.post<RegisterRequest>(AUTH_ENDPOINTS.REGISTER, request, {
-          headers: {
-            [CSRF_HEADER_NAME]: response.token
-          }
-        });
-      })
-    )
+    return this.http.post<RegisterRequest>(AUTH_ENDPOINTS.REGISTER, request);
   }
 
   login(request: LoginRequest): Observable<AuthResponse> {
@@ -176,10 +168,6 @@ export class AuthService {
     return this.getUser().pipe(
       tap((user) => this.setCurrentUser(user)),
     );
-  }
-
-  private getCsrfToken(): Observable<CrsfTokenResponse> {
-    return this.http.get<CrsfTokenResponse>(`${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.CSRF}`);
   }
 
   changeEmail(request: ChangeEmailRequest): Observable<void> {
