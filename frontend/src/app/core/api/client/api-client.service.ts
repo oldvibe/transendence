@@ -21,6 +21,7 @@ export class ApiClient {
     }));
 
     private formatLanguageHeader(locale: string): string {
+      console.log('Formatting language header for locale:', locale);
         const language = this.language.languages.find(lang => lang.code === locale);
         return language ? `${language.code}-${language.region}` : 'en-US';
     }
@@ -44,18 +45,18 @@ export class ApiClient {
     }
 
     get<T>(endpoint: string, params?: QueryParams): Observable<T> {
-        return this.http.get<T>(this.buildUrl(endpoint, params), { headers: this.headers() });
+      return this.http.get<T>(this.buildUrl(endpoint, params), { headers: this.headers() });
     }
 
     post<T>(endpoint: string, body: any, params?: QueryParams): Observable<T> {
-        return this.http.post<T>(this.buildUrl(endpoint, params), body, { headers: this.headers() });
+      return this.http.post<T>(this.buildUrl(endpoint, params), body, { headers: this.headers() });
     }
 
     patch<T>(endpoint: string, body: any, params?: QueryParams): Observable<T> {
-        return this.http.patch<T>(this.buildUrl(endpoint, params), body, { headers: this.headers() });
+      return this.http.patch<T>(this.buildUrl(endpoint, params), body, { headers: this.headers() });
     }
 
     delete<T>(endpoint: string, params?: QueryParams): Observable<T> {
-        return this.http.delete<T>(this.buildUrl(endpoint, params), { headers: this.headers() });
+      return this.http.delete<T>(this.buildUrl(endpoint, params), { headers: this.headers() });
     }
 }

@@ -84,7 +84,7 @@ export class GoogleIdentityService {
       size: 'large',
       shape: 'rectangular',
       text: 'continue_with',
-      width: 800,
+      width,
       logo_alignment: 'center',
       locale,
     });

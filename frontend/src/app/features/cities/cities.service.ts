@@ -17,7 +17,6 @@ export class CitiesService {
   private readonly apiClient = inject(ApiClient);
   private readonly language = inject(LanguageService);
 
-  /** Distinguishes an in-flight request and a failed one from an empty result. */
   readonly loadState = signal<'loading' | 'loaded' | 'error'>('loading');
 
   private readonly reloadTrigger = signal(0);
@@ -29,6 +28,7 @@ export class CitiesService {
         return this.apiClient.get<PageResponse<City>>(CITIES_ENDPOINT, { page: 0, size: 10 }).pipe(
           map((response) => {
             this.loadState.set('loaded');
+            console.log('Fetched cities:', response.content);
             return response.content;
           }),
           catchError((error) => {

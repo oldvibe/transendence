@@ -5,7 +5,6 @@ import { inject } from '@angular/core';
 import { API_CONFIG } from '@/core/api/api.config';
 import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, switchMap, throwError } from 'rxjs';
-import { REASONS } from '../utils/url.utils';
 import { CSRF_HEADER_NAME } from '../auth/auth.models';
 import { CsrfService } from '../auth/csrf.service';
 
@@ -50,7 +49,7 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
       if (!isProtectedEndpoint(req.url)) {
         return throwError(() => error);
       }
-      auth.clearSession(REASONS.SESSION_EXPIRED);
+      auth.clearSession('SESSION_EXPIRED');
       return throwError(() => error);
     }),
   );

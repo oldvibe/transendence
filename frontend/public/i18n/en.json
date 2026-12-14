@@ -269,7 +269,7 @@
         "usernameBlank": "Username cannot be blank.",
         "usernameLength": "Username must be at least 3 characters.",
         "usernameMaxLength": "Username must be 50 characters or fewer.",
-        "termsAccepted": "You must accept the terms and conditions.",
+        "termsAccepted": "Please acknowledge and accept the Terms of Service and Privacy Policy.",
         "twoFactorCodeRequired": "Two-factor authentication code is required.",
         "twoFactorCodeInvalid": "Two-factor authentication code is invalid."
       },
@@ -292,15 +292,14 @@
       "eyebrow": "Create your account",
       "title": "Join the match.",
       "description": "Build your fan profile and start discovering your community.",
-      "agreePrefix": "I agree to the",
+      "acknowledgementPrefix": "By creating an account, you acknowledge the",
       "terms": "Terms of Service",
-      "and": "and",
+      "and": " and the ",
       "privacy": "Privacy Policy",
       "agreementEnd": ".",
       "submit": "Create account",
       "hasAccount": "Already have an account?",
       "signIn": "Sign in",
-      "acceptTermsForGoogle": "Accept the terms and privacy policy to continue with Google.",
       "password": {
         "minLength": "Password must be at least 8 characters long.",
         "required": "Password is required.",
@@ -309,12 +308,18 @@
         "number": "Password must contain at least one number."
       }
     },
+    "logoutReasons": {
+      "sessionExpired": "Your session has expired. Please sign in again.",
+      "authRequired": "You must be signed in to access this resource.",
+      "twoFactorRequired": "Login requires two-factor verification step.",
+      "sessionCheck": "Session check failed. Please sign in again."
+    },
     "errors": {
       "missingField": "Please fill in all required fields.",
       "missingFields": "Please fill in all required fields.",
       "invalidEmail": "Please enter a valid email address.",
       "passwordTooShort": "Password must be at least 8 characters long.",
-      "termsNotAccepted": "You must accept the terms and privacy policy to create an account.",
+      "termsNotAccepted": "Please acknowledge and accept the Terms of Service and Privacy Policy to create an account.",
       "invalidValue": "You have invalid values in your form",
       "malformedRequest": "The request was malformed. Please check your input.",
       "missingFile": "Missing required file upload.",

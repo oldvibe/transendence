@@ -253,7 +253,7 @@
         "usernameBlank": "Le nom d'utilisateur ne peut pas être vide.",
         "usernameLength": "Le nom d'utilisateur doit contenir au moins 3 caractères.",
         "usernameMaxLength": "Le nom d'utilisateur ne doit pas dépasser 50 caractères.",
-        "termsAccepted": "Vous devez accepter les conditions générales."
+        "termsAccepted": "Veuillez reconnaître et accepter les conditions d’utilisation et la politique de confidentialité."
       },
       "password": {
         "required": "Le mot de passe est requis.",
@@ -274,15 +274,14 @@
       "eyebrow": "Créez votre compte",
       "title": "Rejoignez le match.",
       "description": "Créez votre profil de supporter et commencez à découvrir votre communauté.",
-      "agreePrefix": "J'accepte les",
-      "terms": "Conditions d'utilisation",
-      "and": "et la",
-      "privacy": "Politique de confidentialité",
+      "acknowledgementPrefix": "En créant un compte, vous reconnaissez les",
+      "terms": "conditions d’utilisation",
+      "and": " et la ",
+      "privacy": "politique de confidentialité",
       "agreementEnd": ".",
       "submit": "Créer un compte",
       "hasAccount": "Vous avez déjà un compte ?",
       "signIn": "Se connecter",
-      "acceptTermsForGoogle": "Acceptez les conditions et la politique de confidentialité pour continuer avec Google.",
       "password": {
         "minLength": "Le mot de passe doit contenir au moins 8 caractères.",
         "required": "Le mot de passe est requis.",
@@ -294,7 +293,7 @@
         "missingFields": "Veuillez remplir tous les champs obligatoires.",
         "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
         "passwordTooShort": "Le mot de passe doit comporter au moins 8 caractères.",
-        "termsNotAccepted": "Vous devez accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.",
+        "termsNotAccepted": "Veuillez reconnaître et accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.",
         "invalidValue": "Le formulaire contient des valeurs invalides.",
         "malformedRequest": "La requête est mal formée. Veuillez vérifier les informations saisies.",
         "missingFile": "Fichier requis manquant.",
@@ -324,7 +323,7 @@
       "missingField": "Veuillez remplir tous les champs obligatoires.",
       "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
       "passwordTooShort": "Le mot de passe doit comporter au moins 8 caractères.",
-      "termsNotAccepted": "Vous devez accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.",
+      "termsNotAccepted": "Veuillez reconnaître et accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.",
       "invalidValue": "Le formulaire contient des valeurs invalides.",
       "malformedRequest": "La requête est mal formée. Veuillez vérifier les informations saisies.",
       "missingFile": "Fichier requis manquant.",
@@ -869,20 +868,6 @@
     "pageIndicator": "Page {{current}} sur {{total}}",
     "viewCityMatches": "Voir les matchs ({{count}})"
   },
-  "matchDetailPage": {
-    "backToMatches": "Retour à tous les matchs",
-    "notFoundTitle": "Match introuvable",
-    "notFoundDescription": "Ce match n'est peut-être plus disponible ou le lien est incorrect.",
-    "toBeDecided": "À déterminer",
-    "browserTitle": "{{home}} vs {{away}} | AtlasMatch",
-    "otherMatches": "Autres matchs dans cette ville",
-    "otherMatchesErrorTitle": "Impossible de charger les autres matchs",
-    "otherMatchesErrorDescription": "Réessayez pour charger les matchs dans cette ville.",
-    "viewAllCityMatches": "Voir tous les matchs dans cette ville",
-    "openInMaps": "Ouvrir le lieu dans Maps",
-    "venueErrorTitle": "Impossible de charger les détails du lieu",
-    "venueErrorDescription": "Réessayez pour charger les détails du lieu."
-  },
   "sessionCheck": {
     "eyebrow": "Vérification de session",
     "title": "Impossible de vérifier votre session",
@@ -1003,6 +988,9 @@
     "time": "Heure"
   },
   "matchDetailPage": {
+    "backToMatches": "Retour aux matchs",
+    "otherMatches": "Autres matchs",
+    "openInMaps": "Ouvrir dans Maps",
     "homeTeam": "Équipe à domicile",
     "awayTeam": "Équipe à l'extérieur",
     "venue": "Stade",
