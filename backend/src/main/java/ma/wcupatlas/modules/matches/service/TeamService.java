@@ -14,6 +14,7 @@ import ma.wcupatlas.shared.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Read-only team catalog: team detail and squad. */
 @Service
 @Transactional(readOnly = true)
 public class TeamService {
@@ -28,11 +29,13 @@ public class TeamService {
         this.catalogLocalizationService = catalogLocalizationService;
     }
 
+    /** Team detail with translated name/official name; unknown id → 404. */
     public TeamDto get(UUID teamId, String language) {
         return teamRepository.findById(teamId).map(team -> TeamMapper.toDto(team, translation(teamId, language)))
                 .orElseThrow(() -> new ResourceNotFoundException("Team", teamId));
     }
 
+    /** Team manager (raw stored value) and players ordered by jersey number; unknown id → 404. */
     public SquadDto squad(UUID teamId) {
         return teamRepository.findById(teamId)
                 .map(team -> new SquadDto(team.getId(), team.getManager(),
@@ -41,6 +44,7 @@ public class TeamService {
                 .orElseThrow(() -> new ResourceNotFoundException("Team", teamId));
     }
 
+    /** The team's translation row for {@code language}, or null. */
     private CatalogTranslation translation(UUID teamId, String language) {
         return catalogLocalizationService.forResources(TranslatableResource.TEAM, List.of(teamId), language).get(teamId);
     }

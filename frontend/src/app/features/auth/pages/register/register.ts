@@ -1,5 +1,5 @@
 import { AuthService } from '@/core/auth/auth.service';
-import {  RegisterRequest, ErrorResponse } from '@/core/auth/auth.models';
+import {  RegisterRequest, ErrorResponse, TwoFactorChallengeResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
 import { translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -138,17 +138,14 @@ export class Register {
     this.serverError.set(null);
     this.clearServerFieldErrors();
     if (this.form.invalid) {
-        this.form.markAllAsTouched();
-        this.updateFieldErrors();
-        this.state = 'error';
-        return;
+      this.form.markAllAsTouched();
+      this.updateFieldErrors();
+      this.state = 'error';
+      return;
     }
 
     this.setFormBusy(true);
     const request = this.form.getRawValue() as RegisterRequest;
-
-
-
 
     this.authService.register(request).subscribe({
       next: (response) => {
@@ -199,11 +196,13 @@ export class Register {
 
   registerWithGoogle(idToken: string) {
     console.log('Received Google ID token:', idToken);
-    if (
-      !this.form.controls.termsAccepted.value
-      || this.state === 'submitting'
-      || this.state === 'loading'
-    ) {
+
+    if (!this.form.controls.termsAccepted.value
+      || this.state === 'submitting' || this.state === 'loading') {
+      this.serverError.set({
+        code: 'TERMS_NOT_ACCEPTED',
+        message: translateServerErrorMessage('TERMS_NOT_ACCEPTED', this.transloco),
+      });
       return;
     }
 
@@ -212,12 +211,12 @@ export class Register {
     this.setFormBusy(true);
     this.authService.googleLogin({ idToken }).subscribe({
       next: (response) => {
-        if (!(response)) {
+        if ((response as TwoFactorChallengeResponse).twoFactorRequired) {
           this.setFormBusy(false);
           this.state = 'error';
           this.serverError.set({
             code: 'TWO_FACTOR_REQUIRED',
-            message: this.transloco.translate('auth.google.twoFactorPending'),
+            message: translateServerErrorMessage('TWO_FACTOR_REQUIRED', this.transloco),
           });
           return;
         }
@@ -228,7 +227,7 @@ export class Register {
             this.authService.setCurrentUser(user);
             this.state = 'success';
             console.log('User registered and logged in with Google:', user);
-            this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
+            this.notificationService.success(this.transloco.translate('notifications.welcome', { name: user.displayName }));
             void this.navigation.goto(this.navigation.readReturnUrl());
           },
           error: (error: HttpErrorResponse) => {

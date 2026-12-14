@@ -1,18 +1,95 @@
 
-import { Component } from '@angular/core'
+import { Component, signal } from '@angular/core'
 import { inject } from '@angular/core';
 import { AuthService } from '@/core/auth/auth.service';
 import { NavigationService } from '@/core/services/navigation.service';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
+import { TextFieldComponent } from '@/shared/components/text-field/text-field';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
+import { RouterLink } from '@angular/router';
+import { getFormErrorMessage } from '@/shared/validators/form.validators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+type state = 'idle' | 'submitting' | 'success' | 'error';
 
 @Component({
   selector: 'app-two-factor-verify',
   templateUrl: './two-factor-verify.html',
   styleUrl: './two-factor-verify.scss',
+  imports: [TranslocoDirective,
+    ErrorMessage,
+    ReactiveFormsModule,
+    TextFieldComponent,
+    RouterLink],
 })
 
 export class TwoFactorVerify {
-  // This component is a placeholder for the two-factor authentication verification page.
-  // You can implement the necessary logic and UI for verifying the two-factor authentication code here.
   private readonly auth = inject(AuthService);
   private readonly navigation = inject(NavigationService);
+  protected state: state = 'idle';
+  private readonly transloco = inject(TranslocoService);
+
+  protected codeErrorMessages = translateFormErrorMessages(this.transloco,
+    FORM_ERROR_MESSAGE_KEYS.twoFactor.code);
+
+  readonly serverError = signal<string | null>(null);
+  protected codeError: string | null = null;
+
+  protected form = new FormGroup({
+    code: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.pattern(/^\d{6}$/)]
+    })
+  });
+
+  verify(): void {
+    if (this.form.invalid) {
+      this.state = 'error';
+      this.form.markAllAsTouched();
+      return;
+    }
+  
+    this.setFormBusy(true);
+    this.state = 'submitting';
+    const code = this.form.getRawValue().code;
+    this.auth.verifyTwoFactorCode({ code }).subscribe({
+      next: () => {
+        this.state = 'success';
+        this.setFormBusy(false);
+        this.navigation.goHome();
+      },
+      error: (error) => {
+        this.state = 'error';
+        this.serverError.set(error.message);
+        this.codeError = null;
+        this.setFormBusy(false);
+      }
+    });
+  }
+
+  updateFieldErrors(): void {
+    this.codeError = getFormErrorMessage(this.form.controls.code, this.codeErrorMessages);
+  }
+
+  private setFormBusy(isBusy: boolean): void {
+    if (isBusy) {
+      this.form.disable({ emitEvent: false });
+    } else {
+      this.form.enable({ emitEvent: false });
+    }
+  }
+
+  constructor() {
+    this.transloco.langChanges$
+    .pipe(takeUntilDestroyed())
+    .subscribe(() => {
+      this.codeErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.twoFactor.code);
+      if (this.form.controls.code.invalid) {
+        this.updateFieldErrors();
+      }
+    });
+  }
 }
+

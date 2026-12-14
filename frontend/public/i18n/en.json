@@ -239,6 +239,19 @@
         "passwordBlank": "Password cannot be blank."
       }
     },
+    "twoFactorVerify": {
+      "eyebrow": "Two-factor authentication",
+      "title": "Verify your identity",
+      "description": "Enter the six-digit code from your authenticator app to continue.",
+      "fields": {
+        "code": "Two-factor authentication code"
+      },
+      "errors": {
+        "codeRequired": "Two-factor authentication code is required.",
+        "codeInvalid": "Two-factor authentication code is invalid."
+      },
+      "submit": "Verify"
+    },
     "shared": {
       "or": "or",
       "emailRequired": "Email is required.",
@@ -256,7 +269,9 @@
         "usernameBlank": "Username cannot be blank.",
         "usernameLength": "Username must be at least 3 characters.",
         "usernameMaxLength": "Username must be 50 characters or fewer.",
-        "termsAccepted": "You must accept the terms and conditions."
+        "termsAccepted": "You must accept the terms and conditions.",
+        "twoFactorCodeRequired": "Two-factor authentication code is required.",
+        "twoFactorCodeInvalid": "Two-factor authentication code is invalid."
       },
       "password": {
         "required": "Password is required.",
@@ -915,7 +930,6 @@
     "loading": "Loading"
   },
   "notifications": {
-    "welcome": "Welcome to Transcendence!",
     "authRequired": "You must sign in to view this page.",
     "welcomeBack": "Welcome back, {{name}}!",
     "registrationSuccess": "Registration successful! You can now log in to your account.",
@@ -944,6 +958,7 @@
     "admin": "AtlasMatch | Admin",
     "login": "AtlasMatch | Login",
     "register": "AtlasMatch | Register",
+    "twoFactorVerify": "AtlasMatch | Two-Factor Verification",
     "sessionCheck": "AtlasMatch | Session Check",
     "legalTerms": "AtlasMatch | Terms of Service",
     "legalPrivacy": "AtlasMatch | Privacy Policy",

@@ -628,6 +628,16 @@ html {
     background-color: color-mix(in srgb, var(--am-error) 88%, var(--am-on-error));
   }
 
+  .am-btn-outline {
+    background-color: transparent;
+    border-color: var(--am-outline);
+    color: var(--am-on-surface);
+  }
+
+  .am-btn-outline:hover:not(:disabled) {
+    background-color: var(--am-surface-container-low);
+  }
+
   /* Sizes */
   .am-btn-sm {
     --am-btn-height: 44px;

@@ -1,8 +1,4 @@
-// core/routing/app-routes.ts
 
-import { Routes } from "@angular/router";
-
-// Patterns: the form the route configuration uses (no leading slash)
 export const ROUTE_PATTERNS = {
   home: '',
   login: 'login',
@@ -35,7 +31,6 @@ export const ROUTE_PATTERNS = {
   forbidden: 'forbidden'
 } as const;
 
-// Absolute URLs: what navigation and redirects use
 export const APP_ROUTES = {
   home: '/',
   login: `/${ROUTE_PATTERNS.login}`,

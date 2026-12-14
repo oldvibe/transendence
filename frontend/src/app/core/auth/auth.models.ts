@@ -1,5 +1,5 @@
 
-export const CSRF_HEADER_NAME = 'X-CSRF-TOKEN';
+export const CSRF_HEADER_NAME = 'X-XSRF-TOKEN';
 
 export interface RegisterRequest {
   email: string;
@@ -48,7 +48,22 @@ export interface TwoFactorDisableRequest {
   code: string;
 }
 
+export interface ChangeEmailRequest {
+  newEmail: string;
+  currentPassword: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface DeleteUserRequest {
+  currentPassword: string;
+}
+
 export type Role = 'ADMIN' | 'USER';
+
 export interface TermsAcceptedContract {
   version: string; // Semantic version string, e.g. "1.0.0"
   acceptedAt: string; // ISO 8601 date string
@@ -60,11 +75,12 @@ export interface User {
   displayName: string;
   image: string | null;
   anonymous: boolean;
+  hasPassword: boolean;
+  googleLinked: boolean;
   twoFactorEnabled: boolean;
   roles: Role[];
 }
 
-// This interface represents the structure of an error response returned by the backend API.
 export interface ErrorResponse {
   timestamp: string,
   status: number,

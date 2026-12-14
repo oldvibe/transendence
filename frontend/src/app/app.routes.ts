@@ -36,7 +36,6 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.matches,
     component: Matches,
     title: 'titles.matches',
-    // canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.matchDetail,
@@ -51,7 +50,6 @@ export const routes: Routes = [
     path: ROUTE_PATTERNS.cities,
     component: Cities,
     title: 'titles.cities',
-    // canActivate: [authGuard],
   },
   { path: 'catalog', component: Catalog, title: 'titles.catalog' },
   { path: 'restaurants', redirectTo: ROUTE_PATTERNS.restaurants, pathMatch: 'full' },
@@ -126,7 +124,7 @@ export const routes: Routes = [
     data: { section: 'profile' },
     title: 'titles.account',
     canDeactivate: [(component: Account) => component.canDeactivate()],
-    canActivate: [authGuard].filter(a => !a),
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.accountPhoto,
@@ -134,7 +132,7 @@ export const routes: Routes = [
     data: { section: 'photo' },
     title: 'titles.account',
     canDeactivate: [(component: Account) => component.canDeactivate()],
-    canActivate: [authGuard].filter(a => !a),
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.accountPreferences,
@@ -142,7 +140,7 @@ export const routes: Routes = [
     data: { section: 'preferences' },
     title: 'titles.account',
     canDeactivate: [(component: Account) => component.canDeactivate()],
-    canActivate: [authGuard].filter(a => !a),
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.accountSecurity,
@@ -150,7 +148,7 @@ export const routes: Routes = [
     data: { section: 'security' },
     title: 'titles.account',
     canDeactivate: [(component: Account) => component.canDeactivate()],
-    canActivate: [authGuard].filter(a => !a),
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.accountDelete,
@@ -158,7 +156,7 @@ export const routes: Routes = [
     data: { section: 'delete' },
     title: 'titles.account',
     canDeactivate: [(component: Account) => component.canDeactivate()],
-    canActivate: [authGuard].filter(a => !a),
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.legalTerms,
@@ -180,30 +178,24 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
   },
   {
-    path: ROUTE_PATTERNS.twoFactorVerify,
-    component: TwoFactorVerify,
-    title: 'titles.twoFactorAuth',
-  },
-  {
-    path: ROUTE_PATTERNS.login,
+    path: '',
     component: AuthLayout,
     children: [
       {
-        path: '',
+        path: ROUTE_PATTERNS.login,
         component: Login,
         title: 'titles.login',
       },
-    ],
-  },
-  {
-    path: ROUTE_PATTERNS.register,
-    component: AuthLayout,
-    children: [
       {
-        path: '',
+        path: ROUTE_PATTERNS.register,
         component: Register,
         title: 'titles.register',
       },
+      {
+        path: ROUTE_PATTERNS.twoFactorVerify,
+        component: TwoFactorVerify,
+        title: 'titles.twoFactorVerify',
+      }
     ],
   },
   {

@@ -74,6 +74,12 @@ export const FORM_ERROR_MESSAGE_KEYS = {
   },
   deleteAccount: {
     password: accountPassword
+  },
+  twoFactor: {
+    code: {
+      required: 'auth.twoFactorVerify.errors.codeRequired',
+      pattern: 'auth.twoFactorVerify.errors.codeInvalid'
+    }
   }
 } as const;
 

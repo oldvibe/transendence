@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import ma.wcupatlas.modules.auth.security.UserPrincipal;
 import ma.wcupatlas.modules.user.dto.ChangeEmailRequest;
 import ma.wcupatlas.modules.user.dto.ChangePasswordRequest;
+import ma.wcupatlas.modules.user.dto.DeleteUser;
 import ma.wcupatlas.modules.user.dto.UserDto;
 import ma.wcupatlas.modules.user.dto.UserUpdateRequest;
 import ma.wcupatlas.modules.user.service.UserService;
@@ -53,7 +54,7 @@ public class UserController {
 
     @DeleteMapping("/users/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteCurrentUser(@AuthenticationPrincipal UserPrincipal principal) {
-        userService.deleteCurrentUser(principal.userId());
+    public void deleteCurrentUser(@AuthenticationPrincipal UserPrincipal principal, @Valid @RequestBody ma.wcupatlas.modules.user.dto.DeleteUser request) {
+        userService.deleteCurrentUser(principal.userId(), request);
     }
 }

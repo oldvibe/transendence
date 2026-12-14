@@ -17,7 +17,7 @@ import { GoogleAuthButton } from '../../components/google-auth-button/google-aut
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 
 
-type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
+type LoginState = 'idle' | 'submitting' | 'success' | 'error';
 
 @Component({
   selector: 'app-login',
@@ -88,13 +88,11 @@ export class Login {
     if (typeof email === 'string') {
       this.form.controls.email.setValue(email);
     }
-    // session expired or refresh failed
+
     if (logoutReason && returnUrl && reason === REASONS.AUTH_REQUIRED) {
       this.notificationService.info(logoutReason);
     } else if (returnUrl && reason === REASONS.AUTH_REQUIRED) {
-      // user was redirected to login page by auth guard
       this.notificationService.info(this.transloco.translate('notifications.authRequired'));
-      // remove the returnUrl from the query params to avoid showing the message again on page refresh
     }
     this.navigation.removeQureryParam(REASON_PARAM);
   }
@@ -106,7 +104,6 @@ export class Login {
 
   login() {
     this.state = 'submitting';
-
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
@@ -143,9 +140,10 @@ export class Login {
   }
 
   googleLogin(idToken: string) {
-    if (this.state === 'submitting' || this.state === 'loading') {
+    if (this.state === 'submitting') {
       return;
     }
+
     this.state = 'submitting';
     this.serverError.set(null);
     this.authService.googleLogin({ idToken }).subscribe({

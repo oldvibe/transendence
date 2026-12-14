@@ -51,7 +51,10 @@ public final class WebPageables {
 		return PageRequest.of(page, clampedSize, springSort);
 	}
 
-	/** Contract sort whitelist — unknown field → 400, never silently ignored. */
+	/**
+	 * Parses {@code field[,asc|desc]} against a whitelist of property names
+	 * (case-insensitive). Blank → unsorted; unknown field → 400, never silently ignored.
+	 */
 	private static Sort toSort(String sort, String... allowedSorts) {
 		if (sort == null || sort.isBlank()) {
 			return Sort.unsorted();
@@ -79,6 +82,10 @@ public final class WebPageables {
 		return PageRequest.of(page, clampedSize, toAliasedSort(sort, allowedSorts));
 	}
 
+	/**
+	 * Parses {@code key[,asc|desc]} where the key is looked up lower-cased in
+	 * {@code allowed} (public key → entity property). Blank → unsorted; unknown key → 400.
+	 */
 	private static Sort toAliasedSort(String sort, Map<String, String> allowed) {
 		if (sort == null || sort.isBlank()) {
 			return Sort.unsorted();
@@ -91,16 +98,23 @@ public final class WebPageables {
 		return Sort.by(parseDirection(parts), property);
 	}
 
+	/** Rejects negative page indexes with a 400 INVALID_PAGE. */
 	private static void validatePage(int page) {
 		if (page < 0) {
 			throw new BusinessException(ErrorCode.INVALID_PAGE, "Page number must be zero or higher.");
 		}
 	}
 
+	/** Clamps the requested size into {@code [MIN_SIZE, MAX_SIZE]} instead of rejecting it. */
 	private static int clampSize(int size) {
-		return Math.min(Math.max(size, 1), MAX_SIZE);
+		return Math.min(Math.max(size, MIN_SIZE), MAX_SIZE);
 	}
 
+	/**
+	 * Reads the optional direction part of a split sort value: missing → ASC,
+	 * {@code asc}/{@code desc} (any case) → that direction, anything else or
+	 * extra commas → 400 INVALID_SORT.
+	 */
 	private static Sort.Direction parseDirection(String[] parts) {
 		if (parts.length == 1) {
 			return Sort.Direction.ASC;
