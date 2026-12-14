@@ -15,6 +15,14 @@
             {{ t(link.labelKey) }}
           </a>
         }
+        @if (isAdmin()) {
+          <a
+            class="am-label-md inline-flex min-h-10 items-center gap-2.5 rounded-md border-t border-outline-variant px-3 py-2.5 text-primary no-underline transition-colors hover:bg-surface-container-lowest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:mt-1 lg:pt-3"
+            [routerLink]="APP_ROUTES.admin">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            {{ t('nav.account.admin') }}
+          </a>
+        }
       </nav>
     </aside>
 

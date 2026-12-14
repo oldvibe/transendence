@@ -1,25 +1,3 @@
-/**
- * ============================================================================
- * Mini Documentation — admin.spec.ts
- * ============================================================================
- * Purpose:
- *   Unit tests for the `Admin` user management page.
- *
- * What Is Tested:
- *   1. Fetching paginated `/api/v1/admin/users?page=0&size=20` on init.
- *   2. Submitting a search query sends `?q=ali` and resets to page 0.
- *   3. Toggling account status primes CSRF and calls
- *      `PATCH /api/v1/admin/users/:id/status` with `{ enabled: false }`.
- *   4. Self-protection prevents disabling or deleting the signed-in admin.
- *   5. Opening `'details'` and `'profile'` inspector panels, and closing them.
- *   6. Confirming deletion primes CSRF, calls `DELETE /api/v1/admin/users/:id`,
- *      and reloads the table (stepping back if the last item on a page was deleted).
- *   7. Displaying a clear error message when the server returns HTTP 403.
- *   8. Switching language updates UI copy and active error messages.
- *   9. Route guards allow ADMIN users on `/admin` and block others.
- * ============================================================================
- */
-
 import { Dialog } from '@angular/cdk/dialog';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -32,14 +10,13 @@ import { vi } from 'vitest';
 import { routes } from '@/app.routes';
 import { AuthService, AuthState } from '@/core/auth/auth.service';
 import { LanguageService } from '@/core/services/language.service';
-import { AdminUser } from '../../models/admin.model';
+import { AdminUser, ModerationItem } from '../../models/admin.model';
 import { translocoTesting } from '../../../../testing/transloco-testing';
 import { Admin } from './admin';
 
 describe('admin page', () => {
   let http: HttpTestingController;
 
-  /** Sample users returned by mock HTTP responses. */
   const sampleUsers: AdminUser[] = [
     {
       id: 'admin-1',
@@ -47,6 +24,8 @@ describe('admin page', () => {
       displayName: 'Alice Atlas',
       image: null,
       anonymous: false,
+      hasPassword: true,
+      googleLinked: false,
       twoFactorEnabled: true,
       enabled: true,
       roles: ['ADMIN', 'USER'],
@@ -57,15 +36,27 @@ describe('admin page', () => {
       displayName: 'Bob Match',
       image: null,
       anonymous: false,
+      hasPassword: true,
+      googleLinked: false,
       twoFactorEnabled: false,
       enabled: true,
       roles: ['USER'],
     },
   ];
 
-  /**
-   * Helper to mount `Admin` with fake HTTP, English locale, and signed-in `admin-1`.
-   */
+  const sampleModeration: ModerationItem[] = [
+    {
+      id: 'trip-1',
+      type: 'TRIP',
+      title: 'Casablanca Weekend',
+      content: 'Visit Hassan II Mosque',
+      authorId: 'user-2',
+      authorName: 'Bob Match',
+      createdAt: '2026-12-01T10:00:00Z',
+      hiddenAt: null,
+    },
+  ];
+
   function render(initialLocale: 'en' | 'fr' | 'ar' = 'en'): {
     fixture: ComponentFixture<Admin>;
     locale: ReturnType<typeof signal<'en' | 'fr' | 'ar'>>;
@@ -101,7 +92,6 @@ describe('admin page', () => {
     return { fixture, locale };
   }
 
-  /** Flushes the initial `GET /api/v1/admin/users?page=0&size=20` request. */
   function flushInitialPage(users = sampleUsers): void {
     const request = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users'));
     const params = new URLSearchParams(request.request.urlWithParams.split('?')[1]);
@@ -159,11 +149,9 @@ describe('admin page', () => {
     flushInitialPage();
     fixture.detectChanges();
 
-    // Trying to disable the signed-in admin (`admin-1`) should do nothing.
     fixture.componentInstance.toggleStatus(sampleUsers[0]);
     http.expectNone('/api/v1/admin/users/admin-1/status');
 
-    // Disabling `user-2` primes CSRF and sends PATCH with `{ enabled: false }`.
     fixture.componentInstance.toggleStatus(sampleUsers[1]);
     http.expectOne('/api/v1/auth/csrf').flush({ token: 'csrf-token' });
 
@@ -176,6 +164,28 @@ describe('admin page', () => {
 
     const updatedBob = fixture.componentInstance.users().find((u) => u.id === 'user-2');
     expect(updatedBob?.enabled).toBe(false);
+  });
+
+  it('updates another user roles via PATCH /roles and prevents self-demotion', () => {
+    const { fixture } = render();
+    flushInitialPage();
+    fixture.detectChanges();
+
+    fixture.componentInstance.toggleAdminRole(sampleUsers[0]);
+    http.expectNone('/api/v1/admin/users/admin-1/roles');
+
+    fixture.componentInstance.toggleAdminRole(sampleUsers[1]);
+    http.expectOne('/api/v1/auth/csrf').flush({ token: 'csrf-token' });
+
+    const patchReq = http.expectOne('/api/v1/admin/users/user-2/roles');
+    expect(patchReq.request.method).toBe('PATCH');
+    expect(patchReq.request.body).toEqual({ roles: ['USER', 'ADMIN'] });
+    patchReq.flush({ ...sampleUsers[1], roles: ['USER', 'ADMIN'] });
+    fixture.detectChanges();
+    http.verify();
+
+    const updatedBob = fixture.componentInstance.users().find((u) => u.id === 'user-2');
+    expect(updatedBob?.roles).toEqual(['USER', 'ADMIN']);
   });
 
   it('opens user details and profile panels, then closes them', () => {
@@ -235,9 +245,15 @@ describe('admin page', () => {
 
   it('steps back one page when deleting the last user on a later page', () => {
     const { fixture } = render();
-    flushInitialPage();
+    http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users')).flush({
+      content: sampleUsers,
+      page: 0,
+      size: 20,
+      totalElements: 21,
+      totalPages: 2,
+    });
 
-    fixture.componentInstance.goToPage(0);
+    fixture.componentInstance.goToPage(1);
     http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users')).flush({
       content: [sampleUsers[1]],
       page: 1,
@@ -268,17 +284,65 @@ describe('admin page', () => {
     expect(fixture.componentInstance.page()).toBe(0);
   });
 
-  it('shows a clear 403 message when access is forbidden', () => {
+  it('switches to moderation tab, lists items, and hides content', () => {
     const { fixture } = render();
+    flushInitialPage();
+    fixture.detectChanges();
 
+    fixture.componentInstance.switchTab('moderation');
+    const modReq = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/moderation'));
+    const params = new URLSearchParams(modReq.request.urlWithParams.split('?')[1]);
+    expect(params.get('type')).toBe('TRIP');
+    modReq.flush({
+      content: sampleModeration,
+      page: 0,
+      size: 20,
+      totalElements: 1,
+      totalPages: 1,
+    });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Casablanca Weekend');
+
+    fixture.componentInstance.toggleModerationHidden(sampleModeration[0]);
+    http.expectOne('/api/v1/auth/csrf').flush({ token: 'csrf-token' });
+
+    const hideReq = http.expectOne('/api/v1/admin/moderation/TRIP/trip-1');
+    expect(hideReq.request.method).toBe('PATCH');
+    expect(hideReq.request.body).toEqual({ hidden: true });
+    hideReq.flush(null);
+
+    http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/moderation')).flush({
+      content: [{ ...sampleModeration[0], hiddenAt: '2026-12-14T05:00:00Z' }],
+      page: 0,
+      size: 20,
+      totalElements: 1,
+      totalPages: 1,
+    });
+    http.verify();
+  });
+
+  it('shows clear messages for 403 and 409 conflicts', () => {
+    const { fixture } = render();
     http
       .expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users'))
       .flush({}, { status: 403, statusText: 'Forbidden' });
     fixture.detectChanges();
-    http.verify();
 
     expect(fixture.componentInstance.loading()).toBe(false);
     expect(fixture.componentInstance.error()).toContain('403');
+
+    fixture.componentInstance.loadUsers(0);
+    flushInitialPage();
+
+    fixture.componentInstance.toggleAdminRole(sampleUsers[1]);
+    http.expectOne('/api/v1/auth/csrf').flush({ token: 'csrf-token' });
+    http
+      .expectOne('/api/v1/admin/users/user-2/roles')
+      .flush({ code: 'LAST_ADMIN_REQUIRED' }, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+    http.verify();
+
+    expect(fixture.componentInstance.error()).toContain('admin');
   });
 
   it('updates admin UI copy and active errors when the language changes', () => {

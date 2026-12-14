@@ -15,7 +15,7 @@ import { Account } from './account';
 describe('account settings', () => {
   let page: Account;
   let patchUser: ReturnType<typeof vi.fn>;
-  let setCurrentUser: (user: { image?: string; displayName: string; email: string } | null) => void;
+  let setCurrentUser: (user: { image?: string; displayName: string; email: string; roles?: string[] } | null) => void;
   let uploadCurrentUserAvatar: ReturnType<typeof vi.fn>;
   let removeCurrentUserAvatar: ReturnType<typeof vi.fn>;
   let loadCurrentUser: ReturnType<typeof vi.fn>;
@@ -154,5 +154,14 @@ describe('account settings', () => {
     page.updateAccount();
 
     expect(patchUser).toHaveBeenCalledWith({ displayName: 'Alice Updated' });
+  });
+
+  it('exposes isAdmin only when the current user has the ADMIN role', () => {
+    expect(page.isAdmin()).toBe(false);
+
+    setCurrentUser({ displayName: 'Alice', email: 'alice@example.test', roles: ['ADMIN', 'USER'] });
+    TestBed.tick();
+
+    expect(page.isAdmin()).toBe(true);
   });
 });
