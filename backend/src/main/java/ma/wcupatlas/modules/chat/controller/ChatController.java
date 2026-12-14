@@ -16,11 +16,13 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/chat")
-public class ChatController {
+public class ChatController 
+{
 
     private final ChatService chatService;
 
-    public ChatController(ChatService chatService) {
+    public ChatController(ChatService chatService) 
+    {
         this.chatService = chatService;
     }
 
@@ -30,10 +32,8 @@ public class ChatController {
      * to 1–100.
      */
     @GetMapping("/global/messages")
-    public PageResponse<ChatMessageResponse> globalHistory(
-        @RequestParam(defaultValue = "0") int page,
-        @RequestParam(defaultValue = "20") int size
-    ) {
+    public PageResponse<ChatMessageResponse> globalHistory( @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) 
+    {
         return chatService.history(WebPageables.of(page, size, null));
     }
 }

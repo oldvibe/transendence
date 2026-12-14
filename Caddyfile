@@ -1,0 +1,14 @@
+localhost {
+    tls internal
+
+    # API, WebSocket and API docs go to Spring Boot; everything else to Angular.
+    @backend path /api/* /ws* /swagger-ui* /v3/api-docs*
+
+    reverse_proxy @backend api:8080
+    reverse_proxy web:4200
+}
+
+# Plain HTTP only redirects to the HTTPS entry point, keeping the host port.
+http://localhost {
+    redir https://localhost:{$HTTPS_PORT:4200}{uri} permanent
+}

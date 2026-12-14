@@ -7,8 +7,7 @@ import ma.wcupatlas.modules.chat.entity.ConversationParticipant;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
-public interface ConversationParticipantRepository
-    extends JpaRepository<ConversationParticipant, UUID>
+public interface ConversationParticipantRepository extends JpaRepository<ConversationParticipant, UUID>
 {
     List<ConversationParticipant> findByConversationId(UUID conversationId);
 
