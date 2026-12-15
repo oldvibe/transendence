@@ -234,6 +234,21 @@ class GlobalChatWebSocketIntegrationTest {
     }
 
     @Test
+    void onlinePresenceRequiresAuthentication() throws Exception {
+        User alice = createUser("Alice");
+
+        HttpResponse<String> anonymous = onlineRequest(null);
+        assertThat(anonymous.statusCode()).isEqualTo(401);
+
+        HttpResponse<String> invalid = onlineRequest("JSESSIONID=invalid-session");
+        assertThat(invalid.statusCode()).isEqualTo(401);
+
+        HttpResponse<String> authenticated = onlineRequest(sessionCookie(alice));
+        assertThat(authenticated.statusCode()).isEqualTo(200);
+        assertThat(objectMapper.readTree(authenticated.body()).isArray()).isTrue();
+    }
+
+    @Test
     void oneClientDisconnectingAndReconnectingDoesNotAffectTheOther() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
@@ -307,8 +322,16 @@ class GlobalChatWebSocketIntegrationTest {
     }
 
     private HttpResponse<String> historyRequest(String sessionCookie) throws Exception {
+        return getRequest("/api/v1/chat/global/messages", sessionCookie);
+    }
+
+    private HttpResponse<String> onlineRequest(String sessionCookie) throws Exception {
+        return getRequest("/api/v1/chat/global/online", sessionCookie);
+    }
+
+    private HttpResponse<String> getRequest(String path, String sessionCookie) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(
-                URI.create("http://localhost:" + port + "/api/v1/chat/global/messages"))
+                URI.create("http://localhost:" + port + path))
             .GET();
         if (sessionCookie != null) {
             request.header(HttpHeaders.COOKIE, sessionCookie);

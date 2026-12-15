@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.UUID;
 import java.sql.DriverManager;
@@ -46,8 +47,8 @@ class FreshMigrationTest {
             .locations("classpath:db/migration")
             .load();
         var result = flyway.migrate();
-        assertThat(result.migrationsExecuted).isEqualTo(30);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("30");
+        assertThat(result.migrationsExecuted).isEqualTo(31);
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("31");
         assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
         UUID userId = UUID.randomUUID();
         try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
@@ -66,6 +67,67 @@ class FreshMigrationTest {
                 + UUID.randomUUID() + "', 'image/png', decode('01', 'hex'), 'avatar', '" + userId + "', '" + userId + "')");
             statement.executeUpdate("DELETE FROM users WHERE id = '" + userId + "'");
             try (var rows = statement.executeQuery("SELECT count(*) FROM uploaded_images WHERE user_id = '" + userId + "'")) {
+                assertThat(rows.next()).isTrue();
+                assertThat(rows.getInt(1)).isZero();
+            }
+        }
+    }
+
+    @Test
+    void friendsAndGlobalChatConstraintsAreEnforcedByTheSchema() throws Exception {
+        var postgres = TestPostgres.get();
+        String schema = "test_" + UUID.randomUUID().toString().replace("-", "");
+        Flyway flyway = Flyway.configure()
+            .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
+            .schemas(schema).defaultSchema(schema).locations("classpath:db/migration").load();
+        flyway.migrate();
+
+        try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+             var statement = connection.createStatement()) {
+            statement.execute("SET search_path TO \"" + schema + "\"");
+
+            try (var rows = statement.executeQuery("SELECT id, type, title FROM conversations WHERE type = 'GLOBAL'")) {
+                assertThat(rows.next()).isTrue();
+                assertThat(rows.getString(1)).isEqualTo("00000000-0000-4000-8000-000000000001");
+                assertThat(rows.getString(3)).isEqualTo("Global chat");
+                assertThat(rows.next()).isFalse();
+            }
+            assertThatThrownBy(() -> statement.executeUpdate(
+                "INSERT INTO conversations (id, type, title, created_at) VALUES ('"
+                    + UUID.randomUUID() + "', 'GROUP', 'unused', now())"))
+                .as("V31 allows only the GLOBAL conversation type")
+                .isInstanceOf(java.sql.SQLException.class);
+
+            UUID alice = UUID.randomUUID();
+            UUID bob = UUID.randomUUID();
+            statement.executeUpdate("INSERT INTO users (id, created_at) VALUES ('" + alice + "', now())");
+            statement.executeUpdate("INSERT INTO users (id, created_at) VALUES ('" + bob + "', now())");
+
+            assertThatThrownBy(() -> statement.executeUpdate(
+                "INSERT INTO friends (id, requester_id, addressee_id, status, created_at) VALUES ('"
+                    + UUID.randomUUID() + "', '" + alice + "', '" + alice + "', 'PENDING', now())"))
+                .as("a user cannot be their own friend")
+                .isInstanceOf(java.sql.SQLException.class);
+
+            UUID friendship = UUID.randomUUID();
+            statement.executeUpdate("INSERT INTO friends (id, requester_id, addressee_id, status, created_at) VALUES ('"
+                + friendship + "', '" + alice + "', '" + bob + "', 'PENDING', now())");
+            assertThatThrownBy(() -> statement.executeUpdate(
+                "INSERT INTO friends (id, requester_id, addressee_id, status, created_at) VALUES ('"
+                    + UUID.randomUUID() + "', '" + bob + "', '" + alice + "', 'PENDING', now())"))
+                .as("a pair of users has at most one friendship row in either direction")
+                .isInstanceOf(java.sql.SQLException.class);
+            assertThatThrownBy(() -> statement.executeUpdate(
+                "UPDATE friends SET status = 'UNKNOWN' WHERE id = '" + friendship + "'"))
+                .as("only PENDING, ACCEPTED and REJECTED are valid friendship states")
+                .isInstanceOf(java.sql.SQLException.class);
+            statement.executeUpdate("UPDATE friends SET status = 'REJECTED' WHERE id = '" + friendship + "'");
+
+            UUID messageId = UUID.randomUUID();
+            statement.executeUpdate("INSERT INTO chat_messages (id, conversation_id, sender_id, content, created_at) VALUES ('"
+                + messageId + "', '00000000-0000-4000-8000-000000000001', '" + alice + "', 'hello', now())");
+            statement.executeUpdate("DELETE FROM users WHERE id = '" + alice + "'");
+            try (var rows = statement.executeQuery("SELECT count(*) FROM chat_messages WHERE id = '" + messageId + "'")) {
                 assertThat(rows.next()).isTrue();
                 assertThat(rows.getInt(1)).isZero();
             }
