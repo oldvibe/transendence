@@ -159,15 +159,14 @@ More detail: [docs/database.md](docs/database.md) and [docs/uml/](docs/uml/READM
 | 9 | Advanced search (filters, sorting, pagination) | Minor | 1 | Catalog pages backed by JPA Specifications; the URL keeps the search | Yasyn | ✅ Verified |
 | 10 | Two-factor authentication | Minor | 1 | TOTP, recovery codes, lockout | Ossama, Mohamed | ✅ Verified (needs `APP_2FA_ENCRYPTION_KEY`) |
 | 11 | Custom design system | Minor | 1 | 12 reusable components in use from `shared/components`, color tokens, typography, icons | Mohamed | ✅ Present; prepare the demo |
-| 12 | Remote authentication (OAuth 2.0) | Minor | 1 | Google sign-in | Ossama, Mohamed | ❌ Google refuses `https://localhost:4200` until it is added to the client's authorized origins |
+| 12 | Remote authentication (OAuth 2.0) | Minor | 1 | Google sign-in | Ossama, Mohamed | ✅ Verified (needs `GOOGLE_CLIENT_ID`) |
 
 **Point calculation**
 
 | | Points |
 |---|---|
-| Verified (1–10) | 15 |
-| Design system (11) | +1 → 16 |
-| Google sign-in, once the origin is authorized (12) | +1 → 17 |
+| Verified (1–10 and 12) | 16 |
+| Design system (11) | +1 → 17 |
 | **Required to pass** | **14** |
 
 "Verified" means tested in Chrome on 2026-12-15; the evaluator decides which modules count.
