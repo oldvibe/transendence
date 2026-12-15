@@ -67,7 +67,6 @@ What the repository shows:
 | Auth | **Server-side sessions** (HTTP-only cookie) + CSRF token, **BCrypt** password hashing, Google Identity Services, TOTP 2FA | Sessions can be revoked instantly (logout, disabled account), unlike stateless JWTs. |
 | Database | **PostgreSQL 17** with **Flyway** migrations | Relational data with many foreign keys (cities → hotels/matches/…, users → trips/messages). Flyway versions the schema so every machine gets the same database. |
 | ORM | **Hibernate / Spring Data JPA** (`ddl-auto: validate`) | Type-safe repositories and query specifications for filtering and pagination. |
-| API docs | **springdoc OpenAPI / Swagger UI** | Interactive API reference at `/swagger-ui.html`. |
 | DevOps | **Docker Compose + Make** | The whole stack starts with one command (`make`). |
 | HTTPS | **Caddy 2** reverse proxy | Automatic TLS (`tls internal`) in front of the API, WebSocket and frontend, with almost no configuration. |
 
@@ -241,7 +240,6 @@ shows a warning on the first visit: accept it once to continue.
 | Frontend | https://localhost:4200 |
 | Backend API | https://localhost:4200/api/v1 |
 | WebSocket | wss://localhost:4200/ws |
-| Swagger UI | https://localhost:4200/swagger-ui.html |
 
 ### Make commands
 
