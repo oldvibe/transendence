@@ -2,9 +2,32 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { PageResponse } from '@/shared/models/page-response';
 
-export interface Channel { id: string; name: string; description: string | null; cityId: string | null; cityName: string | null; joined: boolean; }
-export interface Discussion { id: string; channelId: string; authorName: string; title: string; body: string; createdAt: string; }
-export interface Reply { id: string; authorName: string; body: string; createdAt: string; }
+export interface Channel {
+  id: string;
+  name: string;
+  description: string | null;
+  cityId: string | null;
+  cityName: string | null;
+  createdBy?: string | null;
+  createdAt?: string;
+  joined: boolean;
+}
+export interface Discussion {
+  id: string;
+  channelId: string;
+  authorId?: string;
+  authorName: string;
+  title: string;
+  body: string;
+  createdAt: string;
+}
+export interface Reply {
+  id: string;
+  authorId?: string;
+  authorName: string;
+  body: string;
+  createdAt: string;
+}
 export interface DiscussionDetail { discussion: Discussion; replies: Reply[]; }
 export interface ChatMessage { id: string; conversationId: string; senderId: string; senderName: string; content: string; createdAt: string; }
 

@@ -1,0 +1,72 @@
+<section *transloco="let t" class="community-panel" aria-labelledby="global-chat-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ t('community.live') }}</p>
+      <h2 id="global-chat-title">{{ t('community.globalChat') }}</h2>
+    </div>
+    <span class="connection" [attr.data-status]="status()" role="status">
+      {{ t('community.' + status()) }}
+    </span>
+  </div>
+
+  <p class="muted">{{ t('community.chatDescription') }}</p>
+
+  @if (historyError()) {
+    <div class="error" role="alert">
+      <span>{{ t('community.historyError') }}</span>
+      <button type="button" class="secondary-button" (click)="retryHistory()">
+        {{ t('community.retry') }}
+      </button>
+    </div>
+  }
+
+  @if (historyPage() > 0) {
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="historyLoading()"
+      (click)="loadHistory(historyPage() - 1)"
+    >
+      {{ t('community.olderMessages') }}
+    </button>
+  }
+
+  <div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+    @if (historyLoading()) {
+      <p class="muted" role="status">{{ t('community.loading') }}</p>
+    }
+    @if (!historyLoading() && !messages().length) {
+      <p class="muted">{{ t('community.noMessages') }}</p>
+    }
+    @for (item of messages(); track item.id) {
+      <article class="chat-message">
+        <div class="chat-message-header">
+          <strong>{{ item.senderName }}</strong>
+          @if (formatTime(item.createdAt); as time) {
+            <time class="muted" [attr.datetime]="item.createdAt">{{ time }}</time>
+          }
+        </div>
+        <span>{{ item.content }}</span>
+      </article>
+    }
+  </div>
+
+  @if (sendError()) {
+    <p class="error" role="alert">{{ t('community.chatError') }}</p>
+  }
+
+  <form (ngSubmit)="send()" class="chat-form">
+    <label for="chat-message" class="sr-only">{{ t('community.messageLabel') }}</label>
+    <input
+      id="chat-message"
+      name="message"
+      [(ngModel)]="message"
+      maxlength="2000"
+      [placeholder]="t('community.messagePlaceholder')"
+      [disabled]="status() !== 'connected'"
+    />
+    <button type="submit" [disabled]="status() !== 'connected' || !message.trim()">
+      {{ t('community.send') }}
+    </button>
+  </form>
+</section>
