@@ -200,7 +200,14 @@ and the app only accepts profile photos.
     version number. They were renumbered into one sequence, and a test runs all of them on an
     empty database.
 - **El Hassane El M'barki (elel-m-b):** `TODO`
-- **Ossama Essmiri (oessmiri):** `TODO`
+- **Ossama Essmiri (oessmiri):**
+  - **Built:** backend authentication with Google sign-in, optional TOTP two-factor
+    authentication (including recovery codes), and `USER` / `ADMIN` permissions for
+    protected features and admin user management.
+  - **Demo:** sign in with Google, enable 2FA and complete the login challenge, then
+    compare access as a regular user and an admin.
+  - **Challenge:** keep accounts with 2FA protected during login; a session-bound
+    challenge prevents access to protected routes until the user verifies a code.
 - **Yahya Jaafar (yjaafar):** `TODO`
 
 ---
