@@ -1,0 +1,107 @@
+<section *transloco="let t" class="community-panel" aria-labelledby="global-chat-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ t('community.live') }}</p>
+      <h2 id="global-chat-title">{{ t('community.globalChat') }}</h2>
+    </div>
+    <span class="connection" [attr.data-status]="status()" role="status">
+      {{ t('community.' + status()) }}
+    </span>
+  </div>
+
+  <p class="muted">{{ t('community.chatDescription') }}</p>
+
+  @if (historyError()) {
+    <div class="error" role="alert">
+      <span>{{ t('community.historyError') }}</span>
+      <button type="button" class="secondary-button" (click)="retryHistory()">
+        {{ t('community.retry') }}
+      </button>
+    </div>
+  }
+
+  @if (historyPage() > 0) {
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="historyLoading()"
+      (click)="loadHistory(historyPage() - 1)"
+    >
+      {{ t('community.olderMessages') }}
+    </button>
+  }
+
+  <div #chatBox class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+    @if (historyLoading()) {
+      <p class="muted" role="status">{{ t('community.loading') }}</p>
+    }
+    @if (!historyLoading() && !messages().length) {
+      <p class="muted">{{ t('community.noMessages') }}</p>
+    }
+    @for (item of messages(); track item.id) {
+      <article class="chat-message" [class.chat-message--own]="isOwnMessage(item.senderId)">
+        <div class="chat-message-header">
+          <div class="chat-sender">
+            <button
+              type="button"
+              class="sender-profile-btn"
+              (click)="viewProfile(item)"
+              [attr.aria-label]="'View profile of ' + item.senderName"
+            >
+              @if (avatarFor(item.senderId); as avatar) {
+                <img class="chat-avatar" [src]="avatar" [alt]="item.senderName" />
+              } @else {
+                <span class="chat-avatar chat-avatar--fallback" aria-hidden="true">
+                  {{ initialFor(item.senderName) }}
+                </span>
+              }
+              <strong
+                class="sender-name"
+                [class.sender-name--own]="isOwnMessage(item.senderId)"
+              >
+                {{ item.senderName }}
+              </strong>
+            </button>
+            @if (isOnline(item.senderId)) {
+              <span class="presence-badge" title="Online">Online</span>
+            }
+          </div>
+          <div class="chat-actions">
+            @if (canAddFriend(item.senderId)) {
+              <button
+                type="button"
+                class="link-button"
+                (click)="addFriend.emit(item.senderId)"
+              >
+                + Friend
+              </button>
+            }
+            @if (formatTime(item.createdAt); as time) {
+              <time class="muted" [attr.datetime]="item.createdAt">{{ time }}</time>
+            }
+          </div>
+        </div>
+        <span class="chat-body">{{ item.content }}</span>
+      </article>
+    }
+  </div>
+
+  @if (sendError()) {
+    <p class="error" role="alert">{{ t('community.chatError') }}</p>
+  }
+
+  <form (ngSubmit)="send()" class="chat-form">
+    <label for="chat-message" class="sr-only">{{ t('community.messageLabel') }}</label>
+    <input
+      id="chat-message"
+      name="message"
+      [(ngModel)]="message"
+      maxlength="2000"
+      [placeholder]="t('community.messagePlaceholder')"
+      [disabled]="status() !== 'connected'"
+    />
+    <button type="submit" [disabled]="status() !== 'connected' || !message.trim()">
+      {{ t('community.send') }}
+    </button>
+  </form>
+</section>

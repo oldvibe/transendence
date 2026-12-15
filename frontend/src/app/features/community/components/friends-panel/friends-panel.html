@@ -1,0 +1,195 @@
+<section class="community-panel" aria-labelledby="friends-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Connections</p>
+      <h2 id="friends-title">Friends</h2>
+    </div>
+    <button type="button" class="secondary-button" [disabled]="loading()" (click)="loadAll()">
+      Refresh
+    </button>
+  </div>
+
+  <div class="tab-bar" role="tablist" aria-label="Friends sections">
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [attr.aria-selected]="activeTab() === 'friends'"
+      (click)="activeTab.set('friends')"
+    >
+      Friends ({{ friends().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [attr.aria-selected]="activeTab() === 'requests'"
+      (click)="activeTab.set('requests')"
+    >
+      Requests ({{ received().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [attr.aria-selected]="activeTab() === 'add'"
+      (click)="activeTab.set('add')"
+    >
+      + Add
+    </button>
+  </div>
+
+  @if (errorMessage(); as err) {
+    <p class="error" role="alert">{{ err }}</p>
+  }
+
+  @if (statusMessage(); as msg) {
+    <p class="status-ok" role="status">{{ msg }}</p>
+  }
+
+  @if (activeTab() === 'friends') {
+    <div class="friends-list">
+      @if (loading()) {
+        <p class="muted" role="status">Loading…</p>
+      }
+      @if (!loading() && !friends().length) {
+        <p class="muted">No friends yet. Click someone in chat or open "+ Add".</p>
+      }
+      @for (friend of friends(); track friend.id) {
+        <article class="friend-row">
+          <button
+            type="button"
+            class="friend-profile-btn"
+            (click)="viewFriend(friend)"
+            [attr.aria-label]="'View profile of ' + friend.displayName"
+          >
+            <span class="avatar-wrap">
+              @if (friend.image; as img) {
+                <img class="avatar" [src]="img" [alt]="friend.displayName" />
+              } @else {
+                <span class="avatar avatar--fallback" aria-hidden="true">
+                  {{ initial(friend.displayName) }}
+                </span>
+              }
+              <span class="online-dot" [attr.data-online]="isOnline(friend.id)"></span>
+            </span>
+            <span class="friend-meta">
+              <strong class="user-name">{{ friend.displayName }}</strong>
+              <small class="muted">{{ isOnline(friend.id) ? 'Online' : 'Offline' }}</small>
+            </span>
+          </button>
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="busy()"
+            (click)="remove(friend)"
+          >
+            Remove
+          </button>
+        </article>
+      }
+    </div>
+  }
+
+  @if (activeTab() === 'requests') {
+    <div class="friends-list">
+      <div class="request-block">
+        <div class="friend-header">
+          <h3>Received</h3>
+          <select
+            name="receivedFilter"
+            [(ngModel)]="receivedFilter"
+            (ngModelChange)="loadReceived()"
+            aria-label="Filter received requests"
+          >
+            <option value="PENDING">Pending</option>
+            <option value="ACCEPTED">Accepted</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+        @if (!received().length) {
+          <p class="muted">No received requests.</p>
+        }
+        @for (req of received(); track req.id) {
+          <article class="friend-row">
+            <button
+              type="button"
+              class="friend-profile-btn"
+              (click)="viewSummary(req.requester)"
+            >
+              <span class="avatar avatar--fallback" aria-hidden="true">
+                {{ initial(req.requester.displayName) }}
+              </span>
+              <span class="friend-meta">
+                <strong class="user-name">{{ req.requester.displayName }}</strong>
+                <small class="muted">{{ req.status }}</small>
+              </span>
+            </button>
+            @if (req.status === 'PENDING') {
+              <div class="friend-actions">
+                <button type="button" [disabled]="busy()" (click)="accept(req)">Accept</button>
+                <button
+                  type="button"
+                  class="secondary-button"
+                  [disabled]="busy()"
+                  (click)="reject(req)"
+                >
+                  Reject
+                </button>
+              </div>
+            }
+          </article>
+        }
+      </div>
+
+      <div class="request-block">
+        <div class="friend-header">
+          <h3>Sent</h3>
+          <select
+            name="sentFilter"
+            [(ngModel)]="sentFilter"
+            (ngModelChange)="loadSent()"
+            aria-label="Filter sent requests"
+          >
+            <option value="PENDING">Pending</option>
+            <option value="ACCEPTED">Accepted</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+        @if (!sent().length) {
+          <p class="muted">No sent requests.</p>
+        }
+        @for (req of sent(); track req.id) {
+          <article class="friend-row">
+            <button
+              type="button"
+              class="friend-profile-btn"
+              (click)="viewSummary(req.addressee)"
+            >
+              <span class="avatar avatar--fallback" aria-hidden="true">
+                {{ initial(req.addressee.displayName) }}
+              </span>
+              <span class="friend-meta">
+                <strong class="user-name">{{ req.addressee.displayName }}</strong>
+                <small class="muted">{{ req.status }}</small>
+              </span>
+            </button>
+          </article>
+        }
+      </div>
+    </div>
+  }
+
+  @if (activeTab() === 'add') {
+    <form (ngSubmit)="sendRequest()" class="friend-add-form">
+      <label for="friend-user-id" class="sr-only">User ID</label>
+      <input
+        id="friend-user-id"
+        name="targetUserId"
+        [(ngModel)]="targetUserId"
+        placeholder="Paste user ID to add friend"
+      />
+      <button type="submit" [disabled]="busy() || !targetUserId.trim()">Send request</button>
+    </form>
+  }
+</section>

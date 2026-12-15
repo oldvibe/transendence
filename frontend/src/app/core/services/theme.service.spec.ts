@@ -4,12 +4,15 @@ import { ThemeService } from './theme.service';
 describe('ThemeService', () => {
   let previousPreference: string | null;
   let previousDataTheme: string | null;
+  let previouslyDark: boolean;
 
   beforeEach(() => {
     previousPreference = localStorage.getItem('atlasmatch-theme');
     previousDataTheme = document.documentElement.getAttribute('data-theme');
+    previouslyDark = document.documentElement.classList.contains('dark');
     localStorage.removeItem('atlasmatch-theme');
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.classList.remove('dark');
     TestBed.configureTestingModule({});
   });
 
@@ -25,6 +28,7 @@ describe('ThemeService', () => {
     } else {
       document.documentElement.setAttribute('data-theme', previousDataTheme);
     }
+    document.documentElement.classList.toggle('dark', previouslyDark);
   });
 
   it('applies and persists theme selections', () => {
@@ -34,11 +38,13 @@ describe('ThemeService', () => {
     expect(service.preference()).toBe('light');
     expect(localStorage.getItem('atlasmatch-theme')).toBe('light');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
 
     service.toggle();
 
     expect(service.preference()).toBe('dark');
     expect(localStorage.getItem('atlasmatch-theme')).toBe('dark');
-    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 });

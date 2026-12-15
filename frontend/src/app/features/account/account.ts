@@ -72,6 +72,7 @@ export class Account implements OnInit, OnDestroy {
   readonly language = inject(LanguageService);
   readonly APP_ROUTES = APP_ROUTES;
   readonly currentUser = this.auth.currentUser;
+  readonly isAdmin = computed(() => this.currentUser()?.roles?.includes('ADMIN') ?? false);
   readonly avatarPreview = signal<string | null>(null);
   readonly avatarError = signal<string | null>(null);
   readonly avatarBusy = signal(false);
