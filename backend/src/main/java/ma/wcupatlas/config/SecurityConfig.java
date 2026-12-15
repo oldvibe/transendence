@@ -36,8 +36,8 @@ import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 /**
- * Session security for the catalog, account API, CORS preflight, API docs and
- * health. Catalog reads are intentionally public; all writes outside the auth
+ * Session security for the catalog, account API, CORS preflight and health.
+ * Catalog reads are intentionally public; all writes outside the auth
  * entry points remain protected.
  */
 @Configuration
@@ -57,13 +57,7 @@ public class SecurityConfig {
 			"/api/v1/places", "/api/v1/places/**"
 	};
 
-	private static final String[] PUBLIC_DOCS = {
-			"/swagger-ui.html",
-			"/swagger-ui/**",
-			"/v3/api-docs",
-			"/v3/api-docs/**",
-			"/v3/api-docs.yaml"
-	};
+	
 
 	/** STOMP handshake endpoint registered by WebSocketConfig. */
 	private static final String[] PUBLIC_WEBSOCKET = {
@@ -148,7 +142,6 @@ public class SecurityConfig {
 			.authorizeHttpRequests(authorize -> authorize
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.requestMatchers(HttpMethod.GET, PUBLIC_GET_CATALOG).permitAll()
-				.requestMatchers(PUBLIC_DOCS).permitAll()
 				.requestMatchers(PUBLIC_WEBSOCKET).permitAll()
 				.requestMatchers("/api/admin/**", "/api/v1/admin/**").hasRole("ADMIN")
 				.requestMatchers(HttpMethod.POST,
