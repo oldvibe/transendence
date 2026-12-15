@@ -21,7 +21,6 @@ export class ApiClient {
     }));
 
     private formatLanguageHeader(locale: string): string {
-      console.log('Formatting language header for locale:', locale);
         const language = this.language.languages.find(lang => lang.code === locale);
         return language ? `${language.code}-${language.region}` : 'en-US';
     }

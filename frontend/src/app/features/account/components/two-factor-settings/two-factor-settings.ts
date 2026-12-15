@@ -112,7 +112,6 @@ export class TwoFactorSettingsComponent implements OnDestroy {
       return;
     }
 
-    console.log('Starting 2FA setup');
     this.errorMessage.set(null);
     this.copyFeedback.set(null);
     this.clearSetup();
@@ -137,7 +136,6 @@ export class TwoFactorSettingsComponent implements OnDestroy {
         this.view.set('overview');
         this.clearSetup();
         this.handleError(error);
-        console.error('Error starting 2FA setup:', error);
       }
     });
   }

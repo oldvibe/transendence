@@ -83,9 +83,6 @@ export class Login {
     const reason = this.route.snapshot.queryParamMap.get(REASON_PARAM);
     const logoutReason = this.authService.readLogoutReason();
     const returnUrl = this.route.snapshot.queryParamMap.get(RETURN_URL_PARAM);
-    console.log(returnUrl, reason);
-    console.log(history['state']);
-    console.log('Login page initialized with email:', email, 'logoutReason:', logoutReason, 'returnUrl:', returnUrl);
     if (typeof email === 'string') {
       this.form.controls.email.setValue(email);
     }
@@ -118,7 +115,6 @@ export class Login {
       error: (error) => {
         this.state = 'error';
         const backendError = readBackendError(error);
-        console.log('Login error:', backendError);
         if (backendError?.code == 'VALIDATION_ERROR' && backendError.fieldErrors) {
           this.updateServerFieldErrors(backendError.fieldErrors);
           return;
@@ -161,18 +157,10 @@ export class Login {
   }
 
   private completeAuthentication(response: AuthResponse) {
-    console.log('Authentication response:', response);
-    // 
-
     if ((response as TwoFactorChallengeResponse).twoFactorRequired) {
-      // Handle two-factor authentication
-      console.log('Two-factor authentication required. Redirecting to 2FA page.');
-      this.navigation.goto(APP_ROUTES.twoFactorVerify, {
-        queryParams: {
-          [RETURN_URL_PARAM]: this.navigation.readReturnUrl(),
-          [REASON_PARAM]: REASONS.AUTH_REQUIRED,
-          twoFactorToken: (response as TwoFactorChallengeResponse).twoFactorToken
-        }
+      // The server keeps the pending login in the session, so the URL only carries the destination.
+      void this.navigation.goto(APP_ROUTES.twoFactorVerify, {
+        [RETURN_URL_PARAM]: this.navigation.readReturnUrl(),
       });
       return;
     }

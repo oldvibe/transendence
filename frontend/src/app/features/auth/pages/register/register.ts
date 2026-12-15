@@ -132,8 +132,7 @@ export class Register {
     const request = this.form.getRawValue() as RegisterRequest;
 
     this.authService.register(request).subscribe({
-      next: (response) => {
-        console.log(response);
+      next: () => {
         this.state = 'success';
         this.setFormBusy(false);
         this.navigation.goToLoginWithEmail(this.form.controls.email.value);
@@ -143,7 +142,6 @@ export class Register {
         this.setFormBusy(false);
         this.state = 'error';
         const backendError = this.readBackendError(error);
-        console.log('Backend error:', backendError);
 
         if (backendError?.code === 'VALIDATION_ERROR' && backendError.fieldErrors) {
           this.updateServerFieldErrors(backendError.fieldErrors);
@@ -155,7 +153,6 @@ export class Register {
             code: backendError.code,
             message: translateServerErrorMessage(backendError.code, this.transloco),
           });
-          console.log('Unauthorized error:', this.serverError());
           return;
         }
 
@@ -164,7 +161,6 @@ export class Register {
             code: backendError?.code || 'CONFLICT',
             message: translateServerErrorMessage(backendError?.code || 'CONFLICT', this.transloco),
           });
-          console.log('Conflict error:', this.serverError());
           return;
         }
 
@@ -173,14 +169,11 @@ export class Register {
           code: backendError?.code || 'UNKNOWN_ERROR',
           message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco),
         });
-        console.log('Unknown error:', this.serverError());
         }
     });
   }
 
   registerWithGoogle(idToken: string) {
-    console.log('Received Google ID token:', idToken);
-
     if (!this.form.controls.termsAccepted.value
       || this.state === 'submitting' || this.state === 'loading') {
       this.serverError.set({
@@ -210,7 +203,6 @@ export class Register {
           next: (user) => {
             this.authService.setCurrentUser(user);
             this.state = 'success';
-            console.log('User registered and logged in with Google:', user);
             this.notificationService.success(this.transloco.translate('notifications.welcome', { name: user.displayName }));
             void this.navigation.goto(this.navigation.readReturnUrl());
           },
@@ -218,7 +210,6 @@ export class Register {
             this.setFormBusy(false);
             this.state = 'error';
             const backendError = this.readBackendError(error);
-            console.error('Error fetching user after Google login:', backendError);
             this.serverError.set({
                 code: backendError?.code || 'UNKNOWN_ERROR',
                 message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco),
@@ -231,7 +222,6 @@ export class Register {
           this.state = 'error';
           const backendError = this.readBackendError(error);
           
-          console.error('Error during Google login:', backendError);
           this.serverError.set({
             code: backendError?.code || 'UNKNOWN_ERROR',
             message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco),

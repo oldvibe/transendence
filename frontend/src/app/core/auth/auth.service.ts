@@ -133,11 +133,9 @@ export class AuthService {
   logout(): void {
     this.http.post<void>(AUTH_ENDPOINTS.LOGOUT, {}).subscribe({
       next: () => {
-        console.log('Logout successful');
         this.clearSession();
       },
       error: (_) => {
-        console.error('Logout failed, clearing session anyway');
         this.clearSession();
       },
       
@@ -189,7 +187,6 @@ export class AuthService {
       return;
     }
         
-    console.log('AuthService: startupLoad() called');
     this.loading = true;
     this.getUser()
     .pipe(finalize(() => { this.loading = false; }))
@@ -212,7 +209,6 @@ export class AuthService {
   }
 
   init(): void {
-    console.log(this.wasLoggedIn)
     if (this.wasLoggedIn) {
       this.setAuthState('initializing')
       this.startupLoad();
