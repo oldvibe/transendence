@@ -8,6 +8,7 @@ import {
   FriendResponse,
   FriendsService,
 } from '../../friends.service';
+import { translocoTesting } from '@/testing/transloco-testing';
 import { FriendsPanel } from './friends-panel';
 
 describe('FriendsPanel', () => {
@@ -50,7 +51,7 @@ describe('FriendsPanel', () => {
 
   async function render(): Promise<ComponentFixture<FriendsPanel>> {
     TestBed.configureTestingModule({
-      imports: [FriendsPanel],
+      imports: [FriendsPanel, translocoTesting()],
       providers: [
         { provide: FriendsService, useValue: friendsMock },
         { provide: CommunityService, useValue: communityMock },
@@ -152,7 +153,7 @@ describe('FriendsPanel', () => {
     expect(panel.received()).toEqual([]);
   });
 
-  it('shows server validation error messages when a friend request fails', async () => {
+  it('shows a translated message when a friend request fails', async () => {
     friendsMock.sendRequest.mockReturnValue(
       throwError(
         () =>
@@ -167,7 +168,7 @@ describe('FriendsPanel', () => {
     const panel = fixture.componentInstance;
 
     panel.sendRequest('user-carol');
-    expect(panel.errorMessage()).toBe('userId: a friend request already exists');
+    expect(panel.errorMessage()).toBe('You are already friends, or a request is already pending.');
   });
 
   it('automatically polls for new friend requests without refreshing the page', async () => {

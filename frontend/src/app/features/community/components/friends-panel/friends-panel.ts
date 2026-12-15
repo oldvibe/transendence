@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { CommunityService } from '../../community.service';
 import {
   FriendRequestResponse,
@@ -15,13 +16,14 @@ export type FriendsTab = 'friends' | 'requests' | 'add';
 
 @Component({
   selector: 'app-friends-panel',
-  imports: [FormsModule],
+  imports: [FormsModule, TranslocoDirective],
   templateUrl: './friends-panel.html',
   styleUrl: './friends-panel.scss',
 })
 export class FriendsPanel implements OnInit {
   private readonly friendsApi = inject(FriendsService);
   private readonly communityApi = inject(CommunityService);
+  private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly openProfile = output<CommunityUserProfile>();
@@ -94,7 +96,7 @@ export class FriendsPanel implements OnInit {
         },
         error: (err) => {
           this.loading.set(false);
-          this.errorMessage.set(this.readError(err, 'Could not load friends.'));
+          this.errorMessage.set(this.readError(err, 'community.friends.errors.load'));
         },
       });
 
@@ -109,7 +111,7 @@ export class FriendsPanel implements OnInit {
       .subscribe({
         next: (list) => this.received.set(list),
         error: (err) =>
-          this.errorMessage.set(this.readError(err, 'Could not load received requests.')),
+          this.errorMessage.set(this.readError(err, 'community.friends.errors.requests')),
       });
   }
 
@@ -120,7 +122,7 @@ export class FriendsPanel implements OnInit {
       .subscribe({
         next: (list) => this.sent.set(list),
         error: (err) =>
-          this.errorMessage.set(this.readError(err, 'Could not load sent requests.')),
+          this.errorMessage.set(this.readError(err, 'community.friends.errors.requests')),
       });
   }
 
@@ -143,12 +145,12 @@ export class FriendsPanel implements OnInit {
           if (userId === this.targetUserId) {
             this.targetUserId = '';
           }
-          this.statusMessage.set(`Friend request sent to ${request.addressee.displayName}.`);
+          this.statusMessage.set(this.transloco.translate('community.friends.requestSent', { name: request.addressee.displayName }));
           this.loadSent();
         },
         error: (err) => {
           this.busy.set(false);
-          this.errorMessage.set(this.readError(err, 'Could not send friend request.'));
+          this.errorMessage.set(this.readError(err, 'community.friends.errors.action'));
         },
       });
   }
@@ -170,11 +172,11 @@ export class FriendsPanel implements OnInit {
           this.busy.set(false);
           this.received.update((list) => list.filter((item) => item.id !== request.id));
           this.friends.update((list) => [friend, ...list.filter((item) => item.id !== friend.id)]);
-          this.statusMessage.set(`You and ${friend.displayName} are now friends.`);
+          this.statusMessage.set(this.transloco.translate('community.friends.accepted', { name: friend.displayName }));
         },
         error: (err) => {
           this.busy.set(false);
-          this.errorMessage.set(this.readError(err, 'Could not accept friend request.'));
+          this.errorMessage.set(this.readError(err, 'community.friends.errors.action'));
         },
       });
   }
@@ -201,11 +203,11 @@ export class FriendsPanel implements OnInit {
               list.map((item) => (item.id === request.id ? updated : item)),
             );
           }
-          this.statusMessage.set('Friend request rejected.');
+          this.statusMessage.set(this.transloco.translate('community.friends.rejected'));
         },
         error: (err) => {
           this.busy.set(false);
-          this.errorMessage.set(this.readError(err, 'Could not reject friend request.'));
+          this.errorMessage.set(this.readError(err, 'community.friends.errors.action'));
         },
       });
   }
@@ -214,7 +216,7 @@ export class FriendsPanel implements OnInit {
     this.removeById(friend.id, friend.displayName);
   }
 
-  removeById(userId: string, displayName?: string): void {
+  removeById(userId: string, displayName: string): void {
     if (this.busy()) {
       return;
     }
@@ -231,12 +233,12 @@ export class FriendsPanel implements OnInit {
           this.busy.set(false);
           this.friends.update((list) => list.filter((item) => item.id !== userId));
           this.statusMessage.set(
-            displayName ? `Removed ${displayName} from friends.` : 'Friend removed.',
+            this.transloco.translate('community.friends.removed', { name: displayName }),
           );
         },
         error: (err) => {
           this.busy.set(false);
-          this.errorMessage.set(this.readError(err, 'Could not remove friend.'));
+          this.errorMessage.set(this.readError(err, 'community.friends.errors.action'));
         },
       });
   }
@@ -336,13 +338,14 @@ export class FriendsPanel implements OnInit {
     return this.communityApi.isOnline(userId);
   }
 
-  private readError(error: unknown, fallback: string): string {
-    if (error instanceof HttpErrorResponse && error.error && typeof error.error === 'object') {
-      const message = (error.error as { message?: unknown }).message;
-      if (typeof message === 'string' && message.trim()) {
-        return message;
-      }
-    }
-    return fallback;
+  /** Translated message for a failed call; the API's own text is technical and English only. */
+  private readError(error: unknown, fallbackKey: string): string {
+    const keysByStatus: Record<number, string> = {
+      400: 'community.friends.errors.invalid',
+      404: 'community.friends.errors.notFound',
+      409: 'community.friends.errors.conflict',
+    };
+    const key = error instanceof HttpErrorResponse ? keysByStatus[error.status] : undefined;
+    return this.transloco.translate(key ?? fallbackKey);
   }
 }

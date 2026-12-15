@@ -260,7 +260,7 @@
     "twoFactorVerify": {
       "eyebrow": "Two-factor authentication",
       "title": "Verify your identity",
-      "description": "Enter the six-digit code from your authenticator app to continue.",
+      "description": "Enter the six-digit code from your authenticator app, or one of your recovery codes.",
       "fields": {
         "code": "Two-factor authentication code"
       },
@@ -963,7 +963,8 @@
     "unknownError": "An unknown error occurred.",
     "unauthorized": "Unauthorized access. Please check your credentials.",
     "emailExists": "Email already exists. Please use a different email.",
-    "registrationFailed": "Registration failed. Please try again."
+    "registrationFailed": "Registration failed. Please try again.",
+    "welcome": "Welcome to AtlasMatch, {{name}}!"
   },
   "titles": {
     "home": "AtlasMatch",
@@ -1085,7 +1086,67 @@
     "messageLabel": "Message",
     "messagePlaceholder": "Write a message…",
     "send": "Send",
-    "time": "Time"
+    "time": "Time",
+    "online": "Online",
+    "offline": "Offline",
+    "viewProfile": "View profile of {{name}}",
+    "addFriendShort": "+ Friend",
+    "friends": {
+      "eyebrow": "Connections",
+      "title": "Friends",
+      "refresh": "Refresh",
+      "sections": "Friends sections",
+      "tabFriends": "Friends ({{count}})",
+      "tabRequests": "Requests ({{count}})",
+      "tabAdd": "+ Add",
+      "empty": "No friends yet. Click someone in the chat or open \"+ Add\".",
+      "remove": "Remove",
+      "received": "Received",
+      "sent": "Sent",
+      "filterReceived": "Filter received requests",
+      "filterSent": "Filter sent requests",
+      "noReceived": "No received requests.",
+      "noSent": "No sent requests.",
+      "status": {
+        "PENDING": "Pending",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected"
+      },
+      "accept": "Accept",
+      "reject": "Reject",
+      "userId": "User ID",
+      "userIdPlaceholder": "Paste a user ID to add a friend",
+      "send": "Send request",
+      "requestSent": "Friend request sent to {{name}}.",
+      "accepted": "You and {{name}} are now friends.",
+      "rejected": "Friend request rejected.",
+      "removed": "{{name}} was removed from your friends.",
+      "errors": {
+        "load": "Friends could not be loaded.",
+        "requests": "Friend requests could not be loaded.",
+        "action": "This action failed. Please try again.",
+        "conflict": "You are already friends, or a request is already pending.",
+        "notFound": "This user or request no longer exists.",
+        "invalid": "Enter the ID of another user."
+      }
+    },
+    "profile": {
+      "back": "Back to community",
+      "removeFriend": "Remove friend",
+      "accept": "Accept request",
+      "requestSent": "Request sent",
+      "addFriend": "Add friend",
+      "recent": "Recent chat messages",
+      "noRecent": "No recent messages in global chat.",
+      "relation": {
+        "SELF": "Your profile",
+        "FRIEND": "Friends",
+        "RECEIVED": "Sent you a friend request",
+        "SENT": "Friend request pending",
+        "NONE": "Community member"
+      },
+      "friendsSince": "Friends since {{date}}"
+    }
   },
   "changeEmail": {
     "successMessage": "Email changed successfully",

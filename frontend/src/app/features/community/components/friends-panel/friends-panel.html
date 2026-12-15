@@ -1,15 +1,15 @@
-<section class="community-panel" aria-labelledby="friends-title">
+<section *transloco="let t" class="community-panel" aria-labelledby="friends-title">
   <div class="section-heading">
     <div>
-      <p class="eyebrow">Connections</p>
-      <h2 id="friends-title">Friends</h2>
+      <p class="eyebrow">{{ t('community.friends.eyebrow') }}</p>
+      <h2 id="friends-title">{{ t('community.friends.title') }}</h2>
     </div>
     <button type="button" class="secondary-button" [disabled]="loading()" (click)="loadAll()">
-      Refresh
+      {{ t('community.friends.refresh') }}
     </button>
   </div>
 
-  <div class="tab-bar" role="tablist" aria-label="Friends sections">
+  <div class="tab-bar" role="tablist" [attr.aria-label]="t('community.friends.sections')">
     <button
       type="button"
       role="tab"
@@ -17,7 +17,7 @@
       [attr.aria-selected]="activeTab() === 'friends'"
       (click)="activeTab.set('friends')"
     >
-      Friends ({{ friends().length }})
+      {{ t('community.friends.tabFriends', { count: friends().length }) }}
     </button>
     <button
       type="button"
@@ -26,7 +26,7 @@
       [attr.aria-selected]="activeTab() === 'requests'"
       (click)="activeTab.set('requests')"
     >
-      Requests ({{ received().length }})
+      {{ t('community.friends.tabRequests', { count: received().length }) }}
     </button>
     <button
       type="button"
@@ -35,7 +35,7 @@
       [attr.aria-selected]="activeTab() === 'add'"
       (click)="activeTab.set('add')"
     >
-      + Add
+      {{ t('community.friends.tabAdd') }}
     </button>
   </div>
 
@@ -50,10 +50,10 @@
   @if (activeTab() === 'friends') {
     <div class="friends-list">
       @if (loading()) {
-        <p class="muted" role="status">Loading…</p>
+        <p class="muted" role="status">{{ t('community.loading') }}</p>
       }
       @if (!loading() && !friends().length) {
-        <p class="muted">No friends yet. Click someone in chat or open "+ Add".</p>
+        <p class="muted">{{ t('community.friends.empty') }}</p>
       }
       @for (friend of friends(); track friend.id) {
         <article class="friend-row">
@@ -61,7 +61,7 @@
             type="button"
             class="friend-profile-btn"
             (click)="viewFriend(friend)"
-            [attr.aria-label]="'View profile of ' + friend.displayName"
+            [attr.aria-label]="t('community.viewProfile', { name: friend.displayName })"
           >
             <span class="avatar-wrap">
               @if (friend.image; as img) {
@@ -75,7 +75,7 @@
             </span>
             <span class="friend-meta">
               <strong class="user-name">{{ friend.displayName }}</strong>
-              <small class="muted">{{ isOnline(friend.id) ? 'Online' : 'Offline' }}</small>
+              <small class="muted">{{ t(isOnline(friend.id) ? 'community.online' : 'community.offline') }}</small>
             </span>
           </button>
           <button
@@ -84,7 +84,7 @@
             [disabled]="busy()"
             (click)="remove(friend)"
           >
-            Remove
+            {{ t('community.friends.remove') }}
           </button>
         </article>
       }
@@ -95,20 +95,20 @@
     <div class="friends-list">
       <div class="request-block">
         <div class="friend-header">
-          <h3>Received</h3>
+          <h3>{{ t('community.friends.received') }}</h3>
           <select
             name="receivedFilter"
             [(ngModel)]="receivedFilter"
             (ngModelChange)="loadReceived()"
-            aria-label="Filter received requests"
+            [attr.aria-label]="t('community.friends.filterReceived')"
           >
-            <option value="PENDING">Pending</option>
-            <option value="ACCEPTED">Accepted</option>
-            <option value="REJECTED">Rejected</option>
+            <option value="PENDING">{{ t('community.friends.status.PENDING') }}</option>
+            <option value="ACCEPTED">{{ t('community.friends.status.ACCEPTED') }}</option>
+            <option value="REJECTED">{{ t('community.friends.status.REJECTED') }}</option>
           </select>
         </div>
         @if (!received().length) {
-          <p class="muted">No received requests.</p>
+          <p class="muted">{{ t('community.friends.noReceived') }}</p>
         }
         @for (req of received(); track req.id) {
           <article class="friend-row">
@@ -122,19 +122,19 @@
               </span>
               <span class="friend-meta">
                 <strong class="user-name">{{ req.requester.displayName }}</strong>
-                <small class="muted">{{ req.status }}</small>
+                <small class="muted">{{ t('community.friends.status.' + req.status) }}</small>
               </span>
             </button>
             @if (req.status === 'PENDING') {
               <div class="friend-actions">
-                <button type="button" [disabled]="busy()" (click)="accept(req)">Accept</button>
+                <button type="button" [disabled]="busy()" (click)="accept(req)">{{ t('community.friends.accept') }}</button>
                 <button
                   type="button"
                   class="secondary-button"
                   [disabled]="busy()"
                   (click)="reject(req)"
                 >
-                  Reject
+                  {{ t('community.friends.reject') }}
                 </button>
               </div>
             }
@@ -144,20 +144,20 @@
 
       <div class="request-block">
         <div class="friend-header">
-          <h3>Sent</h3>
+          <h3>{{ t('community.friends.sent') }}</h3>
           <select
             name="sentFilter"
             [(ngModel)]="sentFilter"
             (ngModelChange)="loadSent()"
-            aria-label="Filter sent requests"
+            [attr.aria-label]="t('community.friends.filterSent')"
           >
-            <option value="PENDING">Pending</option>
-            <option value="ACCEPTED">Accepted</option>
-            <option value="REJECTED">Rejected</option>
+            <option value="PENDING">{{ t('community.friends.status.PENDING') }}</option>
+            <option value="ACCEPTED">{{ t('community.friends.status.ACCEPTED') }}</option>
+            <option value="REJECTED">{{ t('community.friends.status.REJECTED') }}</option>
           </select>
         </div>
         @if (!sent().length) {
-          <p class="muted">No sent requests.</p>
+          <p class="muted">{{ t('community.friends.noSent') }}</p>
         }
         @for (req of sent(); track req.id) {
           <article class="friend-row">
@@ -171,7 +171,7 @@
               </span>
               <span class="friend-meta">
                 <strong class="user-name">{{ req.addressee.displayName }}</strong>
-                <small class="muted">{{ req.status }}</small>
+                <small class="muted">{{ t('community.friends.status.' + req.status) }}</small>
               </span>
             </button>
           </article>
@@ -182,14 +182,14 @@
 
   @if (activeTab() === 'add') {
     <form (ngSubmit)="sendRequest()" class="friend-add-form">
-      <label for="friend-user-id" class="sr-only">User ID</label>
+      <label for="friend-user-id" class="sr-only">{{ t('community.friends.userId') }}</label>
       <input
         id="friend-user-id"
         name="targetUserId"
         [(ngModel)]="targetUserId"
-        placeholder="Paste user ID to add friend"
+        [placeholder]="t('community.friends.userIdPlaceholder')"
       />
-      <button type="submit" [disabled]="busy() || !targetUserId.trim()">Send request</button>
+      <button type="submit" [disabled]="busy() || !targetUserId.trim()">{{ t('community.friends.send') }}</button>
     </form>
   }
 </section>

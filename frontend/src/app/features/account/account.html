@@ -38,7 +38,7 @@
             <app-avatar
               [src]="avatarPreview() || image"
               [displayName]="currentUser()?.displayName || ''"
-              [alt]="t('account.avatar.alt', { name: currentUser()?.displayName || t('account.user') })"
+              [alt]="t('account.avatar.imageAlt')"
               [size]="64" />
           } @else {
             <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary" [attr.aria-label]="t('account.avatar.noImage')">
@@ -109,7 +109,7 @@
                   <app-avatar
                     [src]="avatarPreview() || image"
                     [displayName]="currentUser()?.displayName || ''"
-                    [alt]="t('account.avatar.alt', { name: currentUser()?.displayName || t('account.user') })"
+                    [alt]="t('account.avatar.imageAlt')"
                     [size]="96" />
                 } @else {
                   <div class="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-primary/40 bg-surface-container-low" [attr.aria-label]="t('account.avatar.noImage')">

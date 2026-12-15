@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+import { translocoTesting } from '@/testing/transloco-testing';
 import { ChatMessage } from '../../community.service';
 import { CommunityUserProfile, ProfileRelation, UserProfile } from './user-profile';
 
@@ -33,7 +34,7 @@ describe('UserProfile', () => {
 
   function createFixture(relation: ProfileRelation, online = false): ComponentFixture<UserProfile> {
     TestBed.configureTestingModule({
-      imports: [UserProfile],
+      imports: [UserProfile, translocoTesting()],
     });
     const fixture = TestBed.createComponent(UserProfile);
     fixture.componentRef.setInput('profile', sampleProfile);

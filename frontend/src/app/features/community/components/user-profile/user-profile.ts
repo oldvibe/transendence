@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { ChatMessage } from '../../community.service';
 
 export interface CommunityUserProfile {
@@ -13,6 +14,7 @@ export type ProfileRelation = 'SELF' | 'FRIEND' | 'RECEIVED' | 'SENT' | 'NONE';
 
 @Component({
   selector: 'app-user-profile',
+  imports: [TranslocoDirective],
   templateUrl: './user-profile.html',
   styleUrl: './user-profile.scss',
 })
@@ -37,18 +39,6 @@ export class UserProfile {
   recentMessages(): ChatMessage[] {
     const userId = this.profile().id;
     return this.chatMessages().filter((msg) => msg.senderId === userId).slice(-10).reverse();
-  }
-
-  relationLabel(): string {
-    const rel = this.relation();
-    if (rel === 'SELF') return 'Your profile';
-    if (rel === 'FRIEND') {
-      const since = this.formatDate(this.profile().createdAt);
-      return since ? `Friends since ${since}` : 'Friends';
-    }
-    if (rel === 'RECEIVED') return 'Sent you a friend request';
-    if (rel === 'SENT') return 'Friend request pending';
-    return 'Community member';
   }
 
   formatDate(dateText?: string): string {

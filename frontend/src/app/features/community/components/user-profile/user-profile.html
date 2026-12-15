@@ -1,6 +1,6 @@
-<section class="profile-page" aria-labelledby="profile-page-title">
+<section *transloco="let t" class="profile-page" aria-labelledby="profile-page-title">
   <button type="button" class="back-button" (click)="close.emit()">
-    ← Back to community
+    ← {{ t('community.profile.back') }}
   </button>
 
   <div class="profile-hero">
@@ -15,7 +15,7 @@
       <span
         class="profile-dot"
         [attr.data-online]="online()"
-        [title]="online() ? 'Online' : 'Offline'"
+        [title]="t(online() ? 'community.online' : 'community.offline')"
       ></span>
     </div>
 
@@ -23,10 +23,16 @@
       <div class="profile-name-row">
         <h2 id="profile-page-title" class="profile-name">{{ profile().displayName }}</h2>
         <span class="presence-pill" [attr.data-online]="online()">
-          {{ online() ? 'Online' : 'Offline' }}
+          {{ t(online() ? 'community.online' : 'community.offline') }}
         </span>
       </div>
-      <p class="muted">{{ relationLabel() }}</p>
+      <p class="muted">
+        @if (relation() === 'FRIEND' && formatDate(profile().createdAt); as since) {
+          {{ t('community.profile.friendsSince', { date: since }) }}
+        } @else {
+          {{ t('community.profile.relation.' + relation()) }}
+        }
+      </p>
     </div>
 
     <div class="profile-actions">
@@ -37,29 +43,29 @@
           [disabled]="busy()"
           (click)="removeFriend.emit(profile().id)"
         >
-          Remove friend
+          {{ t('community.profile.removeFriend') }}
         </button>
       } @else if (relation() === 'RECEIVED') {
         <button type="button" [disabled]="busy()" (click)="acceptRequest.emit()">
-          Accept request
+          {{ t('community.profile.accept') }}
         </button>
         <button type="button" class="secondary-button" [disabled]="busy()" (click)="rejectRequest.emit()">
-          Reject
+          {{ t('community.friends.reject') }}
         </button>
       } @else if (relation() === 'SENT') {
-        <span class="pending-badge">Request sent</span>
+        <span class="pending-badge">{{ t('community.profile.requestSent') }}</span>
       } @else if (relation() === 'NONE') {
         <button type="button" [disabled]="busy()" (click)="addFriend.emit(profile().id)">
-          Add friend
+          {{ t('community.profile.addFriend') }}
         </button>
       }
     </div>
   </div>
 
   <div class="profile-card">
-    <h3>Recent chat messages</h3>
+    <h3>{{ t('community.profile.recent') }}</h3>
     @if (!recentMessages().length) {
-      <p class="muted">No recent messages in global chat.</p>
+      <p class="muted">{{ t('community.profile.noRecent') }}</p>
     }
     <div class="recent-list">
       @for (msg of recentMessages(); track msg.id) {
