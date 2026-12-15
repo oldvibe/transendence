@@ -11,8 +11,8 @@ AtlasMatch is a full-stack web application for fans travelling to Morocco for th
 
 Key features:
 
-- Browse the 6 host cities, the 12 seeded matches (teams, squads, line-ups, goals) and,
-  per city, hotels, restaurants, transport options and places to visit.
+- Browse the 6 host cities, 12 sample matches (FIFA has not published the 2030 schedule) and,
+  per city, real hotels, restaurants, transport options and places, each with a Google Maps link.
 - Build a personal trip itinerary day by day, mixing free notes and catalog items.
 - Discuss with other fans in community channels, chat live in the global chat, add friends and see who is online.
 - Accounts with email/password or Google sign-in, optional two-factor authentication,
@@ -74,8 +74,11 @@ Key features:
 
 ## Database schema
 
-PostgreSQL, managed only by Flyway (`backend/src/main/resources/db/migration`, V1 → V29).
+PostgreSQL, managed only by Flyway (`backend/src/main/resources/db/migration`, V1 → V30).
 Hibernate validates the schema at startup and never modifies it.
+
+Catalog places come from OpenStreetMap (© OpenStreetMap contributors, ODbL). Sources, open questions
+and photo credits are in [`docs/data-quality/`](docs/data-quality/). Google Maps links need no API key.
 
 ```text
 Users & auth
@@ -224,7 +227,7 @@ make
 Then open **https://localhost:4200**.
 
 `make` builds and starts PostgreSQL, the backend (Flyway applies all migrations and seeds
-the demo data), the frontend, and **Caddy**, the HTTPS reverse proxy. The backend and
+the catalog data), the frontend, and **Caddy**, the HTTPS reverse proxy. The backend and
 frontend need up to a minute after `make` returns. Browsers only reach the app through
 Caddy, so pages, `/api` and the WebSocket `/ws` are encrypted. PostgreSQL is also published
 on the host for database tools; the backend and frontend are not.

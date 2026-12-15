@@ -178,6 +178,11 @@ Filter semantics agreed with M5:
 - `minPrice`/`maxPrice` in MAD; distance filters are km to the city's primary stadium or transport option.
 - `HotelDto.pricePerNight` and `TransportOptionDto.price` are amounts in MAD.
   Restaurants deliberately expose `priceRange`, not a numeric price.
+- Since V30, unknown values are null, never guessed: `pricePerNight`, `priceRange`, `address`,
+  `ratingAvg`, transport `price` and `durationMin`. Price and rating filters skip these rows.
+- Lists leave out rows that could not be verified (`listed = false`). They still answer by id.
+- City detail has `stadiumLat`, `stadiumLon` and `stadiumStatus` (`OPERATIONAL`, `UNDER_CONSTRUCTION`
+  or null). `lat`/`lon` stay the city centre. `MatchDto.demo` marks an invented sample fixture.
 - Hotel sort whitelist: `pricePerNight`, `ratingAvg`, `stars`, `distanceToStadiumKm`, `name`; restaurant sort whitelist: `name`, `ratingAvg`, `distanceToStadiumKm`.
 - Unknown filter values → `400 VALIDATION_ERROR`, not empty results.
 - Transport and places use the shared pagination envelope. Their sort fields are
