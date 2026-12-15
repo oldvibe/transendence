@@ -14,6 +14,7 @@ import { NotificationService } from '@/core/services/notification.service';
 import { ChangeEmailForm } from './components/change-email/change-email';
 import { ChangePasswordForm } from './components/change-password/change-password';
 import { DeleteAccountForm } from './components/delete-account/delete-account';
+import { TwoFactorSettingsComponent } from './components/two-factor-settings/two-factor-settings';
 
 const user = {
   id: '1', displayName: 'Alice', email: 'alice@example.com', roles: ['USER'], hasPassword: true,
@@ -90,6 +91,22 @@ describe('account forms', () => {
     fixture.componentInstance.deleteAccount();
     expectCall('DELETE', API_CONFIG.USERS.ME).flush(null);
     expect(auth.currentUser()).toBeNull();
+  });
+
+  it('turns two-factor off with the code alone for a Google-only account', () => {
+    const fixture = open(TwoFactorSettingsComponent, { ...user, hasPassword: false, twoFactorEnabled: true });
+    fixture.componentInstance.openDisable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input[type=password]')).toBeNull();
+
+    fixture.componentInstance.disableForm.patchValue({ code: '123456', confirmed: true });
+    fixture.componentInstance.disableTwoFactor();
+    const request = expectCall('POST', API_CONFIG.AUTH.TWO_FACTOR_DISABLE);
+    expect(request.request.body.code).toBe('123456');
+    request.flush(null);
+    http.expectOne((r) => r.url.endsWith(API_CONFIG.USERS.ME)).flush({ ...user, hasPassword: false });
+
+    expect(auth.currentUser()?.twoFactorEnabled).toBeFalsy();
   });
 
   it.each([

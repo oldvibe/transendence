@@ -121,7 +121,9 @@ public class TwoFactorService {
         }
         ensureNotLocked(user);
         String secret = user.getTwoFactorSecret() == null ? null : decrypt(user.getTwoFactorSecret());
-        if (user.getPasswordHash() == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())
+        boolean passwordAccepted = user.getPasswordHash() == null
+            || (currentPassword != null && passwordEncoder.matches(currentPassword, user.getPasswordHash()));
+        if (!passwordAccepted
             || secret == null || !codeVerifier.isValidCode(secret, code)) {
             failAttempt(user);
         }

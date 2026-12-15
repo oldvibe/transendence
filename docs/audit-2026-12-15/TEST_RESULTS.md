@@ -8,8 +8,8 @@ Tests ran on copies of the code and on a separate stack (`https://localhost:1420
 
 | Check | Before (`ea38283`) | After |
 |---|---|---|
-| Backend `./mvnw -B -ntp verify` | 339 passed | **349 passed**, 0 failed, 0 skipped |
-| Frontend `npm test -- --watch=false --headless` | 131 passed | **138 passed**, 0 failed |
+| Backend `./mvnw -B -ntp verify` | 339 passed | **357 passed**, 0 failed, 0 skipped |
+| Frontend `npm test -- --watch=false --headless` | 131 passed | **139 passed**, 0 failed |
 | Frontend `npm run build` | Passed with size warnings | Passed with size warnings |
 | 60 parallel wrong 2FA codes, limit 5 | 14 checked | 5 checked, 55 refused |
 | Simultaneous friend requests | Some answered 500 | One 201, the others 409 |
@@ -31,11 +31,13 @@ The backend suite failed twice for reasons outside the code: the first baseline 
 | Team stack, read-only | Pages and public API answer 200; `/users/me` without a session answers 401; the running backend contains the fixes | |
 | Translations | 916 keys per language, none missing | Quality of the wording |
 | `npm audit --omit=dev` | 1 high package, see S6 | |
-| Follow-up to F9 (session id, chat, unfinished 2FA) | 3 tests failed before the change and pass after it | The browser checks above were made before this change and were not repeated |
+| Follow-up to F9 (session id, chat, unfinished 2FA) | 3 tests failed before the change and pass after it | The password change was checked again in Chrome; the other journeys were not repeated |
+| S1 to S3 | 4 tests failed before the change and pass after it. Messages checked in Chrome in en/fr/ar. A forged `X-Forwarded-For` does not bypass the limit. | The limit was tested from one machine |
+| S4 | With the new port setting, PostgreSQL answers on localhost and not on the network address | The running stack keeps the old setting until it is started again |
 | `git diff --check`, conflict markers | Clean | |
 
 ## Not run
 
-- Google sign-in, which needs a real client ID.
+- The real Google sign-in window, which needs a person with a Google account.
 - The GitHub CI run. The same build and test commands passed locally; `make up` and `make clean` were not run, because `make clean` deletes the database.
 - Load tests and a backup or restore.

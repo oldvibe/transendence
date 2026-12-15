@@ -260,7 +260,7 @@ may require a separately configured authorized origin.
 | `HTTPS_PORT` | `4200` | Host port of the app (HTTPS, through Caddy) |
 | `ATLAS_LAN_HOST` | `127.0.0.1` | Server LAN IP for access from another device on the same network |
 | `HTTP_PORT` | `8081` | Host HTTP port; only redirects to HTTPS |
-| `POSTGRES_PORT` | `5431` | Host port of PostgreSQL (for psql / DBeaver) |
+| `POSTGRES_PORT` | `5431` | Port of PostgreSQL on this machine only (for psql / DBeaver) |
 | `SPRING_PROFILES_ACTIVE` | `dev` | Spring profile |
 | `SESSION_COOKIE_SECURE` / `SESSION_COOKIE_SAME_SITE` / `SESSION_TIMEOUT` | `true` / `lax` / `30m` | Session cookie settings |
 | `APP_CORS_ORIGIN` | `https://localhost:4200` | Origin allowed to call the API and open the WebSocket |

@@ -4,7 +4,7 @@ Date: 2026-12-15. Branch `dev`. The audit started at `ea38283`; `dd24196` (LAN a
 
 Commands and results are in [`TEST_RESULTS.md`](TEST_RESULTS.md). Module status is in [`EVALUATION_READINESS.md`](EVALUATION_READINESS.md).
 
-No migration, API route or dependency was changed. Two frontend request fields were renamed to match what the backend already expected.
+No migration, API route or dependency was changed. Two frontend request fields were renamed to match what the backend already expected. Login now answers `INVALID_CREDENTIALS` in place of `USER_NOT_FOUND`, `WRONG_PASSWORD` and `USE_GOOGLE_LOGIN`.
 
 ## Fixed
 
@@ -28,20 +28,27 @@ P1 breaks a main user action. P2 is a security gap or a server error that a user
 | F14 | P3 | The community page scrolled sideways by 21 px in French at 375 px wide. | `global-chat.scss` |
 | F15 | P3 | The English "not found" message lost its apostrophes ("couldnt"). | `i18n/messages.properties` |
 
-New tests: `AccountSecurityIntegrationTest`, `account-forms.spec.ts`, and additions to `GlobalChatWebSocketIntegrationTest`, `GlobalExceptionHandlerTest` and `auth.service.spec.ts`. F11, F14 and F15 have no automated test. F11 and F14 were checked in Chrome. F15 was not checked at runtime. For F12, the delete form has a test, but the new text on the security page was not seen in a browser, because that needs a Google account.
+New tests: `AccountSecurityIntegrationTest`, `account-forms.spec.ts`, and additions to `GlobalChatWebSocketIntegrationTest`, `GlobalExceptionHandlerTest` and `auth.service.spec.ts`. F11, F14 and F15 have no automated test. F11 and F14 were checked in Chrome. F15 was not checked at runtime. For F12, the security page was checked in Chrome with a simulated Google account. It now offers two-factor authentication too.
 
-## Open security findings
+## Security findings
 
-These were not changed because they alter product behaviour or touch deployment files the team was editing.
+S1 to S4 were fixed after the first version of this report.
 
-| ID | Level | Finding | Confidence | Proposal and impact |
-|---|---|---|---|---|
-| S1 | High | **Account takeover before sign-up.** Registration does not verify the email. Google sign-in then links to an existing account with the same email (`AuthService.java:128-135`). Someone who registers a victim's email first keeps password access after the victim signs in with Google. | Confirmed by reading the code; not run, because it needs a real Google client | When Google links to a password account, remove the old password and end its sessions. Users who used both methods would have to set a password again, and there is no password reset today. The alternative is email verification, which needs a mail service. |
-| S2 | Medium | **No limit on login attempts.** 31 wrong passwords in a row were all checked. | Confirmed at runtime | Limit by account and IP and answer 429. A limit by account alone lets anyone lock a user out. |
-| S3 | Medium | **Login tells which emails exist** (`USER_NOT_FOUND`, `WRONG_PASSWORD`, `USE_GOOGLE_LOGIN`, `ACCOUNT_DISABLED`, `AuthService.java:93-104`). | Confirmed at runtime | One generic message. This changes the API contract and the translations. |
-| S4 | Medium | **PostgreSQL is published on every network interface** with the default password `atlas` if `.env` does not set another (`docker-compose.yml:13-16`). | Confirmed in the file | Use `"127.0.0.1:${POSTGRES_PORT:-5431}:5432"`. This matters more now that LAN access exists. |
-| S5 | Low | The Content-Security-Policy only limits images. There is no `frame-ancestors` and no HSTS on the pages. | Confirmed in `Caddyfile` | Add `frame-ancestors 'none'`, then test Google sign-in |
-| S6 | Low | `npm audit --omit=dev` reports `@angular/router` as high. All three advisories concern server-side rendering, which this app does not use. | Version affected, path not reachable | Update Angular to the next patch release |
+| ID | Level | Finding | Status |
+|---|---|---|---|
+| S1 | High | **Account takeover before sign-up.** Someone could register a victim's email first and keep access after the victim signed in with Google, because registration does not verify the email. | **Fixed.** Linking Google removes the old password and ends its sessions (`AuthService.googleLogin`). |
+| S2 | Medium | **No limit on login attempts.** | **Fixed.** `LoginAttemptLimiter` allows five wrong passwords per email and address, then answers 429 for up to five minutes. |
+| S3 | Medium | **Login told which emails have an account.** | **Fixed for login.** Every refusal gives the same message and takes the same time. Registration still says when an email is taken. |
+| S4 | Medium | **PostgreSQL was open to the whole network**, with a known default password. | **Fixed** in `docker-compose.yml`: this machine only. It applies when the stack is started again. |
+| S5 | Low | The Content-Security-Policy only limits images. There is no `frame-ancestors` and no HSTS on the pages. | Open. Add `frame-ancestors 'none'`, then test Google sign-in. |
+| S6 | Low | `npm audit --omit=dev` reports `@angular/router` as high. All three advisories concern server-side rendering, which this app does not use. | Open. Update Angular to the next patch release. |
+
+What these fixes do not cover:
+
+- **S1:** accounts that were linked to Google before the fix keep their password. If the first person also turned on two-factor authentication, the real owner cannot finish signing in, and an admin has to delete the account.
+- **S2:** counts are kept in memory and restart with the server. One address can still try a few passwords on many accounts. If Docker hides the real client addresses, someone on the network can block an email for up to five minutes; Google sign-in still works then.
+- **S3:** hiding this at registration needs email verification, and so a mail service.
+- **S4:** the default password `atlas` is still used when `.env` sets none.
 
 Checked and working: CSRF protection, trip ownership, admin-only routes, upload checks, WebSocket origin and topic rules, single-use recovery codes, HTML escaping in the chat. The `.env` file found in old Git history held only port numbers. This is not a full penetration test.
 
@@ -55,7 +62,7 @@ Checked and working: CSRF protection, trip ownership, admin-only routes, upload 
 | O4 | P3 | A profile update accepts a one-letter display name; registration does not. |
 | O5 | P3 | The admin user search treats `%` and `_` as wildcards. |
 | O6 | P3 | `ConversationService` and `MessageService` have no controller, and `/app/test` is a leftover WebSocket endpoint. Ask their authors before removing them. |
-| O7 | P3 | `api-final-contract.md`, `api-conventions.md` and `google-auth-and-2fa.md` are behind the code. They need `PASSWORD_TOO_LONG` and the end of other sessions after a password change. |
+| O7 | P3 | `api-final-contract.md`, `api-conventions.md` and parts of `google-auth-and-2fa.md` are behind the code. They need `PASSWORD_TOO_LONG` and the end of other sessions after a password change. |
 | O8 | P3 | The first download is 980 kB; the build warns above 500 kB. Three style files are slightly over 4 kB, one of them since F14. |
 
 ## Ownership

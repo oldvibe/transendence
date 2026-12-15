@@ -13,7 +13,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-atlas}
 
     ports:
-      - "${POSTGRES_PORT:-5431}:5432"
+      # This machine only: the API reaches the database over the Docker network.
+      - "127.0.0.1:${POSTGRES_PORT:-5431}:5432"
 
     volumes:
       - atlas_pgdata:/var/lib/postgresql/data

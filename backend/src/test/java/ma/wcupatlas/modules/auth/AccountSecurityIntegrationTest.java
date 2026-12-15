@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,6 +21,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import ma.wcupatlas.modules.PostgresProperties;
 import ma.wcupatlas.modules.SessionTestSupport;
+import ma.wcupatlas.modules.auth.service.GoogleIdentityService;
+import ma.wcupatlas.modules.auth.service.LoginAttemptLimiter;
 import ma.wcupatlas.modules.auth.service.TwoFactorService;
 import ma.wcupatlas.modules.user.entity.Role;
 import ma.wcupatlas.modules.user.entity.User;
@@ -33,6 +36,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /** Account rules that only show up over real HTTP sessions, parallel requests and PostgreSQL. */
 @SpringBootTest(
@@ -51,6 +56,7 @@ class AccountSecurityIntegrationTest {
     @Autowired private RoleRepository roles;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private TwoFactorService twoFactorService;
+    @MockitoBean private GoogleIdentityService googleIdentityService;
 
     private final HttpClient client = HttpClient.newHttpClient();
 
@@ -150,6 +156,102 @@ class AccountSecurityIntegrationTest {
             "email", email, "password", PASSWORD, "displayName", "Long email", "termsAccepted", true));
         assertThat(register.statusCode()).isEqualTo(400);
         assertThat(code(register)).isEqualTo("INVALID_EMAIL");
+    }
+
+    /** Registration does not prove who owns an email; a Google sign-in does. */
+    @Test
+    void googleSignInTakesTheAccountBackFromWhoeverRegisteredTheEmailFirst() throws Exception {
+        User user = createUser();
+        String squatter = SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD);
+
+        HttpResponse<String> google = googleLogin(user.getEmail(), "google-" + user.getId());
+
+        assertThat(google.statusCode()).isEqualTo(200);
+        String owner = "JSESSIONID=" + SessionTestSupport.cookieValue(google, "JSESSIONID");
+        HttpResponse<String> me = send("GET", "/api/v1/users/me", owner, null);
+        assertThat(me.statusCode()).isEqualTo(200);
+        assertThat(JSON.readTree(me.body()).path("hasPassword").asBoolean()).isFalse();
+        assertThat(send("GET", "/api/v1/users/me", squatter, null).statusCode())
+            .as("sessions opened with the old password end").isEqualTo(401);
+        assertThat(code(login(user.getEmail(), PASSWORD))).isEqualTo("INVALID_CREDENTIALS");
+    }
+
+    @Test
+    void googleAccountCanTurnTwoFactorOnAndOff() throws Exception {
+        String email = UUID.randomUUID() + "@example.com";
+        String session = "JSESSIONID="
+            + SessionTestSupport.cookieValue(googleLogin(email, "google-" + email), "JSESSIONID");
+        UUID userId = users.findByEmailIgnoreCase(email).orElseThrow().getId();
+        String secret = twoFactorService.setup(userId).secret();
+        assertThat(send("POST", "/api/v1/auth/2fa/enable", session, Map.of("code", totp(secret))).statusCode())
+            .isEqualTo(200);
+        assertThat(googleLogin(email, "google-" + email).body()).contains("twoFactorRequired");
+
+        assertThat(send("POST", "/api/v1/auth/2fa/disable", session, Map.of("code", totp(secret))).statusCode())
+            .isEqualTo(204);
+        assertThat(users.findById(userId).orElseThrow().isTwoFactorEnabled()).isFalse();
+    }
+
+    @Test
+    void turningTwoFactorOffStillNeedsThePasswordWhenThereIsOne() throws Exception {
+        User user = createUser();
+        String session = SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD);
+        String secret = twoFactorService.setup(user.getId()).secret();
+        send("POST", "/api/v1/auth/2fa/enable", session, Map.of("code", totp(secret)));
+
+        assertThat(send("POST", "/api/v1/auth/2fa/disable", session, Map.of("code", totp(secret))).statusCode())
+            .isEqualTo(400);
+        assertThat(users.findById(user.getId()).orElseThrow().isTwoFactorEnabled()).isTrue();
+    }
+
+    @Test
+    void parallelWrongPasswordsCannotExceedTheAttemptLimit() throws Exception {
+        User user = createUser();
+
+        List<HttpResponse<String>> responses = inParallel(30, () -> login(user.getEmail(), "wrong"));
+
+        assertThat(responses).filteredOn(response -> response.statusCode() == 401)
+            .hasSize(LoginAttemptLimiter.MAX_ATTEMPTS);
+        assertThat(responses).filteredOn(response -> "TOO_MANY_LOGIN_ATTEMPTS".equals(code(response)))
+            .hasSize(30 - LoginAttemptLimiter.MAX_ATTEMPTS)
+            .allMatch(response -> response.statusCode() == 429);
+        assertThat(login(user.getEmail(), PASSWORD).statusCode()).as("blocked for now").isEqualTo(429);
+        assertThat(login(createUser().getEmail(), PASSWORD).statusCode()).as("others can sign in").isEqualTo(200);
+    }
+
+    @Test
+    void loginAnswersTheSameForEveryAccountItRefuses() throws Exception {
+        User known = createUser();
+        User disabled = createUser();
+        disabled.setEnabled(false);
+        users.saveAndFlush(disabled);
+        User google = createUser();
+        google.setPasswordHash(null);
+        users.saveAndFlush(google);
+
+        for (String email : List.of(
+                known.getEmail(), disabled.getEmail(), google.getEmail(), UUID.randomUUID() + "@example.com")) {
+            HttpResponse<String> response = login(email, "wrong");
+            assertThat(response.statusCode()).isEqualTo(401);
+            assertThat(code(response)).isEqualTo("INVALID_CREDENTIALS");
+        }
+        assertThat(code(login(disabled.getEmail(), PASSWORD)))
+            .as("only the owner learns that the account is disabled").isEqualTo("ACCOUNT_DISABLED");
+    }
+
+    private HttpResponse<String> login(String email, String password) throws Exception {
+        return send("POST", "/api/v1/auth/login", null, Map.of("email", email, "password", password));
+    }
+
+    /** Google itself is replaced: only the checks done after its token is verified run here. */
+    private HttpResponse<String> googleLogin(String email, String subject) throws Exception {
+        when(googleIdentityService.verify(subject)).thenReturn(Jwt.withTokenValue(subject)
+            .header("alg", "RS256")
+            .subject(subject)
+            .claim("email", email)
+            .claim("name", "Google user")
+            .build());
+        return send("POST", "/api/v1/auth/google", null, Map.of("idToken", subject));
     }
 
     private static String totp(String secret) throws Exception {

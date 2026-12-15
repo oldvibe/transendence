@@ -21,7 +21,7 @@ Module names, types and points come from the README.
 | Advanced search | Minor | 1 | Not checked | Catalog specifications | Filters, sorting, paging and invalid input | VERIFIED AGAINST AVAILABLE EVIDENCE | None found |
 | Two-factor authentication | Minor | 1 | Not checked | `TwoFactorService` | Setup, sign-in, recovery code and lockout | VERIFIED AGAINST AVAILABLE EVIDENCE | Set `APP_2FA_ENCRYPTION_KEY` on the demo machine |
 | Design system | Minor | 1 | Not checked | `shared/components` | Not counted against a criterion | IMPLEMENTED BUT NOT FULLY VERIFIED | Prepare a page or list that shows the components |
-| Google sign-in | Minor | 1 | Not checked | `GoogleIdentityService` | Not run in this audit: it needs a Google client ID | IMPLEMENTED BUT NOT FULLY VERIFIED | Test it on the demo machine |
+| Google sign-in | Minor | 1 | Not checked | `GoogleIdentityService` | The steps after Google confirms the user are tested. The Google window itself was not run. | IMPLEMENTED BUT NOT FULLY VERIFIED | Test it on the demo machine |
 
 ## Points
 
@@ -42,8 +42,7 @@ The evaluator decides the points. On the 15 that worked, the margin is **one poi
 | P0 | Finish the README: 42 logins on the first line, roles, individual contributions, AI use, reasons for the stack | Each member |
 | P0 | Review the fixes and check that CI passes | Owners of each area |
 | P1 | Test Google sign-in and 2FA on the demo machine | Ossama, Mohamed |
-| P1 | Decide on S1 and S2; an evaluator may ask about both | Ossama |
-| P1 | Publish PostgreSQL on localhost only (S4) | El Hassane |
+| P1 | Be ready to explain S1 to S4 | Ossama, El Hassane |
 | P1 | Approve the legal text, and settle photo rights | Whole team |
 | P2 | Prepare the design system demo | Mohamed |
 | P2 | Update the API documents (O7) | Suggested: Ossama |
@@ -52,7 +51,7 @@ The evaluator decides the points. On the 15 that worked, the margin is **one poi
 
 | Area | Rating | Why |
 |---|---|---|
-| Functional | CONDITIONALLY READY | The main journeys pass. Google sign-in was not tested. |
-| Security | CONDITIONALLY READY | Enough for a supervised demo. S1 and S2 must be fixed before real users. |
+| Functional | CONDITIONALLY READY | The main journeys pass. The real Google window was not tested. |
+| Security | CONDITIONALLY READY | S1 to S4 are fixed. Email verification is still missing, and this was not a full penetration test. |
 | Evaluation | CONDITIONALLY READY | 15 points of features work, but the official criteria were not available and the README still has TODOs. |
-| Production | NOT READY | Development server and profile, default database password, no login limit, no email verification, no backup or monitoring evidence. |
+| Production | NOT READY | Development server and profile, default database password, no email verification, no backup or monitoring evidence. |

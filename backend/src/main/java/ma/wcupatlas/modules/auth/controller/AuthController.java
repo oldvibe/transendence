@@ -91,7 +91,7 @@ public class AuthController {
         HttpServletRequest servletRequest,
         HttpServletResponse response
     ) {
-        return completeLogin(authService.login(request), servletRequest, response);
+        return completeLogin(authService.login(request, clientIpAddress(servletRequest)), servletRequest, response);
     }
 
     @PostMapping("/google")

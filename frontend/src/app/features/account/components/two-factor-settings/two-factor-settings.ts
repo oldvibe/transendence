@@ -39,6 +39,8 @@ export class TwoFactorSettingsComponent implements OnDestroy {
   readonly lockoutSeconds = signal(0);
   readonly copyFeedback = signal<string | null>(null);
   readonly copyCooldown = signal(false);
+  /** An account that only signs in with Google has no password to confirm with. */
+  readonly hasPassword = computed(() => this.auth.currentUser()?.hasPassword ?? true);
   readonly twoFactorEnabled = computed(() => this.auth.currentUser()?.twoFactorEnabled === true);
 
   readonly enableForm = new FormGroup({
@@ -200,6 +202,12 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     this.errorMessage.set(null);
     this.copyFeedback.set(null);
     this.disableForm.reset();
+    const password = this.disableForm.controls.currentPassword;
+    if (this.hasPassword()) {
+      password.enable();
+    } else {
+      password.disable();
+    }
     this.view.set('disable');
   }
 
