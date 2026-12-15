@@ -10,7 +10,6 @@ export const authGuard: CanActivateFn = (_route, state) => {
 
   return auth.ready$.pipe(
     map((s) => {
-
       if (s === 'authenticated') {
         return true;
       } else if (s === 'unauthenticated') {

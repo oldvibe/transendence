@@ -1,5 +1,7 @@
 
-export const CSRF_HEADER_NAME = 'X-CSRF-TOKEN';
+export const CSRF_HEADER_NAME = 'X-XSRF-TOKEN';
+
+export type LogoutReason = 'AUTH_REQUIRED' | 'SESSION_EXPIRED' | '2FA_REQUIRED' | 'SESSION_CHECK';
 
 export interface RegisterRequest {
   email: string;
@@ -12,7 +14,6 @@ export interface LoginRequest {
   email: string;
   password: string;
 }
-
 
 export interface CrsfTokenResponse {
 
@@ -63,6 +64,7 @@ export interface DeleteUserRequest {
 }
 
 export type Role = 'ADMIN' | 'USER';
+
 export interface TermsAcceptedContract {
   version: string; // Semantic version string, e.g. "1.0.0"
   acceptedAt: string; // ISO 8601 date string

@@ -6,7 +6,7 @@ import { TranslocoHttpLoader } from './transloco-loader';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { LanguageService } from './core/services/language.service';
-import { authErrorInterceptor } from './core/interceptors/auth.interceptor';
+import { authErrorInterceptor, crsfHeaderInterceptor } from './core/interceptors/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
 import { TranslocoTitleStrategy } from './core/services/transloco-title.strategy';
 
@@ -15,7 +15,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     { provide: TitleStrategy, useClass: TranslocoTitleStrategy },
-    provideHttpClient(withInterceptors([authErrorInterceptor])),
+    provideHttpClient(withInterceptors([authErrorInterceptor, crsfHeaderInterceptor])),
     provideTransloco({
       config: {
         availableLangs: ['en', 'fr', 'ar'],

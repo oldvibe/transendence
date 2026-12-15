@@ -15,6 +15,7 @@ import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
+import { LOGOUT_REASONS_KEYS } from '@/core/auth/auth.utils';
 
 
 type LoginState = 'idle' | 'submitting' | 'success' | 'error';
@@ -90,9 +91,9 @@ export class Login {
     }
 
     if (logoutReason && returnUrl && reason === REASONS.AUTH_REQUIRED) {
-      this.notificationService.info(logoutReason);
+      this.notificationService.info(this.transloco.translate(LOGOUT_REASONS_KEYS[logoutReason]));
     } else if (returnUrl && reason === REASONS.AUTH_REQUIRED) {
-      this.notificationService.info(this.transloco.translate('notifications.authRequired'));
+      this.notificationService.info(this.transloco.translate(LOGOUT_REASONS_KEYS['AUTH_REQUIRED']));
     }
     this.navigation.removeQureryParam(REASON_PARAM);
   }
