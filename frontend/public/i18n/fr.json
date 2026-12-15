@@ -326,7 +326,10 @@
       "missingFields": "Veuillez remplir tous les champs obligatoires.",
       "towFactorLocked": "Trop de tentatives de vérification en deux étapes. Veuillez patienter avant de réessayer.",
       "towFactorInvalidCode": "Le code de vérification ou de récupération est invalide.",
-      "emailAlreadyRegistered": "Cette adresse e-mail est déjà enregistrée."
+      "emailAlreadyRegistered": "Cette adresse e-mail est déjà enregistrée.",
+      "accountDisabled": "Ce compte a été désactivé. Contactez un administrateur.",
+      "adminSelfLockout": "Vous ne pouvez pas désactiver, supprimer ou rétrograder votre propre compte administrateur.",
+      "lastAdminRequired": "Au moins un administrateur actif doit être conservé."
     },
     "twoFactorVerify": {
       "description": "Entrez le code à six chiffres de votre application d’authentification, ou l’un de vos codes de récupération.",

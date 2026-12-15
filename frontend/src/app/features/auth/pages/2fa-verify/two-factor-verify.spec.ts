@@ -52,7 +52,7 @@ describe('TwoFactorVerify', () => {
     auth.verifyTwoFactorCode.mockReturnValue(
       throwError(() => new HttpErrorResponse({
         status: 400,
-        error: { code: 'TWO_FACTOR_INVALID_CODE', message: 'technical' },
+        error: { code: 'INVALID_TWO_FACTOR_CODE', message: 'technical' },
       })),
     );
 

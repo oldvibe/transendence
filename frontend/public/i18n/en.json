@@ -363,7 +363,10 @@
       "forbidden": "You do not have permission to access this resource.",
       "notFound": "The requested resource could not be found.",
       "serverError": "An unexpected server error occurred. Please try again later.",
-      "unknownError": "An unexpected error occurred. Please try again later."
+      "unknownError": "An unexpected error occurred. Please try again later.",
+      "accountDisabled": "This account has been disabled. Contact an administrator.",
+      "adminSelfLockout": "You cannot disable, delete or demote your own administrator account.",
+      "lastAdminRequired": "At least one active administrator must remain."
     },
     "deleteAccount": {
       "successMessage": "Account deleted successfully"
