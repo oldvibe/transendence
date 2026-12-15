@@ -679,6 +679,7 @@
       "errorDescription": "Le titre est requis et la date de fin doit être égale ou postérieure à la date de début.",
       "titleRequired": "Saisissez un titre de voyage.",
       "cityRequired": "Choisissez une ville hôte.",
+      "cityLocked": "La ville ne peut pas être modifiée. Créez un nouveau voyage pour une autre ville.",
       "startRequired": "Choisissez une date de début.",
       "endRequired": "Choisissez une date de fin.",
       "endBeforeStart": "La date de fin doit être égale ou postérieure à la date de début.",

@@ -9,6 +9,7 @@ import {
   TripItemPayload,
   TripPayload,
   TripSummary,
+  TripUpdatePayload,
 } from './models/trip.model';
 
 const TRIPS_ENDPOINT = '/api/v1/trips';
@@ -40,7 +41,7 @@ export class TripsApi {
   }
 
   /** Updates title and dates; the API rejects dates that would exclude a saved item. */
-  update(tripId: string, payload: TripPayload): Observable<TripDetail> {
+  update(tripId: string, payload: TripUpdatePayload): Observable<TripDetail> {
     return this.api.patch<TripDetail>(`${TRIPS_ENDPOINT}/${encodeURIComponent(tripId)}`, payload);
   }
 

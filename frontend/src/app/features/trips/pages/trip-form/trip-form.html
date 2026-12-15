@@ -75,7 +75,7 @@
             class="am-field__input am-field__select"
             formControlName="cityId"
             [attr.aria-invalid]="showError('cityId')"
-            [attr.aria-describedby]="showError('cityId') ? 'trip-city-error' : null">
+            [attr.aria-describedby]="isEdit() ? 'trip-city-locked' : (showError('cityId') ? 'trip-city-error' : null)">
             <option value="">{{ t('tripsPage.form.cityPlaceholder') }}</option>
             @for (city of cities(); track city.id) {
               <option [value]="city.id">{{ city.name }}</option>
@@ -83,7 +83,9 @@
           </select>
           <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
         </div>
-        @if (showError('cityId')) {
+        @if (isEdit()) {
+          <p id="trip-city-locked" class="am-field__hint am-body-sm">{{ t('tripsPage.form.cityLocked') }}</p>
+        } @else if (showError('cityId')) {
           <p id="trip-city-error" class="am-field__error am-body-sm">{{ t('tripsPage.form.cityRequired') }}</p>
         }
       </div>
