@@ -33,7 +33,7 @@ In production, use the same origin and `wss://<host>/ws` for WebSocket.
 
 > Note the two different REST prefixes:
 >
-> - Friends: `/api/friends`
+> - Friends: `/api/v1/friends`
 > - Chat history: `/api/v1/chat`
 
 ### Authentication (REST)
@@ -54,7 +54,7 @@ Missing or expired sessions produce `401`:
   "status": 401,
   "code": "AUTH_REQUIRED",
   "message": "Please sign in to continue.",
-  "path": "/api/friends"
+  "path": "/api/v1/friends"
 }
 ```
 
@@ -68,7 +68,7 @@ All REST errors use the same body:
   "status": 400,
   "code": "VALIDATION_ERROR",
   "message": "userId: must not be the current user",
-  "path": "/api/friends/requests/2f1c0a9e-7c3b-4b6e-9f0a-1d2e3f4a5b6c"
+  "path": "/api/v1/friends/requests/2f1c0a9e-7c3b-4b6e-9f0a-1d2e3f4a5b6c"
 }
 ```
 
@@ -80,7 +80,7 @@ All REST errors use the same body:
   "status": 400,
   "code": "VALIDATION_ERROR",
   "message": "Invalid request",
-  "path": "/api/friends/requests/not-a-uuid",
+  "path": "/api/v1/friends/requests/not-a-uuid",
   "fieldErrors": {
     "userId": "invalid value"
   }
@@ -126,13 +126,13 @@ type PresenceStatus = 'ONLINE' | 'OFFLINE';
 
 | Method | Path | Purpose | Success |
 | --- | --- | --- | --- |
-| `POST` | `/api/friends/requests/{userId}` | Send a friend request to `userId` | `201` |
-| `GET` | `/api/friends/requests/received` | List requests received by me | `200` |
-| `GET` | `/api/friends/requests/sent` | List requests sent by me | `200` |
-| `POST` | `/api/friends/requests/{requestId}/accept` | Accept a request addressed to me | `200` |
-| `POST` | `/api/friends/requests/{requestId}/reject` | Reject a request addressed to me | `200` |
-| `GET` | `/api/friends` | List my accepted friends | `200` |
-| `DELETE` | `/api/friends/{userId}` | Remove a friend | `204` |
+| `POST` | `/api/v1/friends/requests/{userId}` | Send a friend request to `userId` | `201` |
+| `GET` | `/api/v1/friends/requests/received` | List requests received by me | `200` |
+| `GET` | `/api/v1/friends/requests/sent` | List requests sent by me | `200` |
+| `POST` | `/api/v1/friends/requests/{requestId}/accept` | Accept a request addressed to me | `200` |
+| `POST` | `/api/v1/friends/requests/{requestId}/reject` | Reject a request addressed to me | `200` |
+| `GET` | `/api/v1/friends` | List my accepted friends | `200` |
+| `DELETE` | `/api/v1/friends/{userId}` | Remove a friend | `204` |
 
 There are **no request bodies** on any friend endpoint. Parameters are path variables or
 query parameters only.
@@ -140,7 +140,7 @@ query parameters only.
 ### 2.1 Send a friend request
 
 ```
-POST /api/friends/requests/{userId}
+POST /api/v1/friends/requests/{userId}
 ```
 
 `userId` = UUID of the user to add.
@@ -184,8 +184,8 @@ POST /api/friends/requests/{userId}
 ### 2.2 List received requests
 
 ```
-GET /api/friends/requests/received
-GET /api/friends/requests/received?status=ACCEPTED
+GET /api/v1/friends/requests/received
+GET /api/v1/friends/requests/received?status=ACCEPTED
 ```
 
 | Query param | Required | Default | Values |
@@ -224,8 +224,8 @@ Empty list → `[]`. Unknown `status` value → `400 VALIDATION_ERROR` with
 ### 2.3 List sent requests
 
 ```
-GET /api/friends/requests/sent
-GET /api/friends/requests/sent?status=PENDING
+GET /api/v1/friends/requests/sent
+GET /api/v1/friends/requests/sent?status=PENDING
 ```
 
 Same parameters, ordering, and response shape as **received** requests.
@@ -233,7 +233,7 @@ Same parameters, ordering, and response shape as **received** requests.
 ### 2.4 Accept a request
 
 ```
-POST /api/friends/requests/{requestId}/accept
+POST /api/v1/friends/requests/{requestId}/accept
 ```
 
 `requestId` is the `id` of the request row (not a user id). Only the addressee of that
@@ -265,7 +265,7 @@ request can accept it.
 ### 2.5 Reject a request
 
 ```
-POST /api/friends/requests/{requestId}/reject
+POST /api/v1/friends/requests/{requestId}/reject
 ```
 
 **Success — `200 OK`** (`FriendRequestResponse`) — the updated request with
@@ -303,7 +303,7 @@ POST /api/friends/requests/{requestId}/reject
 ### 2.6 List my friends
 
 ```
-GET /api/friends
+GET /api/v1/friends
 ```
 
 Newest accepted friendship first.
@@ -335,7 +335,7 @@ No online/offline field is included; presence is WebSocket-only (section 4).
 ### 2.7 Remove a friend
 
 ```
-DELETE /api/friends/{userId}
+DELETE /api/v1/friends/{userId}
 ```
 
 `userId` = the friend's user id.
@@ -655,13 +655,13 @@ The following are **not** exposed by the current backend and must not be assumed
 ### REST
 
 ```
-POST   /api/friends/requests/{userId}            201  FriendRequestResponse
-GET    /api/friends/requests/received[?status=]  200  FriendRequestResponse[]
-GET    /api/friends/requests/sent[?status=]      200  FriendRequestResponse[]
-POST   /api/friends/requests/{requestId}/accept  200  FriendResponse
-POST   /api/friends/requests/{requestId}/reject  200  FriendRequestResponse
-GET    /api/friends                              200  FriendResponse[]
-DELETE /api/friends/{userId}                     204  -
+POST   /api/v1/friends/requests/{userId}            201  FriendRequestResponse
+GET    /api/v1/friends/requests/received[?status=]  200  FriendRequestResponse[]
+GET    /api/v1/friends/requests/sent[?status=]      200  FriendRequestResponse[]
+POST   /api/v1/friends/requests/{requestId}/accept  200  FriendResponse
+POST   /api/v1/friends/requests/{requestId}/reject  200  FriendRequestResponse
+GET    /api/v1/friends                              200  FriendResponse[]
+DELETE /api/v1/friends/{userId}                     204  -
 GET    /api/v1/chat/global/messages?page=&size=  200  PageResponse<ChatMessageResponse>
 GET    /api/v1/chat/global/online                200  PresenceEvent[]
 ```
