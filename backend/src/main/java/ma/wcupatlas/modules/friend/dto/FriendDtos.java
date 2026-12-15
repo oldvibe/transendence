@@ -16,7 +16,6 @@ public final class FriendDtos
 
     private FriendDtos() {}
 
-    /** Public profile of one side of a request or friendship. */
     public record FriendUserSummary(
         UUID id,
         String displayName,
@@ -35,10 +34,7 @@ public final class FriendDtos
         }
     }
 
-    /**
-     * The other user of an accepted friendship, plus when the friendship was
-     * created.
-     */
+
     public record FriendResponse(
         UUID id,
         String displayName,
@@ -47,7 +43,6 @@ public final class FriendDtos
         OffsetDateTime createdAt
     ) 
     {
-        /** Maps a friendship row to the friend of {@code viewerId}. */
         public static FriendResponse from(Friend friendship, UUID viewerId) 
         {
             User friend = friendship.getRequester().getId().equals(viewerId)? friendship.getAddressee(): friendship.getRequester();
@@ -61,10 +56,7 @@ public final class FriendDtos
         }
     }
 
-    /**
-     * One friend request row, with both participants so sent and received
-     * lists can be rendered without another lookup.
-     */
+
     public record FriendRequestResponse(
         UUID id,
         FriendUserSummary requester,

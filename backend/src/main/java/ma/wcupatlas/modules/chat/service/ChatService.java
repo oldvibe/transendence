@@ -20,12 +20,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * The one shared global chat thread. Unlike {@link MessageService}, which
- * scopes every read and write to conversation participants, the global
- * conversation is open to every authenticated user: authentication alone is
- * the access rule. All users therefore read and write the same conversation.
- */
 @Service
 @Transactional
 public class ChatService 
@@ -45,11 +39,6 @@ public class ChatService
         this.users = users;
     }
 
-    /**
-     * Returns one page of the global thread, oldest-first so history reads as
-     * a conversation. Resolves (and on an empty schema initializes) the
-     * singleton conversation, never accepting a conversation id from clients.
-     */
     public PageResponse<ChatMessageResponse> history(Pageable pageable) 
     {
         Conversation conversation = globalConversation();
@@ -59,10 +48,7 @@ public class ChatService
         );
     }
 
-    /**
-     * Validates the sender and content, persists the message in the global
-     * conversation and returns the payload that is broadcast to every client.
-     */
+
     public ChatMessageResponse send(UUID senderId, ChatMessageRequest request) 
     {
         String content = normalizeContent(request == null ? null : request.content());
@@ -76,11 +62,6 @@ public class ChatService
         return response(messages.save(message));
     }
 
-    /**
-     * Finds the shared conversation by type. The Flyway migration seeds it for
-     * deployed schemas; lazily creating it keeps tests and empty environments
-     * working, and the partial unique index rejects a second GLOBAL row.
-     */
     private Conversation globalConversation()
     {
         return conversations.findFirstByType(ConversationType.GLOBAL) .orElseGet(() -> conversations.save(newGlobalConversation()));
@@ -94,7 +75,7 @@ public class ChatService
         return conversation;
     }
 
-    /** Defaults to oldest-first, the natural reading order of a thread. */
+
     private static Pageable chronological(Pageable pageable) 
     {
         if (pageable.getSort().isSorted()) 

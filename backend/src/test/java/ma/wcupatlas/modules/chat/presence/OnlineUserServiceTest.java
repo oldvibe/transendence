@@ -30,7 +30,7 @@ class OnlineUserServiceTest {
     void connectingBroadcastsOnline() {
         service.userConnected("alice-tab-1", aliceId, "Alice");
 
-        assertThat(service.isOnline(aliceId)).isTrue();
+        assertThat(isOnline(aliceId)).isTrue();
         assertThat(broadcasts()).containsExactly(
             new PresenceEvent(aliceId, "Alice", PresenceStatus.ONLINE)
         );
@@ -42,7 +42,7 @@ class OnlineUserServiceTest {
 
         service.userDisconnected("alice-tab-1");
 
-        assertThat(service.isOnline(aliceId)).isFalse();
+        assertThat(isOnline(aliceId)).isFalse();
         assertThat(broadcasts()).containsExactly(
             new PresenceEvent(aliceId, "Alice", PresenceStatus.ONLINE),
             new PresenceEvent(aliceId, "Alice", PresenceStatus.OFFLINE)
@@ -55,7 +55,7 @@ class OnlineUserServiceTest {
 
         service.userConnected("alice-tab-2", aliceId, "Alice");
 
-        assertThat(service.isOnline(aliceId)).isTrue();
+        assertThat(isOnline(aliceId)).isTrue();
         assertThat(broadcasts()).containsExactly(
             new PresenceEvent(aliceId, "Alice", PresenceStatus.ONLINE)
         );
@@ -78,13 +78,13 @@ class OnlineUserServiceTest {
 
         service.userDisconnected("alice-tab-1");
 
-        assertThat(service.isOnline(aliceId)).isTrue();
+        assertThat(isOnline(aliceId)).isTrue();
         assertThat(broadcasts())
             .as("the user is still connected from the second tab")
             .containsExactly(new PresenceEvent(aliceId, "Alice", PresenceStatus.ONLINE));
 
         service.userDisconnected("alice-tab-2");
-        assertThat(service.isOnline(aliceId)).isFalse();
+        assertThat(isOnline(aliceId)).isFalse();
     }
 
     @Test
@@ -94,7 +94,7 @@ class OnlineUserServiceTest {
 
         service.userConnected("alice-tab-2", aliceId, "Alice");
 
-        assertThat(service.isOnline(aliceId)).isTrue();
+        assertThat(isOnline(aliceId)).isTrue();
         assertThat(broadcasts()).containsExactly(
             new PresenceEvent(aliceId, "Alice", PresenceStatus.ONLINE),
             new PresenceEvent(aliceId, "Alice", PresenceStatus.OFFLINE),
@@ -121,6 +121,11 @@ class OnlineUserServiceTest {
         service.userDisconnected(null);
 
         verifyNoInteractions(messagingTemplate);
+    }
+
+    private boolean isOnline(UUID userId) {
+        return service.onlineUsers().stream()
+            .anyMatch(event -> event.userId().equals(userId));
     }
 
     /** Captures every payload broadcast so far on the presence topic. */

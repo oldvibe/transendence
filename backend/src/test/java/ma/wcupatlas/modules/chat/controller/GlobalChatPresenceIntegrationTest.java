@@ -91,7 +91,7 @@ class GlobalChatPresenceIntegrationTest {
         BlockingQueue<PresenceEvent> receivedByCarol = subscribe(carolSession);
         awaitPresenceSubscription(receivedByAlice);
         awaitPresenceSubscription(receivedByCarol);
-        assertThat(onlineUsers.isOnline(alice.getId())).isTrue();
+        assertThat(isOnline(alice.getId())).isTrue();
 
         bobSession = connect(sessionCookie(bob));
 
@@ -101,7 +101,7 @@ class GlobalChatPresenceIntegrationTest {
         assertThat(forAlice.status()).isEqualTo(PresenceStatus.ONLINE);
         assertThat(forAlice.displayName()).isEqualTo("Bob");
         assertThat(forCarol).as("every subscriber receives the same update").isEqualTo(forAlice);
-        assertThat(onlineUsers.isOnline(bob.getId())).isTrue();
+        assertThat(isOnline(bob.getId())).isTrue();
     }
 
     @Test
@@ -119,7 +119,7 @@ class GlobalChatPresenceIntegrationTest {
         PresenceEvent forAlice = await(receivedByAlice, bob.getId());
         assertThat(forAlice.status()).isEqualTo(PresenceStatus.OFFLINE);
         assertThat(forAlice.displayName()).isEqualTo("Bob");
-        assertThat(onlineUsers.isOnline(bob.getId())).isFalse();
+        assertThat(isOnline(bob.getId())).isFalse();
     }
 
     @Test
@@ -141,7 +141,12 @@ class GlobalChatPresenceIntegrationTest {
 
         PresenceEvent forAlice = await(receivedByAlice, bob.getId());
         assertThat(forAlice.status()).isEqualTo(PresenceStatus.ONLINE);
-        assertThat(onlineUsers.isOnline(bob.getId())).isTrue();
+        assertThat(isOnline(bob.getId())).isTrue();
+    }
+
+    private boolean isOnline(UUID userId) {
+        return onlineUsers.onlineUsers().stream()
+            .anyMatch(event -> event.userId().equals(userId));
     }
 
     private User createUser(String displayName) {
