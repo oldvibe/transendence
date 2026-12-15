@@ -55,6 +55,9 @@ public class GlobalExceptionHandler {
 	/** PostgreSQL SQLSTATE for a duplicate value in a unique index. */
 	private static final String UNIQUE_VIOLATION = "23505";
 
+	/** PostgreSQL SQLSTATE for text it cannot store, such as a NUL character. */
+	private static final String INVALID_TEXT = "22021";
+
 	private final MessageSource messageSource;
 	private final ApiLanguageResolver apiLanguageResolver;
 
@@ -210,6 +213,9 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
 		if (ex.getMostSpecificCause() instanceof SQLException sql && UNIQUE_VIOLATION.equals(sql.getSQLState())) {
 			return build(ErrorCode.CONFLICT, localized("error.conflict.duplicate", request), request, null);
+		}
+		if (ex.getMostSpecificCause() instanceof SQLException sql && INVALID_TEXT.equals(sql.getSQLState())) {
+			return build(ErrorCode.VALIDATION_ERROR, "Please enter a valid value.", request, null);
 		}
 		return handleUnexpected(ex, request);
 	}

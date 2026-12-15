@@ -111,6 +111,14 @@ class CommunityIntegrationTest {
             .andExpect(jsonPath("$.content[2].title").value("Oldest"));
     }
 
+    @Test void textWithANullCharacterIsRejectedInsteadOfFailing() throws Exception {
+        mvc.perform(post("/api/v1/community/channels")
+            .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(user("Alice")))).with(csrf())
+            .contentType(APPLICATION_JSON).content("{\"name\":\"Fa\\u0000ns\"}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
     private UUID createChannel(User owner, String name) throws Exception {
         String response = mvc.perform(post("/api/v1/community/channels")
             .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(owner))).with(csrf())

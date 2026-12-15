@@ -5,12 +5,19 @@
 spring:
   messages:
     basename: messages,i18n/messages
+  # Upload limits copied from the main application.yml, which this file replaces in tests.
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 6MB
   flyway:
     enabled: false
   jpa:
     hibernate:
       ddl-auto: create-drop
 server:
+  tomcat:
+    max-swallow-size: 20MB
   servlet:
     session:
       cookie:
