@@ -77,7 +77,7 @@ public class CommunityController {
         return service.listDiscussions(
             p.userId(),
             channelId,
-            WebPageables.of(page, size, null)
+            WebPageables.of(page, size, "createdAt,desc", "createdAt")
         );
     }
 

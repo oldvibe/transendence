@@ -7,6 +7,7 @@ import ma.wcupatlas.modules.community.entity.*;
 import ma.wcupatlas.modules.community.repository.*;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.dto.PageResponse;
+import ma.wcupatlas.shared.pagination.WebPageables;
 import ma.wcupatlas.shared.exception.*;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -59,10 +60,11 @@ public class CommunityService {
         return channel(c, user);
     }
 
+    /** Lists every channel, oldest first. */
     @Transactional(readOnly = true)
     public PageResponse<CommunityDtos.Channel> list(UUID user, Pageable p) {
         return PageResponse.from(
-            channels.findAll(p).map(c -> channel(c, user))
+            channels.findAll(WebPageables.withStableOrder(p)).map(c -> channel(c, user))
         );
     }
 
@@ -94,6 +96,7 @@ public class CommunityService {
         return discussion(discussions.save(d));
     }
 
+    /** Lists the visible discussions of a channel in the requested order. */
     @Transactional(readOnly = true)
     public PageResponse<CommunityDtos.Discussion> listDiscussions(
         UUID user,
@@ -102,7 +105,9 @@ public class CommunityService {
     ) {
         requireJoined(user, channel);
         return PageResponse.from(
-            discussions.findByChannelIdAndDeletedAtIsNull(channel, p).map(this::discussion)
+            discussions
+                .findByChannelIdAndDeletedAtIsNull(channel, WebPageables.withStableOrder(p))
+                .map(this::discussion)
         );
     }
 
