@@ -3,6 +3,7 @@ import { ChangeDetectorRef, Component, inject, output, signal } from '@angular/c
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { notBlank, getFormErrorMessage } from '@/shared/validators/form.validators';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 import { ChangePasswordRequest } from '@/core/auth/auth.models';
@@ -30,7 +31,8 @@ const passwordsMatch: ValidatorFn = (control) => {
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
-    TextFieldComponent
+    TextFieldComponent,
+    ErrorMessage
   ]
 })
 export class ChangePasswordForm {
@@ -109,6 +111,7 @@ export class ChangePasswordForm {
 
   changePassword() {
     this._state = 'submitting';
+    this.clearFeedback();
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -130,6 +133,7 @@ export class ChangePasswordForm {
         this._state = 'success';
         this.form.enable({ emitEvent: false });
         this.notification.success(this.transloco.translate('changePassword.successMessage'));
+        this.cancel.emit();
       },
       error: (err) => {
         this._state = 'error';
@@ -146,6 +150,7 @@ export class ChangePasswordForm {
   }
 
   clearFeedback() {
+    this.serverError.set(null);
     this.fieldErrors.currentPassword = null;
     this.fieldErrors.newPassword = null;
     this.fieldErrors.confirmPassword = null;

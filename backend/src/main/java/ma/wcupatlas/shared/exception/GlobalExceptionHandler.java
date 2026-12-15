@@ -2,6 +2,7 @@ package ma.wcupatlas.shared.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import ma.wcupatlas.shared.localization.ApiLanguageResolver;
@@ -9,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.context.MessageSourceResolvable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -50,6 +52,9 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 public class GlobalExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+	/** PostgreSQL SQLSTATE for a duplicate value in a unique index. */
+	private static final String UNIQUE_VIOLATION = "23505";
+
 	private final MessageSource messageSource;
 	private final ApiLanguageResolver apiLanguageResolver;
 
@@ -198,6 +203,15 @@ public class GlobalExceptionHandler {
 			HttpServletRequest request) {
 		return build(ErrorCode.UNSUPPORTED_MEDIA_TYPE,
 				"Please choose a supported file type.", request, null);
+	}
+
+	/** Two simultaneous requests can both pass an "already exists" check; the unique index stops the second. */
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+		if (ex.getMostSpecificCause() instanceof SQLException sql && UNIQUE_VIOLATION.equals(sql.getSQLState())) {
+			return build(ErrorCode.CONFLICT, localized("error.conflict.duplicate", request), request, null);
+		}
+		return handleUnexpected(ex, request);
 	}
 
 	/** Last resort: never leak exception details or stack traces to clients. */

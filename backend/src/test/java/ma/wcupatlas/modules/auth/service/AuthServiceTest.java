@@ -29,8 +29,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,7 +43,6 @@ class AuthServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private RoleRepository roleRepository;
     @Mock private PasswordEncoder passwordEncoder;
-    @Mock private AuthenticationManager authenticationManager;
     @Mock private TwoFactorService twoFactorService;
     @Mock private GoogleIdentityService googleIdentityService;
     @Mock private TermsService termsService;
@@ -55,8 +52,8 @@ class AuthServiceTest {
     @BeforeEach
     void setUp() {
         authService = new AuthService(
-            userRepository, roleRepository, passwordEncoder, authenticationManager,
-            twoFactorService, googleIdentityService, termsService);
+            userRepository, roleRepository, passwordEncoder,
+            twoFactorService, googleIdentityService, termsService, new LoginAttemptLimiter());
     }
 
     @Test
@@ -110,32 +107,26 @@ class AuthServiceTest {
     @Test
     void loginReturnsAuthenticationForSessionCreation() {
         User user = userWithId();
-        Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
-            UserPrincipal.from(user), null, UserPrincipal.from(user).getAuthorities());
         when(userRepository.findByEmailIgnoreCase("alice@example.com")).thenReturn(Optional.of(user));
-        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("StrongPass123!", user.getPasswordHash())).thenReturn(true);
 
-        var result = authService.login(new LoginRequest("alice@example.com", "StrongPass123!"));
+        var result = authService.login(new LoginRequest("alice@example.com", "StrongPass123!"), "198.51.100.10");
 
-        assertThat(result.authentication()).isSameAs(authentication);
-        assertThat(result.twoFactorUserId()).isNull();
+        assertThat(result.authentication().getPrincipal()).isEqualTo(UserPrincipal.from(user));
+        assertThat(result.twoFactorUser()).isNull();
     }
 
     @Test
     void loginWithTwoFactorReturnsPendingUserId() {
         User user = userWithId();
         user.setTwoFactorEnabled(true);
-        Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
-            UserPrincipal.from(user), null, UserPrincipal.from(user).getAuthorities());
         when(userRepository.findByEmailIgnoreCase("alice@example.com")).thenReturn(Optional.of(user));
-        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("StrongPass123!", user.getPasswordHash())).thenReturn(true);
 
-        var result = authService.login(new LoginRequest("alice@example.com", "StrongPass123!"));
+        var result = authService.login(new LoginRequest("alice@example.com", "StrongPass123!"), "198.51.100.10");
 
         assertThat(result.authentication()).isNull();
-        assertThat(result.twoFactorUserId()).isEqualTo(USER_ID);
+        assertThat(result.twoFactorUser().userId()).isEqualTo(USER_ID);
     }
 
     @Test
@@ -167,7 +158,7 @@ class AuthServiceTest {
         assertThat(result.authentication().getAuthorities())
             .extracting("authority")
             .containsExactly("ROLE_USER");
-        assertThat(result.twoFactorUserId()).isNull();
+        assertThat(result.twoFactorUser()).isNull();
         ArgumentCaptor<User> createdUser = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(createdUser.capture());
         assertThat(createdUser.getValue().getEmail()).isEqualTo("alice@example.com");
@@ -182,23 +173,21 @@ class AuthServiceTest {
     void loginPropagatesInvalidCredentials() {
         User user = userWithId();
         when(userRepository.findByEmailIgnoreCase("alice@example.com")).thenReturn(Optional.of(user));
-        when(authenticationManager.authenticate(any(Authentication.class)))
-            .thenThrow(new BadCredentialsException("Invalid credentials"));
+        when(passwordEncoder.matches("wrong-password", user.getPasswordHash())).thenReturn(false);
 
-        assertThatThrownBy(() -> authService.login(new LoginRequest("alice@example.com", "wrong-password")))
+        assertThatThrownBy(() -> authService.login(new LoginRequest("alice@example.com", "wrong-password"), "198.51.100.10"))
             .isInstanceOf(UnauthorizedException.class)
             .extracting("code")
-            .isEqualTo(ErrorCode.WRONG_PASSWORD);
-        verify(userRepository, never()).findById(any());
+            .isEqualTo(ErrorCode.INVALID_CREDENTIALS);
     }
 
     @Test
     void twoFactorVerificationReturnsAuthenticatedPrincipal() {
         User user = userWithId();
         user.setTwoFactorEnabled(true);
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
 
-        Authentication result = authService.verifyTwoFactor(USER_ID, "123456");
+        Authentication result = authService.verifyTwoFactor(UserPrincipal.from(user), "123456");
 
         verify(twoFactorService).verifyLoginCode(USER_ID, "123456");
         assertThat(result.getPrincipal()).isEqualTo(UserPrincipal.from(user));

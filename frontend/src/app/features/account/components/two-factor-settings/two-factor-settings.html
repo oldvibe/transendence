@@ -199,20 +199,23 @@
       <p class="text-sm text-[var(--atlas-error)]">
         {{ t('account.accountSecurity.twoFactor.disableConsequences') }}
       </p>
-      <p class="text-sm text-[var(--atlas-muted)]">
-        {{ t('account.accountSecurity.twoFactor.passwordOnly') }}
-        {{ t('account.accountSecurity.twoFactor.googleOnlyUnavailable') }}
-      </p>
+      @if (hasPassword()) {
+        <p class="text-sm text-[var(--atlas-muted)]">
+          {{ t('account.accountSecurity.twoFactor.passwordOnly') }}
+        </p>
+      }
 
       <form [formGroup]="disableForm" (ngSubmit)="disableTwoFactor()" class="space-y-4">
-        <app-text-field
-          [label]="t('account.accountSecurity.twoFactor.password')"
-          [type]="'password'"
-          [id]="'disable-2fa-password'"
-          [placeholder]="t('account.accountSecurity.twoFactor.passwordPlaceholder')"
-          autocomplete="current-password"
-          formControlName="currentPassword"
-        />
+        @if (hasPassword()) {
+          <app-text-field
+            [label]="t('account.accountSecurity.twoFactor.password')"
+            [type]="'password'"
+            [id]="'disable-2fa-password'"
+            [placeholder]="t('account.accountSecurity.twoFactor.passwordPlaceholder')"
+            autocomplete="current-password"
+            formControlName="currentPassword"
+          />
+        }
         <app-text-field
           [label]="t('account.accountSecurity.twoFactor.code')"
           [id]="'disable-2fa-code'"

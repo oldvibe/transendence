@@ -122,6 +122,10 @@ class AuthControllerTest {
             .andExpect(jsonPath("$.fieldErrors.termsAccepted").value("You must accept the terms"));
     }
 
+    private static UserPrincipal pendingUser() {
+        return new UserPrincipal(UUID.randomUUID(), "alice@example.com", "hash", java.util.List.of());
+    }
+
     private String registrationBody(String displayName) {
         return """
             {"email":"alice@example.com","password":"StrongPass123!","displayName":"%s","termsAccepted":true}
@@ -132,7 +136,7 @@ class AuthControllerTest {
     void successfulLoginReturnsNoTokensAndCreatesAuthenticatedSession() throws Exception {
         UserPrincipal principal = new UserPrincipal(
             UUID.randomUUID(), "alice@example.com", "hash", java.util.List.of());
-        when(authService.login(any())).thenReturn(new AuthService.LoginResult(
+        when(authService.login(any(), any())).thenReturn(new AuthService.LoginResult(
             UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()), null));
 
         mockMvc.perform(post("/api/v1/auth/login")
@@ -181,7 +185,7 @@ class AuthControllerTest {
     @Test
     void googleLoginReturnsSameTwoFactorChallengeAsPasswordLogin() throws Exception {
         when(authService.googleLogin(any())).thenReturn(
-            new AuthService.LoginResult(null, UUID.randomUUID()));
+            new AuthService.LoginResult(null, pendingUser()));
 
         MvcResult result = mockMvc.perform(post("/api/v1/auth/google")
                 .contentType(APPLICATION_JSON)
@@ -198,7 +202,7 @@ class AuthControllerTest {
 
     @Test
     void loginReturnsTwoFactorChallengeWithoutPendingToken() throws Exception {
-        when(authService.login(any())).thenReturn(new AuthService.LoginResult(null, UUID.randomUUID()));
+        when(authService.login(any(), any())).thenReturn(new AuthService.LoginResult(null, pendingUser()));
 
         mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(APPLICATION_JSON)
@@ -212,8 +216,8 @@ class AuthControllerTest {
 
     @Test
     void wrongCredentialsReturnsStandardUnauthorizedError() throws Exception {
-        when(authService.login(any())).thenThrow(
-            new UnauthorizedException(ErrorCode.WRONG_PASSWORD, "Invalid credentials"));
+        when(authService.login(any(), any())).thenThrow(
+            new UnauthorizedException(ErrorCode.INVALID_CREDENTIALS, "Invalid credentials"));
 
         mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(APPLICATION_JSON)
@@ -221,7 +225,7 @@ class AuthControllerTest {
                     {"email":"alice@example.com","password":"wrong-password"}
                     """))
             .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("WRONG_PASSWORD"));
+            .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
     }
 
     @Test

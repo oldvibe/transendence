@@ -229,6 +229,15 @@
                 </div>
               </div>
             </section>
+          } @else if (currentUser()) {
+            <div class="flex flex-col divide-y divide-outline-variant overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+              <p class="am-body-md m-0 p-4 text-on-surface-variant sm:p-5">
+                {{ t('account.accountSecurity.googleManaged') }}
+              </p>
+              <div class="p-4 sm:p-5">
+                <app-two-factor-settings />
+              </div>
+            </div>
           }
         }
 

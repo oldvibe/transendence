@@ -5,18 +5,24 @@
   (ngSubmit)="deleteAccount()"
 >
   <p class="text-[var(--atlas-text)] text-[20px] sm:text-[24px] mb-2">{{ t('account.deleteAccount.title') }}</p>
-  <p class="text-sm text-[var(--atlas-muted)]">{{ t('account.deleteAccount.description') }}</p>
-  <app-text-field
-    [label]="t('account.deleteAccount.password')"
-    [type]="'password'"
-    [id]="'password'"
-    [placeholder]="t('account.deleteAccount.passwordPlaceholder')"
-    [errorMessages]="passwordErrorMessages"
-    autocomplete="current-password"
-    formControlName="password"
-    (input)="clearFeedback()"
-    (blur)="updateFieldErrors()"
-  />
+  <p class="text-sm text-[var(--atlas-muted)]">{{ t(hasPassword ? 'account.deleteAccount.description' : 'account.deleteAccount.descriptionWithoutPassword') }}</p>
+  @if (hasPassword) {
+    <app-text-field
+      [label]="t('account.deleteAccount.password')"
+      [type]="'password'"
+      [id]="'password'"
+      [placeholder]="t('account.deleteAccount.passwordPlaceholder')"
+      [errorMessages]="passwordErrorMessages"
+      autocomplete="current-password"
+      formControlName="password"
+      (input)="clearFeedback()"
+      (blur)="updateFieldErrors()"
+    />
+  }
+
+  @if (serverError(); as error) {
+    <app-error-message [inline]="true" [errorMessageDescription]="error" />
+  }
 
   <div class="w-full flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
     <button

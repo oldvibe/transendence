@@ -50,7 +50,7 @@ export interface TwoFactorDisableRequest {
 }
 
 export interface ChangeEmailRequest {
-  newEmail: string;
+  email: string;
   currentPassword: string;
 }
 
@@ -60,7 +60,7 @@ export interface ChangePasswordRequest {
 }
 
 export interface DeleteUserRequest {
-  currentPassword: string;
+  password: string;
 }
 
 export type Role = 'ADMIN' | 'USER';

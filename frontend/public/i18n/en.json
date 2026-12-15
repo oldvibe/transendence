@@ -338,15 +338,16 @@
       "missingFields": "Please fill in all required fields.",
       "invalidEmail": "Please enter a valid email address.",
       "passwordTooShort": "Password must be at least 8 characters long.",
+      "passwordTooLong": "This password is too long. Please choose a shorter one.",
       "termsNotAccepted": "Please acknowledge and accept the Terms of Service and Privacy Policy to create an account.",
       "invalidValue": "You have invalid values in your form",
       "malformedRequest": "The request was malformed. Please check your input.",
       "missingFile": "Missing required file upload.",
       "tooLarge": "The uploaded file is too large.",
       "authRequired": "You must be signed in to access this resource.",
-      "userNotFound": "No user was found with the provided credentials.",
+      "invalidCredentials": "Email or password is incorrect. If you use Google sign-in, continue with Google.",
+      "tooManyLoginAttempts": "Too many sign-in attempts. Please try again in a few minutes.",
       "wrongPassword": "The password you entered is incorrect.",
-      "useGoogleLogin": "This account was created with Google sign-in. Please use the Google login option.",
       "twoFactorRequired": "Login requires two-factor verification step.",
       "twoFactorAlreadyEnabled": "Two-factor authentication is already enabled.",
       "twoFactorNotEnabled": "Two-factor authentication is not enabled.",
@@ -461,6 +462,7 @@
     "deleteAccount": {
       "title": "Delete account",
       "description": "Enter your current password to confirm account deletion.",
+      "descriptionWithoutPassword": "This permanently deletes your account and its data.",
       "password": "Current password",
       "passwordPlaceholder": "Enter your current password",
       "confirm": "Delete account",
@@ -473,6 +475,7 @@
     "accountSecurity": {
       "title": "Account security",
       "description": "Manage your account security settings.",
+      "googleManaged": "You sign in with Google, so your email and password are managed in your Google account.",
       "actions": {
         "changePassword": {
           "title": "Change password",
@@ -529,7 +532,6 @@
         "disableTitle": "Disable two-factor authentication",
         "disableConsequences": "Disabling this removes the extra sign-in protection for your account.",
         "passwordOnly": "This disable operation requires your current account password and an authenticator code.",
-        "googleOnlyUnavailable": "Google-only accounts do not yet have a documented disable process. Do not use this form unless your account has a password.",
         "confirmDisableCheckbox": "I understand that disabling two-factor authentication removes this extra protection.",
         "confirmDisable": "Confirm and disable",
         "disabling": "Disabling...",

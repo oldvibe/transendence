@@ -28,6 +28,10 @@
     (blur)="updateFieldErrors()"
   />
 
+  @if (serverError(); as error) {
+    <app-error-message [inline]="true" [errorMessageDescription]="error" />
+  }
+
   <div class="w-full flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
     <button
       class="am-btn am-btn-primary am-btn-md flex-1 whitespace-normal [overflow-wrap:anywhere]"

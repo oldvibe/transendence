@@ -282,6 +282,45 @@ class GlobalChatWebSocketIntegrationTest {
         assertThat(aliceSession.isConnected()).isTrue();
     }
 
+    /** The HTTP filter only sees new requests, so an open socket must be checked on its own. */
+    @Test
+    void disabledAccountCannotKeepChattingOverAnOpenConnection() throws Exception {
+        User alice = createUser("Alice");
+        User bob = createUser("Bob");
+        aliceSession = connect(sessionCookie(alice));
+        bobSession = connect(sessionCookie(bob));
+        BlockingQueue<ChatMessageResponse> receivedByAlice = subscribe(aliceSession);
+        BlockingQueue<ChatMessageResponse> receivedByBob = subscribe(bobSession);
+        awaitBothSubscribed(aliceSession, receivedByAlice, receivedByBob);
+
+        alice.setEnabled(false);
+        users.saveAndFlush(alice);
+        aliceSession.send("/app/chat/global", new ChatMessageRequest("sent after disable"));
+
+        assertThat(receivedByBob.poll(ABSENT_MESSAGE_WAIT_MS, TimeUnit.MILLISECONDS))
+            .as("a disabled account cannot post")
+            .isNull();
+        assertThat(aliceSession.isConnected()).as("the disabled account is disconnected").isFalse();
+    }
+
+    @Test
+    void connectionOpenedBeforeAPasswordChangeCannotSend() throws Exception {
+        User alice = createUser("Alice");
+        User bob = createUser("Bob");
+        aliceSession = connect(sessionCookie(alice));
+        bobSession = connect(sessionCookie(bob));
+        BlockingQueue<ChatMessageResponse> receivedByAlice = subscribe(aliceSession);
+        BlockingQueue<ChatMessageResponse> receivedByBob = subscribe(bobSession);
+        awaitBothSubscribed(aliceSession, receivedByAlice, receivedByBob);
+
+        alice.setPasswordHash(passwordEncoder.encode("AnotherPass123!"));
+        users.saveAndFlush(alice);
+        aliceSession.send("/app/chat/global", new ChatMessageRequest("sent with the old sign-in"));
+
+        assertThat(receivedByBob.poll(ABSENT_MESSAGE_WAIT_MS, TimeUnit.MILLISECONDS)).isNull();
+        assertThat(aliceSession.isConnected()).isFalse();
+    }
+
     private void assertConnectRejected(String cookie) {
         WebSocketHttpHeaders headers = new WebSocketHttpHeaders();
         if (cookie != null) {

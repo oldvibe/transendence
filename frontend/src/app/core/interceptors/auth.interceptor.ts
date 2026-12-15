@@ -6,11 +6,15 @@ import { API_CONFIG } from '@/core/api/api.config';
 import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { CSRF_HEADER_NAME } from '../auth/auth.models';
+import { readBackendError } from '../auth/auth.utils';
 import { CsrfService } from '../auth/csrf.service';
 
 const isUnauthorized = (error: unknown): error is HttpErrorResponse => error instanceof HttpErrorResponse && error.status === 401;
 
 const isApiRequest = (url: string) => API_CONFIG.isApiEndpoint(url);
+
+/** The session is still valid: an account form was submitted with the wrong current password. */
+const isWrongPassword = (error: HttpErrorResponse) => readBackendError(error)?.code === 'WRONG_PASSWORD';
 
 const isLogoutRequest = (url: string) => API_CONFIG.matchesApiRoute(url, API_CONFIG.AUTH.LOGOUT);
 
@@ -46,7 +50,7 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      if (!isProtectedEndpoint(req.url)) {
+      if (isWrongPassword(error) || !isProtectedEndpoint(req.url)) {
         return throwError(() => error);
       }
       auth.clearSession('SESSION_EXPIRED');

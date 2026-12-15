@@ -3,7 +3,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { interval, Subscription } from 'rxjs';
 import QRCode from 'qrcode-generator';
 import { AuthService } from '@/core/auth/auth.service';
@@ -23,6 +23,7 @@ type Operation = 'setup' | 'enable' | 'disable' | null;
 export class TwoFactorSettingsComponent implements OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
+  private readonly transloco = inject(TranslocoService);
   private lockoutTimer: Subscription | null = null;
   private copyCooldownTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -38,6 +39,8 @@ export class TwoFactorSettingsComponent implements OnDestroy {
   readonly lockoutSeconds = signal(0);
   readonly copyFeedback = signal<string | null>(null);
   readonly copyCooldown = signal(false);
+  /** An account that only signs in with Google has no password to confirm with. */
+  readonly hasPassword = computed(() => this.auth.currentUser()?.hasPassword ?? true);
   readonly twoFactorEnabled = computed(() => this.auth.currentUser()?.twoFactorEnabled === true);
 
   readonly enableForm = new FormGroup({
@@ -80,7 +83,7 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     this.disableForm.reset();
   }
 
-  refreshStatus(successMessage?: string): void {
+  refreshStatus(successMessageKey?: string): void {
     if (this.statusLoading()) {
       return;
     }
@@ -91,8 +94,8 @@ export class TwoFactorSettingsComponent implements OnDestroy {
       next: () => {
         this.statusLoading.set(false);
         this.statusReady.set(true);
-        if (successMessage) {
-          this.notification.success(successMessage);
+        if (successMessageKey) {
+          this.notification.success(this.transloco.translate(successMessageKey));
         }
       },
       error: (error: HttpErrorResponse) => {
@@ -199,6 +202,12 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     this.errorMessage.set(null);
     this.copyFeedback.set(null);
     this.disableForm.reset();
+    const password = this.disableForm.controls.currentPassword;
+    if (this.hasPassword()) {
+      password.enable();
+    } else {
+      password.disable();
+    }
     this.view.set('disable');
   }
 

@@ -588,6 +588,14 @@ on the host for database tools; the backend and frontend are not.
 Caddy signs its certificate with its own local CA (`tls internal`), so the browser
 shows a warning on the first visit: accept it once to continue.
 
+To access the app from another device on the same network, set `ATLAS_LAN_HOST`
+in `.env` to the server's LAN IP address, then run `make up`. Open
+`https://<LAN-IP>:4200` on the other device (use your configured `HTTPS_PORT`
+if different). The device must be able to reach the host on that port and must
+trust Caddy's local CA or accept its certificate warning. This is a local-network
+address; it does not make the app available on the public internet. Google sign-in
+may require a separately configured authorized origin.
+
 ### Configuration (`.env`)
 
 `.env` is git-ignored; `.env.example` is the template.
@@ -596,8 +604,9 @@ shows a warning on the first visit: accept it once to continue.
 |---|---|---|
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `atlas` | Database credentials (also used by the backend) |
 | `HTTPS_PORT` | `4200` | Host port of the app (HTTPS, through Caddy) |
+| `ATLAS_LAN_HOST` | `127.0.0.1` | Server LAN IP for access from another device on the same network |
 | `HTTP_PORT` | `8081` | Host HTTP port; only redirects to HTTPS |
-| `POSTGRES_PORT` | `5431` | Host port of PostgreSQL (for psql / DBeaver) |
+| `POSTGRES_PORT` | `5431` | Port of PostgreSQL on this machine only (for psql / DBeaver) |
 | `SPRING_PROFILES_ACTIVE` | `dev` | Spring profile |
 | `SESSION_COOKIE_SECURE` / `SESSION_COOKIE_SAME_SITE` / `SESSION_TIMEOUT` | `true` / `lax` / `30m` | Session cookie settings |
 | `APP_CORS_ORIGIN` | `https://localhost:4200` | Origin allowed to call the API and open the WebSocket |

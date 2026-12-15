@@ -300,15 +300,16 @@
       "missingField": "Veuillez remplir tous les champs obligatoires.",
       "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
       "passwordTooShort": "Le mot de passe doit comporter au moins 8 caractères.",
+      "passwordTooLong": "Ce mot de passe est trop long. Veuillez en choisir un plus court.",
       "termsNotAccepted": "Veuillez reconnaître et accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.",
       "invalidValue": "Le formulaire contient des valeurs invalides.",
       "malformedRequest": "La requête est mal formée. Veuillez vérifier les informations saisies.",
       "missingFile": "Fichier requis manquant.",
       "tooLarge": "Le fichier envoyé est trop volumineux.",
       "authRequired": "Vous devez être connecté pour accéder à cette ressource.",
-      "userNotFound": "Aucun utilisateur ne correspond aux identifiants fournis.",
+      "invalidCredentials": "E-mail ou mot de passe incorrect. Si vous utilisez Google, continuez avec Google.",
+      "tooManyLoginAttempts": "Trop de tentatives de connexion. Réessayez dans quelques minutes.",
       "wrongPassword": "Le mot de passe saisi est incorrect.",
-      "useGoogleLogin": "Ce compte a été créé avec Google. Veuillez utiliser l’option de connexion Google.",
       "twoFactorRequired": "La connexion nécessite une vérification en deux étapes.",
       "twoFactorAlreadyEnabled": "L’authentification à deux facteurs est déjà activée.",
       "twoFactorNotEnabled": "L’authentification à deux facteurs n’est pas activée.",
@@ -443,6 +444,7 @@
     "deleteAccount": {
       "title": "Supprimer le compte",
       "description": "Saisissez votre mot de passe actuel pour confirmer la suppression du compte.",
+      "descriptionWithoutPassword": "Votre compte et ses données seront définitivement supprimés.",
       "password": "Mot de passe actuel",
       "passwordPlaceholder": "Saisissez votre mot de passe actuel",
       "confirm": "Supprimer le compte",
@@ -455,6 +457,7 @@
     "accountSecurity": {
       "title": "Sécurité du compte",
       "description": "Gérez les paramètres de sécurité de votre compte.",
+      "googleManaged": "Vous vous connectez avec Google : votre e-mail et votre mot de passe se gèrent dans votre compte Google.",
       "actions": {
         "changePassword": {
           "title": "Modifier le mot de passe",
@@ -511,7 +514,6 @@
         "disableTitle": "Désactiver l'authentification à deux facteurs",
         "disableConsequences": "La désactivation supprime cette protection supplémentaire lors de la connexion à votre compte.",
         "passwordOnly": "Cette opération de désactivation nécessite le mot de passe actuel de votre compte ainsi qu'un code d'authentification.",
-        "googleOnlyUnavailable": "Les comptes utilisant uniquement Google ne disposent pas encore d'une procédure documentée de désactivation. N'utilisez pas ce formulaire sauf si votre compte possède un mot de passe.",
         "confirmDisableCheckbox": "Je comprends que la désactivation de l'authentification à deux facteurs supprime cette protection supplémentaire.",
         "confirmDisable": "Confirmer et désactiver",
         "disabling": "Désactivation...",

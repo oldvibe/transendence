@@ -103,7 +103,7 @@ class AuthFlowIntegrationTest {
                 .contentType(APPLICATION_JSON)
                 .content(JSON.writeValueAsString(java.util.Map.of("email", user.getEmail(), "password", "wrong"))))
             .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.code").value("WRONG_PASSWORD"));
+            .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
 
         MvcResult login = mockMvc.perform(post("/api/v1/auth/login").with(csrf())
                 .contentType(APPLICATION_JSON)

@@ -30,7 +30,7 @@ public class EnabledAccountSessionFilter extends OncePerRequestFilter {
         Authentication authentication = contextHolderStrategy.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof UserPrincipal principal) {
             var user = users.findById(principal.userId()).orElse(null);
-            if (user == null || !user.isEnabled()) {
+            if (user == null || !user.isEnabled() || !principal.hasCurrentPassword(user)) {
                 var session = request.getSession(false);
                 if (session != null) {
                     session.invalidate();
