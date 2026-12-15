@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin, map, Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { CommunityService } from '../../community.service';
@@ -13,6 +14,11 @@ import {
 import { CommunityUserProfile, ProfileRelation } from '../user-profile/user-profile';
 
 export type FriendsTab = 'friends' | 'requests' | 'add';
+
+interface RequestLists {
+  list: FriendRequestResponse[];
+  pending: FriendRequestResponse[];
+}
 
 @Component({
   selector: 'app-friends-panel',
@@ -32,6 +38,9 @@ export class FriendsPanel implements OnInit {
   readonly friends = signal<FriendResponse[]>([]);
   readonly received = signal<FriendRequestResponse[]>([]);
   readonly sent = signal<FriendRequestResponse[]>([]);
+  /** Pending requests, whatever the list filters show: they decide the buttons on a profile. */
+  private readonly pendingReceived = signal<FriendRequestResponse[]>([]);
+  private readonly pendingSent = signal<FriendRequestResponse[]>([]);
 
   readonly loading = signal(false);
   readonly busy = signal(false);
@@ -65,21 +74,45 @@ export class FriendsPanel implements OnInit {
         error: () => {},
       });
 
-    this.friendsApi
-      .getReceivedRequests(this.receivedFilter)
+    this.fetchReceived()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (list) => this.received.set(list),
+        next: ({ list, pending }) => {
+          this.received.set(list);
+          this.pendingReceived.set(pending);
+        },
         error: () => {},
       });
 
-    this.friendsApi
-      .getSentRequests(this.sentFilter)
+    this.fetchSent()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (list) => this.sent.set(list),
+        next: ({ list, pending }) => {
+          this.sent.set(list);
+          this.pendingSent.set(pending);
+        },
         error: () => {},
       });
+  }
+
+  private fetchReceived(): Observable<RequestLists> {
+    return this.withPending(this.receivedFilter, (status) =>
+      this.friendsApi.getReceivedRequests(status),
+    );
+  }
+
+  private fetchSent(): Observable<RequestLists> {
+    return this.withPending(this.sentFilter, (status) => this.friendsApi.getSentRequests(status));
+  }
+
+  /** Loads the filtered list, and the pending requests too when the filter leaves them out. */
+  private withPending(
+    filter: FriendStatus,
+    load: (status: FriendStatus) => Observable<FriendRequestResponse[]>,
+  ): Observable<RequestLists> {
+    return filter === 'PENDING'
+      ? load(filter).pipe(map((list) => ({ list, pending: list })))
+      : forkJoin({ list: load(filter), pending: load('PENDING') });
   }
 
   loadAll(): void {
@@ -105,22 +138,26 @@ export class FriendsPanel implements OnInit {
   }
 
   loadReceived(): void {
-    this.friendsApi
-      .getReceivedRequests(this.receivedFilter)
+    this.fetchReceived()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (list) => this.received.set(list),
+        next: ({ list, pending }) => {
+          this.received.set(list);
+          this.pendingReceived.set(pending);
+        },
         error: (err) =>
           this.errorMessage.set(this.readError(err, 'community.friends.errors.requests')),
       });
   }
 
   loadSent(): void {
-    this.friendsApi
-      .getSentRequests(this.sentFilter)
+    this.fetchSent()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (list) => this.sent.set(list),
+        next: ({ list, pending }) => {
+          this.sent.set(list);
+          this.pendingSent.set(pending);
+        },
         error: (err) =>
           this.errorMessage.set(this.readError(err, 'community.friends.errors.requests')),
       });
@@ -171,6 +208,7 @@ export class FriendsPanel implements OnInit {
         next: (friend) => {
           this.busy.set(false);
           this.received.update((list) => list.filter((item) => item.id !== request.id));
+          this.removePendingReceived(request.id);
           this.friends.update((list) => [friend, ...list.filter((item) => item.id !== friend.id)]);
           this.statusMessage.set(this.transloco.translate('community.friends.accepted', { name: friend.displayName }));
         },
@@ -196,6 +234,7 @@ export class FriendsPanel implements OnInit {
       .subscribe({
         next: (updated) => {
           this.busy.set(false);
+          this.removePendingReceived(request.id);
           if (this.receivedFilter === 'PENDING') {
             this.received.update((list) => list.filter((item) => item.id !== request.id));
           } else {
@@ -243,19 +282,19 @@ export class FriendsPanel implements OnInit {
       });
   }
 
+  private removePendingReceived(requestId: string): void {
+    this.pendingReceived.update((list) => list.filter((item) => item.id !== requestId));
+  }
+
   acceptByUserId(userId: string): void {
-    const req = this.received().find(
-      (item) => item.requester.id === userId && item.status === 'PENDING',
-    );
+    const req = this.pendingReceived().find((item) => item.requester.id === userId);
     if (req) {
       this.accept(req);
     }
   }
 
   rejectByUserId(userId: string): void {
-    const req = this.received().find(
-      (item) => item.requester.id === userId && item.status === 'PENDING',
-    );
+    const req = this.pendingReceived().find((item) => item.requester.id === userId);
     if (req) {
       this.reject(req);
     }
@@ -312,10 +351,10 @@ export class FriendsPanel implements OnInit {
     if (this.friends().some((item) => item.id === userId)) {
       return 'FRIEND';
     }
-    if (this.received().some((item) => item.requester.id === userId && item.status === 'PENDING')) {
+    if (this.pendingReceived().some((item) => item.requester.id === userId)) {
       return 'RECEIVED';
     }
-    if (this.sent().some((item) => item.addressee.id === userId && item.status === 'PENDING')) {
+    if (this.pendingSent().some((item) => item.addressee.id === userId)) {
       return 'SENT';
     }
     return 'NONE';

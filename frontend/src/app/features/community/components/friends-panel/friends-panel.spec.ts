@@ -153,6 +153,31 @@ describe('FriendsPanel', () => {
     expect(panel.received()).toEqual([]);
   });
 
+  it('keeps pending relations when the request lists are filtered', async () => {
+    friendsMock.getReceivedRequests.mockImplementation((status: string) =>
+      of(status === 'PENDING' ? [incomingBob] : []),
+    );
+    friendsMock.getSentRequests.mockImplementation((status: string) =>
+      of(status === 'PENDING' ? [sentCarol] : []),
+    );
+    friendsMock.acceptRequest.mockReturnValue(of({ ...alice, id: 'user-bob', displayName: 'Bob' }));
+    const panel = (await render()).componentInstance;
+
+    panel.receivedFilter = 'REJECTED';
+    panel.loadReceived();
+    panel.sentFilter = 'REJECTED';
+    panel.loadSent();
+
+    expect(panel.received()).toEqual([]);
+    expect(panel.sent()).toEqual([]);
+    expect(panel.relationFor('user-carol', 'user-me')).toBe('SENT');
+    expect(panel.relationFor('user-bob', 'user-me')).toBe('RECEIVED');
+
+    panel.acceptByUserId('user-bob');
+    expect(friendsMock.acceptRequest).toHaveBeenCalledWith('req-bob');
+    expect(panel.relationFor('user-bob', 'user-me')).toBe('FRIEND');
+  });
+
   it('shows a translated message when a friend request fails', async () => {
     friendsMock.sendRequest.mockReturnValue(
       throwError(
