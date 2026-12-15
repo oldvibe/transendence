@@ -1,4 +1,3 @@
-
 import { Injectable, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, combineLatest, map, of, switchMap } from 'rxjs';
@@ -17,22 +16,36 @@ export class CitiesService {
   private readonly apiClient = inject(ApiClient);
   private readonly language = inject(LanguageService);
 
-  /** Distinguishes an in-flight request and a failed one from an empty result. */
   readonly loadState = signal<'loading' | 'loaded' | 'error'>('loading');
 
   private readonly reloadTrigger = signal(0);
+
+  // Pagination state
+  readonly currentPage = signal<number>(0);
+  readonly pageSize = signal<number>(6);
+  private readonly totalPages = signal<number>(1);
+
+  // Cache: page number -> cities array
+  private readonly cityCache = new Map<number, City[]>();
 
   readonly cities = toSignal(
     combineLatest([toObservable(this.language.locale), toObservable(this.reloadTrigger)]).pipe(
       switchMap(() => {
         this.loadState.set('loading');
-        return this.apiClient.get<PageResponse<City>>(CITIES_ENDPOINT, { page: 0, size: 10 }).pipe(
+
+        this.cityCache.clear();
+        const page = this.currentPage();
+        return this.apiClient.get<PageResponse<City>>(CITIES_ENDPOINT, { page, size: this.pageSize() }).pipe(
           map((response) => {
+            this.totalPages.set(Math.ceil(response.totalElements / this.pageSize()));
             this.loadState.set('loaded');
+            console.log('Fetched cities page:', response);
+            console.log('Cities:', response.content);
+            this.cityCache.set(page, response.content);
             return response.content;
           }),
           catchError((error) => {
-            console.error('Error fetching cities:', error);
+            console.log('Error fetching cities:', error);
             this.loadState.set('error');
             return of([] as City[]);
           }),
@@ -44,6 +57,8 @@ export class CitiesService {
 
   reload(): void {
     this.reloadTrigger.update((value) => value + 1);
+    // Clear cache on reload
+    this.cityCache.clear();
   }
 
   getDetail(id: string) {

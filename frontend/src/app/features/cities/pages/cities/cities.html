@@ -22,6 +22,34 @@
             <app-city-card [city]="city" />
           }
         </div>
+        <!-- Pagination controls -->
+        @if (hasCities() && loadState() !== 'loading') {
+          <!-- Pagination controls, always visible -->
+          <div class="flex gap-2"><!---->
+            <!-- Previous button: disabled when at first page -->
+            @if (currentPage() > 0) {
+              <button
+                class="am-btn am-btn-outline"
+                (click)="currentPage.update(p => p - 1)"
+                [disabled]="loadState() === 'loading'">
+                {{ t('common.previous') }}
+              </button>
+            } @else {
+              <button class="am-btn am-btn-outline" disabled>{{ t('common.previous') }}</button>
+            }
+            <!-- Next button: disabled when at last page -->
+            @if (currentPage() < 3) {
+              <button
+                class="am-btn am-btn-outline"
+                (click)="currentPage.update(p => p + 1)"
+                [disabled]="loadState() === 'loading'">
+                {{ t('common.next') }}
+              </button>
+            } @else {
+              <button class="am-btn am-btn-outline" disabled>{{ t('common.next') }}</button>
+            }
+          </div>
+        }
       } @else {
         <app-empty-message
           icon="location_city"

@@ -10,7 +10,6 @@ import { TranslocoDirective } from '@jsverse/transloco';
     standalone: true
 })
 export class ErrorMessage {
-
   readonly errorMessageTitle = input<string>('');
   readonly errorMessageDescription = input<string>('');
   readonly inline = input<boolean>(false);

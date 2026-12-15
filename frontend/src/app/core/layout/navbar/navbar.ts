@@ -43,7 +43,6 @@ export class NavbarComponent {
   readonly accountUrl = this.navigation.to(APP_ROUTES.account);
   readonly tripsUrl = this.navigation.to(APP_ROUTES.trips);
 
-
   readonly desktopDropdown = viewChild<Dropdown>('desktopDropdown');
   readonly mobileDropdown = viewChild<Dropdown>('mobileDropdown');
 
@@ -77,7 +76,6 @@ export class NavbarComponent {
           { type: 'link', key: 'nav.links.transport', url: this.navigation.to(APP_ROUTES.transport), icon: 'train' },
         ]
     },
-    { type: 'link', key: 'nav.account.trips', url: this.navigation.to(APP_ROUTES.trips), icon: 'travel_explore' },
     { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
   ];
 
