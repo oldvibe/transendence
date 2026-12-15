@@ -3,6 +3,13 @@ COMPOSE ?= docker compose
 -include .env
 export
 
+# Two-factor authentication needs a key, so the first start creates one in .env.
+ifneq ($(filter up backend frontend,$(or $(MAKECMDGOALS),up)),)
+ifeq ($(strip $(APP_2FA_ENCRYPTION_KEY)),)
+APP_2FA_ENCRYPTION_KEY := $(shell sh scripts/ensure-2fa-key.sh)
+endif
+endif
+
 # Default configuration
 POSTGRES_PORT ?= 5431
 HTTP_PORT ?= 8081
