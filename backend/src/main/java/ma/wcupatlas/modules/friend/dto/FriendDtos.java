@@ -6,11 +6,6 @@ import ma.wcupatlas.modules.friend.entity.Friend;
 import ma.wcupatlas.modules.friend.entity.FriendStatus;
 import ma.wcupatlas.modules.user.entity.User;
 
-/**
- * Wire representations for the friend API. JPA entities are never returned
- * directly, so account-internal fields such as the email, password hash and
- * two-factor secret never reach a client.
- */
 public final class FriendDtos 
 {
 
