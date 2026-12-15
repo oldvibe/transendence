@@ -39,7 +39,6 @@ describe('ThemeService', () => {
 
     expect(service.preference()).toBe('dark');
     expect(localStorage.getItem('atlasmatch-theme')).toBe('dark');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
 });

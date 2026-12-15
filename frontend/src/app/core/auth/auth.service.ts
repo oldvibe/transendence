@@ -1,14 +1,12 @@
 /* something about authentication is happening here */
 
 import { Injectable, inject, computed } from '@angular/core';
-import { Observable, tap, map, BehaviorSubject } from 'rxjs';
-import { finalize, filter, take, switchMap } from 'rxjs/operators';
+import { Observable, tap, BehaviorSubject } from 'rxjs';
+import { finalize, filter, take } from 'rxjs/operators';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
-import { REASONS } from '../utils/url.utils';
 
 import {
-  CrsfTokenResponse,
   LoginRequest,
   AuthResponse,
   GoogleLoginRequest,
@@ -19,10 +17,10 @@ import {
   TwoFactorSetupResponse,
   User,
   Role,
-  CSRF_HEADER_NAME,
   ChangeEmailRequest,
   ChangePasswordRequest,
-  DeleteUserRequest
+  DeleteUserRequest,
+  LogoutReason
 } from './auth.models';
 
 import { API_CONFIG } from '../api/api.config';
@@ -68,7 +66,7 @@ export class AuthService {
   readonly authState$ = this.stateSubject.asObservable();
   readonly authState = toSignal<AuthState>(this.authState$, { requireSync: true });
   private http = inject(HttpClient);
-  private logoutReason: string | null = null;
+  private logoutReason: LogoutReason | null = null;
   private loading = false;
 
   readonly ready$ = this.authState$.pipe(
@@ -76,11 +74,11 @@ export class AuthService {
     take(1),
   );
 
-  readLogoutReason() {
+  readLogoutReason(): LogoutReason | null {
     return this.logoutReason;
   }
 
-  setAuthState(state: AuthState, logoutReason: string | null = null): void {
+  setAuthState(state: AuthState, logoutReason: LogoutReason | null = null): void {
     this.stateSubject.next(state);
     this.logoutReason = logoutReason;
 
@@ -103,15 +101,7 @@ export class AuthService {
   }
 
   register(request: RegisterRequest): Observable<RegisterRequest> {
-    return this.getCsrfToken().pipe(
-      switchMap(response => {
-        return this.http.post<RegisterRequest>(AUTH_ENDPOINTS.REGISTER, request, {
-          headers: {
-            [CSRF_HEADER_NAME]: response.token
-          }
-        });
-      })
-    )
+    return this.http.post<RegisterRequest>(AUTH_ENDPOINTS.REGISTER, request);
   }
 
   login(request: LoginRequest): Observable<AuthResponse> {
@@ -178,10 +168,6 @@ export class AuthService {
     );
   }
 
-  private getCsrfToken(): Observable<CrsfTokenResponse> {
-    return this.http.get<CrsfTokenResponse>(`${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.CSRF}`);
-  }
-
   changeEmail(request: ChangeEmailRequest): Observable<void> {
     return this.http.patch<void>(AUTH_ENDPOINTS.USERS.CHANGE_EMAIL, request);
   }
@@ -211,7 +197,7 @@ export class AuthService {
       next: (user) => this.setCurrentUser(user),
       error: (error) => {
         if (error.status === 401) {
-          this.clearSession(REASONS.SESSION_EXPIRED);
+          this.clearSession('SESSION_EXPIRED');
           return;
         }
         this.setAuthState('unverified');
@@ -219,12 +205,10 @@ export class AuthService {
     });
   }
 
-  clearSession(logoutReason: string | null = null) {
+  clearSession(logoutReason: LogoutReason | null = null) {
     this.cancelInFlightRequests();
-    // Clear the user first: setCurrentUser(null) would reset the state with no
-    // reason and erase logoutReason (the login page reads it to show "session expired").
-    this._currentUser.set(null);
     this.setAuthState('unauthenticated', logoutReason);
+    this.setCurrentUser(null);
   }
 
   init(): void {

@@ -1,8 +1,5 @@
 package ma.wcupatlas.modules.matches.controller;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -28,7 +25,6 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/matches")
-@Tag(name = "Matches", description = "World Cup fixtures across all host cities (frozen contract: docs/api-conventions.md, Cities & matches — M3)")
 public class MatchController {
 
 	private static final ZoneId MOROCCO_TIME = ZoneId.of("Africa/Casablanca");
@@ -45,19 +41,15 @@ public class MatchController {
 	 * GET /api/v1/matches?cityId=&dateFrom=&dateTo=&page=&size= → 200 Page&lt;MatchDto&gt;
 	 * Unparseable dates → 400 via the shared handler, never empty results (contract).
 	 */
-	@Operation(summary = "List matches",
-			description = "All fixtures, optionally filtered, paginated with the frozen PageResponse shape. "
-					+ "Sort whitelist: kickoffAt, matchCode — unknown key → 400 VALIDATION_ERROR. "
-					+ "dateFrom/dateTo bounds are inclusive.")
 	@GetMapping
 	public PageResponse<MatchDto> list(
-			@Parameter(description = "Optional — restrict to this city (UUID). Unknown cityId → 404, never an empty page.") @RequestParam(required = false) UUID cityId,
-			@Parameter(description = "Optional Morocco calendar date, inclusive — e.g. 2030-06-14. Unparseable → 400.") @RequestParam(required = false) String dateFrom,
-			@Parameter(description = "Optional Morocco calendar date, inclusive — e.g. 2030-07-19. Unparseable → 400.") @RequestParam(required = false) String dateTo,
-			@Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") int page,
-			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
-			@Parameter(description = "Whitelisted: kickoffAt, matchCode") @RequestParam(required = false) String sort,
-			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
+			@RequestParam(required = false) UUID cityId,
+			@RequestParam(required = false) String dateFrom,
+			@RequestParam(required = false) String dateTo,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "20") int size,
+			@RequestParam(required = false) String sort,
+			@RequestParam(required = false) String lang) {
 		LocalDate fromDay = parseDate(dateFrom);
 		LocalDate toDay = parseDate(dateTo);
 		Instant from = fromDay == null ? null : startOfMoroccoDay(fromDay);
@@ -67,8 +59,6 @@ public class MatchController {
 	}
 
 	/** GET /api/v1/matches/{matchId} → 200 MatchDetailsDto · 404 unknown id */
-	@Operation(summary = "Match detail",
-			description = "404 NOT_FOUND in the standard error shape when the id is unknown.")
 	@GetMapping("/{matchId}")
 	public MatchDetailsDto get(@PathVariable UUID matchId, @RequestParam(required = false) String lang) {
 		return matchService.get(matchId, apiLanguageResolver.resolve(lang));

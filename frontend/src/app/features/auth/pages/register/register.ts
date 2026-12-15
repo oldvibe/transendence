@@ -41,15 +41,13 @@ export class Register {
   emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.email);
   usernameErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.username);
   passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.password);
-  termsErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.terms);
 
   serverError = signal<{ code: string; message: string } | null>(null);
 
   fieldErrors = {
     username: null as string | null,
     email: null as string | null,
-    password: null as string | null,
-    termsAccepted: null as string | null
+    password: null as string | null
   };
 
   form = new FormGroup({
@@ -65,10 +63,7 @@ export class Register {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(8), notBlank]
     }),
-    termsAccepted: new FormControl(false, {
-      nonNullable: true,
-      validators: [Validators.requiredTrue]
-    })
+    termsAccepted: new FormControl(true, { nonNullable: true })
   });
 
   constructor() {
@@ -81,7 +76,6 @@ export class Register {
     this.emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.email);
     this.usernameErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.username);
     this.passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.password);
-    this.termsErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.terms);
 
     if (this.form.controls.displayName.invalid && this.fieldErrors.username !== null) {
       this.fieldErrors.username = getFormErrorMessage(this.form.controls.displayName, this.usernameErrorMessages);
@@ -92,26 +86,13 @@ export class Register {
     if (this.form.controls.password.invalid && this.fieldErrors.password !== null) {
       this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
     }
-    if (this.form.controls.termsAccepted.invalid && this.fieldErrors.termsAccepted !== null) {
-      this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, this.termsErrorMessages);
-    }
     this.changeDetector.markForCheck();
-  }
-
-  termsInvalid(): boolean {
-    const control = this.form.controls.termsAccepted;
-    return control.invalid && (control.touched || control.dirty);
-  }
-
-  termsError(): string | null {
-    return getFormErrorMessage(this.form.controls.termsAccepted, this.termsErrorMessages);
   }
 
   updateFieldErrors() {
     this.fieldErrors.username = getFormErrorMessage(this.form.controls.displayName, this.usernameErrorMessages);
     this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
     this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
-    this.fieldErrors.termsAccepted = getFormErrorMessage(this.form.controls.termsAccepted, this.termsErrorMessages);
   }
 
   updateServerFieldErrors(fieldErrors: Record<string, string>) {
@@ -123,12 +104,15 @@ export class Register {
       } else if (field === 'password') {
           this.fieldErrors.password = fieldErrors[field];
       } else if (field === 'termsAccepted') {
-          this.fieldErrors.termsAccepted = fieldErrors[field];
+        this.serverError.set({
+          code: 'TERMS_NOT_ACCEPTED',
+          message: translateServerErrorMessage('TERMS_NOT_ACCEPTED', this.transloco),
+        });
       }
     }
   }
 
-  clearServerFeedback(field: 'username' | 'email' | 'password' | 'termsAccepted') {
+  clearServerFeedback(field: 'username' | 'email' | 'password') {
     this.serverError.set(null);
     this.fieldErrors[field] = null;
   }
@@ -268,7 +252,6 @@ export class Register {
     this.fieldErrors.username = null;
     this.fieldErrors.email = null;
     this.fieldErrors.password = null;
-    this.fieldErrors.termsAccepted = null;
   }
 
   private readBackendError(error: HttpErrorResponse): ErrorResponse | null {
