@@ -443,6 +443,7 @@
     "deleteAccount": {
       "title": "Supprimer le compte",
       "description": "Saisissez votre mot de passe actuel pour confirmer la suppression du compte.",
+      "descriptionWithoutPassword": "Votre compte et ses données seront définitivement supprimés.",
       "password": "Mot de passe actuel",
       "passwordPlaceholder": "Saisissez votre mot de passe actuel",
       "confirm": "Supprimer le compte",
@@ -455,6 +456,7 @@
     "accountSecurity": {
       "title": "Sécurité du compte",
       "description": "Gérez les paramètres de sécurité de votre compte.",
+      "googleManaged": "Vous vous connectez avec Google : votre e-mail, votre mot de passe et la validation en deux étapes se gèrent dans votre compte Google.",
       "actions": {
         "changePassword": {
           "title": "Modifier le mot de passe",

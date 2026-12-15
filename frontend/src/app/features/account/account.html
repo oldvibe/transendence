@@ -229,6 +229,10 @@
                 </div>
               </div>
             </section>
+          } @else if (currentUser()) {
+            <p class="am-body-md m-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 text-on-surface-variant">
+              {{ t('account.accountSecurity.googleManaged') }}
+            </p>
           }
         }
 

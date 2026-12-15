@@ -200,8 +200,9 @@ export class AuthService {
 
   clearSession(logoutReason: LogoutReason | null = null) {
     this.cancelInFlightRequests();
-    this.setAuthState('unauthenticated', logoutReason);
     this.setCurrentUser(null);
+    // Last, because setCurrentUser resets the reason.
+    this.setAuthState('unauthenticated', logoutReason);
   }
 
   init(): void {

@@ -461,6 +461,7 @@
     "deleteAccount": {
       "title": "Delete account",
       "description": "Enter your current password to confirm account deletion.",
+      "descriptionWithoutPassword": "This permanently deletes your account and its data.",
       "password": "Current password",
       "passwordPlaceholder": "Enter your current password",
       "confirm": "Delete account",
@@ -473,6 +474,7 @@
     "accountSecurity": {
       "title": "Account security",
       "description": "Manage your account security settings.",
+      "googleManaged": "You sign in with Google, so your email, password and two-step verification are managed in your Google account.",
       "actions": {
         "changePassword": {
           "title": "Change password",

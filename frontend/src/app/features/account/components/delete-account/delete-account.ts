@@ -1,13 +1,16 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { notBlank, getFormErrorMessage } from '@/shared/validators/form.validators';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 import { AuthService } from '@/core/auth/auth.service';
 import { NotificationService } from '@/core/services/notification.service';
 import { DeleteUserRequest } from '@/core/auth/auth.models';
+import { readBackendError } from '@/core/auth/auth.utils';
 import { NavigationService } from '@/core/services/navigation.service';
 
 
@@ -20,7 +23,8 @@ type DeleteAccountFormState = 'idle' | 'submitting' | 'success' | 'error';
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
-    TextFieldComponent
+    TextFieldComponent,
+    ErrorMessage
   ]
 })
 export class DeleteAccountForm {
@@ -37,6 +41,8 @@ export class DeleteAccountForm {
     return this._state;
   }
 
+  /** A Google-only account has no password to confirm with. */
+  readonly hasPassword = this.auth.currentUser()?.hasPassword ?? true;
   readonly cancel = output<void>();
   passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.deleteAccount.password);
   readonly form = new FormGroup({
@@ -51,6 +57,10 @@ export class DeleteAccountForm {
   };
 
   constructor() {
+    if (!this.hasPassword) {
+      this.form.controls.password.clearValidators();
+      this.form.controls.password.updateValueAndValidity();
+    }
     this.transloco.langChanges$
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.refreshTranslatedFieldErrors());
@@ -88,7 +98,7 @@ export class DeleteAccountForm {
     this.form.disable({ emitEvent: false });
     const formValue = this.form.getRawValue();
     const request: DeleteUserRequest = {
-      currentPassword: formValue.password
+      password: formValue.password
     };
 
     this.auth.deleteUser(request).subscribe({
@@ -98,9 +108,11 @@ export class DeleteAccountForm {
         this.navigation.goHome();
         this.notification.success(this.transloco.translate('auth.deleteAccount.successMessage'));
       },
-      error: (error) => {
+      error: (error: HttpErrorResponse) => {
         this._state = 'error';
-        this.serverError.set(error.message);
+        const code = readBackendError(error)?.code ?? 'UNKNOWN_ERROR';
+        this.serverError.set(translateServerErrorMessage(code, this.transloco));
+        this.form.enable({ emitEvent: false });
       }
     });
   }

@@ -5,6 +5,7 @@ import { ChangeDetectorRef, Component, inject, output, signal } from '@angular/c
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { notBlank, getFormErrorMessage } from '@/shared/validators/form.validators';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 import { ChangeEmailRequest } from '@/core/auth/auth.models';
@@ -21,7 +22,8 @@ type ChangeEmailFormState = 'idle' | 'submitting' | 'success' | 'error';
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
-    TextFieldComponent
+    TextFieldComponent,
+    ErrorMessage
   ]
 })
 export class ChangeEmailForm {
@@ -92,7 +94,7 @@ export class ChangeEmailForm {
     this.form.disable({ emitEvent: false });
     const formValue = this.form.getRawValue();
     const request: ChangeEmailRequest = {
-      newEmail: formValue.email,
+      email: formValue.email.trim(),
       currentPassword: formValue.password
     };
     this.auth.changeEmail(request)
@@ -101,6 +103,9 @@ export class ChangeEmailForm {
         this._state = 'success';
         this.form.enable({ emitEvent: false });
         this.notification.success(this.transloco.translate('changeEmail.successMessage'));
+        // The email was saved: if this reload fails, the page only keeps showing the old one.
+        this.auth.loadCurrentUser().subscribe({ error: () => {} });
+        this.cancel.emit();
       },
       error: (err: HttpErrorResponse) => {
         this._state = 'error';

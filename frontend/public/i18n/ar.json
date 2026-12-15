@@ -175,6 +175,7 @@
     "deleteAccount": {
       "title": "حذف الحساب",
       "description": "أدخل كلمة المرور الحالية لتأكيد حذف الحساب.",
+      "descriptionWithoutPassword": "سيؤدي هذا إلى حذف حسابك وبياناته نهائيًا.",
       "password": "كلمة المرور الحالية",
       "passwordPlaceholder": "أدخل كلمة المرور الحالية",
       "confirm": "حذف الحساب",
@@ -201,6 +202,7 @@
     "accountSecurity": {
       "title": "أمان الحساب",
       "description": "أدر إعدادات أمان حسابك.",
+      "googleManaged": "أنت تسجّل الدخول عبر Google، لذا تتم إدارة بريدك الإلكتروني وكلمة المرور والتحقق بخطوتين من حسابك في Google.",
       "actions": {
         "changePassword": {
           "title": "تغيير كلمة المرور",

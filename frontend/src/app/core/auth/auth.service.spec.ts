@@ -131,6 +131,14 @@ describe('AuthService', () => {
     expect(auth.currentUser()).toBeNull();
   });
 
+  it('remembers why the session ended', () => {
+    const auth = setup(true);
+    auth.init();
+    http.expectOne(at(API_CONFIG.USERS.ME)).flush('', unauthorized);
+
+    expect(auth.readLogoutReason()).toBe('SESSION_EXPIRED');
+  });
+
   it('keeps the session when a public request answers 401', () => {
     const auth = setup();
     auth.setCurrentUser(user);
