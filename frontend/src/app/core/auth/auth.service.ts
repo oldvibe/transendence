@@ -146,7 +146,7 @@ export class AuthService {
     return this.http.get<User>(AUTH_ENDPOINTS.USERS.ME);
   }
   
-  patchUser(request: Pick<User, 'displayName'> & Partial<Pick<User, 'image'>>): Observable<User> {
+  patchUser(request: Pick<User, 'displayName'>): Observable<User> {
     return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
   }
 
@@ -178,10 +178,6 @@ export class AuthService {
     return this.http.delete<void>(AUTH_ENDPOINTS.USERS.ME, { body: request });
   }
 
-  updateCurrentUser(request: Pick<User, 'displayName' | 'email' | 'image'>): Observable<User> {
-    return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
-  }
-  
   private startupLoad(): void {
     if (this.loading) {
       return;

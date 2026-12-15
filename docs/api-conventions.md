@@ -62,6 +62,8 @@ Accept-Language: fr-MA
   million pixels total. The server checks the image contents and decodes it;
   the filename and claimed MIME type are not trusted. Invalid images return
   400; requests over the configured multipart limit return 413.
+- The upload is the only way to set a profile image: `PATCH /api/v1/users/me` ignores
+  `image`, so a profile cannot point other visitors' browsers at an outside site.
 - Uploaded images are stored in PostgreSQL and served publicly by their opaque
   URLs. Replacing or deleting an uploaded image invalidates its former URL.
   Profile images are removed when their owning account is deleted.
@@ -87,8 +89,6 @@ Accept-Language: fr-MA
 - `POST /api/v1/auth/register`, `POST /api/v1/auth/login`,
   `POST /api/v1/auth/google`, `POST /api/v1/auth/2fa/verify`,
   `POST /api/v1/auth/logout`
-- Swagger UI: `/swagger-ui.html`, docs: `/v3/api-docs`
-- Health: `/actuator/health`
 
 ### Protected (any authenticated session)
 
@@ -293,8 +293,3 @@ the same `ChatMessage` returned by REST.
 - Server prefix: `/app`; topic prefix: `/topic` (broadcast) and `/queue` (per-user).
 - Auth: authenticated HTTP session cookie on the WebSocket handshake; anonymous connections are rejected.
 - Payloads reuse the same error shape inside message-error frames.
-
-## Swagger / OpenAPI
-
-- Every controller annotated so `/swagger-ui.html` reflects reality — checked in review.
-- DTO records documented with `@Schema` descriptions for non-obvious fields.

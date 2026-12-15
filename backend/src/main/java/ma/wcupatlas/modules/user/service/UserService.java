@@ -48,10 +48,6 @@ public class UserService {
             user.setDisplayName(request.displayName().trim());
         }
 
-        if (request.image() != null) {
-            user.setImage(request.image().trim());
-        }
-
         return UserDto.from(userRepository.save(user));
     }
 

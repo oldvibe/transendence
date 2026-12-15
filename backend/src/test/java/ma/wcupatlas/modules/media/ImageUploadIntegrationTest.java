@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -69,6 +70,15 @@ class ImageUploadIntegrationTest {
             .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(user))).with(csrf()))
             .andExpect(status().isOk()).andExpect(jsonPath("$.image").doesNotExist());
         mvc.perform(get(replacedUrl)).andExpect(status().isNotFound());
+    }
+
+    @Test void profileUpdateCannotPointThePhotoAtAnotherSite() throws Exception {
+        User user = user("USER");
+        mvc.perform(patch("/api/v1/users/me").contentType("application/json")
+            .content("{\"displayName\":\"Fan\",\"image\":\"https://tracker.example/pixel.png\"}")
+            .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(user))).with(csrf()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.displayName").value("Fan"));
+        assertThat(users.findById(user.getId()).orElseThrow().getImage()).isNull();
     }
 
     @Test void rejectsInvalidFilesAndKeepsLegacyCatalogImagesReadable() throws Exception {

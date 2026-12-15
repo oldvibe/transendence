@@ -1,6 +1,10 @@
 localhost {
     tls internal
 
+    # Images may only come from this site, and from Google for its sign-in and account photos.
+    header Content-Security-Policy "img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com"
+    header X-Content-Type-Options nosniff
+
     @backend path /api/* /ws*
 
     reverse_proxy @backend api:8080
