@@ -1,3 +1,12 @@
+/**
+ * Interactive 3D World Cup 2030 Globe component (`<app-world-cup-globe>`).
+ *
+ * Hosts the WebGL + overlay `<canvas>` elements (`WorldCupGlobeEngine`), handles user
+ * interactions (drag-to-rotate with inertia, scroll/button zoom, hover country tooltips,
+ * click-to-focus fly-to animation), and provides the bottom filter/search dock of all
+ * 48 participating nations.
+ */
+
 import {
   AfterViewInit,
   Component,
@@ -21,33 +30,45 @@ import {
   screenPointToLonLat,
 } from './globe-renderer';
 
+/** Filter tabs shown in the nations dock below the globe. */
 type FilterTab = 'ALL' | 'HOSTS' | Confederation;
 
+/** Currently focused country shown in the bottom-right corner action card. */
 export interface FocusedCountrySelection {
+  /** ISO numeric country ID. */
   readonly id: string;
+  /** Country display name. */
   readonly name: string;
+  /** World Cup 2030 data if this is one of the 48 nations, otherwise `null`. */
   readonly worldCupCountry: WorldCup2030Country | null;
+  /** Subtitle (host city, tournament role, or "World Atlas"). */
   readonly subtitle: string;
 }
 
+// --- Camera defaults, rotation speeds, and zoom limits ---
 const INITIAL_YAW = (-10 * Math.PI) / 180;
 const INITIAL_PITCH = (25 * Math.PI) / 180;
 const BASE_SPIN_RAD_PER_SEC = 0.14;
 const HOVER_SPIN_RAD_PER_SEC = 0.025;
 const CLICK_DRAG_THRESHOLD_PX = 6;
+/** Minimum allowed zoom factor. */
 export const MIN_GLOBE_ZOOM = 0.75;
+/** Maximum allowed zoom factor. */
 export const MAX_GLOBE_ZOOM = 2.8;
 const ZOOM_STEP = 0.25;
 
+/** Computes the shortest signed angular difference from `current` to `target` in radians (`-PI..PI`). */
 function normalizeAngleDelta(target: number, current: number): number {
   return Math.atan2(Math.sin(target - current), Math.cos(target - current));
 }
 
+/** Clamps vertical camera tilt between -78 deg and +78 deg so the globe never flips upside-down. */
 function clampPitch(pitch: number): number {
   const maxTilt = (78 * Math.PI) / 180;
   return Math.max(-maxTilt, Math.min(maxTilt, pitch));
 }
 
+/** Clamps zoom factor within `[MIN_GLOBE_ZOOM, MAX_GLOBE_ZOOM]`. */
 function clampZoom(value: number): number {
   return Math.max(MIN_GLOBE_ZOOM, Math.min(MAX_GLOBE_ZOOM, value));
 }
@@ -59,12 +80,17 @@ function clampZoom(value: number): number {
   styleUrl: './world-cup-globe.scss',
 })
 export class WorldCupGlobe implements AfterViewInit, OnDestroy {
+  // --- DOM element references for the stage container and stacked canvases ---
   @ViewChild('stageEl', { static: true }) private readonly stageRef!: ElementRef<HTMLElement>;
   @ViewChild('webglCanvas', { static: true }) private readonly webglRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('overlayCanvas', { static: true }) private readonly overlayRef!: ElementRef<HTMLCanvasElement>;
 
+  // --- Static nation lists & dock filter tabs ---
+  /** All 48 participating World Cup 2030 countries. */
   readonly allNations = WORLD_CUP_2030_COUNTRIES;
+  /** Subset of the 6 host nations (Morocco, Spain, Portugal, Uruguay, Argentina, Paraguay). */
   readonly hostNations = WORLD_CUP_2030_COUNTRIES.filter((c) => c.role !== 'qualifier');
+  /** Filter tab definitions rendered above the nations strip. */
   readonly filterTabs: ReadonlyArray<{ id: FilterTab; label: string }> = [
     { id: 'ALL', label: 'All (48)' },
     { id: 'HOSTS', label: 'Hosts (6)' },
@@ -76,18 +102,29 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     { id: 'OFC', label: 'OFC' },
   ];
 
+  // --- Reactive UI signals ---
+  /** Currently selected confederation/host filter tab. */
   readonly activeFilter = signal<FilterTab>('ALL');
+  /** Search text typed into the nations dock search input. */
   readonly searchQuery = signal('');
+  /** Whether automatic globe rotation is enabled. */
   readonly isSpinning = signal(true);
+  /** Whether animated flight arcs are visible on the overlay canvas. */
   readonly showArcs = signal(true);
+  /** Target zoom multiplier displayed in the HUD readout. */
   readonly zoom = signal(1);
+  /** Country currently under the mouse pointer, or `null`. */
   readonly hoveredCountry = signal<PickedCountry | null>(null);
+  /** Currently focused country shown in the bottom-right corner card (defaults to Morocco). */
   readonly focusedSelection = signal<FocusedCountrySelection | null>(
     this.hostNations[0] ? this.selectionFromWorldCup(this.hostNations[0]) : null,
   );
+  /** Pixel position `(x, y)` of the hover glass tooltip inside the stage. */
   readonly tooltipPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
+  /** True while the user is actively dragging the globe. */
   readonly isDragging = signal(false);
 
+  /** Nations matching both `activeFilter()` and `searchQuery()`. */
   readonly filteredNations = computed(() => {
     const tab = this.activeFilter();
     const query = this.searchQuery().trim().toLowerCase();
@@ -110,6 +147,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     });
   });
 
+  // --- Rendering engine, resize observer, and animation loop state ---
   private engine: WorldCupGlobeEngine | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private rafId: number | null = null;
@@ -117,6 +155,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
   private stageWidth = 640;
   private stageHeight = 520;
 
+  // --- Camera orientation, smooth zoom, drag inertia, and fly-to target ---
   private readonly camera: GlobeCameraState = {
     yaw: INITIAL_YAW,
     pitch: INITIAL_PITCH,
@@ -127,10 +166,15 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
   private velocityPitch = 0;
   private flyTarget: { yaw: number; pitch: number } | null = null;
 
+  // --- Pointer drag tracking ---
   private pointerDownPos: { x: number; y: number } | null = null;
   private lastPointerPos: { x: number; y: number } | null = null;
   private dragMoved = false;
 
+  /**
+   * Initializes the rendering engine, WebGL context, stage resize observer,
+   * and starts the `requestAnimationFrame` render loop once DOM canvases exist.
+   */
   ngAfterViewInit(): void {
     const stage = this.stageRef.nativeElement;
     const rect = stage.getBoundingClientRect();
@@ -164,6 +208,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** Stops the animation loop and disconnects the resize observer on component teardown. */
   ngOnDestroy(): void {
     if (this.rafId !== null && typeof cancelAnimationFrame !== 'undefined') {
       cancelAnimationFrame(this.rafId);
@@ -173,6 +218,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     this.resizeObserver = null;
   }
 
+  /** Starts pointer dragging (ignores non-primary mouse buttons) and clears any active fly-to/inertia. */
   onPointerDown(event: PointerEvent): void {
     if (event.button !== 0 && event.pointerType === 'mouse') {
       return;
@@ -188,6 +234,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     this.velocityPitch = 0;
   }
 
+  /** Rotates the globe while dragging, or updates the country hover tooltip when moving freely. */
   onPointerMove(event: PointerEvent): void {
     const stage = this.stageRef.nativeElement;
     const rect = stage.getBoundingClientRect();
@@ -215,6 +262,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     this.updateHoverAt(localX, localY);
   }
 
+  /** Ends pointer drag; if the pointer barely moved (`< 6px`), treats it as a click to focus that country. */
   onPointerUp(event: PointerEvent): void {
     const stage = this.stageRef.nativeElement;
     if (stage.hasPointerCapture?.(event.pointerId)) {
@@ -235,12 +283,14 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** Clears the hover tooltip when the cursor leaves the stage while not dragging. */
   onPointerLeave(): void {
     if (!this.isDragging()) {
       this.hoveredCountry.set(null);
     }
   }
 
+  /** Zooms in/out smoothly on mouse-wheel scroll without scrolling the outer page. */
   onWheel(event: WheelEvent): void {
     event.preventDefault();
     const delta = -Math.sign(event.deltaY) * 0.16;
@@ -249,14 +299,17 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** Zooms in by one fixed HUD step (`0.25x`). */
   zoomIn(): void {
     this.setZoom(this.targetZoom + ZOOM_STEP);
   }
 
+  /** Zooms out by one fixed HUD step (`0.25x`). */
   zoomOut(): void {
     this.setZoom(this.targetZoom - ZOOM_STEP);
   }
 
+  /** Clamps and applies a new target zoom factor (updates immediately if the animation loop isn't running). */
   setZoom(nextZoom: number): void {
     const clamped = clampZoom(Number(nextZoom.toFixed(2)));
     this.targetZoom = clamped;
@@ -266,14 +319,17 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** Pauses or resumes automatic rotation of the globe. */
   toggleSpin(): void {
     this.isSpinning.update((spinning) => !spinning);
   }
 
+  /** Shows or hides the animated flight arcs on the globe overlay. */
   toggleArcs(): void {
     this.showArcs.update((visible) => !visible);
   }
 
+  /** Flies the camera back to the default Morocco 2030 vantage point and resets zoom to `1x`. */
   resetView(): void {
     if (this.hostNations[0]) {
       this.focusedSelection.set(this.selectionFromWorldCup(this.hostNations[0]));
@@ -282,6 +338,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     this.setZoom(1);
   }
 
+  /** Smoothly rotates the globe to center on a participating World Cup nation and selects it. */
   focusCountry(country: WorldCup2030Country): void {
     this.focusedSelection.set(this.selectionFromWorldCup(country));
     this.flyTarget = {
@@ -290,6 +347,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     };
   }
 
+  /** Focuses any country clicked on the globe (either a 2030 nation or a general World Atlas country). */
   focusPickedCountry(picked: PickedCountry): void {
     if (picked.worldCupCountry) {
       this.focusCountry(picked.worldCupCountry);
@@ -307,21 +365,25 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     };
   }
 
+  /** Opens a Google search for `countryName` in a new browser tab when clicking Explore / external link. */
   openCountrySearch(countryName: string, event?: Event): void {
     event?.stopPropagation();
     const url = buildCountrySearchUrl(countryName);
     window.open(url, '_blank', 'noopener,noreferrer');
   }
 
+  /** Switches the active filter tab in the nations dock below the globe. */
   setFilter(tab: FilterTab): void {
     this.activeFilter.set(tab);
   }
 
+  /** Updates `searchQuery` from the dock search `<input>` event. */
   onSearchInput(event: Event): void {
     const target = event.target as HTMLInputElement | null;
     this.searchQuery.set(target?.value ?? '');
   }
 
+  /** Returns a human-readable tournament role label for tooltips and focused cards. */
   roleLabel(country: WorldCup2030Country): string {
     switch (country.role) {
       case 'co-host':
@@ -333,6 +395,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** Converts a `WorldCup2030Country` into the `FocusedCountrySelection` shape used by the corner card. */
   private selectionFromWorldCup(country: WorldCup2030Country): FocusedCountrySelection {
     return {
       id: country.id,
@@ -342,6 +405,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     };
   }
 
+  /** Maps stage-relative `(localX, localY)` pointer coordinates onto the globe to find the country underneath. */
   private pickCountryAt(localX: number, localY: number): PickedCountry | null {
     if (!this.engine) return null;
     const { centerX, centerY, radiusPx } = this.engine.getGlobeMetrics(
@@ -354,6 +418,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     return pickCountryAtLonLat(hit.lon, hit.lat, this.engine.getAtlas());
   }
 
+  /** Updates `hoveredCountry` and clamps the hover tooltip within the stage bounds. */
   private updateHoverAt(localX: number, localY: number): void {
     const picked = this.pickCountryAt(localX, localY);
     this.hoveredCountry.set(picked);
@@ -364,6 +429,12 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * Advances one animation frame:
+   * - Smoothly eases zoom toward `targetZoom`
+   * - Animates either fly-to interpolation, drag-release inertia, or gentle auto-spin
+   * - Triggers a WebGL + 2D overlay redraw
+   */
   private stepAnimation(nowMs: number): void {
     const dt = Math.min(0.05, Math.max(0.001, (nowMs - this.lastFrameMs) / 1000));
     this.lastFrameMs = nowMs;
@@ -402,6 +473,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     this.drawNow(nowMs / 1000);
   }
 
+  /** Renders the current camera/zoom/hover/focus state onto both stacked canvases. */
   private drawNow(timeSec = performance.now() / 1000): void {
     if (!this.engine) return;
     const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 3);

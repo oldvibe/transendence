@@ -1,3 +1,11 @@
+<!--
+  Interactive 3D World Cup 2030 Globe template.
+  Structure:
+  1. Interactive 3D Stage (`globe-stage`): stacked WebGL Earth canvas + 2D overlay canvas,
+     top HUD (badge + host quick-focus chips), floating hover tooltip, and bottom HUD (controls + focused card).
+  2. Hint bar explaining drag, zoom, and click controls.
+  3. Bottom 2030 Nations Dock: confederation filter tabs, search input, and scrollable country pills.
+-->
 <div class="globe-shell">
   <!-- Interactive 3D Stage -->
   <div
@@ -79,8 +87,9 @@
       </div>
     }
 
-    <!-- Bottom Controls & Active Focused Nation Card -->
+    <!-- Controls & Active Focused Nation Card (bottom HUD overlay) -->
     <div class="globe-hud-bottom" (pointerdown)="$event.stopPropagation()">
+      <!-- Spin, Flight Arcs, Zoom (- / +), and Reset View buttons -->
       <div class="globe-controls">
         <button
           type="button"
@@ -136,6 +145,7 @@
         </button>
       </div>
 
+      <!-- Selected Country Corner Card (opens Google search in new tab on click) -->
       @if (focusedSelection(); as focused) {
         <button
           type="button"
@@ -174,8 +184,9 @@
     </span>
   </div>
 
-  <!-- 2030 Participating Nations Dock -->
+  <!-- 2030 Participating Nations Dock (filter tabs, search box, and nation pills) -->
   <div class="nations-dock">
+    <!-- Toolbar: Confederation filter tabs + country search input -->
     <div class="dock-toolbar">
       <div class="dock-tabs" role="tablist" aria-label="Filter 2030 nations by confederation">
         @for (tab of filterTabs; track tab.id) {
@@ -204,6 +215,7 @@
       </label>
     </div>
 
+    <!-- Scrollable list of matching nations (click name to rotate globe, or icon to search) -->
     <div class="nations-strip" role="list" aria-label="2030 World Cup countries">
       @for (nation of filteredNations(); track nation.id) {
         <div

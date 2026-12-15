@@ -1,7 +1,17 @@
+/**
+ * Static dataset of the 48 participating 2030 World Cup nations and their metadata.
+ *
+ * Used by both `WorldCupGlobe` (for filters, search, and UI chips/cards) and
+ * `WorldCupGlobeEngine` (to paint flags onto the globe texture and draw flight arcs).
+ */
+
+/** FIFA regional confederation code for filtering nations in the dock. */
 export type Confederation = 'CAF' | 'UEFA' | 'CONMEBOL' | 'CONCACAF' | 'AFC' | 'OFC';
 
+/** Tournament role of a nation (co-host, centenary celebration host, or qualifier). */
 export type NationRole = 'co-host' | 'centenary-host' | 'qualifier';
 
+/** Metadata for one participating 2030 World Cup nation. */
 export interface WorldCup2030Country {
   /** ISO 3166-1 numeric code matching Natural Earth 110m geometry id. */
   readonly id: string;
@@ -11,7 +21,9 @@ export interface WorldCup2030Country {
   readonly code: string;
   /** Exact SVG filename under /assets/flags/svg/. */
   readonly flagFile: string;
+  /** Regional FIFA confederation this country belongs to. */
   readonly confederation: Confederation;
+  /** Whether the nation is a 2030 host or a participating qualifier. */
   readonly role: NationRole;
   /** Anchor [longitude, latitude] in degrees for beacons, arcs, and fly-to camera. */
   readonly coords: readonly [number, number];
@@ -21,6 +33,7 @@ export interface WorldCup2030Country {
   readonly hostCity?: string;
 }
 
+/** Master list of all 48 World Cup 2030 participating nations grouped by host role and confederation. */
 export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
   // === 2030 Co-Hosts (Morocco, Spain, Portugal) & Centenary Hosts (Uruguay, Argentina, Paraguay) ===
   {
@@ -523,6 +536,7 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
   },
 ];
 
+/** Fast O(1) lookup map from ISO numeric country ID (e.g. '504') to its World Cup metadata. */
 export const WORLD_CUP_2030_BY_ID: ReadonlyMap<string, WorldCup2030Country> = new Map(
   WORLD_CUP_2030_COUNTRIES.map((country) => [country.id, country]),
 );
