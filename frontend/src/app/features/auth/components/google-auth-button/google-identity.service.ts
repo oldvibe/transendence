@@ -43,7 +43,9 @@ const SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
 const POLL_INTERVAL_MS = 100;
 const LOAD_TIMEOUT_MS = 10_000;
 
-@Injectable({ providedIn: 'root' })
+@Injectable({
+  providedIn: 'root'
+})
 export class GoogleIdentityService {
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
@@ -67,7 +69,7 @@ export class GoogleIdentityService {
     this.initialization = attempt;
     attempt.catch(() => {
       if (this.initialization === attempt) {
-        this.initialization = null; // next caller retries instead of reusing the failure
+        this.initialization = null;
       }
     });
 
@@ -143,7 +145,7 @@ export class GoogleIdentityService {
       
       const fail = (message: string): void => {
         stop();
-        script.remove(); // a failed tag is useless; the next attempt appends a fresh one
+        script.remove();
         reject(new Error(message));
       };
       const onError = (): void => fail('Google Identity Services failed to load.');
@@ -161,4 +163,5 @@ export class GoogleIdentityService {
       script.addEventListener('error', onError);
     });
   }
+
 }

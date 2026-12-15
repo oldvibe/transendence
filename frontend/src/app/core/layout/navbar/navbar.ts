@@ -10,7 +10,7 @@ import { APP_ROUTES } from '@/app-routes';
 import { Dropdown } from '@/shared/components/dropdown/dropdown';
 import { NavLink } from '@/shared/models/nav.types';
 import { Avatar } from '@/shared/components/avatar/avatar';
-import { ProfileDropdownComponent } from './components/profile-dropdown/profile-dropdown';
+import { UserProfile } from './components/user-profile/user-profile';
 import { LanguageSwitcher } from '@/shared/components/language-switcher/language-switcher';
 import { ThemeToggle } from '@/shared/components/theme-toggle/theme-toggle';
 
@@ -24,7 +24,7 @@ import { ThemeToggle } from '@/shared/components/theme-toggle/theme-toggle';
     TranslocoDirective,
     Dropdown,
     Avatar,
-    ProfileDropdownComponent,
+    UserProfile,
   ],
 
   templateUrl: './navbar.html',
@@ -43,12 +43,6 @@ export class NavbarComponent {
   readonly accountUrl = this.navigation.to(APP_ROUTES.account);
   readonly tripsUrl = this.navigation.to(APP_ROUTES.trips);
 
-  readonly desktopDropdown = viewChild<Dropdown>('desktopDropdown');
-  readonly mobileDropdown = viewChild<Dropdown>('mobileDropdown');
-
-  readonly desktopProfileDropdown = viewChild<Dropdown>('desktopProfileDropdown');
-  readonly mobileProfileDropdown = viewChild<Dropdown>('mobileProfileDropdown');
-
   isCollapsed = true;
   isDropdownOpen = signal(false);
   readonly isDesktop = toSignal(
@@ -66,8 +60,9 @@ export class NavbarComponent {
   });
 
   readonly links: NavLink[] = [
-    { type: 'link', key: 'nav.links.cities', url: this.navigation.to(APP_ROUTES.cities), icon: 'location_on' },
     { type: 'link', key: 'nav.links.matches', url: this.navigation.to(APP_ROUTES.matches), icon: 'sports_soccer' },
+    { type: 'link', key: 'nav.links.cities', url: this.navigation.to(APP_ROUTES.cities), icon: 'location_on' },
+    { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
     { type: 'dropdown', key: 'nav.links.discover', url: null, icon: 'explore',
         items: [
           { type: 'link', key: 'nav.links.hotels', url: this.navigation.to(APP_ROUTES.hotels), icon: 'hotel' },
@@ -76,7 +71,6 @@ export class NavbarComponent {
           { type: 'link', key: 'nav.links.transport', url: this.navigation.to(APP_ROUTES.transport), icon: 'train' },
         ]
     },
-    { type: 'link', key: 'nav.links.community', url: this.navigation.to(APP_ROUTES.community), icon: 'group' },
   ];
 
   readonly toggleMenu = () => this.isCollapsed = !this.isCollapsed;

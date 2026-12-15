@@ -1,0 +1,27 @@
+@if (label() || (showLabel() && !indeterminate())) {
+  <div class="am-progress-bar__header">
+    @if (label()) {
+      <span class="am-progress-bar__label">{{ label() }}</span>
+    }
+    @if (showLabel() && !indeterminate()) {
+      <span class="am-progress-bar__value" aria-hidden="true">{{ percentLabel() }}</span>
+    }
+  </div>
+}
+
+<div
+  [class]="barClass()"
+  role="progressbar"
+  aria-valuemin="0"
+  [attr.aria-valuemax]="safeMax()"
+  [attr.aria-valuenow]="indeterminate() ? null : clampedValue()"
+  [attr.aria-valuetext]="valueText()"
+  [attr.aria-label]="label()"
+  [attr.aria-busy]="indeterminate() || null"
+>
+  @if (indeterminate()) {
+    <span class="am-progress-bar__fill am-progress-bar__fill--indeterminate"></span>
+  } @else {
+    <span class="am-progress-bar__fill" [style.width.%]="percent()"></span>
+  }
+</div>

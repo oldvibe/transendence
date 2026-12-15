@@ -7,15 +7,13 @@ import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
 import { HttpErrorResponse } from '@angular/common/http';
-import { switchMap } from 'rxjs';
-import { readBackendError } from '@/core/auth/auth.utils';
 import { getFormErrorMessage } from '@/shared/validators/form.validators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { handleServerError } from '@/shared/errors/server-error-handler';
 
-/** Six digits from the authenticator app, or a recovery code. */
-const CODE_PATTERN = /^\s*(\d{6}|[A-Za-z0-9-]{8,32})\s*$/;
+const CODE_PATTERN = /^\d{6}$/;
 
 type state = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -23,10 +21,12 @@ type state = 'idle' | 'submitting' | 'success' | 'error';
   selector: 'app-two-factor-verify',
   templateUrl: './two-factor-verify.html',
   styleUrl: './two-factor-verify.scss',
-  imports: [TranslocoDirective,
+  imports: [
+    TranslocoDirective,
     ErrorMessage,
     ReactiveFormsModule,
-    TextFieldComponent],
+    TextFieldComponent
+  ],
 })
 
 export class TwoFactorVerify {
@@ -58,25 +58,33 @@ export class TwoFactorVerify {
   
     this.setFormBusy(true);
     this.state = 'submitting';
-    this.serverError.set(null);
-    const code = this.form.getRawValue().code.trim();
-    this.auth.verifyTwoFactorCode({ code }).pipe(
-      switchMap(() => this.auth.loadCurrentUser()),
-    ).subscribe({
+    const code = this.form.getRawValue().code;
+    this.auth.verifyTwoFactorCode({ code }).subscribe({
       next: () => {
-        this.state = 'success';
-        this.setFormBusy(false);
-        void this.navigation.continueAfterAuth();
+        this.auth.loadCurrentUser().subscribe({
+          next: () => {
+            this.state = 'success';
+            this.clearFeedback();
+            this.navigation.continueAfterAuth();
+          },
+          error: (error) => {
+            this.state = 'error';
+            this.serverError.set(handleServerError(error, this.transloco));
+            this.clearFeedback();
+          }
+        });
       },
       error: (error: HttpErrorResponse) => {
         this.state = 'error';
-        this.serverError.set(
-          translateServerErrorMessage(readBackendError(error)?.code ?? 'UNKNOWN_ERROR', this.transloco),
-        );
-        this.codeError = null;
-        this.setFormBusy(false);
+        this.serverError.set(handleServerError(error, this.transloco));
+        this.clearFeedback();
       }
     });
+  }
+
+  clearFeedback() {
+    this.setFormBusy(false);
+    this.codeError = null;
   }
 
   updateFieldErrors(): void {
@@ -90,6 +98,7 @@ export class TwoFactorVerify {
       this.form.enable({ emitEvent: false });
     }
   }
+
 
   constructor() {
     this.transloco.langChanges$

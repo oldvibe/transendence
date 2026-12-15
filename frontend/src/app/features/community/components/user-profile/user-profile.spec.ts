@@ -1,3 +1,10 @@
+/**
+ * Unit tests for `UserProfile`.
+ *
+ * Verifies relationship views (FRIEND, RECEIVED, SENT, SELF, NONE), recent message filtering,
+ * restricting `Add friend` to users found in global chat, and button action outputs.
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { translocoTesting } from '@/testing/transloco-testing';
@@ -71,5 +78,43 @@ describe('UserProfile', () => {
 
     buttons.find((b) => b.textContent?.includes('Back to community'))?.click();
     expect(closeSpy).toHaveBeenCalled();
+  });
+
+  it('hides Add friend when the user was not found in global chat', () => {
+    const fixture = createFixture('NONE', false);
+    fixture.componentRef.setInput('chatMessages', [sampleMessages[1]]);
+    fixture.detectChanges();
+
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    expect(buttons.some((b) => b.textContent?.includes('Add friend'))).toBe(false);
+  });
+
+  it('supports RECEIVED accept/reject actions and hides buttons for SENT and SELF', () => {
+    const fixture = createFixture('RECEIVED', false);
+    const acceptSpy = vi.fn();
+    const rejectSpy = vi.fn();
+    fixture.componentInstance.acceptRequest.subscribe(acceptSpy);
+    fixture.componentInstance.rejectRequest.subscribe(rejectSpy);
+
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    buttons.find((b) => b.textContent?.includes('Accept request'))?.click();
+    buttons.find((b) => b.textContent?.includes('Reject'))?.click();
+    expect(acceptSpy).toHaveBeenCalled();
+    expect(rejectSpy).toHaveBeenCalled();
+
+    fixture.componentRef.setInput('relation', 'SENT');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Request sent');
+
+    fixture.componentRef.setInput('relation', 'SELF');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Your profile');
+  });
+
+  it('handles invalid or missing dates safely', () => {
+    const fixture = createFixture('FRIEND', false);
+    expect(fixture.componentInstance.formatDate(undefined)).toBe('');
+    expect(fixture.componentInstance.formatDate('not-a-date')).toBe('');
+    expect(fixture.componentInstance.formatTime('not-a-date')).toBe('');
   });
 });

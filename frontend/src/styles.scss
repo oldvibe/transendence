@@ -152,7 +152,6 @@
    Maps semantic --am-* variables and light-* utilities into Tailwind
    ========================================================================== */
 @theme inline {
-  /* Semantic Theme-Agnostic Tokens */
   --color-brand-green: var(--am-brand-green);
   --color-brand-red: var(--am-brand-red);
   --color-sandstone: var(--am-sandstone);
@@ -589,13 +588,13 @@ html {
 
   /* Variants */
   .am-btn-primary {
-    background-color: var(--am-primary);
+    background-color: color-mix(in srgb, var(--am-primary) 85%, transparent);
     border-color: transparent;
     color: var(--am-on-primary);
   }
 
   .am-btn-primary:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--am-primary) 88%);
+    background-color: var(--am-primary);
   }
 
   .am-btn-secondary {
@@ -721,7 +720,6 @@ html {
     box-shadow: 0 0 0 1px var(--am-primary);
   }
 
-  /* 2px error edge, as in the component sheet, without a 1px layout shift */
   .am-field__input[aria-invalid="true"] {
     border-color: var(--am-error);
     box-shadow: 0 0 0 1px var(--am-error);
@@ -742,7 +740,6 @@ html {
     resize: vertical;
   }
 
-  /* Select: native control, only the chrome changes */
   .am-field__select {
     appearance: none;
     padding-inline-end: 2.75rem;
@@ -825,11 +822,6 @@ html {
     outline-offset: 2px;
   }
 
-  /* ------------------------------------------------------------------
-     Checkbox / radio / switch (A-04)
-     Markup: <label class="am-check"><input type="checkbox"><span>Label</span></label>
-     Switch: <label class="am-switch"><input type="checkbox"><span class="am-switch__track"></span><span>Label</span></label>
-     ------------------------------------------------------------------ */
   .am-check,
   .am-radio {
     display: inline-flex;
@@ -948,7 +940,6 @@ html {
                 border-color var(--am-duration-state) ease;
   }
 
-  /* CDK overlay surfaces rendered outside component view encapsulation */
   .cdk-overlay-backdrop.app-modal-backdrop-blur {
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
@@ -958,8 +949,7 @@ html {
     max-width: 100vw;
   }
 
-  /* Ensure 48px minimum touch targets on mobile viewports */
-
+  
   @media (max-width: 767px) {
     .am-touch-target,
     button,

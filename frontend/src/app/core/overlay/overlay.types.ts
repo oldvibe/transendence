@@ -1,4 +1,4 @@
-// core/overlay/overlay.types.ts
+
 import { InjectionToken, WritableSignal } from '@angular/core';
 import { Overlay, OverlayConfig } from '@angular/cdk/overlay';
 

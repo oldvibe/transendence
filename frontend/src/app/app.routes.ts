@@ -11,7 +11,6 @@ import { TripItemForm } from './features/trips/pages/trip-item-form/trip-item-fo
 import { Community } from './features/community/pages/community/community';
 import { AuthLayout } from './core/layout/auth-layout/auth-layout';
 import { NotFound } from  './errors/pages/not-found/not-found';
-import { Restaurants } from './features/restaurants/restaurants';
 import { authGuard } from './core/guards/auth.guard';
 // import { guestGuard } from './core/guards/guest.guard';
 import { SessionCheck } from './features/auth/pages/session-check/session-check';
@@ -91,6 +90,12 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: ROUTE_PATTERNS.restaurants,
+    component: Catalog,
+    data: { category: 'restaurants' },
+    title: 'titles.restaurants',
+  },
+  {
     path: ROUTE_PATTERNS.places,
     component: Catalog,
     data: { category: 'places' },
@@ -101,11 +106,6 @@ export const routes: Routes = [
     component: Catalog,
     data: { category: 'hotels' },
     title: 'titles.hotels',
-  },
-  {
-    path: ROUTE_PATTERNS.restaurants,
-    component: Restaurants,
-    title: 'titles.restaurants',
   },
   {
     path: ROUTE_PATTERNS.transport,

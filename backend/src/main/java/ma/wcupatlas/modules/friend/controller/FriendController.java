@@ -16,7 +16,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+<<<<<<< ours
 // 7 endpoints: send request, accept request, reject request, get received requests, get sent requests, get friends, remove friend
+=======
+
+>>>>>>> theirs
 @RestController
 @RequestMapping("/api/friends")
 public class FriendController 

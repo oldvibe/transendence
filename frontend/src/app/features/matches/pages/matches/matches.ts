@@ -1,3 +1,4 @@
+
 import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -56,6 +57,7 @@ export class Matches {
   });
 
   readonly cities = computed(() => this.citiesService.cities());
+  
   readonly filters = computed(() => {
     const params = this.queryParamMap();
     const pageValue = params.get('page');
@@ -121,7 +123,7 @@ export class Matches {
         }
 
         return this.matchesService.getPage(params).pipe(
-          map((response): MatchPageState => ({ status: 'success', page: response })),
+          map((response: PageResponse<Match>): MatchPageState => ({ status: 'success', page: response })),
           startWith<MatchPageState>({ status: 'loading' }),
           catchError((error: unknown) =>
             of<MatchPageState>({ status: 'error', error }),
@@ -131,6 +133,7 @@ export class Matches {
     ),
     { initialValue: { status: 'loading' } as MatchPageState },
   );
+
   readonly isLoading = computed(() => this.state().status === 'loading');
   readonly pageResponse = computed(() => {
     const state = this.state();
@@ -141,6 +144,7 @@ export class Matches {
       first.kickoffAt.localeCompare(second.kickoffAt),
     ),
   );
+  
   readonly skeletons = Array.from({ length: 6 });
   readonly filtersOpen = signal(this.hasFilters());
   readonly retry = () => this.retryCount.update((count) => count + 1);

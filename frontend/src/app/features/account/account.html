@@ -25,7 +25,6 @@
         }
       </nav>
     </aside>
-
     <div class="flex flex-col gap-6 lg:col-span-9">
       <header class="flex flex-col gap-1">
         <h1 class="am-headline-lg m-0 text-on-surface">{{ t('account.nav.' + section()) }}</h1>
@@ -33,18 +32,14 @@
       </header>
 
       <section class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-6" aria-labelledby="account-summary">
-        <div class="flex min-w-0 items-center gap-4">
-          @if (avatarPreview() || currentUser()?.image; as image) {
-            <app-avatar
-              [src]="avatarPreview() || image"
-              [displayName]="currentUser()?.displayName || ''"
-              [alt]="t('account.avatar.imageAlt')"
-              [size]="64" />
-          } @else {
-            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary" [attr.aria-label]="t('account.avatar.noImage')">
-              <span class="material-symbols-outlined text-[28px]" aria-hidden="true">person</span>
-            </div>
-          }
+        <div class="flex min-w-0 items-center gap-4"> 
+          <app-avatar
+            [src]="avatarPreview() || currentUser()?.image || '/assets/avatar/default.png'"
+            [displayName]="currentUser()?.displayName || ''"
+            [alt]="t('account.avatar.alt', { name: currentUser()?.displayName || t('account.user') })"
+            [size]="64"
+          />
+        
           <div class="min-w-0">
             <h2 id="account-summary" class="am-title-md m-0 truncate text-on-surface">{{ currentUser()?.displayName || t('account.user') }}</h2>
             <p class="am-body-sm m-0 truncate text-on-surface-variant">{{ currentUser()?.email }}</p>
@@ -158,9 +153,26 @@
                 }
               </div>
             </div>
+            @if (avatarBusy() === 'uploading') {
+              @let progress = avatarProgress();
+              <div class="w-full flex items-center justify-center !p-0 m-0">
+                @if (progress !== null) {
+                  <app-progress-bar
+                    [value]="progress"
+                    [size]="'small'"
+                    [label]="t('account.avatar.uploading')"
+                 />
+                } @else {
+                  <app-progress-bar
+                    [indeterminate]="true"
+                    [size]="'small'"
+                    [label]="t('account.avatar.uploading')"
+                  />
+                }
+              </div>
+            }
           </section>
         }
-
         @case ('preferences') {
           <section class="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 sm:p-8" aria-labelledby="preferences-heading">
             <h2 id="preferences-heading" class="sr-only">{{ t('account.nav.preferences') }}</h2>

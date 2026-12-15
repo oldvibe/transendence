@@ -1,3 +1,8 @@
+/*
+ * Stylesheet for the Community User Profile view (`<app-user-profile>`).
+ * Collapses the 3-column hero header into a single column on screens narrower than 700px.
+ */
+
 :host {
   display: block;
 }
@@ -7,6 +12,7 @@
   gap: 1.5rem;
 }
 
+/* Back button aligned to the start edge */
 .back-button {
   justify-self: start;
   border: 1px solid var(--am-outline-variant);
@@ -23,6 +29,7 @@
   background: var(--am-surface-container-low);
 }
 
+/* Shared card surfaces */
 .profile-hero,
 .profile-card {
   display: grid;
@@ -34,6 +41,7 @@
   color: var(--am-on-surface);
 }
 
+/* Hero layout: avatar | info | action buttons */
 .profile-hero {
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -61,6 +69,7 @@
   font-weight: 700;
 }
 
+/* Small green/gray circle at the bottom-right corner of the avatar */
 .profile-dot {
   position: absolute;
   bottom: 2px;
@@ -181,6 +190,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* Stack hero layout vertically on small screens */
 @media (max-width: 700px) {
   .profile-hero {
     grid-template-columns: 1fr;

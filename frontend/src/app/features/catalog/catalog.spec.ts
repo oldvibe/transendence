@@ -78,12 +78,12 @@ describe('Catalog', () => {
   it('sends hotel type and sort filters', async () => {
     api.get.mockReturnValue(of({ content: [], page: 0, size: 9, totalElements: 0, totalPages: 0 }));
 
-    await render('hotels', { type: 'RIAD', sort: 'distanceToStadiumKm,asc' });
+    await render('hotels', { type: 'RIAD', sort: 'pricePerNight,asc' });
 
     expect(api.get).toHaveBeenCalledWith(`${API_CONFIG.BASE_URL}${API_CONFIG.HOTELS}`, {
       page: 0,
       size: 9,
-      sort: 'distanceToStadiumKm,asc',
+      sort: 'pricePerNight,asc',
       type: 'RIAD',
     });
   });
@@ -101,20 +101,28 @@ describe('Catalog', () => {
     });
   });
 
-  it('says when a hotel price is unavailable and links to its position', async () => {
-    api.get.mockReturnValue(of({
-      content: [{
-        id: 'h', name: 'Riad Kalaa', type: 'RIAD', stars: null, pricePerNight: null, ratingAvg: null,
-        address: 'Médina', lat: 34.02, lon: -6.83, distanceToStadiumKm: 8.9,
-      }],
-      page: 0, size: 9, totalElements: 1, totalPages: 1,
-    }));
+  it('loads the restaurants category with the city filter from the URL', async () => {
+    const results = {
+      content: [{ id: 'restaurant-1', name: 'Restaurant 1', cuisine: 'MOROCCAN' }],
+      page: 0,
+      size: 9,
+      totalElements: 1,
+      totalPages: 1,
+    };
+    api.get.mockReturnValue(of(results));
 
-    const page: HTMLElement = (await render('hotels')).nativeElement;
+    const fixture = await render('restaurants', { cityId: 'city-1' });
+    const page = fixture.componentInstance;
 
-    expect(page.textContent).toContain('Price unavailable');
-    expect(page.textContent).not.toMatch(/null|undefined|NaN/);
-    expect(page.querySelector<HTMLAnchorElement>('a[href*="google.com/maps"]')?.href).toContain('34.02%2C-6.83');
+    expect(api.get).toHaveBeenCalledWith(`${API_CONFIG.BASE_URL}${API_CONFIG.RESTAURANTS}`, {
+      page: 0,
+      size: 9,
+      sort: 'name,asc',
+      cityId: 'city-1',
+    });
+    expect(page.category()).toBe('restaurants');
+    expect(page.result()).toEqual(results);
+    expect(page.loading()).toBe(false);
   });
 
   it('shows an error when the catalog request fails', async () => {

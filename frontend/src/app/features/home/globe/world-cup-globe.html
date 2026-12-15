@@ -1,0 +1,251 @@
+<!--
+  Interactive 3D World Cup 2030 Globe template.
+  Structure:
+  1. Interactive 3D Stage (`globe-stage`): stacked WebGL Earth canvas + 2D overlay canvas,
+     top HUD (badge + host quick-focus chips), floating hover tooltip, and bottom HUD (controls + focused card).
+  2. Hint bar explaining drag, zoom, and click controls.
+  3. Bottom 2030 Nations Dock: confederation filter tabs, search input, and scrollable country pills.
+-->
+<div class="globe-shell">
+  <!-- Interactive 3D Stage -->
+  <div
+    #stageEl
+    class="globe-stage"
+    [class.is-dragging]="isDragging()"
+    [class.is-clickable]="hoveredCountry() !== null"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
+    (pointerleave)="onPointerLeave()"
+    (wheel)="onWheel($event)"
+    role="region"
+    aria-label="Interactive 3D Earth showing 2030 World Cup participating nations"
+  >
+    <!-- Ambient stadium nebula backdrop -->
+    <div class="globe-nebula" aria-hidden="true"></div>
+    <div class="globe-aura" aria-hidden="true"></div>
+
+    <!-- WebGL 3D Earth + Atmospheric Scattering -->
+    <canvas #webglCanvas class="globe-canvas"></canvas>
+
+    <!-- Synchronized 3D Flight Arcs, Beacons, Orbital Rings & Country Highlights -->
+    <canvas #overlayCanvas class="globe-canvas globe-canvas-overlay"></canvas>
+
+    <!-- Top Left: Live Tournament Tag & Host Quick Chips -->
+    <div class="globe-hud-top" (pointerdown)="$event.stopPropagation()">
+      <div class="globe-badge">
+        <span class="globe-pulse-dot" aria-hidden="true"></span>
+        <span>WORLD CUP 2030 · 48 NATIONS</span>
+      </div>
+
+      <div class="host-chips" aria-label="2030 Host Nations">
+        @for (host of hostNations; track host.id) {
+          <button
+            type="button"
+            class="host-chip"
+            [class.is-active]="focusedSelection()?.id === host.id"
+            (click)="focusCountry(host)"
+            [title]="'Fly to ' + host.name"
+          >
+            <img [src]="'assets/flags/svg/' + host.flagFile" [alt]="host.name + ' flag'" class="chip-flag" />
+            <span>{{ host.code }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Hover Country Glass Tooltip -->
+    @if (hoveredCountry(); as hovered) {
+      <div
+        class="globe-tooltip"
+        [style.left.px]="tooltipPos().x"
+        [style.top.px]="tooltipPos().y"
+        role="status"
+      >
+        <div class="tooltip-header">
+          @if (hovered.worldCupCountry; as wc) {
+            <img [src]="'assets/flags/svg/' + wc.flagFile" [alt]="wc.name + ' flag'" class="tooltip-flag" />
+            <div class="tooltip-titles">
+              <strong>{{ wc.name }}</strong>
+              <span class="tooltip-role" [class.is-host]="wc.role !== 'qualifier'">
+                {{ roleLabel(wc) }} · {{ wc.confederation }}
+              </span>
+            </div>
+          } @else {
+            <span class="material-symbols-outlined tooltip-globe-icon" aria-hidden="true">public</span>
+            <div class="tooltip-titles">
+              <strong>{{ hovered.name }}</strong>
+              <span class="tooltip-role">World Atlas</span>
+            </div>
+          }
+        </div>
+        <div class="tooltip-cta">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">center_focus_strong</span>
+          <span>Click to focus on {{ hovered.name }}</span>
+        </div>
+      </div>
+    }
+
+    <!-- Controls & Active Focused Nation Card (bottom HUD overlay) -->
+    <div class="globe-hud-bottom" (pointerdown)="$event.stopPropagation()">
+      <!-- Spin, Flight Arcs, Zoom (- / +), and Reset View buttons -->
+      <div class="globe-controls">
+        <button
+          type="button"
+          class="control-btn"
+          (click)="toggleSpin()"
+          [attr.aria-pressed]="!isSpinning()"
+          [title]="isSpinning() ? 'Pause rotation' : 'Resume rotation'"
+        >
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+            {{ isSpinning() ? 'pause' : 'play_arrow' }}
+          </span>
+          <span class="hidden sm:inline">{{ isSpinning() ? 'Pause' : 'Spin' }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="control-btn"
+          (click)="toggleArcs()"
+          [attr.aria-pressed]="showArcs()"
+          title="Toggle host flight arcs"
+        >
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flight_takeoff</span>
+          <span class="hidden sm:inline">Arcs</span>
+        </button>
+
+        <div class="zoom-group" role="group" aria-label="Globe zoom controls">
+          <button
+            type="button"
+            class="control-btn zoom-btn"
+            (click)="zoomOut()"
+            [disabled]="zoom() <= 0.75"
+            title="Zoom out"
+            aria-label="Zoom out"
+          >
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">remove</span>
+          </button>
+          <span class="zoom-readout" aria-live="polite">{{ zoom().toFixed(1) }}×</span>
+          <button
+            type="button"
+            class="control-btn zoom-btn"
+            (click)="zoomIn()"
+            [disabled]="zoom() >= 2.8"
+            title="Zoom in"
+            aria-label="Zoom in"
+          >
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+          </button>
+        </div>
+
+        <button type="button" class="control-btn" (click)="resetView()" title="Center on Morocco 2030">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+          <span class="hidden sm:inline">Morocco 2030</span>
+        </button>
+      </div>
+
+      <!-- Selected Country Corner Card (opens Google search in new tab on click) -->
+      @if (focusedSelection(); as focused) {
+        <button
+          type="button"
+          class="focused-card"
+          (click)="openCountrySearch(focused.name, $event)"
+          [title]="'Search ' + focused.name + ' on Google in a new browser tab'"
+        >
+          @if (focused.worldCupCountry; as wc) {
+            <img [src]="'assets/flags/svg/' + wc.flagFile" [alt]="wc.name + ' flag'" class="focused-flag" />
+          } @else {
+            <span class="material-symbols-outlined focused-globe-icon" aria-hidden="true">public</span>
+          }
+          <div class="focused-meta">
+            <span class="focused-name">{{ focused.name }}</span>
+            <span class="focused-sub">{{ focused.subtitle }}</span>
+          </div>
+          <span class="focused-open">
+            <span>Explore</span>
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
+          </span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Hint Line -->
+  <div class="globe-hint-bar">
+    <span class="hint-item">
+      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">360</span>
+      Drag to rotate · Scroll to zoom
+    </span>
+    <span class="hint-sep" aria-hidden="true">·</span>
+    <span class="hint-item">
+      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">touch_app</span>
+      Click a country to focus, then use Explore in the corner
+    </span>
+  </div>
+
+  <!-- 2030 Participating Nations Dock (filter tabs, search box, and nation pills) -->
+  <div class="nations-dock">
+    <!-- Toolbar: Confederation filter tabs + country search input -->
+    <div class="dock-toolbar">
+      <div class="dock-tabs" role="tablist" aria-label="Filter 2030 nations by confederation">
+        @for (tab of filterTabs; track tab.id) {
+          <button
+            type="button"
+            role="tab"
+            class="dock-tab"
+            [class.is-active]="activeFilter() === tab.id"
+            [attr.aria-selected]="activeFilter() === tab.id"
+            (click)="setFilter(tab.id)"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+
+      <label class="dock-search">
+        <span class="material-symbols-outlined text-[16px] text-warm-ivory/60" aria-hidden="true">search</span>
+        <input
+          type="search"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="Find a 2030 nation..."
+          aria-label="Find a 2030 nation"
+        />
+      </label>
+    </div>
+
+    <!-- Scrollable list of matching nations (click name to rotate globe, or icon to search) -->
+    <div class="nations-strip" role="list" aria-label="2030 World Cup countries">
+      @for (nation of filteredNations(); track nation.id) {
+        <div
+          role="listitem"
+          class="nation-pill"
+          [class.is-focused]="focusedSelection()?.id === nation.id"
+          [class.is-host]="nation.role !== 'qualifier'"
+        >
+          <button
+            type="button"
+            class="nation-focus-btn"
+            (click)="focusCountry(nation)"
+            [title]="'Rotate globe to ' + nation.name"
+          >
+            <img [src]="'assets/flags/svg/' + nation.flagFile" [alt]="nation.name + ' flag'" class="nation-flag" />
+            <span class="nation-name">{{ nation.name }}</span>
+          </button>
+          <button
+            type="button"
+            class="nation-images-btn"
+            (click)="openCountrySearch(nation.name, $event)"
+            [attr.aria-label]="'Search ' + nation.name + ' in new tab'"
+            [title]="'Search ' + nation.name + ' on Google'"
+          >
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+          </button>
+        </div>
+      } @empty {
+        <p class="dock-empty">No 2030 nation matches "{{ searchQuery() }}".</p>
+      }
+    </div>
+  </div>
+</div>

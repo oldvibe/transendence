@@ -6,7 +6,13 @@
         [routerLink]="homeUrl"
         [attr.aria-label]="t('footer.homeAria')"
       >
-        <span translate="no" dir="ltr" class="am-title-md tracking-tight">AtlasMatch</span>
+        <img
+          class="h-8 w-auto"
+          width="75"
+          height="75"
+          src="assets/logo/logo.svg"
+          alt="{{ t('footer.logoAlt') }}"
+        />
       </a>
     </div>
 
@@ -19,12 +25,7 @@
           [routerLink]="link.url"
         >{{ t(link.key) }}</a>
       }
-      <a
-        class="am-body-sm w-fit text-on-surface transition-colors hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        [href]="githubUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-      >{{ t('footer.links.github') }}</a>
+  
     </nav>
   </div>
 
