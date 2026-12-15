@@ -54,7 +54,7 @@
         </button>
       } @else if (relation() === 'SENT') {
         <span class="pending-badge">{{ t('community.profile.requestSent') }}</span>
-      } @else if (relation() === 'NONE') {
+      } @else if (canAddFromChat()) {
         <button type="button" [disabled]="busy()" (click)="addFriend.emit(profile().id)">
           {{ t('community.profile.addFriend') }}
         </button>

@@ -103,6 +103,9 @@ describe('FriendsPanel', () => {
       createdAt: '2026-12-08T14:00:00Z',
     });
 
+    expect(fixture.nativeElement.querySelector('#friend-user-id')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('[role="tab"]').length).toBe(2);
+
     panel.activeTab.set('requests');
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Bob');
@@ -115,11 +118,9 @@ describe('FriendsPanel', () => {
     const fixture = await render();
     const panel = fixture.componentInstance;
 
-    panel.targetUserId = 'user-carol';
-    panel.sendRequest();
+    panel.sendRequest('user-carol');
 
     expect(friendsMock.sendRequest).toHaveBeenCalledWith('user-carol');
-    expect(panel.targetUserId).toBe('');
     expect(panel.statusMessage()).toContain('Carol');
     expect(friendsMock.getSentRequests).toHaveBeenCalledTimes(2);
   });

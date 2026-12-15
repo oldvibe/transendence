@@ -12,7 +12,7 @@ import {
 } from '../../friends.service';
 import { CommunityUserProfile, ProfileRelation } from '../user-profile/user-profile';
 
-export type FriendsTab = 'friends' | 'requests' | 'add';
+export type FriendsTab = 'friends' | 'requests';
 
 @Component({
   selector: 'app-friends-panel',
@@ -40,7 +40,6 @@ export class FriendsPanel implements OnInit {
 
   private pollTimer?: ReturnType<typeof setInterval>;
 
-  targetUserId = '';
   receivedFilter: FriendStatus = 'PENDING';
   sentFilter: FriendStatus = 'PENDING';
 
@@ -126,7 +125,7 @@ export class FriendsPanel implements OnInit {
       });
   }
 
-  sendRequest(userId = this.targetUserId): void {
+  sendRequest(userId: string): void {
     const cleanId = userId.trim();
     if (!cleanId || this.busy()) {
       return;
@@ -142,9 +141,6 @@ export class FriendsPanel implements OnInit {
       .subscribe({
         next: (request) => {
           this.busy.set(false);
-          if (userId === this.targetUserId) {
-            this.targetUserId = '';
-          }
           this.statusMessage.set(this.transloco.translate('community.friends.requestSent', { name: request.addressee.displayName }));
           this.loadSent();
         },

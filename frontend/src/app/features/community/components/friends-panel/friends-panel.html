@@ -28,15 +28,6 @@
     >
       {{ t('community.friends.tabRequests', { count: received().length }) }}
     </button>
-    <button
-      type="button"
-      role="tab"
-      class="tab-btn"
-      [attr.aria-selected]="activeTab() === 'add'"
-      (click)="activeTab.set('add')"
-    >
-      {{ t('community.friends.tabAdd') }}
-    </button>
   </div>
 
   @if (errorMessage(); as err) {
@@ -178,18 +169,5 @@
         }
       </div>
     </div>
-  }
-
-  @if (activeTab() === 'add') {
-    <form (ngSubmit)="sendRequest()" class="friend-add-form">
-      <label for="friend-user-id" class="sr-only">{{ t('community.friends.userId') }}</label>
-      <input
-        id="friend-user-id"
-        name="targetUserId"
-        [(ngModel)]="targetUserId"
-        [placeholder]="t('community.friends.userIdPlaceholder')"
-      />
-      <button type="submit" [disabled]="busy() || !targetUserId.trim()">{{ t('community.friends.send') }}</button>
-    </form>
   }
 </section>

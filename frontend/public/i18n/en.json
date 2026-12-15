@@ -1096,8 +1096,7 @@
       "sections": "Friends sections",
       "tabFriends": "Friends ({{count}})",
       "tabRequests": "Requests ({{count}})",
-      "tabAdd": "+ Add",
-      "empty": "No friends yet. Click someone in the chat or open \"+ Add\".",
+      "empty": "No friends yet. Find someone in the global chat to add them.",
       "remove": "Remove",
       "received": "Received",
       "sent": "Sent",
@@ -1112,9 +1111,6 @@
       },
       "accept": "Accept",
       "reject": "Reject",
-      "userId": "User ID",
-      "userIdPlaceholder": "Paste a user ID to add a friend",
-      "send": "Send request",
       "requestSent": "Friend request sent to {{name}}.",
       "accepted": "You and {{name}} are now friends.",
       "rejected": "Friend request rejected.",
@@ -1125,7 +1121,7 @@
         "action": "This action failed. Please try again.",
         "conflict": "You are already friends, or a request is already pending.",
         "notFound": "This user or request no longer exists.",
-        "invalid": "Enter the ID of another user."
+        "invalid": "This friend request is invalid."
       }
     },
     "profile": {

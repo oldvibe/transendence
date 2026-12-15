@@ -72,4 +72,13 @@ describe('UserProfile', () => {
     buttons.find((b) => b.textContent?.includes('Back to community'))?.click();
     expect(closeSpy).toHaveBeenCalled();
   });
+
+  it('hides Add friend when the user was not found in global chat', () => {
+    const fixture = createFixture('NONE', false);
+    fixture.componentRef.setInput('chatMessages', [sampleMessages[1]]);
+    fixture.detectChanges();
+
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    expect(buttons.some((b) => b.textContent?.includes('Add friend'))).toBe(false);
+  });
 });

@@ -36,6 +36,11 @@ export class UserProfile {
     return name ? name[0].toUpperCase() : '?';
   }
 
+  canAddFromChat(): boolean {
+    const userId = this.profile().id;
+    return this.relation() === 'NONE' && this.chatMessages().some((msg) => msg.senderId === userId);
+  }
+
   recentMessages(): ChatMessage[] {
     const userId = this.profile().id;
     return this.chatMessages().filter((msg) => msg.senderId === userId).slice(-10).reverse();

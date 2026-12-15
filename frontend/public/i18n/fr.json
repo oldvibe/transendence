@@ -1078,8 +1078,7 @@
       "sections": "Sections des amis",
       "tabFriends": "Amis ({{count}})",
       "tabRequests": "Demandes ({{count}})",
-      "tabAdd": "+ Ajouter",
-      "empty": "Aucun ami pour le moment. Cliquez sur une personne dans le chat ou ouvrez « + Ajouter ».",
+      "empty": "Aucun ami pour le moment. Trouvez une personne dans le chat global pour l'ajouter.",
       "remove": "Retirer",
       "received": "Reçues",
       "sent": "Envoyées",
@@ -1094,9 +1093,6 @@
       },
       "accept": "Accepter",
       "reject": "Refuser",
-      "userId": "Identifiant utilisateur",
-      "userIdPlaceholder": "Collez un identifiant pour ajouter un ami",
-      "send": "Envoyer la demande",
       "requestSent": "Demande d'ami envoyée à {{name}}.",
       "accepted": "{{name}} et vous êtes maintenant amis.",
       "rejected": "Demande d'ami refusée.",
@@ -1107,7 +1103,7 @@
         "action": "L'action a échoué. Veuillez réessayer.",
         "conflict": "Vous êtes déjà amis, ou une demande est déjà en attente.",
         "notFound": "Cet utilisateur ou cette demande n'existe plus.",
-        "invalid": "Saisissez l'identifiant d'un autre utilisateur."
+        "invalid": "Cette demande d'ami est invalide."
       }
     },
     "profile": {
