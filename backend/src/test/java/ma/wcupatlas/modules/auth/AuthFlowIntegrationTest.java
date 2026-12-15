@@ -36,6 +36,7 @@ import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfig
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.mock.web.MockHttpSession;
@@ -66,6 +67,28 @@ class AuthFlowIntegrationTest {
             .apply(SecurityMockMvcConfigurers.springSecurity())
             .build();
         roleRepository.findByName("USER").orElseGet(() -> roleRepository.saveAndFlush(new Role("USER")));
+    }
+
+    /** A browser keeps its session cookie after the server restarts or the session times out. */
+    @Test
+    @Order(3)
+    void expiredSessionCookieActsAsSignedOut() throws Exception {
+        User user = createUser();
+        RequestPostProcessor expired = request -> {
+            request.setRequestedSessionId("expired-session");
+            request.setRequestedSessionIdValid(false);
+            return request;
+        };
+
+        mockMvc.perform(get("/api/v1/cities").with(expired)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/auth/csrf").with(expired)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/users/me").with(expired))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
+        mockMvc.perform(post("/api/v1/auth/login").with(expired).with(csrf())
+                .contentType(APPLICATION_JSON)
+                .content(JSON.writeValueAsString(java.util.Map.of("email", user.getEmail(), "password", PASSWORD))))
+            .andExpect(status().isOk());
     }
 
     @Test

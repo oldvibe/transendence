@@ -124,10 +124,9 @@ public class SecurityConfig {
 				}))
 			.sessionManagement(session -> session
 				.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-				.sessionFixation(fixation -> fixation.changeSessionId())
-				.invalidSessionStrategy((request, response) ->
-					writeSecurityError(request, response, HttpStatus.UNAUTHORIZED,
-						"AUTH_REQUIRED", "error.auth.required")))
+				// No invalidSessionStrategy: it would answer 401 on public pages too. An expired
+				// session is simply anonymous, and protected routes still reply AUTH_REQUIRED.
+				.sessionFixation(fixation -> fixation.changeSessionId()))
 			.exceptionHandling(ex -> ex
 				.authenticationEntryPoint((request, response, authException) -> {
 					writeSecurityError(
