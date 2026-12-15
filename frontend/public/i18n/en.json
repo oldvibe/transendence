@@ -346,6 +346,9 @@
       "notFound": "The requested resource could not be found.",
       "serverError": "An unexpected server error occurred. Please try again later.",
       "unknownError": "An unexpected error occurred. Please try again later."
+    },
+    "deleteAccount": {
+      "successMessage": "Account deleted successfully"
     }
   },
   "account": {
@@ -1065,5 +1068,13 @@
     "messagePlaceholder": "Write a message…",
     "send": "Send",
     "time": "Time"
+  },
+  "changeEmail": {
+    "successMessage": "Email changed successfully",
+    "unknownError": "An unexpected error occurred. Please try again later."
+  },
+  "changePassword": {
+    "successMessage": "Password changed successfully",
+    "unknownError": "An unexpected error occurred. Please try again later."
   }
 }

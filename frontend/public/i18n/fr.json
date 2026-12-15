@@ -347,6 +347,18 @@
       "notFound": "La ressource demandée est introuvable.",
       "serverError": "Une erreur inattendue s’est produite sur le serveur. Veuillez réessayer plus tard.",
       "unknownError": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard."
+    },
+    "twoFactorVerify": {
+      "description": "Entrez le code à six chiffres de votre application d’authentification pour continuer.",
+      "eyebrow": "Authentification en deux facteurs",
+      "fields": {
+        "code": "Code d’authentification en deux facteurs"
+      },
+      "submit": "Vérifier",
+      "title": "Vérifier votre identité"
+    },
+    "deleteAccount": {
+      "successMessage": "Compte supprimé avec succès"
     }
   },
   "account": {
@@ -1008,7 +1020,9 @@
     "matchesPlayed": "matchs",
     "squad": "Effectif actuel",
     "noSquad": "Aucun joueur enregistré.",
-    "teamUnavailable": "Détails de l’équipe pas encore disponibles."
+    "teamUnavailable": "Détails de l’équipe pas encore disponibles.",
+    "toBeDecided": "À déterminer",
+    "viewAllCityMatches": "Afficher tous les matchs de cette ville"
   },
   "community": {
     "eyebrow": "Communauté de supporters",
@@ -1055,5 +1069,13 @@
     "messageLabel": "Message",
     "messagePlaceholder": "Écrivez un message…",
     "send": "Envoyer"
+  },
+  "changeEmail": {
+    "successMessage": "E-mail mis à jour avec succès",
+    "unknownError": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard."
+  },
+  "changePassword": {
+    "successMessage": "Mot de passe mis à jour avec succès",
+    "unknownError": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard."
   }
 }

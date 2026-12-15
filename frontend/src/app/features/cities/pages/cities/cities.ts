@@ -22,4 +22,6 @@ export class Cities {
   readonly loadState = this.citiesService.loadState.asReadonly();
   readonly matchesUrl = APP_ROUTES.matches;
   readonly retry = () => this.citiesService.reload();
+  readonly currentPage = this.citiesService.currentPage;
+  readonly pageSize = this.citiesService.pageSize;
 }
