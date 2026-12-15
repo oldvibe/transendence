@@ -41,9 +41,10 @@ frontend:
 backend:
 	@echo ""
 	@echo "Starting AtlasMatch backend..."
-	@$(COMPOSE) up -d --build db api
+	@$(COMPOSE) up -d --build db api caddy
 	@echo ""
-	@echo "Backend: $(BACKEND_URL)"
+	@echo "Backend: $(FRONTEND_URL)/api"
+	@echo "WebSocket: wss://localhost:$(HTTPS_PORT)/ws"
 	@echo "Database: localhost:$(POSTGRES_PORT)"
 	@echo ""
 
