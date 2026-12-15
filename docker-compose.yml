@@ -35,7 +35,7 @@ services:
       SESSION_COOKIE_SAME_SITE: ${SESSION_COOKIE_SAME_SITE:-lax}
       SESSION_TIMEOUT: ${SESSION_TIMEOUT:-30m}
 
-      APP_CORS_ORIGIN: ${APP_CORS_ORIGIN:-https://localhost:4200}
+      APP_CORS_ORIGIN: "${APP_CORS_ORIGIN:-https://localhost:4200},https://${ATLAS_LAN_HOST:-127.0.0.1}:${HTTPS_PORT:-4200}"
       APP_2FA_ENCRYPTION_KEY: ${APP_2FA_ENCRYPTION_KEY:-}
 
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
@@ -90,6 +90,9 @@ services:
     image: caddy:2
     container_name: atlas-caddy
     restart: unless-stopped
+
+    environment:
+      ATLAS_LAN_HOST: ${ATLAS_LAN_HOST:-127.0.0.1}
 
     ports:
       # HTTP (non-privileged host port)

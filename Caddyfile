@@ -1,4 +1,9 @@
-localhost {
+{
+    # Browsers may omit SNI when connecting to an IP address.
+    default_sni {$ATLAS_LAN_HOST:127.0.0.1}
+}
+
+localhost, {$ATLAS_LAN_HOST:127.0.0.1} {
     tls internal
 
     # Images may only come from this site, and from Google for its sign-in and account photos.
