@@ -1,6 +1,6 @@
 # AtlasMatch — World Cup 2030 Travel & Community Platform
 
-*This project has been created as part of the 42 curriculum by yanait-e, `TODO: login2`, `TODO: login3`, `TODO: login4`, `TODO: login5`.*
+*This project has been created as part of the 42 curriculum by yanait-e, yjaafar, `TODO: login3`, `TODO: login4`, `TODO: login5`.*
 
 ## Description
 
@@ -35,7 +35,7 @@ Key features:
 | Yasyn Nait Edderhm | `yanait-e` | Product Owner (PO) | Backend catalog (cities, matches, teams, hotels, restaurants, transport, places), trips, community, catalog/trips frontend integration |
 | El Hassane El M'barki | `elel-m-b` | `TODO` | Infrastructure: Docker Compose, Makefile, CI, database setup, HTTPS (Caddy), WebSocket chat backend, friends API |
 | Ossama Essmiri | `oessmiri` | `TODO` | Backend auth & users: registration/login, sessions, Google sign-in, 2FA, account management, admin & moderation API |
-| Yahya Jaafar (N0ViP) | `yjaafar` | `TODO` | Frontend: admin panel, community (live chat, friends, profiles, presence), trips pages |
+| Yahya Jaafar (N0ViP) | `yjaafar` | dev | Frontend: admin panel, community (live chat, friends, profiles, presence), trips pages |
 
 ---
 
@@ -133,11 +133,12 @@ More detail: [docs/database.md](docs/database.md) and [docs/uml/](docs/uml/READM
 | Matches & teams | Schedule, match details, line-ups, goals, team squads | Yasyn (backend), Mohamed / Yasyn (frontend) |
 | Hotels, restaurants, transport, places | Per-city catalog with search, filters, sorting and pagination | Yasyn (backend), Yasyn / Mohamed (frontend) |
 | Trip planner | Create trips, add notes or catalog items per day, reorder and move items between days | Yasyn (backend), Yahya / Yasyn (frontend) |
-| Community | City channels, discussions and replies | Yasyn |
+| Community | City channels, discussions and replies | Yasyn (backend), Yahya (frontend) |
 | Admin panel | Users, roles, enable/disable accounts, content moderation | Ossama (backend), Yahya (frontend) |
 | Image upload | Profile photo (JPEG or PNG, 5 MiB), checked on both sides, replaced or removed by its owner | Yasyn (from the Git history) |
 | Live chat & presence | WebSocket/STOMP global chat with saved history, reconnection and online status | El Hassane (backend), Yahya (frontend) |
 | Friends & profiles | Send, accept or reject requests, remove friends, view profiles | El Hassane (backend), Yahya (frontend) |
+| 3D World Cup globe | Interactive 3D Earth on the home page (48 nations, flight arcs, filters) — vibe coded for style and creativity; no module points claimed | Yahya |
 | i18n & RTL | English, French, Arabic; RTL layout for Arabic; localized API content | Mohamed (frontend), Yasyn (backend catalog) |
 | Themes | Light / dark mode | Mohamed |
 | Legal pages | Privacy Policy and Terms of Service in three languages, linked from the footer | Mohamed (page). **TODO:** the whole team reads and approves the text |
@@ -175,6 +176,8 @@ More detail: [docs/database.md](docs/database.md) and [docs/uml/](docs/uml/READM
 "Verified" means tested in Chrome on 2026-12-15; the evaluator decides which modules count.
 File upload is not claimed: the subject asks for several file types and upload progress,
 and the app only accepts profile photos.
+The rotating 3D World Cup globe on the home page is also not claimed for points:
+Yahya Jaafar (`yjaafar`) vibe-coded it purely for style and creativity.
 
 ---
 
@@ -208,7 +211,19 @@ and the app only accepts profile photos.
     compare access as a regular user and an admin.
   - **Challenge:** keep accounts with 2FA protected during login; a session-bound
     challenge prevents access to protected routes until the user verifies a code.
-- **Yahya Jaafar (yjaafar):** `TODO`
+- **Yahya Jaafar (yjaafar):**
+  - **Built:** the frontend **admin panel** (user search, account enable/disable, role updates,
+    user deletion, content moderation, CSRF token priming, and EN/FR/AR translations), the
+    **community** frontend (live STOMP/WebSocket global chat, online presence tracking,
+    friends panel and requests, and user profile views), the **trips** frontend pages
+    (paginated trips list `/trips`, create/edit trip forms, and day-by-day itinerary detail
+    `/trips/:tripId` with item reordering, inline edits, and adding notes or catalog items),
+    lazy-loaded routes, **Docker** setup/container workflow, and the **rotating 3D World Cup
+    globe** on the home page (vibe coded purely for style and creativity; not claimed for
+    module points).
+  - **Challenge:** being new to web development, the main challenge was finding enough time
+    to learn web fundamentals, Angular, and deep in Docker while working under heavy
+    pressure to deliver and integrate these features.
 
 ---
 
@@ -304,6 +319,66 @@ docker-compose.yml + Makefile   The whole stack in one command
 - Tailwind CSS — https://tailwindcss.com/docs
 - Transloco — https://jsverse.gitbook.io/transloco
 
+### Yahya Jaafar (yjaafar)
+
+Study resources read and followed solely by Yahya Jaafar during this project (reading progress is noted next to each item).
+
+- **Docker:** Docker Deep Dive (200/419 pages)
+- **Web standards:**
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/The_web_standards_model (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_browsers_load_websites (100%)
+- **DOM:**
+  - https://www.w3.org/TR/PR-DOM-Level-1/introduction.html (100%)
+- **HTML:**
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Webpage_metadata (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Headings_and_paragraphs (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Emphasis_and_importance (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Lists (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Test_your_skills/HTML_text_basics (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Advanced_text_features (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Test_your_skills/Advanced_HTML_text (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Marking_up_a_letter (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Structuring_documents (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Creating_links (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Test_your_skills/Links (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_video_and_audio (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Structuring_a_page_of_content (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Test_your_skills/Images (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Test_your_skills/Audio_and_video (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Splash_page (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_table_basics (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Table_accessibility (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Planet_data_table (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_forms (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Test_your_skills/Forms_and_buttons (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Debugging_HTML (100%)
+  - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset (100%)
+  - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label (100%)
+- **CSS:**
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/What_is_CSS (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Getting_started (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Styling_a_bio_page (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Basic_selectors (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Attribute_selectors (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Pseudo_classes_and_elements (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Combinators (100%)
+  - http://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model (100%)
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Selectors/Selector_structure (100%)
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Selectors/Selectors_and_combinators (70%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Sizing (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Backgrounds_and_borders (100%)
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Images_media_forms (100%)
+- **Angular:**
+  - https://angular.dev/
+- **JavaScript:**
+  - https://youtu.be/EerdGm-ehJQ?si=NguMbl-KsHp2h9Cw
+  - https://youtu.be/yYst7puZXjw?si=_cyQbiSDaQ1N5GNs
+
 ### Use of AI
 
 > **TODO (required by the subject):** say which tasks AI was used for
@@ -313,3 +388,5 @@ docker-compose.yml + Makefile   The whole stack in one command
 - **Yasyn (yanait-e):** an AI assistant was used to clean up and document the catalog code,
   merge the team's branches into `dev`, find and fix bugs across the app, write tests, and
   draft this README and the legal pages.
+- **Yahya Jaafar (yjaafar):** AI was used to vibe-code the rotating 3D World Cup globe on the
+  home page (added purely for style and creativity; not claimed for module points).
