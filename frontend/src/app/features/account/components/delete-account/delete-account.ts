@@ -34,11 +34,11 @@ export class DeleteAccountForm {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly navigation = inject(NavigationService);
 
-  private _state: DeleteAccountFormState = 'idle';
+  private readonly _state = signal<DeleteAccountFormState>('idle');
   serverError = signal<string | null>(null);
 
   get state(): DeleteAccountFormState {
-    return this._state;
+    return this._state();
   }
 
   /** A Google-only account has no password to confirm with. */
@@ -85,13 +85,13 @@ export class DeleteAccountForm {
   }
 
   deleteAccount() {
-    this._state = 'submitting';
+    this._state.set('submitting');
     this.clearFeedback();
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
-      this._state = 'error';
+      this._state.set('error');
       return;
     }
 
@@ -103,13 +103,13 @@ export class DeleteAccountForm {
 
     this.auth.deleteUser(request).subscribe({
       next: () => {
-        this._state = 'success';
+        this._state.set('success');
         this.auth.setCurrentUser(null);
         this.navigation.goHome();
         this.notification.success(this.transloco.translate('auth.deleteAccount.successMessage'));
       },
       error: (error: HttpErrorResponse) => {
-        this._state = 'error';
+        this._state.set('error');
         const code = readBackendError(error)?.code ?? 'UNKNOWN_ERROR';
         this.serverError.set(translateServerErrorMessage(code, this.transloco));
         this.form.enable({ emitEvent: false });

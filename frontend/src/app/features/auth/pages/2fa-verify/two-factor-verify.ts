@@ -33,7 +33,7 @@ type state = 'idle' | 'submitting' | 'success' | 'error';
 export class TwoFactorVerify {
   private readonly auth = inject(AuthService);
   private readonly navigation = inject(NavigationService);
-  protected state: state = 'idle';
+  protected readonly state = signal<state>('idle');
   private readonly transloco = inject(TranslocoService);
 
   protected codeErrorMessages = translateFormErrorMessages(this.transloco,
@@ -52,32 +52,32 @@ export class TwoFactorVerify {
   /** Completes the pending login, loads the user, and opens the page they asked for. */
   verify(): void {
     if (this.form.invalid) {
-      this.state = 'error';
+      this.state.set('error');
       this.form.markAllAsTouched();
       return;
     }
   
     this.setFormBusy(true);
-    this.state = 'submitting';
+    this.state.set('submitting');
     this.serverError.set(null);
     const code = this.form.getRawValue().code.trim();
     this.auth.verifyTwoFactorCode({ code }).subscribe({
       next: () => {
         this.auth.loadCurrentUser().subscribe({
           next: () => {
-            this.state = 'success';
+            this.state.set('success');
             this.clearFeedback();
             this.navigation.continueAfterAuth();
           },
           error: (error) => {
-            this.state = 'error';
+            this.state.set('error');
             this.serverError.set(handleServerError(error, this.transloco));
             this.clearFeedback();
           }
         });
       },
       error: (error: HttpErrorResponse) => {
-        this.state = 'error';
+        this.state.set('error');
         this.serverError.set(handleServerError(error, this.transloco));
         this.clearFeedback();
       }

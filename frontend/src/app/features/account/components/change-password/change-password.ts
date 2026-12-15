@@ -40,10 +40,10 @@ export class ChangePasswordForm {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
-  private _state: ChangePasswordFormState = 'idle';
+  private readonly _state = signal<ChangePasswordFormState>('idle');
 
   get state(): ChangePasswordFormState {
-    return this._state;
+    return this._state();
   }
 
   readonly cancel = output<void>();
@@ -110,13 +110,13 @@ export class ChangePasswordForm {
   }
 
   changePassword() {
-    this._state = 'submitting';
+    this._state.set('submitting');
     this.clearFeedback();
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
-      this._state = 'error';
+      this._state.set('error');
       return;
     }
 
@@ -130,13 +130,13 @@ export class ChangePasswordForm {
     this.auth.changePassword(request)
     .subscribe({
       next: () => {
-        this._state = 'success';
+        this._state.set('success');
         this.form.enable({ emitEvent: false });
         this.notification.success(this.transloco.translate('changePassword.successMessage'));
         this.cancel.emit();
       },
       error: (err) => {
-        this._state = 'error';
+        this._state.set('error');
         const error = readBackendError(err);
         if (error) {
           this.serverError.set(translateServerErrorMessage(error.code, this.transloco));
