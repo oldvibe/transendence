@@ -14,17 +14,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 
-/**
- * Real-time entry point of the shared global chat. Clients send to
- * {@code /app/chat/global} and every subscriber of {@code /topic/global-chat}
- * receives the persisted message broadcast by the server.
- *
- * <p>{@link SendTo} publishes the method's return value only after the method
- * completes, so the message is guaranteed to be in PostgreSQL before it is
- * broadcast. The sender is never read from the payload: it comes from the
- * authenticated STOMP session set by
- * {@code SessionStompAuthenticationInterceptor}.
- */
+
 @Controller
 public class ChatWebSocketController 
 {
