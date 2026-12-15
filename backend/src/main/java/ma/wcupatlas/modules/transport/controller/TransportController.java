@@ -1,8 +1,5 @@
 package ma.wcupatlas.modules.transport.controller;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Map;
 import java.util.UUID;
 import ma.wcupatlas.shared.localization.ApiLanguageResolver;
@@ -23,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/transport")
-@Tag(name = "Transport", description = "Transport options per city (frozen contract: docs/api-conventions.md, Catalog — M3) — paginated list, no detail route")
 public class TransportController {
 
 	/** Allowed sort keys (lower-cased public key → entity property). */
@@ -42,16 +38,14 @@ public class TransportController {
 	 * Unparseable UUID → 400 via shared handler; unknown mode value → 400
 	 * VALIDATION_ERROR.
 	 */
-	@Operation(summary = "List transport options for a city",
-			description = "Paginated catalog list. Unknown cityId → 404; mode must be one of TRAM, BUS, TRAIN, TAXI, WALKING.")
 	@GetMapping
 	public PageResponse<TransportOptionDto> list(
-			@Parameter(description = "Optional — restrict to this city (UUID). Unknown cityId → 404.") @RequestParam(required = false) UUID cityId,
-			@Parameter(description = "Optional — one of TRAM, BUS, TRAIN, TAXI, WALKING; anything else → 400") @RequestParam(required = false) String mode,
-			@Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") int page,
-			@Parameter(description = "Page size, max 100 (silently clamped)", example = "20") @RequestParam(defaultValue = "20") int size,
-			@Parameter(description = "Allowed fields: name, price") @RequestParam(required = false) String sort,
-			@Parameter(description = "Optional display language: en, fr, ar; takes precedence over Accept-Language") @RequestParam(required = false) String lang) {
+			@RequestParam(required = false) UUID cityId,
+			@RequestParam(required = false) String mode,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "20") int size,
+			@RequestParam(required = false) String sort,
+			@RequestParam(required = false) String lang) {
 		return transportOptionService.list(new TransportQuery(cityId, TransportQuery.ModeParam.of(mode)),
 				WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));
 	}
