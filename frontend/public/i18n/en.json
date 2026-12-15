@@ -479,7 +479,7 @@
         },
         "changeEmail": {
           "title": "Change email",
-          "detail": "Update your account email address. A verification email will be sent to the new address."
+          "detail": "Update your account email address."
         }
       },
       "twoFactor": {

@@ -461,7 +461,7 @@
         },
         "changeEmail": {
           "title": "Modifier l'e-mail",
-          "detail": "Mettez à jour l'adresse e-mail de votre compte. Un e-mail de vérification sera envoyé à la nouvelle adresse."
+          "detail": "Mettez à jour l'adresse e-mail de votre compte."
         }
       },
       "twoFactor": {
