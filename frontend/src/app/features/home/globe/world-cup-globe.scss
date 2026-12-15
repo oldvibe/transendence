@@ -78,6 +78,8 @@
 
 /* Stacked WebGL Earth canvas and 2D overlay canvas */
 .globe-canvas {
+  /* Canvas text follows this direction; the country code labels are placed left to right. */
+  direction: ltr;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -316,7 +318,7 @@
   border-radius: 0.85rem;
   background: rgba(6, 11, 22, 0.82);
   border: 1px solid rgba(216, 199, 168, 0.35);
-  text-align: left;
+  text-align: start;
   transition: 150ms ease;
 
   &:hover {
@@ -332,7 +334,7 @@
 
 .focused-open {
   gap: 0.25rem;
-  margin-left: 0.25rem;
+  margin-inline-start: 0.25rem;
   padding: 0.28rem 0.55rem;
   background: rgba(17, 217, 21, 0.18);
   color: #9ff79f;
@@ -405,7 +407,7 @@
   gap: 0.42rem;
   max-height: 132px;
   overflow-y: auto;
-  padding-right: 0.25rem;
+  padding-inline-end: 0.25rem;
 
   &::-webkit-scrollbar { width: 6px; }
   &::-webkit-scrollbar-thumb { border-radius: 9999px; background: rgba(216, 199, 168, 0.28); }
@@ -445,7 +447,7 @@
   justify-content: center;
   padding: 0.28rem 0.45rem 0.28rem 0.25rem;
   color: rgba(216, 199, 168, 0.8);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
   transition: 140ms ease;
 
   &:hover { color: #11d915; background: rgba(17, 217, 21, 0.14); }

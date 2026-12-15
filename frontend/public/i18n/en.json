@@ -121,6 +121,51 @@
     "loadError": "This document could not be loaded. Please try again later."
   },
   "home": {
+    "globe": {
+      "stageLabel": "Interactive 3D Earth showing 2030 World Cup participating nations",
+      "badge": "WORLD CUP 2030 · 48 NATIONS",
+      "hostsLabel": "2030 host nations",
+      "flyTo": "Fly to {{ name }}",
+      "flag": "Flag of {{ name }}",
+      "worldAtlas": "World Atlas",
+      "clickToFocus": "Click to focus on {{ name }}",
+      "pause": "Pause",
+      "spin": "Spin",
+      "pauseTitle": "Pause rotation",
+      "spinTitle": "Resume rotation",
+      "arcs": "Arcs",
+      "arcsTitle": "Toggle host flight arcs",
+      "zoomControls": "Globe zoom controls",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "reset": "Morocco 2030",
+      "resetTitle": "Center on Morocco 2030",
+      "explore": "Explore",
+      "searchOnGoogle": "Search {{ name }} on Google in a new tab",
+      "dragHint": "Drag to rotate · Scroll to zoom",
+      "clickHint": "Click a country to focus, then use Explore in the corner",
+      "filterLabel": "Filter 2030 nations by confederation",
+      "filterAll": "All ({{ count }})",
+      "filterHosts": "Hosts ({{ count }})",
+      "searchPlaceholder": "Find a 2030 nation...",
+      "searchLabel": "Find a 2030 nation",
+      "nationsLabel": "2030 World Cup countries",
+      "rotateTo": "Rotate globe to {{ name }}",
+      "noMatch": "No 2030 nation matches \"{{ query }}\".",
+      "roles": {
+        "co-host": "2030 Co-Host",
+        "centenary-host": "Centenary Host",
+        "qualifier": "2030 Demo Qualifier"
+      },
+      "hostCities": {
+        "MAR": "Casablanca · Rabat",
+        "ESP": "Madrid · Barcelona",
+        "POR": "Lisbon · Porto",
+        "URU": "Montevideo 1930–2030",
+        "ARG": "Buenos Aires",
+        "PAR": "Asunción"
+      }
+    },
     "hero": {
       "photoPlace": "Prince Moulay Abdellah Stadium, Rabat",
       "visualAlt": "Fans in the stands of the Prince Moulay Abdellah Stadium in Rabat",
