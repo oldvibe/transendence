@@ -1,0 +1,14 @@
+ID,Category,Module,Severity,Priority,Confidence,File,Description,Status,Fix,RegressionTest,Verification,RemainingWork
+REG-01,functional,auth,n/a,P2,confirmed,backend/src/main/java/ma/wcupatlas/modules/auth/dto/RegisterRequest.java,Padded short display name bypassed raw minimum,FIXED AND VERIFIED,Trim before validation; frontend checks trimmed minimum,AuthControllerTest; register.spec.ts,13 backend targeted; 172 frontend passed,None
+DEP-01,dependency,frontend,high advisory; no SSR in this app,P1,confirmed,frontend/package-lock.json,Angular router 21.2.23 SSR advisories,FIXED AND VERIFIED,Framework packages resolved together to 21.2.27,Full suites,npm audit --omit=dev: 0,None
+ENV-01,environment,local,n/a,P1,confirmed,/home/yanait-e,Home filesystem full,OPEN,Temporary npm cache moved to /tmp,n/a,df -h,Review storage and free space safely
+DEP-02,dependency,frontend,medium,P2,confirmed,frontend/package-lock.json,Development tool advisories; Vite serves the site,PARTLY FIXED,In-range updates: 30 to 15 advisories,Full suites,npm audit,15 left in Angular CLI tools
+SEC-01,security,infrastructure,medium,P2,confirmed,Caddyfile,Pages could be framed by another site,FIXED AND VERIFIED,"frame-ancestors, object-src and base-uri",n/a,Chrome refused the frame,None
+FE-01,functional,catalog,n/a,P1,confirmed,frontend/src/app/features/catalog/catalog.ts,Restaurant name search was lost,FIXED AND VERIFIED,Search box restored,catalog.spec.ts,Tests and Chrome,None
+FE-02,functional,layout,n/a,P2,confirmed,frontend/src/app/core/layout/navbar/navbar.html,Logo invisible on the dark theme,FIXED AND VERIFIED,Inverted on dark,n/a,Chrome in both themes,None
+ACC-01,functional,user,n/a,P2,confirmed,backend/src/main/java/ma/wcupatlas/modules/user/dto/UserUpdateRequest.java,Profile accepted names under 3 letters,FIXED AND VERIFIED,Same minimum as registration,UserControllerTest; account.spec.ts,Tests and API check,None
+ADM-01,functional,admin,n/a,P3,confirmed,backend/src/main/java/ma/wcupatlas/modules/admin/service/AdminService.java,Search treated % and _ as wildcards,FIXED AND VERIFIED,Text is escaped,AdminIntegrationTest,Tests and API check,None
+SEC-02,security,auth,low,P3,confirmed,backend/src/main/java/ma/wcupatlas/modules/auth/service/AuthService.java,No email verification,OPEN,n/a,n/a,Code read,Decide
+SEC-03,security,chat,low,P3,confirmed,backend/src/main/java/ma/wcupatlas/modules/chat/service/ChatService.java,No message or registration rate limit,OPEN,n/a,n/a,Code read,Decide
+SEC-04,security,chat,low,P3,confirmed,backend/src/main/java/ma/wcupatlas/modules/auth/security/SessionStompAuthenticationInterceptor.java,Listening chat connection survives disabling,OPEN,n/a,n/a,Code read,Close sessions on disable
+SEC-05,security,auth,low,P3,likely,backend/src/main/java/ma/wcupatlas/modules/auth/service/TwoFactorService.java,A 2FA code can be reused while valid,OPEN,n/a,n/a,Code read,Remember the last used step
