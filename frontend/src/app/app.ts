@@ -6,7 +6,6 @@ import { LanguageService } from './core/services/language.service';
 import { inject } from '@angular/core';
 import { ToastContainer } from './shared/components/toast/toast';
 import { SplashComponent } from './core/layout/auth-layout/splash/splash';
-
 import { Dir } from '@angular/cdk/bidi';
 
 @Component({
@@ -25,6 +24,4 @@ import { Dir } from '@angular/cdk/bidi';
 
 export class App {
   protected readonly language = inject(LanguageService);
-
-  down = false
 }

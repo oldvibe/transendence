@@ -94,7 +94,8 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
     host.replaceChildren();
 
     try {
-      const width = host.clientWidth || 400;
+      const width = Math.min(host.clientWidth, 400);
+      console.log(`Rendering Google button with locale "${locale}" and width ${width}px`);
       this.googleIdentity.renderButton(host, locale, width);
       this.renderedLocale = locale;
       this.renderedWidth = width;
