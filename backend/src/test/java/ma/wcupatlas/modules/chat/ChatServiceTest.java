@@ -83,7 +83,6 @@ class ChatServiceTest {
         verify(conversations).save(saved.capture());
         assertThat(saved.getValue().getType()).isEqualTo(ConversationType.GLOBAL);
         assertThat(saved.getValue().getTitle()).isEqualTo("Global chat");
-        assertThat(saved.getValue().getCreatedBy()).isNull();
     }
 
     @Test

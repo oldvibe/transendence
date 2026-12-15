@@ -17,11 +17,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Friend requests and friendships for the authenticated user. The user is
- * always taken from the security context, never from a request parameter, so a
- * caller can only manage their own requests and friendships.
- */
 @RestController
 @RequestMapping("/api/friends")
 public class FriendController 
@@ -34,10 +29,6 @@ public class FriendController
         this.friendService = friendService;
     }
 
-    /**
-     * Sends a pending friend request from the authenticated user to
-     * {@code userId}.
-     */
     @PostMapping("/requests/{userId}")
     @ResponseStatus(HttpStatus.CREATED)
     public FriendDtos.FriendRequestResponse sendRequest(@AuthenticationPrincipal UserPrincipal principal,@PathVariable UUID userId) 
@@ -45,10 +36,6 @@ public class FriendController
         return FriendDtos.FriendRequestResponse.from(friendService.sendRequest(principal.userId(), userId));
     }
 
-    /**
-     * Lists requests received by the authenticated user, newest first. Only
-     * pending requests are returned unless {@code status} is supplied.
-     */
     @GetMapping("/requests/received")
     public List<FriendDtos.FriendRequestResponse> getReceivedRequests(@AuthenticationPrincipal UserPrincipal principal,@RequestParam(required = false) FriendStatus status) 
     {
@@ -59,10 +46,6 @@ public class FriendController
             .toList();
     }
 
-    /**
-     * Lists requests sent by the authenticated user, newest first. Only
-     * pending requests are returned unless {@code status} is supplied.
-     */
     @GetMapping("/requests/sent")
     public List<FriendDtos.FriendRequestResponse> getSentRequests(@AuthenticationPrincipal UserPrincipal principal,@RequestParam(required = false) FriendStatus status) 
     {
@@ -73,10 +56,6 @@ public class FriendController
             .toList();
     }
 
-    /**
-     * Accepts one pending request addressed to the authenticated user and
-     * creates the friendship.
-     */
     @PostMapping("/requests/{requestId}/accept")
     public FriendDtos.FriendResponse acceptRequest(@AuthenticationPrincipal UserPrincipal principal,@PathVariable UUID requestId
     ) 
@@ -85,14 +64,12 @@ public class FriendController
         return FriendDtos.FriendResponse.from(friendService.acceptRequest(currentUserId, requestId),currentUserId);
     }
 
-    /** Rejects one pending request addressed to the authenticated user. */
     @PostMapping("/requests/{requestId}/reject")
     public FriendDtos.FriendRequestResponse rejectRequest(@AuthenticationPrincipal UserPrincipal principal,@PathVariable UUID requestId) 
     {
         return FriendDtos.FriendRequestResponse.from(friendService.rejectRequest(principal.userId(), requestId));
     }
 
-    /** Lists the authenticated user's accepted friends, newest first. */
     @GetMapping
     public List<FriendDtos.FriendResponse> getFriends(@AuthenticationPrincipal UserPrincipal principal) 
     {
@@ -104,7 +81,6 @@ public class FriendController
             .toList();
     }
 
-    /** Removes {@code userId} from the authenticated user's friends. */
     @DeleteMapping("/{userId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeFriend(@AuthenticationPrincipal UserPrincipal principal,@PathVariable UUID userId)

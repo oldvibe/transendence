@@ -40,9 +40,8 @@ public class SessionStompAuthenticationInterceptor implements ChannelInterceptor
             requireCurrentAccount(accessor.getUser());
             String destination = accessor.getDestination();
             boolean allowed = StompCommand.SEND.equals(command)
-                ? "/app/chat/global".equals(destination) || "/app/test".equals(destination)
-                : "/topic/global-chat".equals(destination) || "/topic/global-presence".equals(destination)
-                    || "/topic/test".equals(destination);
+                ? "/app/chat/global".equals(destination)
+                : "/topic/global-chat".equals(destination) || "/topic/global-presence".equals(destination);
             if (!allowed) {
                 throw new AccessDeniedException("This destination is not available.");
             }

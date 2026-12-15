@@ -7,17 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
-/**
- * In-memory presence of the global chat: which authenticated users are
- * currently connected over STOMP. A user is online exactly while at least one
- * of their WebSocket sessions is open, so nothing is persisted and a server
- * restart simply starts from an empty list.
- *
- * <p>Sessions are tracked one by one because a user may open several tabs or
- * devices. ONLINE is broadcast when the user's first session connects and
- * OFFLINE when their last one closes, so opening or closing a second tab
- * never changes what the other clients see.
- */
+
 @Service
 public class OnlineUserService 
 {
@@ -35,10 +25,7 @@ public class OnlineUserService
         this.messagingTemplate = messagingTemplate;
     }
 
-    /**
-     * Registers one STOMP session of a user and broadcasts ONLINE only when
-     * it is that user's first open session.
-     */
+
     public void userConnected(String sessionId, UUID userId, String displayName) 
     {
         if (sessionId == null || userId == null) 
@@ -49,8 +36,6 @@ public class OnlineUserService
         boolean firstSession;
         synchronized (sessions) 
         {
-            // A repeated connected event for the same session is not a new
-            // connection and must not be broadcast twice.
             if (sessions.put(sessionId, new OnlineUser(userId, displayName)) != null) 
             {
                 return;
@@ -64,10 +49,7 @@ public class OnlineUserService
         }
     }
 
-    /**
-     * Forgets one STOMP session and broadcasts OFFLINE only when it was the
-     * user's last open session.
-     */
+
     public void userDisconnected(String sessionId) 
     {
         if (sessionId == null) 
@@ -88,13 +70,6 @@ public class OnlineUserService
         }
 
         broadcast(user.id(), user.displayName(), PresenceStatus.OFFLINE);
-    }
-
-    /** Whether the user currently has at least one open WebSocket session. */
-    public boolean isOnline(UUID userId)
-    {
-        return sessions.values().stream()
-            .anyMatch(user -> user.id().equals(userId));
     }
 
     /**

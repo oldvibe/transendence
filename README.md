@@ -74,50 +74,404 @@ Key features:
 
 ## Database schema
 
-PostgreSQL, managed only by Flyway (`backend/src/main/resources/db/migration`, V1 → V30).
-Hibernate validates the schema at startup and never modifies it.
 
-Catalog places come from OpenStreetMap (© OpenStreetMap contributors, ODbL). Sources, open questions
-and photo credits are in [`docs/data-quality/`](docs/data-quality/). Google Maps links need no API key.
+### Global Database ER Diagram
 
-```text
-Users & auth
-  users ─┬─< user_roles >── roles
-         ├─< user_2fa_recovery_codes
-         ├─< terms_acceptances
-         ├─< uploaded_images
-         └─< friends (requester_id, addressee_id → users)
+```mermaid
+erDiagram
+    roles {
+        uuid id PK
+        varchar name UK
+    }
 
-Catalog
-  cities ─┬─< hotels
-          ├─< restaurants
-          ├─< transport
-          ├─< places
-          ├─< matches >── teams (home_team_id, away_team_id)
-          └─  catalog_translations (fr / ar names and descriptions)
-  teams ──< players
-  matches ─┬─< match_goals    (scorer_id, assist_id → players; scoring_team_id → teams)
-           └─< match_lineups ──< match_lineup_players >── players
+    users {
+        uuid id PK
+        varchar email UK
+        varchar password_hash
+        varchar display_name
+        varchar image
+        boolean is_anonymous
+        boolean is_enabled
+        varchar google_id UK
+        boolean two_factor_enabled
+        text two_factor_secret
+        integer two_factor_failed_attempts
+        timestamptz two_factor_locked_until
+        timestamptz created_at
+        timestamptz updated_at
+    }
 
-Trips
-  users ──< trips >── cities
-  trips ──< trip_items          (note, or reference to a match / hotel / restaurant / place)
+    user_roles {
+        uuid user_id PK, FK
+        uuid role_id PK, FK
+    }
 
-Community & chat
-  cities ──< community_channels ──< community_members >── users
-  community_channels ──< discussions ──< discussion_replies   (author_id → users)
-  conversations ──< conversation_participants >── users
-  conversations ──< chat_messages                 (sender_id → users)
-  users ──< reviews
+    user_2fa_recovery_codes {
+        uuid id PK
+        uuid user_id FK
+        varchar code_hash
+    }
+
+    terms_acceptances {
+        uuid id PK
+        uuid user_id FK
+        varchar terms_version
+        timestamptz accepted_at
+        varchar ip_address
+    }
+
+    uploaded_images {
+        uuid id PK
+        varchar content_type
+        bytea content
+        varchar owner_type
+        uuid owner_id
+        uuid user_id FK
+        timestamptz created_at
+    }
+
+    friends {
+        uuid id PK
+        uuid requester_id FK
+        uuid addressee_id FK
+        text status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    cities {
+        uuid id PK
+        varchar name
+        varchar slug UK
+        varchar stadium_name
+        integer stadium_capacity
+        numeric lat
+        numeric lon
+        numeric stadium_lat
+        numeric stadium_lon
+        text stadium_status
+        text description
+        varchar image_url
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    teams {
+        uuid id PK
+        varchar name
+        varchar official_name
+        varchar nickname
+        varchar manager
+        varchar country_code UK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    matches {
+        uuid id PK
+        uuid city_id FK
+        varchar match_code UK
+        varchar home_team
+        varchar away_team
+        uuid home_team_id FK
+        uuid away_team_id FK
+        timestamptz kickoff_at
+        text stage
+        varchar group_code
+        text status
+        integer home_score
+        integer away_score
+        boolean demo
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    players {
+        uuid id PK
+        uuid team_id FK
+        varchar name
+        integer jersey_number
+        text position
+        integer goals
+        integer assists
+        integer yellow_cards
+        integer red_cards
+        integer starts
+        integer minutes_played
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    match_goals {
+        uuid id PK
+        uuid match_id FK
+        uuid scorer_id FK
+        uuid scoring_team_id FK
+        uuid assist_id FK
+        integer minute
+        integer added_time
+        text type
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    match_lineups {
+        uuid id PK
+        uuid match_id FK
+        uuid team_id FK
+        uuid captain_id FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    match_lineup_players {
+        uuid lineup_id PK, FK
+        uuid player_id PK, FK
+    }
+
+    hotels {
+        uuid id PK
+        uuid city_id FK
+        varchar name
+        text description
+        varchar image_url
+        numeric latitude
+        numeric longitude
+        text type
+        integer stars
+        numeric price_per_night
+        numeric rating_avg
+        numeric distance_km
+        numeric distance_to_transport_km
+        integer rating_count
+        varchar address
+        boolean listed
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    restaurants {
+        uuid id PK
+        uuid city_id FK
+        varchar name
+        text description
+        varchar image_url
+        numeric latitude
+        numeric longitude
+        text cuisine
+        text price_level
+        numeric rating_avg
+        numeric distance_km
+        integer rating_count
+        varchar address
+        boolean listed
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    transport {
+        uuid id PK
+        uuid city_id FK
+        varchar name
+        text description
+        varchar image_url
+        numeric latitude
+        numeric longitude
+        text mode
+        varchar line_name
+        varchar from_area
+        varchar to_area
+        numeric price
+        integer duration_min
+        boolean listed
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    places {
+        uuid id PK
+        uuid city_id FK
+        varchar name
+        text description
+        varchar image_url
+        numeric latitude
+        numeric longitude
+        text type
+        varchar address
+        timestamptz starts_at
+        timestamptz ends_at
+        boolean listed
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    catalog_translations {
+        uuid id PK
+        text resource_type
+        uuid resource_id
+        varchar language
+        text name
+        text description
+        text stadium_name
+        text cuisine
+        text line_name
+        text from_area
+        text to_area
+        text official_name
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    trips {
+        uuid id PK
+        uuid owner_id FK
+        uuid city_id FK
+        varchar title
+        date start_date
+        date end_date
+        timestamptz deleted_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    trip_items {
+        uuid id PK
+        uuid trip_id FK
+        text item_type
+        uuid ref_id
+        date item_date
+        time item_time
+        integer position
+        text note
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    reviews {
+        uuid id PK
+        uuid owner_id FK
+        text target_type
+        uuid target_id
+        numeric overall_rating
+        numeric location_rating
+        numeric value_rating
+        numeric transport_rating
+        text comment
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    community_channels {
+        uuid id PK
+        varchar name
+        varchar description
+        uuid city_id FK
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    community_members {
+        uuid channel_id PK, FK
+        uuid user_id PK, FK
+        timestamptz created_at
+    }
+
+    discussions {
+        uuid id PK
+        uuid channel_id FK
+        uuid author_id FK
+        varchar title
+        text body
+        timestamptz deleted_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    discussion_replies {
+        uuid id PK
+        uuid discussion_id FK
+        uuid author_id FK
+        text body
+        timestamptz deleted_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    conversations {
+        uuid id PK
+        text type
+        varchar title
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    conversation_participants {
+        uuid id PK
+        uuid conversation_id FK
+        uuid user_id FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    chat_messages {
+        uuid id PK
+        uuid conversation_id FK
+        uuid sender_id FK
+        text content
+        timestamptz deleted_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    roles ||--o{ user_roles : "assigned to"
+    users ||--o{ user_roles : "has"
+    users ||--o{ user_2fa_recovery_codes : "owns"
+    users ||--o{ terms_acceptances : "accepts"
+    users ||--o{ uploaded_images : "uploads"
+    users ||--o{ friends : "requester"
+    users ||--o{ friends : "addressee"
+
+    cities ||--o{ matches : "hosts"
+    teams ||--o{ matches : "home team"
+    teams ||--o{ matches : "away team"
+    teams ||--o{ players : "has"
+    matches ||--o{ match_goals : "has"
+    players ||--o{ match_goals : "scorer"
+    players ||--o{ match_goals : "assist"
+    teams ||--o{ match_goals : "scoring team"
+    matches ||--o{ match_lineups : "has"
+    teams ||--o{ match_lineups : "fields"
+    players ||--o{ match_lineups : "captain"
+    match_lineups ||--o{ match_lineup_players : "contains"
+    players ||--o{ match_lineup_players : "plays in"
+
+    cities ||--o{ hotels : "has"
+    cities ||--o{ restaurants : "has"
+    cities ||--o{ transport : "has"
+    cities ||--o{ places : "has"
+    cities ||--o{ trips : "destination"
+    cities ||--o{ community_channels : "scopes"
+
+    users ||--o{ trips : "owns"
+    trips ||--o{ trip_items : "contains"
+    users ||--o{ reviews : "writes"
+
+    users ||--o{ community_channels : "creates"
+    community_channels ||--o{ community_members : "has"
+    users ||--o{ community_members : "joins"
+    community_channels ||--o{ discussions : "has"
+    users ||--o{ discussions : "authors"
+    discussions ||--o{ discussion_replies : "has"
+    users ||--o{ discussion_replies : "authors"
+
+    users ||--o{ conversations : "creates"
+    conversations ||--o{ conversation_participants : "has"
+    users ||--o{ conversation_participants : "joins"
+    conversations ||--o{ chat_messages : "has"
+    users ||--o{ chat_messages : "sends"
 ```
-
-Main fields of `users`: `id (uuid)`, `email (unique)`, `password_hash (BCrypt)`,
-`display_name`, `image`, `google_id`, `two_factor_enabled`, `two_factor_secret (encrypted)`,
-`is_enabled`, `created_at`, `updated_at`.
-
-More detail: [docs/database.md](docs/database.md) and [docs/uml/](docs/uml/README.md).
-
----
 
 ## Features list
 
@@ -199,7 +553,11 @@ and the app only accepts profile photos.
   - **Challenge, merging branches:** several branches added Flyway migrations with the same
     version number. They were renumbered into one sequence, and a test runs all of them on an
     empty database.
-- **El Hassane El M'barki (elel-m-b):** `TODO`
+- **El Hassane El M'barki (elel-m-b):**
+  - **Built:** the backend Global Chat using Spring WebSocket and STOMP, allowing authenticated users to exchange real-time messages. Implemented message persistence in PostgreSQL, real-time message broadcasting, and a REST API for retrieving chat history. Also contributed to the Friend System for managing friendships between users.
+  - **Challenge, WebSocket authentication:** WebSocket connections needed to use the application's session-based authentication. The existing HTTP session is used to identify and authenticate users during the STOMP connection.
+  - **Challenge, message persistence:** messages needed to remain available after users disconnect. Messages are stored in PostgreSQL and can be retrieved later through the chat history REST API.
+  - **Challenge, friend management:** prevent invalid friendship operations and unauthorized access. The authenticated user's identity is obtained from the security context rather than trusting a user ID provided by the client.
 - **Ossama Essmiri (oessmiri):**
   - **Built:** backend authentication with Google sign-in, optional TOTP two-factor
     authentication (including recovery codes), and `USER` / `ADMIN` permissions for
