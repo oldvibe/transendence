@@ -116,7 +116,7 @@ public class AuthService {
         User user = userRepository.findById(principal.userId())
             .orElseThrow(() -> new ResourceNotFoundException("User", principal.userId()));
         return user.isTwoFactorEnabled()
-            ? LoginResult.twoFactor(user.getId())
+            ? LoginResult.twoFactor(principal)
             : LoginResult.authenticated(authentication);
     }
 
@@ -154,24 +154,25 @@ public class AuthService {
         Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
             principal, null, principal.getAuthorities());
         return user.isTwoFactorEnabled()
-            ? LoginResult.twoFactor(user.getId())
+            ? LoginResult.twoFactor(principal)
             : LoginResult.authenticated(authentication);
     }
 
     @Transactional(noRollbackFor = BusinessException.class)
-    public Authentication verifyTwoFactor(UUID userId, String code) {
+    public Authentication verifyTwoFactor(UserPrincipal pending, String code) {
         // Lock on the first read: an unlocked read would stay cached in this transaction, and
         // parallel requests would then all check their code against the same old attempt count.
-        User user = userRepository.findByIdForUpdate(userId)
+        User user = userRepository.findByIdForUpdate(pending.userId())
             .orElseThrow(() -> new UnauthorizedException(ErrorCode.AUTH_REQUIRED, "Please sign in again."));
         if (!user.isEnabled()) {
             throw new UnauthorizedException(ErrorCode.ACCOUNT_DISABLED,
                 LocalizedMessage.of("error.auth.accountDisabled"));
         }
-        if (!user.isTwoFactorEnabled()) {
+        // The password step of this login no longer counts if the password changed since.
+        if (!user.isTwoFactorEnabled() || !pending.hasCurrentPassword(user)) {
             throw new UnauthorizedException(ErrorCode.AUTH_REQUIRED, "Please sign in again.");
         }
-        twoFactorService.verifyLoginCode(userId, code);
+        twoFactorService.verifyLoginCode(user.getId(), code);
         UserPrincipal principal = UserPrincipal.from(user);
         return UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
     }
@@ -191,13 +192,13 @@ public class AuthService {
         twoFactorService.disable(userId, request.currentPassword(), request.code());
     }
 
-    public record LoginResult(Authentication authentication, UUID twoFactorUserId) {
+    public record LoginResult(Authentication authentication, UserPrincipal twoFactorUser) {
         static LoginResult authenticated(Authentication authentication) {
             return new LoginResult(authentication, null);
         }
 
-        static LoginResult twoFactor(UUID userId) {
-            return new LoginResult(null, userId);
+        static LoginResult twoFactor(UserPrincipal user) {
+            return new LoginResult(null, user);
         }
     }
 }

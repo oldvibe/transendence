@@ -119,7 +119,7 @@ class AuthServiceTest {
         var result = authService.login(new LoginRequest("alice@example.com", "StrongPass123!"));
 
         assertThat(result.authentication()).isSameAs(authentication);
-        assertThat(result.twoFactorUserId()).isNull();
+        assertThat(result.twoFactorUser()).isNull();
     }
 
     @Test
@@ -135,7 +135,7 @@ class AuthServiceTest {
         var result = authService.login(new LoginRequest("alice@example.com", "StrongPass123!"));
 
         assertThat(result.authentication()).isNull();
-        assertThat(result.twoFactorUserId()).isEqualTo(USER_ID);
+        assertThat(result.twoFactorUser().userId()).isEqualTo(USER_ID);
     }
 
     @Test
@@ -167,7 +167,7 @@ class AuthServiceTest {
         assertThat(result.authentication().getAuthorities())
             .extracting("authority")
             .containsExactly("ROLE_USER");
-        assertThat(result.twoFactorUserId()).isNull();
+        assertThat(result.twoFactorUser()).isNull();
         ArgumentCaptor<User> createdUser = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(createdUser.capture());
         assertThat(createdUser.getValue().getEmail()).isEqualTo("alice@example.com");
@@ -198,7 +198,7 @@ class AuthServiceTest {
         user.setTwoFactorEnabled(true);
         when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
 
-        Authentication result = authService.verifyTwoFactor(USER_ID, "123456");
+        Authentication result = authService.verifyTwoFactor(UserPrincipal.from(user), "123456");
 
         verify(twoFactorService).verifyLoginCode(USER_ID, "123456");
         assertThat(result.getPrincipal()).isEqualTo(UserPrincipal.from(user));

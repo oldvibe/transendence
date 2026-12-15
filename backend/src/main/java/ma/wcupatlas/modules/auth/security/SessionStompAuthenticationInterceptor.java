@@ -37,7 +37,7 @@ public class SessionStompAuthenticationInterceptor implements ChannelInterceptor
             requireAuthenticated(accessor.getUser());
         } else if (StompCommand.SEND.equals(command) || StompCommand.SUBSCRIBE.equals(command)) {
             requireAuthenticated(accessor.getUser());
-            requireEnabledAccount(accessor.getUser());
+            requireCurrentAccount(accessor.getUser());
             String destination = accessor.getDestination();
             boolean allowed = StompCommand.SEND.equals(command)
                 ? "/app/chat/global".equals(destination) || "/app/test".equals(destination)
@@ -51,13 +51,16 @@ public class SessionStompAuthenticationInterceptor implements ChannelInterceptor
     }
 
     /**
-     * An open connection outlives the HTTP request that created it, so an account disabled or
-     * deleted meanwhile is refused here. Spring then closes the connection.
+     * An open connection outlives the HTTP request that created it, so it is refused here if the
+     * account was disabled or deleted, or its password changed, since then. Spring then closes
+     * the connection. These are the same rules as {@link EnabledAccountSessionFilter}.
      */
-    private void requireEnabledAccount(Principal principal) {
+    private void requireCurrentAccount(Principal principal) {
         if (!(principal instanceof Authentication authentication)
-            || !(authentication.getPrincipal() instanceof UserPrincipal user)
-            || !users.existsByIdAndEnabledTrue(user.userId())) {
+            || !(authentication.getPrincipal() instanceof UserPrincipal signedIn)
+            || users.findById(signedIn.userId())
+                .filter(user -> user.isEnabled() && signedIn.hasCurrentPassword(user))
+                .isEmpty()) {
             throw new AccessDeniedException("Please sign in to continue.");
         }
     }

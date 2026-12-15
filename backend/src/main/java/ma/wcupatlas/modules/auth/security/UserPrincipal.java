@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules.auth.security;
 
 import java.util.Collection;
+import java.util.Objects;
 import java.util.UUID;
 import ma.wcupatlas.modules.user.entity.User;
 import org.springframework.security.core.GrantedAuthority;
@@ -29,6 +30,11 @@ public record UserPrincipal(
         return new UserPrincipal(user.getId(), user.getEmail(), user.getPasswordHash(), authorities, user.isEnabled());
     }
 
+
+    /** False once the password changed after this sign-in, so the sign-in must no longer be trusted. */
+    public boolean hasCurrentPassword(User user) {
+        return Objects.equals(password, user.getPasswordHash());
+    }
 
     // private static String toAuthority(String roleName) {
     public static String authorityName(String roleName) {

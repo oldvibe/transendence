@@ -61,8 +61,13 @@ public class UserController {
         keepSignedIn(userService.changePassword(principal.userId(), request), servletRequest, servletResponse);
     }
 
-    /** Stores the new identity in this session, so only the user's other sessions are signed out. */
+    /**
+     * Stores the new identity in this session, so only the user's other sessions are signed out.
+     * The session id changes too, so a copy of the old cookie stops working.
+     */
     private void keepSignedIn(UserPrincipal principal, HttpServletRequest request, HttpServletResponse response) {
+        request.getSession(true);
+        request.changeSessionId();
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
             principal, null, principal.getAuthorities()));

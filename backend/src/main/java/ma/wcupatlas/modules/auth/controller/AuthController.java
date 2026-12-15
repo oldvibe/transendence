@@ -142,10 +142,10 @@ public class AuthController {
         HttpServletResponse response
     ) {
         HttpSession session = servletRequest.getSession(false);
-        if (session == null || !(session.getAttribute(PENDING_TWO_FACTOR_USER) instanceof java.util.UUID userId)) {
+        if (session == null || !(session.getAttribute(PENDING_TWO_FACTOR_USER) instanceof UserPrincipal pending)) {
             throw new UnauthorizedException(ErrorCode.AUTH_REQUIRED, "Please sign in again.");
         }
-        Authentication authentication = authService.verifyTwoFactor(userId, request.code());
+        Authentication authentication = authService.verifyTwoFactor(pending, request.code());
         session.removeAttribute(PENDING_TWO_FACTOR_USER);
         saveAuthentication(authentication, servletRequest, response);
         return AuthResponse.authenticated();
@@ -174,10 +174,10 @@ public class AuthController {
         HttpServletRequest request,
         HttpServletResponse response
     ) {
-        if (result.twoFactorUserId() != null) {
+        if (result.twoFactorUser() != null) {
             HttpSession session = request.getSession(true);
             request.changeSessionId();
-            session.setAttribute(PENDING_TWO_FACTOR_USER, result.twoFactorUserId());
+            session.setAttribute(PENDING_TWO_FACTOR_USER, result.twoFactorUser());
             return AuthResponse.twoFactorChallenge();
         }
         saveAuthentication(result.authentication(), request, response);

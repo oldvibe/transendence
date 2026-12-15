@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.samstevens.totp.code.DefaultCodeGenerator;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -87,8 +88,30 @@ class AccountSecurityIntegrationTest {
             Map.of("currentPassword", PASSWORD, "newPassword", "AnotherPass123!"));
 
         assertThat(change.statusCode()).isEqualTo(204);
-        assertThat(send("GET", "/api/v1/users/me", current, null).statusCode()).isEqualTo(200);
+        String renewed = "JSESSIONID=" + SessionTestSupport.cookieValue(change, "JSESSIONID");
+        assertThat(send("GET", "/api/v1/users/me", renewed, null).statusCode()).isEqualTo(200);
+        assertThat(send("GET", "/api/v1/users/me", current, null).statusCode())
+            .as("a copy of the old session cookie stops working").isEqualTo(401);
         assertThat(send("GET", "/api/v1/users/me", other, null).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void twoFactorChallengeStartedWithTheOldPasswordCannotBeCompleted() throws Exception {
+        User user = createUser();
+        String setupSession = SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD);
+        String secret = twoFactorService.setup(user.getId()).secret();
+        String recoveryCode = JSON.readTree(send("POST", "/api/v1/auth/2fa/enable", setupSession,
+            Map.of("code", totp(secret))).body()).path("recoveryCodes").path(0).asText();
+        assertThat(recoveryCode).isNotBlank();
+        String pendingSession = SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD);
+
+        assertThat(send("PATCH", "/api/v1/users/me/password", setupSession,
+            Map.of("currentPassword", PASSWORD, "newPassword", "AnotherPass123!")).statusCode()).isEqualTo(204);
+
+        HttpResponse<String> verify = send("POST", "/api/v1/auth/2fa/verify", pendingSession,
+            Map.of("code", recoveryCode));
+        assertThat(verify.statusCode()).isEqualTo(401);
+        assertThat(code(verify)).isEqualTo("AUTH_REQUIRED");
     }
 
     @Test
@@ -127,6 +150,10 @@ class AccountSecurityIntegrationTest {
             "email", email, "password", PASSWORD, "displayName", "Long email", "termsAccepted", true));
         assertThat(register.statusCode()).isEqualTo(400);
         assertThat(code(register)).isEqualTo("INVALID_EMAIL");
+    }
+
+    private static String totp(String secret) throws Exception {
+        return new DefaultCodeGenerator().generate(secret, System.currentTimeMillis() / 1000 / 30);
     }
 
     private User createUser() {

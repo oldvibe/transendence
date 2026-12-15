@@ -23,8 +23,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByEmailIgnoreCase(String email);
 
-    boolean existsByIdAndEnabledTrue(UUID userId);
-
     boolean existsByRoles_Name(String roleName);
 
     long countByRoles_NameAndEnabledTrue(String roleName);
