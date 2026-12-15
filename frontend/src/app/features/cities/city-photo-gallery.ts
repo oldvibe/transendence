@@ -7,46 +7,56 @@ export interface PhotoCredit {
 
 export interface CityPhoto {
   src: string;
-  /** Null for older photos whose origin the team still has to confirm. */
-  credit: PhotoCredit | null;
+  credit: PhotoCredit;
 }
 
-const CITY_IMAGES = '/assets/images/cities';
+const IMAGES = '/assets/images';
 
 function commons(file: string, author: string, license: string, page: string): CityPhoto {
   return {
-    src: `${CITY_IMAGES}/${file}`,
+    src: `${IMAGES}/${file}`,
     credit: { author, license, sourceUrl: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(page)}` },
   };
 }
 
-function uncredited(file: string): CityPhoto {
-  return { src: `${CITY_IMAGES}/${file}`, credit: null };
-}
-
+/** The stadium in Rabat, shown on the home page and next to the sign-in forms. */
+export const STADIUM_PHOTO = commons(
+  'hero/stadium-moulay-abdellah.webp', 'Reda Benkhadra', 'CC BY-SA 4.0', 'Moulay_Abdellah_Stadium.jpg',
+);
 export const CASABLANCA_SKYLINE = commons(
-  'casablanca-skyline.webp', 'SpreeTom', 'CC BY-SA 4.0', 'Sunrise_in_Casablanca_with_Hassan_II_Mosque.jpg',
+  'cities/casablanca-skyline.webp', 'SpreeTom', 'CC BY-SA 4.0', 'Sunrise_in_Casablanca_with_Hassan_II_Mosque.jpg',
 );
 export const MARRAKECH_KOUTOUBIA = commons(
-  'marrakech-koutoubia.webp', 'Jorge Franganillo', 'CC BY 2.0', 'Marrakech_Koutoubia_Mosque_(54273634927).jpg',
+  'cities/marrakech-koutoubia.webp', 'Jorge Franganillo', 'CC BY 2.0', 'Marrakech_Koutoubia_Mosque_(54273634927).jpg',
 );
 export const TANGIER_PORT = commons(
-  'tangier-port.webp', 'Fatima ezzahra el bouabi', 'CC BY 4.0', 'Tangier_port.jpg',
+  'cities/tangier-port.webp', 'Fatima ezzahra el bouabi', 'CC BY 4.0', 'Tangier_port.jpg',
 );
 
 /** Local photographs per city slug; the primary city image remains API-driven. */
 export const CITY_PHOTO_GALLERY: Readonly<Record<string, readonly CityPhoto[]>> = {
-  agadir: [uncredited('agadir.jpeg')],
+  agadir: [
+    commons('cities/agadir-port.webp', 'Abdeaitali', 'CC BY-SA 4.0', 'Port_of_Agadir_from_Kasbah_of_Agadir_Oufella.jpg'),
+  ],
   casablanca: [
     CASABLANCA_SKYLINE,
-    commons('casablanca-old-medina.webp', 'elmadani', 'CC BY-SA 4.0', 'Casablanca_morocco.jpg'),
+    commons('cities/casablanca-old-medina.webp', 'elmadani', 'CC BY-SA 4.0', 'Casablanca_morocco.jpg'),
   ],
-  fes: [uncredited('fes.jpeg'), uncredited('fes1.jpeg'), uncredited('fez.jpg')],
+  fes: [
+    commons('cities/fes-chouara-tannery.webp', 'Jorge Franganillo', 'CC BY 2.0', 'Fez_Chouara_Tannery_(54239949701).jpg'),
+    commons('cities/fes-bab-bou-jeloud.webp', 'Yair Haklai', 'CC BY-SA 4.0', 'Bab_Bou_Jeloud-Fez.jpg'),
+  ],
   marrakech: [
-    commons('marrakech-jemaa-el-fnaa.webp', 'Herokk', 'CC BY-SA 4.0', 'Jemaa_el-Fnaa_Marrakech_at_sunset.jpg'),
+    commons('cities/marrakech-jemaa-el-fnaa.webp', 'Herokk', 'CC BY-SA 4.0', 'Jemaa_el-Fnaa_Marrakech_at_sunset.jpg'),
     MARRAKECH_KOUTOUBIA,
-    uncredited('marakech.jpg'),
+    commons('cities/marrakech-bahia-palace.webp', 'Val Traveler', 'CC BY-SA 4.0', 'Bahia_Palace_large_court.jpg'),
   ],
-  rabat: [uncredited('rabat1.jpeg'), uncredited('rabat.jpg')],
-  tangier: [TANGIER_PORT, uncredited('tangier1.jpeg')],
+  rabat: [
+    commons('cities/rabat-hassan-tower.webp', 'IssamBarhoumi', 'CC BY-SA 4.0', 'Hassan_Tower_3.jpg'),
+    commons('cities/rabat-kasbah-udayas.webp', 'Aemazy', 'CC BY-SA 4.0', 'Kasbah_of_the_Udayas,_Rabat_-_panoramic_view.jpg'),
+  ],
+  tangier: [
+    TANGIER_PORT,
+    commons('cities/tangier-bay.webp', 'Herbert wie', 'CC BY-SA 4.0', 'Panorama_Tanger_Bay_Tangier_Marokko.jpg'),
+  ],
 };

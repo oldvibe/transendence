@@ -46,6 +46,16 @@ describe('Home upcoming matches', () => {
     expect(page.textContent).toContain('Morocco');
   });
 
+  it('credits the author of the stadium photo', async () => {
+    matches.getPage.mockReturnValue(of({ content: [], page: 0, size: 3, totalElements: 0, totalPages: 0 }));
+
+    const page = await render();
+
+    const credit = page.querySelector('a[href*="Moulay_Abdellah_Stadium.jpg"]');
+    expect(credit?.textContent).toContain('Reda Benkhadra');
+    expect(credit?.textContent).toContain('CC BY-SA 4.0');
+  });
+
   it('offers a retry when the API fails', async () => {
     matches.getPage.mockReturnValue(throwError(() => new Error('offline')));
 

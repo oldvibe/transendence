@@ -31,7 +31,7 @@
 		<div class="relative flex h-full min-h-[34rem] flex-col justify-end overflow-hidden rounded-xl bg-stadium-midnight">
 			<img
 				class="absolute inset-0 h-full w-full object-cover"
-				src="/assets/images/hero/stadium-molay-abdellah.jpg"
+				[src]="stadiumPhoto.src"
 				[attr.alt]="t('auth.layout.stadiumAlt')"
 			/>
 			<div class="absolute inset-0 bg-gradient-to-b from-[rgba(4,5,17,0.08)] to-[rgba(4,5,17,0.88)]" aria-hidden="true"></div>
@@ -45,6 +45,12 @@
 				<p class="am-body-md mt-5 max-w-sm text-white/80">
 					{{ t('auth.layout.description') }}
 				</p>
+				<a
+					class="am-body-sm mt-4 inline-block text-white/80 underline"
+					[href]="stadiumPhoto.credit.sourceUrl"
+					target="_blank"
+					rel="noopener noreferrer"
+				>{{ t('citiesPage.photoCredit', { author: stadiumPhoto.credit.author, license: stadiumPhoto.credit.license }) }}</a>
 			</div>
 		</div>
 	</aside>

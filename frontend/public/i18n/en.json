@@ -121,7 +121,8 @@
   },
   "home": {
     "hero": {
-      "visualAlt": "A football stadium glowing under the night sky in Morocco",
+      "photoPlace": "Prince Moulay Abdellah Stadium, Rabat",
+      "visualAlt": "Fans in the stands of the Prince Moulay Abdellah Stadium in Rabat",
       "eyebrow": "Where the world meets Morocco",
       "titleLine1": "Welcome to Morocco 2030.",
       "description": "Discover the cities, feel the passion, and plan your unforgettable football journey.",
@@ -228,7 +229,7 @@
     "layout": {
       "accountAccess": "Account access",
       "stadiumAside": "AtlasMatch stadium",
-      "stadiumAlt": "Stadium lights illuminating a football pitch",
+      "stadiumAlt": "Fans in the stands of the Prince Moulay Abdellah Stadium in Rabat",
       "eyebrow": "Your matchday starts here",
       "titleFirst": "Find your people.",
       "titleSecond": "Follow the game.",
@@ -1056,6 +1057,7 @@
     "next": "Next",
     "createChannel": "Create a channel",
     "channelName": "Channel name",
+    "channelNameTaken": "A channel with this name already exists for this city choice. Choose another name.",
     "description": "Description (optional)",
     "cityOptional": "City (optional)",
     "anyCity": "Any city",

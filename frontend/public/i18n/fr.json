@@ -103,7 +103,8 @@
   },
   "home": {
     "hero": {
-      "visualAlt": "Un stade de football illuminé sous le ciel nocturne au Maroc",
+      "photoPlace": "Stade Prince Moulay Abdellah, Rabat",
+      "visualAlt": "Supporters dans les tribunes du stade Prince Moulay Abdellah à Rabat",
       "eyebrow": "Là où le monde rencontre le Maroc",
       "titleLine1": "Au-delà du jeu.",
       "description": "Découvrez les villes, vibrez au rythme de la passion et planifiez un voyage footballistique inoubliable.",
@@ -210,7 +211,7 @@
     "layout": {
       "accountAccess": "Accès au compte",
       "stadiumAside": "Stade AtlasMatch",
-      "stadiumAlt": "Projecteurs de stade illuminant un terrain de football",
+      "stadiumAlt": "Supporters dans les tribunes du stade Prince Moulay Abdellah à Rabat",
       "eyebrow": "Votre jour de match commence ici",
       "titleFirst": "Trouvez votre communauté.",
       "titleSecond": "Suivez le jeu.",
@@ -1038,6 +1039,7 @@
     "next": "Suivant",
     "createChannel": "Créer un groupe",
     "channelName": "Nom du groupe",
+    "channelNameTaken": "Un groupe porte déjà ce nom pour ce choix de ville. Choisissez un autre nom.",
     "description": "Description (facultative)",
     "cityOptional": "Ville (facultative)",
     "anyCity": "Toutes les villes",

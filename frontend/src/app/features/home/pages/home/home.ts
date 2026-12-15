@@ -5,7 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { APP_ROUTES } from '@/app-routes';
 import { LanguageService } from '@/core/services/language.service';
-import { CASABLANCA_SKYLINE, CityPhoto, MARRAKECH_KOUTOUBIA, TANGIER_PORT } from '@/features/cities/city-photo-gallery';
+import { CASABLANCA_SKYLINE, CityPhoto, MARRAKECH_KOUTOUBIA, STADIUM_PHOTO, TANGIER_PORT } from '@/features/cities/city-photo-gallery';
 import { MatchCard } from '@/features/matches/components/match-card/match-card';
 import { MatchesService } from '@/features/matches/matches.service';
 import { Match } from '@/features/matches/models/match.model';
@@ -52,8 +52,7 @@ export class Home {
 
   readonly routes = APP_ROUTES;
 
-  readonly heroImage = 'assets/images/hero/stadium-molay-abdellah.jpg';
-  readonly discoveryImage = 'assets/images/discovery-mint-tea.jpg';
+  readonly stadiumPhoto = STADIUM_PHOTO;
 
   readonly hostCities: HomeLink[] = [
     { key: 'casablanca', url: APP_ROUTES.cities },

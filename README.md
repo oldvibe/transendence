@@ -347,20 +347,6 @@ erDiagram
         timestamptz updated_at
     }
 
-    reviews {
-        uuid id PK
-        uuid owner_id FK
-        text target_type
-        uuid target_id
-        numeric overall_rating
-        numeric location_rating
-        numeric value_rating
-        numeric transport_rating
-        text comment
-        timestamptz created_at
-        timestamptz updated_at
-    }
-
     community_channels {
         uuid id PK
         varchar name
@@ -447,7 +433,6 @@ erDiagram
 
     users ||--o{ trips : "owns"
     trips ||--o{ trip_items : "contains"
-    users ||--o{ reviews : "writes"
 
     users ||--o{ community_channels : "creates"
     community_channels ||--o{ community_members : "has"
