@@ -14,6 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Client } from '@stomp/stompjs';
 import { ChatMessage, CommunityService, PresenceEvent } from '../../community.service';
+import { ProfileRelation } from '../user-profile/user-profile';
 
 export interface ChatUserSelection {
   id: string;
@@ -34,6 +35,7 @@ export class GlobalChat implements OnInit {
 
   readonly currentUserId = input<string | null>(null);
   readonly avatarByUserId = input<Record<string, string | null>>({});
+  readonly relationByUserId = input<Record<string, ProfileRelation>>({});
   readonly addFriend = output<string>();
   readonly openProfile = output<ChatUserSelection>();
 
@@ -232,7 +234,11 @@ export class GlobalChat implements OnInit {
 
   canAddFriend(senderId: string): boolean {
     const me = this.currentUserId();
-    return Boolean(me && me !== senderId);
+    if (!me || me === senderId) {
+      return false;
+    }
+    const relation = this.relationByUserId()[senderId] ?? 'NONE';
+    return relation === 'NONE';
   }
 
   avatarFor(userId: string): string | null {
