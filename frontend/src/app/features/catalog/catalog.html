@@ -112,8 +112,8 @@
       </div>
     } @else if (error()) {
       <app-error-message
-        errorMessageTitle="catalogPage.errorTitle"
-        errorMessageDescription="catalogPage.errorDescription"
+        [errorMessageTitle]="t('catalogPage.errorTitle')"
+        [errorMessageDescription]="t('catalogPage.errorDescription')"
         [retry]="true"
         [retryFn]="retry" />
     } @else if (result(); as data) {

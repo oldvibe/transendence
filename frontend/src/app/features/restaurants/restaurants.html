@@ -118,8 +118,8 @@
       </div>
     } @else if (error()) {
       <app-error-message
-        errorMessageTitle="restaurantsPage.errorTitle"
-        errorMessageDescription="restaurantsPage.errorDescription"
+        [errorMessageTitle]="t('restaurantsPage.errorTitle')"
+        [errorMessageDescription]="t('restaurantsPage.errorDescription')"
         [retry]="true"
         [retryFn]="retry" />
     } @else if (result(); as data) {

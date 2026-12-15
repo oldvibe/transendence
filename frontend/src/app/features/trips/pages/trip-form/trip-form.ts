@@ -28,6 +28,8 @@ export class TripForm {
   readonly tripId = computed(() => this.routeParams().get('tripId'));
   readonly isEdit = computed(() => this.tripId() !== null);
   readonly cities = computed(() => this.citiesService.cities());
+  readonly citiesFailed = computed(() => this.citiesService.loadState() === 'error');
+  readonly retryCities = () => this.citiesService.reload();
 
   readonly form = new FormGroup({
     title: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(120)] }),

@@ -10,6 +10,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
     standalone: true
 })
 export class ErrorMessage {
+  /** Title and description are shown as given: pass translated text, not a key. */
   readonly errorMessageTitle = input<string>('');
   readonly errorMessageDescription = input<string>('');
   readonly inline = input<boolean>(false);

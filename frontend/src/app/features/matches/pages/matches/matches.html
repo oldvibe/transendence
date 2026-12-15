@@ -108,8 +108,8 @@
       </div>
     } @else if (state().status === 'error') {
       <app-error-message
-        errorMessageTitle="errorMessage.matchesTitle"
-        errorMessageDescription="errorMessage.matchesDescription"
+        [errorMessageTitle]="t('errorMessage.matchesTitle')"
+        [errorMessageDescription]="t('errorMessage.matchesDescription')"
         [retry]="true"
         [retryFn]="retry" />
     } @else if (matches().length === 0 && !dateRangeInvalid()) {

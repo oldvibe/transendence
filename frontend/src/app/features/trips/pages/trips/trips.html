@@ -31,8 +31,8 @@
       </div>
     } @else if (error()) {
       <app-error-message
-        errorMessageTitle="tripsPage.errorTitle"
-        errorMessageDescription="tripsPage.errorDescription"
+        [errorMessageTitle]="t('tripsPage.errorTitle')"
+        [errorMessageDescription]="t('tripsPage.errorDescription')"
         [retry]="true"
         [retryFn]="retry" />
     } @else if (result(); as data) {

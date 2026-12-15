@@ -35,8 +35,8 @@
     @case ('error') {
       <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-16 sm:px-6 lg:px-8">
         <app-error-message
-          errorMessageTitle="errorMessage.matchesTitle"
-          errorMessageDescription="errorMessage.matchesDescription"
+          [errorMessageTitle]="t('errorMessage.matchesTitle')"
+          [errorMessageDescription]="t('errorMessage.matchesDescription')"
           [retry]="true"
           [retryFn]="retry" />
         <a class="am-btn am-btn-secondary am-btn-md self-start" routerLink="/matches">{{ t('matchDetailPage.backToMatches') }}</a>
@@ -209,8 +209,8 @@
                 } @else if (venueState().status === 'error') {
                   <app-error-message
                     [inline]="true"
-                    errorMessageTitle="matchDetailPage.venueErrorTitle"
-                    errorMessageDescription="matchDetailPage.venueErrorDescription"
+                    [errorMessageTitle]="t('matchDetailPage.venueErrorTitle')"
+                    [errorMessageDescription]="t('matchDetailPage.venueErrorDescription')"
                     [retry]="true"
                     [retryFn]="retryVenue" />
                 } @else if (cityDetail(); as city) {
@@ -284,8 +284,8 @@
                     <h2 class="am-title-md m-0">{{ t('matchDetailPage.otherMatches') }}</h2>
                     <app-error-message
                       [inline]="true"
-                      errorMessageTitle="matchDetailPage.otherMatchesErrorTitle"
-                      errorMessageDescription="matchDetailPage.otherMatchesErrorDescription"
+                      [errorMessageTitle]="t('matchDetailPage.otherMatchesErrorTitle')"
+                      [errorMessageDescription]="t('matchDetailPage.otherMatchesErrorDescription')"
                       [retry]="true"
                       [retryFn]="retryOtherMatches" />
                   </section>

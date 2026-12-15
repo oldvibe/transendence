@@ -11,6 +11,8 @@ import { translocoTesting } from '../../../../testing/transloco-testing';
 import { TripForm } from './trip-form';
 
 describe('trip form', () => {
+  const citiesState = signal<'loading' | 'loaded' | 'error'>('loaded');
+  const reloadCities = vi.fn();
   let http: HttpTestingController;
 
   function render(): ReturnType<typeof TestBed.createComponent<TripForm>> {
@@ -20,7 +22,7 @@ describe('trip form', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: CitiesService, useValue: { cities: () => [] } },
+        { provide: CitiesService, useValue: { cities: () => [], loadState: citiesState, reload: reloadCities } },
         {
           provide: LanguageService,
           useValue: { locale: signal('en'), languages: [{ code: 'en', region: 'US' }] },
@@ -100,5 +102,17 @@ describe('trip form', () => {
 
     expect(navigate).toHaveBeenCalledWith(['/trips/trip-1']);
     http.verify();
+  });
+
+  it('explains that the cities could not load and offers a retry', () => {
+    citiesState.set('error');
+    const fixture = render();
+
+    const message = fixture.nativeElement.querySelector('app-error-message') as HTMLElement;
+    expect(message.textContent).toContain('Could not load host cities');
+    message.querySelector('button')!.click();
+
+    expect(reloadCities).toHaveBeenCalled();
+    citiesState.set('loaded');
   });
 });

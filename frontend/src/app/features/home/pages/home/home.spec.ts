@@ -52,6 +52,7 @@ describe('Home upcoming matches', () => {
     const page = await render();
 
     expect(page.querySelector('app-error-message')).not.toBeNull();
+    expect(page.querySelector('app-error-message')?.textContent).not.toContain('errorMessage.');
     expect(page.querySelector('app-match-card')).toBeNull();
   });
 });

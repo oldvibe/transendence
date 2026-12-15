@@ -24,8 +24,8 @@
     @case ('error') {
       <div class="flex flex-col gap-6">
         <app-error-message
-          errorMessageTitle="tripsPage.detailErrorTitle"
-          errorMessageDescription="tripsPage.detailErrorDescription"
+          [errorMessageTitle]="t('tripsPage.detailErrorTitle')"
+          [errorMessageDescription]="t('tripsPage.detailErrorDescription')"
           [retry]="true"
           [retryFn]="retry" />
         <a class="am-btn am-btn-secondary am-btn-md self-start no-underline" [routerLink]="tripsUrl">{{ t('tripsPage.backToTrips') }}</a>

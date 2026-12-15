@@ -10,8 +10,8 @@
     }
     @case ('error') {
       <app-error-message
-        [errorMessageTitle]="'citiesPage.errorTitle'"
-        [errorMessageDescription]="'citiesPage.errorDescription'"
+        [errorMessageTitle]="t('citiesPage.errorTitle')"
+        [errorMessageDescription]="t('citiesPage.errorDescription')"
         [retry]="true"
         [retryFn]="retry" />
     }
