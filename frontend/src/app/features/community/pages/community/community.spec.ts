@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -310,5 +310,19 @@ describe('Community', () => {
     page.retry();
     expect(page.error()).toBe(false);
     expect(page.channels()).toEqual([channelA]);
+  });
+
+  it('explains that a channel name is already taken', async () => {
+    const fixture = await render();
+    const community = fixture.componentInstance;
+    apiMock.createChannel.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+
+    community.channelName = 'Fans';
+    community.createChannel();
+    fixture.detectChanges();
+
+    const alert = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
+    expect(alert.textContent).toContain('A channel with this name already exists');
+    expect(community.channelName).toBe('Fans');
   });
 });

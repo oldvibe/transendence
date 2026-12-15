@@ -100,6 +100,9 @@
                 }
               </select>
             </label>
+            @if (channelNameTaken()) {
+              <p class="error" role="alert">{{ t('community.channelNameTaken') }}</p>
+            }
             <button type="submit" [disabled]="busy() || !channelName.trim()">
               {{ t('community.create') }}
             </button>

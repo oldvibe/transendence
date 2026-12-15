@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -50,6 +50,9 @@ export class Community implements OnInit {
   readonly channelPages = signal(0);
   readonly discussionPage = signal(0);
   readonly discussionPages = signal(0);
+
+  /** The last channel name was refused because another channel already has it. */
+  readonly channelNameTaken = signal(false);
 
   channelName = '';
   channelDescription = '';
@@ -144,6 +147,7 @@ export class Community implements OnInit {
 
     this.busy.set(true);
     this.error.set(false);
+    this.channelNameTaken.set(false);
 
     this.api
       .createChannel(this.channelName, this.channelDescription, this.cityId)
@@ -157,9 +161,10 @@ export class Community implements OnInit {
           this.loadChannels(0);
           this.openChannel(channel);
         },
-        error: () => {
+        error: (error: HttpErrorResponse) => {
           this.busy.set(false);
-          this.error.set(true);
+          this.channelNameTaken.set(error.status === 409);
+          this.error.set(error.status !== 409);
         },
       });
   }
