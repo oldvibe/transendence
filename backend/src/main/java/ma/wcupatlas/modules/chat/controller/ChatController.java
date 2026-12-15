@@ -25,7 +25,7 @@ public class ChatController
     private final ChatService chatService;
     private final OnlineUserService onlineUsers;
 
-    public ChatController(ChatService chatService, OnlineUserService onlineUsers) 
+    public ChatController(ChatService chatService, OnlineUserService onlineUsers)
     {
         this.chatService = chatService;
         this.onlineUsers = onlineUsers;
@@ -44,7 +44,7 @@ public class ChatController
 
     /** Users connected to the global chat right now, in the shape of the presence topic. */
     @GetMapping("/global/online")
-    public List<PresenceEvent> globalOnline() 
+    public List<PresenceEvent> globalOnline()
     {
         return onlineUsers.onlineUsers();
     }
