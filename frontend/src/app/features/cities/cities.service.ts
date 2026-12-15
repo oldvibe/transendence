@@ -75,7 +75,7 @@ export class CitiesService {
     return this.apiClient.get<PageResponse<CityHotel>>(API_CONFIG.BASE_URL + API_CONFIG.HOTELS, {
       cityId,
       size: 3,
-      sort: 'ratingAvg,desc',
+      sort: 'distanceToStadiumKm,asc',
     });
   }
 
@@ -84,7 +84,7 @@ export class CitiesService {
     return this.apiClient.get<PageResponse<CityRestaurant>>(API_CONFIG.BASE_URL + API_CONFIG.RESTAURANTS, {
       cityId,
       size: 3,
-      sort: 'ratingAvg,desc',
+      sort: 'distanceToStadiumKm,asc',
     });
   }
 

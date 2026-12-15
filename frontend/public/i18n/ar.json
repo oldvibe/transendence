@@ -276,7 +276,8 @@
       "github": "GitHub",
       "privacyPolicy": "سياسة الخصوصية",
       "termsOfService": "شروط الخدمة"
-    }
+    },
+    "osmCredit": "بيانات الأماكن © المساهمون في OpenStreetMap"
   },
   "legal": {
     "terms": {
@@ -319,19 +320,19 @@
           "tag": "حاضرة الأطلسي",
           "name": "الدار البيضاء",
           "description": "شوارع آرت ديكو، وواجهة أطلسية، وأمسيات كبرى في الملعب.",
-          "imageAlt": "أفق الدار البيضاء ومسجد الحسن الثاني وقت الغروب"
+          "imageAlt": "الدار البيضاء عند الشروق ومسجد الحسن الثاني في الأفق"
         },
         "marrakech": {
           "tag": "دفء إمبراطوري",
           "name": "مراكش",
           "description": "أفنية من الطوب اللبن، وحدائق، وأفق جبال الأطلس.",
-          "imageAlt": "صومعة الكتبية تعلو حدائق مراكش"
+          "imageAlt": "جامع الكتبية خلف نافورة وأشجار نخيل في مراكش"
         },
         "tangier": {
           "tag": "بوابة المتوسط",
           "name": "طنجة",
           "description": "حيث يلتقي المحيط الأطلسي بالبحر المتوسط.",
-          "imageAlt": "تلال طنجة البيضاء المطلة على مضيق جبل طارق"
+          "imageAlt": "ميناء طنجة ومسجد الميناء والخليج"
         }
       }
     },
@@ -352,11 +353,11 @@
       "items": {
         "hotels": {
           "label": "الفنادق",
-          "description": "رياضات ومنتجعات ساحلية وإقامات حضرية بأسعار بالدرهم."
+          "description": "رياضات وفنادق ساحلية وإقامات داخل المدن قرب كل ملعب."
         },
         "restaurants": {
           "label": "المطاعم",
-          "description": "مأكولات مغربية مصفّاة حسب المطبخ والتقييم والمسافة إلى الملعب."
+          "description": "مطاعم حسب المدينة ونوع المطبخ، مرتبة حسب المسافة إلى الملعب."
         },
         "places": {
           "label": "الأماكن",
@@ -377,7 +378,7 @@
       "sampleCount": "3 عناصر",
       "items": {
         "hotel": {
-          "label": "فندق كورنيش بوتيك",
+          "label": "Hyatt Regency Casablanca",
           "meta": "فندق · 14:00"
         },
         "match": {
@@ -385,7 +386,7 @@
           "meta": "مباراة · 20:00"
         },
         "dinner": {
-          "label": "عشاء في حي الحبوس",
+          "label": "Rick's Café",
           "meta": "مطعم · 22:30"
         }
       }
@@ -606,7 +607,10 @@
     "fanZonesAndEvents": "مناطق المشجعين والفعاليات",
     "planYourVisit": "خطط لزيارتك",
     "stayAndDine": "الإقامة والطعام",
-    "viewAll": "عرض الكل"
+    "viewAll": "عرض الكل",
+    "plannedCapacity": "السعة المتوقعة",
+    "underConstruction": "قيد الإنشاء",
+    "photoCredit": "الصورة: {{author}}، {{license}}"
   },
   "shared": {
     "showPassword": "إظهار كلمة المرور",
@@ -711,23 +715,17 @@
   "restaurantsPage": {
     "eyebrow": "المطبخ المغربي",
     "title": "المطاعم",
-    "description": "ابحث عن المطاعم في المدن المضيفة حسب المطبخ والحد الأدنى للتقييم والمسافة إلى الملعب.",
+    "description": "ابحث عن المطاعم في المدن المستضيفة بالاسم ونوع المطبخ، ورتبها حسب المسافة إلى الملعب.",
     "searchLabel": "اسم المطعم",
     "searchPlaceholder": "ابحث بالاسم...",
     "city": "المدينة",
     "allCities": "كل المدن",
     "cuisine": "المطبخ",
     "allCuisines": "كل المطابخ",
-    "minRating": "أدنى تقييم",
-    "anyRating": "أي تقييم",
-    "rating35": "+3.5",
-    "rating40": "+4.0",
-    "rating45": "+4.5",
     "sort": "الترتيب حسب",
     "sortOptions": {
       "name,asc": "الاسم",
-      "ratingAvg,desc": "التقييم",
-      "distanceToStadiumKm,asc": "المسافة إلى الملعب"
+      "distanceToStadiumKm,asc": "المسافة إلى الملعب (خط مستقيم)"
     },
     "cuisines": {
       "MOROCCAN": "مغربي",
@@ -743,7 +741,7 @@
       "PREMIUM": "$$$"
     },
     "results": "{{count}} مطعم",
-    "distanceToStadium": "{{distance}} كم إلى الملعب",
+    "distanceToStadium": "{{distance}} كم إلى الملعب (خط مستقيم)",
     "clearFilters": "مسح الفلاتر",
     "emptyTitle": "لا توجد مطاعم",
     "emptyDescription": "ستظهر المطاعم هنا بعد نشرها.",
@@ -793,13 +791,8 @@
     "sort": "الترتيب حسب",
     "sortOptions": {
       "name,asc": "الاسم",
-      "ratingAvg,desc": "التقييم",
-      "pricePerNight,asc": "السعر · من الأقل إلى الأعلى",
-      "pricePerNight,desc": "السعر · من الأعلى إلى الأقل",
       "stars,desc": "النجوم",
-      "distanceToStadiumKm,asc": "المسافة إلى الملعب",
-      "price,asc": "السعر · من الأقل إلى الأعلى",
-      "price,desc": "السعر · من الأعلى إلى الأقل"
+      "distanceToStadiumKm,asc": "المسافة إلى الملعب (خط مستقيم)"
     },
     "entryTypes": {
       "HOTEL": "فندق",
@@ -829,7 +822,7 @@
     "pageIndicator": "الصفحة {{current}} من {{total}}",
     "perNight": "ليلة",
     "rating": "التقييم",
-    "addressUnknown": "العنوان غير متوفر"
+    "priceUnavailable": "السعر غير متوفر"
   },
   "m3": {
     "restaurants": "المطاعم",
@@ -1064,7 +1057,9 @@
       "fullTime": "انتهت",
       "postponed": "مؤجلة",
       "cancelled": "ملغاة"
-    }
+    },
+    "demo": "مباراة تجريبية",
+    "demoNotice": "مباريات تجريبية: لم تنشر الفيفا بعد جدول مباريات 2030. الفرق والتواريخ والأدوار مجرد أمثلة."
   },
   "matchesPage": {
     "eyebrow": "المباريات والملاعب",

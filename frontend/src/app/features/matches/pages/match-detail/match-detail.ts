@@ -10,6 +10,7 @@ import { APP_ROUTES } from '@/app-routes';
 import { LanguageService } from '@/core/services/language.service';
 import { CitiesService } from '@/features/cities/cities.service';
 import { CityDetail } from '@/features/cities/city.model';
+import { googleMapsUrl } from '@/shared/utils/google-maps-url';
 import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { PageResponse } from '@/shared/models/page-response';
@@ -62,6 +63,7 @@ const OTHER_MATCHES_LIMIT = 6;
   ],
 })
 export class MatchDetail {
+  readonly googleMapsUrl = googleMapsUrl;
   private readonly route = inject(ActivatedRoute);
   private readonly routerMatches = inject(MatchesService);
   private readonly cities = inject(CitiesService);

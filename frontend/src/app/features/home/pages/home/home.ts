@@ -5,6 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { APP_ROUTES } from '@/app-routes';
 import { LanguageService } from '@/core/services/language.service';
+import { CASABLANCA_SKYLINE, CityPhoto, MARRAKECH_KOUTOUBIA, TANGIER_PORT } from '@/features/cities/city-photo-gallery';
 import { MatchCard } from '@/features/matches/components/match-card/match-card';
 import { MatchesService } from '@/features/matches/matches.service';
 import { Match } from '@/features/matches/models/match.model';
@@ -25,7 +26,7 @@ interface HomeLink {
 }
 
 interface FeaturedCity extends HomeLink {
-  image: string;
+  photo: CityPhoto;
   altKey: string;
 }
 
@@ -66,19 +67,19 @@ export class Home {
   readonly featuredCities: FeaturedCity[] = [
     {
       key: 'casablanca',
-      image: 'assets/images/cities/casablanca.jpg',
+      photo: CASABLANCA_SKYLINE,
       altKey: 'home.cities.items.casablanca.imageAlt',
       url: APP_ROUTES.cities,
     },
     {
       key: 'marrakech',
-      image: 'assets/images/cities/marrakech.jpg',
+      photo: MARRAKECH_KOUTOUBIA,
       altKey: 'home.cities.items.marrakech.imageAlt',
       url: APP_ROUTES.cities,
     },
     {
       key: 'tangier',
-      image: 'assets/images/cities/tangier.jpg',
+      photo: TANGIER_PORT,
       altKey: 'home.cities.items.tangier.imageAlt',
       url: APP_ROUTES.cities,
     },

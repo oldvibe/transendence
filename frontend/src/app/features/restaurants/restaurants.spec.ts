@@ -56,12 +56,11 @@ describe('restaurant search', () => {
     http.verify();
   });
 
-  it('sends trimmed search, cuisine, minimum rating, sorting and pagination', async () => {
+  it('sends trimmed search, cuisine, sorting and pagination', async () => {
     await render({
       search: '  tagine  ',
       cuisine: 'MOROCCAN',
-      minRating: '4.0',
-      sort: 'ratingAvg,desc',
+      sort: 'distanceToStadiumKm,asc',
       page: '1',
     });
 
@@ -69,12 +68,45 @@ describe('restaurant search', () => {
     const params = new URLSearchParams(request.request.urlWithParams.split('?')[1]);
     expect(params.get('search')).toBe('tagine');
     expect(params.get('cuisine')).toBe('MOROCCAN');
-    expect(params.get('minRating')).toBe('4.0');
-    expect(params.get('sort')).toBe('ratingAvg,desc');
+    expect(params.get('sort')).toBe('distanceToStadiumKm,asc');
     expect(params.get('page')).toBe('1');
 
     request.flush({ content: [{ id: '1', name: 'Example' }], page: 1, totalPages: 2, totalElements: 10 });
     http.verify();
+  });
+
+  it('ignores a rating sort from an old link', async () => {
+    await render({ sort: 'ratingAvg,desc', minRating: '4.0' });
+
+    const request = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/restaurants?'));
+    const params = new URLSearchParams(request.request.urlWithParams.split('?')[1]);
+    expect(params.get('sort')).toBe('name,asc');
+    expect(params.has('minRating')).toBe(false);
+  });
+
+  it('links each restaurant to its own position and shows no empty value', async () => {
+    const fixture = await render();
+    http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/restaurants?')).flush({
+      content: [
+        {
+          id: '1', cityId: 'c', name: 'Café Clock', cuisine: 'MOROCCAN', priceRange: null, ratingAvg: null,
+          ratingCount: 0, address: '7 Derb Magana', lat: 34.0619, lon: -4.9829, distanceToStadiumKm: 6.65, imageUrl: null,
+        },
+        {
+          id: '2', cityId: 'c', name: 'No position', cuisine: 'MOROCCAN', priceRange: null, ratingAvg: null,
+          ratingCount: 0, address: null, lat: null, lon: null, distanceToStadiumKm: null, imageUrl: null,
+        },
+      ],
+      page: 0, size: 6, totalPages: 1, totalElements: 2,
+    });
+    fixture.detectChanges();
+
+    const page: HTMLElement = fixture.nativeElement;
+    const links = [...page.querySelectorAll<HTMLAnchorElement>('a[href*="google.com/maps"]')];
+    expect(links.map((link) => link.href)).toEqual([
+      'https://www.google.com/maps/search/?api=1&query=34.0619%2C-4.9829',
+    ]);
+    expect(page.textContent).not.toMatch(/null|undefined|NaN/);
   });
 
   it('shows an error when the request fails', async () => {

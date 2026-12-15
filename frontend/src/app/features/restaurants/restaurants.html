@@ -9,7 +9,7 @@
   </header>
 
   <form
-    class="grid grid-cols-1 items-end gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-5 sm:grid-cols-2 lg:grid-cols-6"
+    class="grid grid-cols-1 items-end gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-5 sm:grid-cols-2 lg:grid-cols-5"
     (submit)="$event.preventDefault()">
     <div class="flex flex-col sm:col-span-2">
       <label for="restaurants-search" class="am-field__label am-label-md">{{ t('restaurantsPage.searchLabel') }}</label>
@@ -51,23 +51,6 @@
           <option value="">{{ t('restaurantsPage.allCuisines') }}</option>
           @for (cuisine of cuisines; track cuisine) {
             <option [value]="cuisine">{{ t('restaurantsPage.cuisines.' + cuisine) }}</option>
-          }
-        </select>
-        <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
-      </div>
-    </div>
-
-    <div class="flex flex-col">
-      <label for="restaurants-rating" class="am-field__label am-label-md">{{ t('restaurantsPage.minRating') }}</label>
-      <div class="am-field__control">
-        <select
-          id="restaurants-rating"
-          class="am-field__input am-field__select"
-          [value]="filters().minRating"
-          (change)="onSelect($event, 'minRating')">
-          <option value="">{{ t('restaurantsPage.anyRating') }}</option>
-          @for (rating of ratingValues; track rating) {
-            <option [value]="rating">{{ t(ratingLabelKey(rating)) }}</option>
           }
         </select>
         <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
@@ -172,13 +155,19 @@
                   <h2 class="am-title-md m-0 break-words">{{ restaurant.name }}</h2>
 
                   @if (restaurant.address) {
-                    <p class="am-body-sm m-0 text-on-surface-variant">{{ restaurant.address }}</p>
+                    <p class="am-body-sm m-0 text-on-surface-variant"><bdi>{{ restaurant.address }}</bdi></p>
                   }
 
                   @if (restaurant.distanceToStadiumKm != null) {
                     <p class="am-mono-sm m-0 mt-auto border-t border-outline-variant pt-3 text-on-surface-variant">
                       {{ t('restaurantsPage.distanceToStadium', { distance: distanceText(restaurant.distanceToStadiumKm) }) }}
                     </p>
+                  }
+                  @if (googleMapsUrl(restaurant.lat, restaurant.lon); as mapsUrl) {
+                    <a class="am-btn am-btn-secondary am-btn-sm self-start" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+                      {{ t('citiesPage.seeOnGoogleMaps') }}
+                    </a>
                   }
                 </div>
               </article>

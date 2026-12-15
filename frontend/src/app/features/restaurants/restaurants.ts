@@ -11,15 +11,18 @@ import { City } from '@/features/cities/city.model';
 import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { PageResponse } from '@/shared/models/page-response';
+import { googleMapsUrl } from '@/shared/utils/google-maps-url';
 
 /** Fields of the restaurant list DTO shown on a result card. */
 interface Restaurant {
   id: string;
   name: string;
   cuisine: string;
-  priceRange: string;
+  priceRange: string | null;
   ratingAvg: number | null;
   address: string | null;
+  lat: number | null;
+  lon: number | null;
   distanceToStadiumKm: number | null;
   imageUrl: string | null;
 }
@@ -34,17 +37,12 @@ const RESTAURANTS_ENDPOINT = `${API_CONFIG.BASE_URL}${API_CONFIG.RESTAURANTS}`;
 const DEFAULT_SORT = 'name,asc';
 /** Cuisine codes accepted by `GET /api/v1/restaurants?cuisine=` (backend `Cuisine` enum). */
 const CUISINES = ['MOROCCAN', 'MEDITERRANEAN', 'SEAFOOD', 'INTERNATIONAL', 'FAST_FOOD', 'CAFE'] as const;
-const SORT_VALUES = ['name,asc', 'ratingAvg,desc', 'distanceToStadiumKm,asc'] as const;
-const RATING_VALUES = ['3.5', '4.0', '4.5'] as const;
-const RATING_LABEL_KEYS: Record<string, string> = {
-  '3.5': 'restaurantsPage.rating35',
-  '4.0': 'restaurantsPage.rating40',
-  '4.5': 'restaurantsPage.rating45',
-};
+/** No rating order or filter: the catalog has no sourced ratings. */
+const SORT_VALUES = ['name,asc', 'distanceToStadiumKm,asc'] as const;
 
 /**
- * Restaurant search: name search (also matches the translated name), city, cuisine and
- * minimum-rating filters, sorting and pagination, all kept in the URL.
+ * Restaurant search: name search (also matches the translated name), city and cuisine
+ * filters, sorting and pagination, all kept in the URL.
  */
 @Component({
   selector: 'app-restaurants',
@@ -66,9 +64,9 @@ export class Restaurants {
   });
 
   readonly cities = computed<City[]>(() => this.citiesService.cities());
+  readonly googleMapsUrl = googleMapsUrl;
   readonly cuisines = CUISINES;
   readonly sortValues = SORT_VALUES;
-  readonly ratingValues = RATING_VALUES;
   readonly searchText = signal('');
 
   readonly filters = computed(() => {
@@ -77,21 +75,19 @@ export class Restaurants {
     const parsedPage = pageValue && /^\d+$/.test(pageValue) ? Number(pageValue) : 0;
     const page = Number.isSafeInteger(parsedPage) ? parsedPage : 0;
     const cuisine = params.get('cuisine') ?? '';
-    const minRating = params.get('minRating') ?? '';
     const sort = params.get('sort') ?? DEFAULT_SORT;
 
     return {
       cityId: params.get('cityId') ?? '',
       search: (params.get('search') ?? '').trim(),
       cuisine: (CUISINES as readonly string[]).includes(cuisine) ? cuisine : '',
-      minRating: (RATING_VALUES as readonly string[]).includes(minRating) ? minRating : '',
       sort: (SORT_VALUES as readonly string[]).includes(sort) ? sort : DEFAULT_SORT,
       page,
     };
   });
   readonly hasFilters = computed(() => {
-    const { cityId, search, cuisine, minRating, sort } = this.filters();
-    return Boolean(cityId || search || cuisine || minRating || sort !== DEFAULT_SORT);
+    const { cityId, search, cuisine, sort } = this.filters();
+    return Boolean(cityId || search || cuisine || sort !== DEFAULT_SORT);
   });
 
   private readonly request = computed(() => {
@@ -106,9 +102,6 @@ export class Restaurants {
     }
     if (filters.cuisine) {
       params['cuisine'] = filters.cuisine;
-    }
-    if (filters.minRating) {
-      params['minRating'] = filters.minRating;
     }
 
     return {
@@ -157,16 +150,11 @@ export class Restaurants {
   }
 
   /** Applies a filter dropdown change; the empty option removes that filter. */
-  onSelect(event: Event, key: 'cityId' | 'cuisine' | 'minRating' | 'sort'): void {
+  onSelect(event: Event, key: 'cityId' | 'cuisine' | 'sort'): void {
     const target = event.target;
     if (target instanceof HTMLSelectElement) {
       this.updateFilters({ [key]: target.value || null });
     }
-  }
-
-  /** Translation key for a minimum-rating option. */
-  ratingLabelKey(value: string): string {
-    return RATING_LABEL_KEYS[value] ?? 'restaurantsPage.rating35';
   }
 
   /** Formats a rating with one decimal in the current language. */
@@ -187,7 +175,7 @@ export class Restaurants {
 
   /** Removes every filter, including the search and sort order. */
   clearFilters(): void {
-    this.updateFilters({ cityId: null, search: null, cuisine: null, minRating: null, sort: null, page: null });
+    this.updateFilters({ cityId: null, search: null, cuisine: null, sort: null, page: null });
   }
 
   /** Opens a result page (zero-based) through the URL; the first page keeps a clean URL without `page`. */

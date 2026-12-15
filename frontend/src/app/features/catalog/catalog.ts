@@ -13,6 +13,7 @@ import { City } from '@/features/cities/city.model';
 import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { PageResponse } from '@/shared/models/page-response';
+import { googleMapsUrl } from '@/shared/utils/google-maps-url';
 
 /**
  * Card fields shared by the hotel, place and transport lists. Each category fills only
@@ -29,6 +30,9 @@ export interface CatalogEntry {
   pricePerNight?: number | null;
   stars?: number | null;
   ratingAvg?: number | null;
+  lat?: number | null;
+  lon?: number | null;
+  distanceToStadiumKm?: number | null;
   imageUrl?: string | null;
 }
 
@@ -49,9 +53,10 @@ const CATEGORY_ENDPOINTS: Record<Category, string> = {
 };
 const DEFAULT_SORT = 'name,asc';
 const SORT_OPTIONS: Record<Category, readonly string[]> = {
-  hotels: ['name,asc', 'ratingAvg,desc', 'pricePerNight,asc', 'pricePerNight,desc', 'stars,desc', 'distanceToStadiumKm,asc'],
+  // No price or rating order: the catalog has no sourced value for them.
+  hotels: ['name,asc', 'stars,desc', 'distanceToStadiumKm,asc'],
   places: [DEFAULT_SORT],
-  transport: ['name,asc', 'price,asc', 'price,desc'],
+  transport: [DEFAULT_SORT],
 };
 const TYPE_VALUES: Record<Category, readonly string[]> = {
   hotels: ['HOTEL', 'RIAD', 'APARTMENT', 'HOSTEL'],
@@ -99,6 +104,7 @@ export class Catalog {
     initialValue: this.route.snapshot.queryParamMap,
   });
 
+  readonly googleMapsUrl = googleMapsUrl;
   readonly categories = CATEGORIES;
   readonly cities = computed<City[]>(() => this.citiesService.cities());
   readonly category = computed<Category>(() => {

@@ -59,13 +59,20 @@
                   <span class="am-label-md">{{ t('matchDetailPage.backToMatches') }}</span>
                 </a>
                 <span class="am-label-sm inline-flex items-center gap-2 rounded-full border border-outline-variant/60 bg-stadium-midnight/80 px-3 py-1.5 text-sandstone">
-                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{{ statusIcon(detail.match) }}</span>
-                  {{ t(statusLabelKey(detail.match)) }}
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{{ detail.match.demo ? 'info' : statusIcon(detail.match) }}</span>
+                  {{ t(detail.match.demo ? 'matchCard.demo' : statusLabelKey(detail.match)) }}
                   @if (detail.match.group) {
                     · {{ t('matchCard.group', { group: detail.match.group }) }}
                   }
                 </span>
               </div>
+
+              @if (detail.match.demo) {
+                <p class="am-body-sm m-0 flex items-start gap-2 rounded-md border border-outline-variant/60 bg-stadium-midnight/80 p-3 text-warm-ivory">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">info</span>
+                  {{ t('matchCard.demoNotice') }}
+                </p>
+              }
 
               <div class="grid gap-6 py-4 md:grid-cols-3 md:items-center">
                 <div class="flex min-w-0 flex-col gap-1">
@@ -222,21 +229,19 @@
                   <p class="am-body-md m-0 break-words text-on-surface-variant">{{ city.stadiumName }}</p>
                   @if (city.stadiumCapacity) {
                     <p class="am-body-sm m-0 text-on-surface-variant">
-                      {{ t('citiesPage.capacity') }} · <span class="tabular-nums">{{ city.stadiumCapacity | number }}</span>
+                      {{ t(city.stadiumStatus === 'UNDER_CONSTRUCTION' ? 'citiesPage.plannedCapacity' : 'citiesPage.capacity') }} · <span class="tabular-nums">{{ city.stadiumCapacity | number }}</span>
                     </p>
                   }
                   @if (city.description) {
                     <p class="am-body-sm m-0 text-pretty text-on-surface-variant">{{ city.description }}</p>
                   }
                   <div class="flex flex-wrap items-center gap-3 pt-1">
-                    <a
-                      class="am-btn am-btn-secondary am-btn-sm"
-                      [href]="'https://www.google.com/maps/search/?api=1&query=' + city.lat + ',' + city.lon"
-                      target="_blank"
-                      rel="noopener noreferrer">
-                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
-                      {{ t('matchDetailPage.openInMaps') }}
-                    </a>
+                    @if (googleMapsUrl(city.stadiumLat, city.stadiumLon); as mapsUrl) {
+                      <a class="am-btn am-btn-secondary am-btn-sm" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+                        {{ t('matchDetailPage.openInMaps') }}
+                      </a>
+                    }
                     <a class="inline-flex items-center gap-1 am-label-md text-primary hover:underline" [routerLink]="cityGuideUrl(city.id)">
                       {{ t('matchDetailPage.viewCityGuide') }}
                       <span class="material-symbols-outlined text-[16px] rtl:rotate-180" aria-hidden="true">arrow_forward</span>

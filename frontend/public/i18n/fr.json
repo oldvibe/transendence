@@ -84,7 +84,8 @@
       "github": "GitHub",
       "privacyPolicy": "Politique de confidentialité",
       "termsOfService": "Conditions d'utilisation"
-    }
+    },
+    "osmCredit": "Données des lieux © les contributeurs d’OpenStreetMap"
   },
   "legal": {
     "terms": {
@@ -127,19 +128,19 @@
           "tag": "Métropole atlantique",
           "name": "Casablanca",
           "description": "Boulevards Art déco, front de mer atlantique et grandes soirées de stade.",
-          "imageAlt": "La skyline de Casablanca et la mosquée Hassan II à l'heure dorée"
+          "imageAlt": "Casablanca au lever du soleil, avec la mosquée Hassan-II à l'horizon"
         },
         "marrakech": {
           "tag": "Chaleur impériale",
           "name": "Marrakech",
           "description": "Patios en terre cuite, jardins et horizons de l'Atlas.",
-          "imageAlt": "La Koutoubia dominant les jardins de Marrakech"
+          "imageAlt": "La Koutoubia derrière une fontaine et des palmiers à Marrakech"
         },
         "tangier": {
           "tag": "Porte méditerranéenne",
           "name": "Tanger",
           "description": "Là où l'Atlantique rencontre la Méditerranée.",
-          "imageAlt": "Collines blanchies de Tanger au-dessus du détroit de Gibraltar"
+          "imageAlt": "Le port de Tanger avec la mosquée du port et la baie"
         }
       }
     },
@@ -160,11 +161,11 @@
       "items": {
         "hotels": {
           "label": "Hôtels",
-          "description": "Riads, resorts côtiers et séjours urbains avec tarifs en MAD."
+          "description": "Riads, hôtels de bord de mer et séjours en ville près de chaque stade."
         },
         "restaurants": {
           "label": "Restaurants",
-          "description": "Gastronomie marocaine filtrée par cuisine, note et distance du stade."
+          "description": "Restaurants filtrés par ville et par cuisine, triés par distance au stade."
         },
         "places": {
           "label": "Lieux",
@@ -185,7 +186,7 @@
       "sampleCount": "3 éléments",
       "items": {
         "hotel": {
-          "label": "Corniche Boutique Hotel",
+          "label": "Hyatt Regency Casablanca",
           "meta": "Hôtel · 14:00"
         },
         "match": {
@@ -193,7 +194,7 @@
           "meta": "Match · 20:00"
         },
         "dinner": {
-          "label": "Dîner au quartier Habous",
+          "label": "Rick's Café",
           "meta": "Restaurant · 22:30"
         }
       }
@@ -610,7 +611,10 @@
     "fanZonesAndEvents": "Fan zones et événements",
     "planYourVisit": "Planifier votre visite",
     "stayAndDine": "Se loger et se restaurer",
-    "viewAll": "Tout voir"
+    "viewAll": "Tout voir",
+    "plannedCapacity": "Capacité prévue",
+    "underConstruction": "En construction",
+    "photoCredit": "Photo : {{author}}, {{license}}"
   },
   "tripsPage": {
     "eyebrow": "Espace de voyage personnel",
@@ -711,23 +715,17 @@
   "restaurantsPage": {
     "eyebrow": "Gastronomie marocaine",
     "title": "Restaurants",
-    "description": "Recherchez des restaurants dans les villes hôtes par cuisine, note minimale et distance au stade.",
+    "description": "Cherchez un restaurant par nom et par cuisine dans les villes hôtes, et triez par distance au stade.",
     "searchLabel": "Nom du restaurant",
     "searchPlaceholder": "Rechercher par nom...",
     "city": "Ville",
     "allCities": "Toutes les villes",
     "cuisine": "Cuisine",
     "allCuisines": "Toutes les cuisines",
-    "minRating": "Note minimale",
-    "anyRating": "Toute note",
-    "rating35": "3,5+",
-    "rating40": "4,0+",
-    "rating45": "4,5+",
     "sort": "Trier par",
     "sortOptions": {
       "name,asc": "Nom",
-      "ratingAvg,desc": "Note",
-      "distanceToStadiumKm,asc": "Distance au stade"
+      "distanceToStadiumKm,asc": "Distance au stade (à vol d'oiseau)"
     },
     "cuisines": {
       "MOROCCAN": "Marocaine",
@@ -743,7 +741,7 @@
       "PREMIUM": "$$$"
     },
     "results": "{{count}} restaurants",
-    "distanceToStadium": "{{distance}} km du stade",
+    "distanceToStadium": "{{distance}} km du stade (à vol d'oiseau)",
     "clearFilters": "Effacer les filtres",
     "emptyTitle": "Aucun restaurant trouvé",
     "emptyDescription": "Les restaurants apparaîtront ici dès leur publication.",
@@ -793,13 +791,8 @@
     "sort": "Trier par",
     "sortOptions": {
       "name,asc": "Nom",
-      "ratingAvg,desc": "Note",
-      "pricePerNight,asc": "Prix · croissant",
-      "pricePerNight,desc": "Prix · décroissant",
       "stars,desc": "Étoiles",
-      "distanceToStadiumKm,asc": "Distance au stade",
-      "price,asc": "Prix · croissant",
-      "price,desc": "Prix · décroissant"
+      "distanceToStadiumKm,asc": "Distance au stade (à vol d'oiseau)"
     },
     "entryTypes": {
       "HOTEL": "Hôtel",
@@ -829,7 +822,7 @@
     "pageIndicator": "Page {{current}} sur {{total}}",
     "perNight": "nuit",
     "rating": "Note",
-    "addressUnknown": "Adresse non disponible"
+    "priceUnavailable": "Prix indisponible"
   },
   "matchCard": {
     "toBeDecided": "À déterminer",
@@ -850,7 +843,9 @@
       "fullTime": "Terminé",
       "postponed": "Reporté",
       "cancelled": "Annulé"
-    }
+    },
+    "demo": "Match fictif",
+    "demoNotice": "Matchs d'exemple : la FIFA n'a pas publié le calendrier 2030. Les équipes, dates et tours sont fictifs."
   },
   "matchesPage": {
     "eyebrow": "Rencontres et stades",

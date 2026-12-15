@@ -78,12 +78,12 @@ describe('Catalog', () => {
   it('sends hotel type and sort filters', async () => {
     api.get.mockReturnValue(of({ content: [], page: 0, size: 9, totalElements: 0, totalPages: 0 }));
 
-    await render('hotels', { type: 'RIAD', sort: 'pricePerNight,asc' });
+    await render('hotels', { type: 'RIAD', sort: 'distanceToStadiumKm,asc' });
 
     expect(api.get).toHaveBeenCalledWith(`${API_CONFIG.BASE_URL}${API_CONFIG.HOTELS}`, {
       page: 0,
       size: 9,
-      sort: 'pricePerNight,asc',
+      sort: 'distanceToStadiumKm,asc',
       type: 'RIAD',
     });
   });
@@ -99,6 +99,22 @@ describe('Catalog', () => {
       sort: 'name,asc',
       mode: 'TRAIN',
     });
+  });
+
+  it('says when a hotel price is unavailable and links to its position', async () => {
+    api.get.mockReturnValue(of({
+      content: [{
+        id: 'h', name: 'Riad Kalaa', type: 'RIAD', stars: null, pricePerNight: null, ratingAvg: null,
+        address: 'Médina', lat: 34.02, lon: -6.83, distanceToStadiumKm: 8.9,
+      }],
+      page: 0, size: 9, totalElements: 1, totalPages: 1,
+    }));
+
+    const page: HTMLElement = (await render('hotels')).nativeElement;
+
+    expect(page.textContent).toContain('Price unavailable');
+    expect(page.textContent).not.toMatch(/null|undefined|NaN/);
+    expect(page.querySelector<HTMLAnchorElement>('a[href*="google.com/maps"]')?.href).toContain('34.02%2C-6.83');
   });
 
   it('shows an error when the catalog request fails', async () => {

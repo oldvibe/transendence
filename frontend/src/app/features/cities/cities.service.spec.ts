@@ -79,13 +79,19 @@ describe('CitiesService', () => {
     service.getHotels('rabat');
     service.getRestaurants('rabat');
 
-    const params = { cityId: 'rabat', size: 3, sort: 'ratingAvg,desc' };
+    const params = { cityId: 'rabat', size: 3, sort: 'distanceToStadiumKm,asc' };
     expect(api.get).toHaveBeenCalledWith('/api/v1/hotels', params);
     expect(api.get).toHaveBeenCalledWith('/api/v1/restaurants', params);
   });
 
   it('requests city details with an encoded id', async () => {
-    const detail: CityDetail = { ...city, description: 'Capital city' };
+    const detail: CityDetail = {
+      ...city,
+      description: 'Capital city',
+      stadiumLat: 33.96,
+      stadiumLon: -6.89,
+      stadiumStatus: 'OPERATIONAL',
+    };
     api.get.mockReturnValue(of(detail));
     const service = TestBed.inject(CitiesService);
 
