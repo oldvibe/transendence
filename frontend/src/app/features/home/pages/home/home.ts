@@ -12,6 +12,8 @@ import { Match } from '@/features/matches/models/match.model';
 import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { Placeholder } from '@/shared/components/placeholder/placeholder';
+/** Interactive 3D World Cup 2030 globe embedded in the home hero section. */
+import { WorldCupGlobe } from '../../globe/world-cup-globe';
 
 const UPCOMING_MATCHES = 3;
 
@@ -41,7 +43,8 @@ interface ItineraryItem {
 
 @Component({
   selector: 'app-home',
-  imports: [EmptyMessage, ErrorMessage, MatchCard, Placeholder, RouterLink, TranslocoDirective],
+  // Includes `WorldCupGlobe` so `<app-world-cup-globe />` can render in the hero section.
+  imports: [EmptyMessage, ErrorMessage, MatchCard, Placeholder, RouterLink, TranslocoDirective, WorldCupGlobe],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

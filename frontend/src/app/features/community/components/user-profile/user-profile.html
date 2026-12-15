@@ -1,8 +1,17 @@
+<!--
+  Community User Profile template.
+  Displays:
+  1. Back button to return to the Community overview.
+  2. Hero card with avatar, online indicator, name, relationship summary, and friend action buttons.
+  3. Card listing the user's recent global chat messages.
+-->
 <section *transloco="let t" class="profile-page" aria-labelledby="profile-page-title">
+  <!-- Back to Community button -->
   <button type="button" class="back-button" (click)="close.emit()">
     ← {{ t('community.profile.back') }}
   </button>
 
+  <!-- User Profile Hero Card -->
   <div class="profile-hero">
     <div class="profile-avatar-wrap">
       @if (profile().image; as img) {
@@ -54,7 +63,7 @@
         </button>
       } @else if (relation() === 'SENT') {
         <span class="pending-badge">{{ t('community.profile.requestSent') }}</span>
-      } @else if (relation() === 'NONE') {
+      } @else if (canAddFromChat()) {
         <button type="button" [disabled]="busy()" (click)="addFriend.emit(profile().id)">
           {{ t('community.profile.addFriend') }}
         </button>
@@ -62,6 +71,7 @@
     </div>
   </div>
 
+  <!-- Recent Global Chat Messages Card -->
   <div class="profile-card">
     <h3>{{ t('community.profile.recent') }}</h3>
     @if (!recentMessages().length) {

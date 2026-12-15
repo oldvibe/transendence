@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, computed, effect, HostListener, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -23,6 +23,8 @@ import { TwoFactorSettingsComponent } from './components/two-factor-settings/two
 import { Avatar } from '@/shared/components/avatar/avatar';
 import { LanguageSwitcher } from '@/shared/components/language-switcher/language-switcher';
 import { ThemeToggle } from '@/shared/components/theme-toggle/theme-toggle';
+import { handleServerError } from '@/shared/errors/server-error-handler';
+import { ProgressBar } from '@/shared/components/progress-bar/progress-bar';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
 type AccountSection = 'profile' | 'photo' | 'preferences' | 'security' | 'delete';
@@ -34,6 +36,9 @@ interface AccountLink {
   danger?: boolean;
 }
 
+const SUPPORTED_AVATAR_TYPES = ['image/jpeg', 'image/png'];
+const MAX_AVATAR_SIZE = 5 * 1024 * 1024; // 5 MB
+
 const SECTION_DESCRIPTIONS: Record<AccountSection, string> = {
   profile: 'account.header.description',
   photo: 'account.avatar.chooseFile',
@@ -41,6 +46,7 @@ const SECTION_DESCRIPTIONS: Record<AccountSection, string> = {
   security: 'account.accountSecurity.description',
   delete: 'account.dangerZone.description',
 };
+
 type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
 
 @Component({
@@ -50,6 +56,7 @@ type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
     TextFieldComponent,
     TranslocoDirective,
     Modal,
+    ProgressBar,
     ChangeEmailForm,
     ChangePasswordForm,
     DeleteAccountForm,
@@ -66,7 +73,6 @@ type ActiveModal = 'CHANGE_EMAIL' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | null;
 export class Account implements OnInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
-  private readonly navigation = inject(NavigationService);
   private readonly dialog = inject(Dialog);
   private readonly transloco = inject(TranslocoService);
   readonly language = inject(LanguageService);
@@ -75,10 +81,12 @@ export class Account implements OnInit, OnDestroy {
   readonly isAdmin = computed(() => this.currentUser()?.roles?.includes('ADMIN') ?? false);
   readonly avatarPreview = signal<string | null>(null);
   readonly avatarError = signal<string | null>(null);
-  readonly avatarBusy = signal(false);
+  readonly avatarBusy = signal<'uploading' | 'removing' | false>(false);
   private avatarFile: File | null = null;
   readonly modalState = signal<ActiveModal>(null);
   private readonly twoFactorSettings = viewChild(TwoFactorSettingsComponent);
+  readonly avatarProgress = signal<number | null>(null);
+  uploading = false;
 
   private readonly route = inject(ActivatedRoute);
   private readonly routeData = toSignal(this.route.data, { initialValue: this.route.snapshot.data });
@@ -136,38 +144,57 @@ export class Account implements OnInit, OnDestroy {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     this.clearPreview();
-
     this.avatarError.set(null);
-    if (!file) return;
-    if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    
+    if (!file) { 
+      return;
+    }
+
+    if (!SUPPORTED_AVATAR_TYPES.includes(file.type) || file.size > MAX_AVATAR_SIZE) {
       this.avatarError.set('account.avatar.invalidFile');
       input.value = '';
       return;
     }
+
     this.avatarFile = file;
     input.value = '';
     this.avatarPreview.set(URL.createObjectURL(file));
   }
 
   uploadAvatar(): void {
-    if (!this.avatarFile || this.avatarBusy()) return;
+    if (!this.avatarFile || this.avatarBusy()) {
+      return;
+    }
     const file = this.avatarFile;
-    this.avatarBusy.set(true);
+    this.avatarBusy.set('uploading');
     this.avatarError.set(null);
     this.auth.uploadCurrentUserAvatar(file).subscribe({
-      next: () => this.refreshCurrentUserAfterAvatarChange(
-        'account.avatar.uploadSuccess',
-        'account.avatar.uploadRefreshFailed',
-      ),
-      error: () => {
-        this.avatarBusy.set(false);
-        this.avatarError.set('account.avatar.uploadFailed');
+      next: (event) => {
+        if (event.type === HttpEventType.Response) {
+          this.refreshCurrentUserAfterAvatarChange(
+            'account.avatar.uploadSuccess',
+            'account.avatar.uploadRefreshFailed',
+          );
+        } else if (event.type === HttpEventType.UploadProgress) {
+          this.uploading = true;
+          if (event.total) {
+            this.avatarProgress.set(Math.round((event.loaded / event.total) * 100));
+          } else {
+            this.avatarProgress.set(null)
+          }
+        }
       },
-    });
+      error: (error) => {
+        this.avatarBusy.set(false);
+        this.avatarError.set(handleServerError(error, this.transloco));
+      }
+    })
   }
 
   removeAvatar(): void {
-    if (this.avatarBusy() || !this.currentUser()?.image) return;
+    if (this.avatarBusy() || !this.currentUser()?.image) {
+      return;
+    }
 
     this.dialog.open(ConfirmDialogue, {
       data: {
@@ -183,7 +210,7 @@ export class Account implements OnInit, OnDestroy {
   }
 
   private removeCurrentUserAvatar(): void {
-    this.avatarBusy.set(true);
+    this.avatarBusy.set('removing');
     this.avatarError.set(null);
     this.auth.removeCurrentUserAvatar().subscribe({
       next: () => this.refreshCurrentUserAfterAvatarChange(
@@ -203,11 +230,15 @@ export class Account implements OnInit, OnDestroy {
         this.avatarBusy.set(false);
         this.clearPreview();
         this.notification.success(this.transloco.translate(successMessageKey));
+        
       },
       error: () => {
         this.avatarBusy.set(false);
         this.avatarError.set(errorMessageKey);
       },
+      complete: () => {
+        this.avatarProgress.set(null);
+      }
     });
   }
 
@@ -283,30 +314,10 @@ export class Account implements OnInit, OnDestroy {
     });
   }
 
-  changeEmail() {
-    this.modalState.set('CHANGE_EMAIL');
-  }
-
-  changePassword() {
-    this.modalState.set('CHANGE_PASSWORD');
-  }
-
   private handleError(error: HttpErrorResponse) {
-    const backendError = readBackendError(error);
     this._state = 'error';
     this.form.enable({ emitEvent: false });
-    this.serverError.set(backendError?.message || 'account.updateFailed');
-  }
-
-  deleteAccount() {
-    if (this._state === 'submitting') {
-      return;
-    }
-  }
-
-  logout() {
-    this.auth.logout();
-    void this.navigation.goto(APP_ROUTES.login);
+    this.serverError.set(handleServerError(error, this.transloco));
   }
 
   openModal(modalType: ActiveModal) {
@@ -319,13 +330,5 @@ export class Account implements OnInit, OnDestroy {
 
   canDeactivate(): boolean {
     return !this.twoFactorSettings()?.blockNavigationUntilRecoverySaved();
-  }
-
-  @HostListener('window:beforeunload', ['$event'])
-  protectUnsavedRecoveryCodes(event: BeforeUnloadEvent): void {
-    if (this.twoFactorSettings()?.blockNavigationUntilRecoverySaved()) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
   }
 }

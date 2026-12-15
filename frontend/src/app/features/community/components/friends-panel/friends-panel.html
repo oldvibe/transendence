@@ -1,4 +1,10 @@
+<!--
+  Friends Panel template.
+  Shows two tabs ("Friends" and "Requests"), error/status feedback banners,
+  and the list of accepted friends or incoming/outgoing requests.
+-->
 <section *transloco="let t" class="community-panel" aria-labelledby="friends-title">
+  <!-- Panel header + Refresh button -->
   <div class="section-heading">
     <div>
       <p class="eyebrow">{{ t('community.friends.eyebrow') }}</p>
@@ -9,6 +15,7 @@
     </button>
   </div>
 
+  <!-- Tab bar: Friends vs Requests -->
   <div class="tab-bar" role="tablist" [attr.aria-label]="t('community.friends.sections')">
     <button
       type="button"
@@ -28,15 +35,6 @@
     >
       {{ t('community.friends.tabRequests', { count: received().length }) }}
     </button>
-    <button
-      type="button"
-      role="tab"
-      class="tab-btn"
-      [attr.aria-selected]="activeTab() === 'add'"
-      (click)="activeTab.set('add')"
-    >
-      {{ t('community.friends.tabAdd') }}
-    </button>
   </div>
 
   @if (errorMessage(); as err) {
@@ -47,6 +45,7 @@
     <p class="status-ok" role="status">{{ msg }}</p>
   }
 
+  <!-- Accepted Friends List -->
   @if (activeTab() === 'friends') {
     <div class="friends-list">
       @if (loading()) {
@@ -91,6 +90,7 @@
     </div>
   }
 
+  <!-- Friend Requests Tab (Received + Sent lists with status filter dropdowns) -->
   @if (activeTab() === 'requests') {
     <div class="friends-list">
       <div class="request-block">
@@ -178,18 +178,5 @@
         }
       </div>
     </div>
-  }
-
-  @if (activeTab() === 'add') {
-    <form (ngSubmit)="sendRequest()" class="friend-add-form">
-      <label for="friend-user-id" class="sr-only">{{ t('community.friends.userId') }}</label>
-      <input
-        id="friend-user-id"
-        name="targetUserId"
-        [(ngModel)]="targetUserId"
-        [placeholder]="t('community.friends.userIdPlaceholder')"
-      />
-      <button type="submit" [disabled]="busy() || !targetUserId.trim()">{{ t('community.friends.send') }}</button>
-    </form>
   }
 </section>

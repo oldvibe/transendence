@@ -14,29 +14,42 @@ import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { PageResponse } from '@/shared/models/page-response';
 import { googleMapsUrl } from '@/shared/utils/google-maps-url';
+import { TranslocoService } from '@jsverse/transloco';
 
-/**
- * Card fields shared by the hotel, place and transport lists. Each category fills only
- * some of them (e.g. `pricePerNight` for hotels, `mode` and `price` for transport).
- */
 export interface CatalogEntry {
   id: string;
   name: string;
   address?: string | null;
   description?: string | null;
   type?: string | null;
+  cuisine?: string | null;
+  distanceToStadiumKm?: number | null;
+  priceRange?: string | null;
   mode?: string | null;
   price?: number | null;
   pricePerNight?: number | null;
   stars?: number | null;
   ratingAvg?: number | null;
-  lat?: number | null;
-  lon?: number | null;
-  distanceToStadiumKm?: number | null;
   imageUrl?: string | null;
 }
 
-export type Category = 'hotels' | 'places' | 'transport';
+export type Category = 'hotels' | 'places' | 'transport' | 'restaurants';
+
+const ERROR_MESSAGES: Record<Category, string> = {
+  hotels: 'catalogPage.errors.titles.hotels',
+  places: 'catalogPage.errors.titles.places',
+  transport: 'catalogPage.errors.titles.transport',
+  restaurants: 'catalogPage.errors.titles.restaurants',
+};
+
+const ERROR_DESCRIPTIONS: Record<Category, string> = {
+  hotels: 'catalogPage.errors.descriptions.hotels',
+  places: 'catalogPage.errors.descriptions.places',
+  transport: 'catalogPage.errors.descriptions.transport',
+  restaurants: 'catalogPage.errors.descriptions.restaurants',
+};
+
+
 
 interface CatalogState {
   status: 'loading' | 'success' | 'error';
@@ -44,31 +57,38 @@ interface CatalogState {
 }
 
 const PAGE_SIZE = 9;
-const CATEGORIES: readonly Category[] = ['hotels', 'places', 'transport'];
+const CATEGORIES: readonly Category[] = ['hotels', 'places', 'transport', 'restaurants'];
 
 const CATEGORY_ENDPOINTS: Record<Category, string> = {
   hotels: `${API_CONFIG.BASE_URL}${API_CONFIG.HOTELS}`,
   places: `${API_CONFIG.BASE_URL}${API_CONFIG.PLACES}`,
   transport: `${API_CONFIG.BASE_URL}${API_CONFIG.TRANSPORT}`,
+  restaurants: `${API_CONFIG.BASE_URL}${API_CONFIG.RESTAURANTS}`,
 };
+
 const DEFAULT_SORT = 'name,asc';
+
 const SORT_OPTIONS: Record<Category, readonly string[]> = {
-  // No price or rating order: the catalog has no sourced value for them.
+  restaurants: ['cuisine,asc', 'priceRange,asc', 'minRating,desc', 'maxDistanceToStadiumKm,asc'],
   hotels: ['name,asc', 'stars,desc', 'distanceToStadiumKm,asc'],
   places: [DEFAULT_SORT],
-  transport: [DEFAULT_SORT],
+  transport: ['name,asc', 'price,asc', 'price,desc'],
 };
+
 const TYPE_VALUES: Record<Category, readonly string[]> = {
   hotels: ['HOTEL', 'RIAD', 'APARTMENT', 'HOSTEL'],
   places: ['ATTRACTION', 'FAN_ZONE', 'EVENT', 'STATION'],
   transport: ['TRAM', 'BUS', 'TRAIN', 'TAXI', 'WALKING'],
+  restaurants: ['MOROCCAN', 'MEDITERRANEAN', 'SEAFOOD', 'INTERNATIONAL', 'FAST_FOOD', 'CAFE'],
 };
+
 const PLACE_ICONS: Record<string, string> = {
   ATTRACTION: 'photo_camera',
   FAN_ZONE: 'celebration',
   EVENT: 'event',
   STATION: 'train',
 };
+
 const TRANSPORT_ICONS: Record<string, string> = {
   TRAM: 'tram',
   BUS: 'directions_bus',
@@ -77,7 +97,6 @@ const TRANSPORT_ICONS: Record<string, string> = {
   WALKING: 'directions_walk',
 };
 
-/** Narrows the route's `data.category` to a known category. */
 function isCategory(value: unknown): value is Category {
   return typeof value === 'string' && (CATEGORIES as readonly string[]).includes(value);
 }
@@ -98,7 +117,7 @@ export class Catalog {
   private readonly language = inject(LanguageService);
   private readonly citiesService = inject(CitiesService);
   private readonly retryCount = signal(0);
-
+  private readonly transloco = inject(TranslocoService);
   private readonly routeData = toSignal(this.route.data, { initialValue: this.route.snapshot.data });
   private readonly queryParamMap = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
@@ -111,11 +130,14 @@ export class Catalog {
     const category = this.routeData()['category'];
     return isCategory(category) ? category : 'hotels';
   });
+  
   readonly tabRoutes: Record<Category, string> = {
     hotels: APP_ROUTES.hotels,
     places: APP_ROUTES.places,
     transport: APP_ROUTES.transport,
+    restaurants: APP_ROUTES.restaurants,
   };
+
   readonly typeValues = computed(() => TYPE_VALUES[this.category()]);
   readonly sortValues = computed(() => SORT_OPTIONS[this.category()]);
 
@@ -135,6 +157,7 @@ export class Catalog {
       page,
     };
   });
+
   readonly hasFilters = computed(() => {
     const { cityId, type, sort } = this.filters();
     return Boolean(cityId || type || sort !== DEFAULT_SORT);
@@ -149,7 +172,7 @@ export class Catalog {
       params['cityId'] = filters.cityId;
     }
     if (filters.type) {
-      params[category === 'transport' ? 'mode' : 'type'] = filters.type;
+      params[category === 'transport' ? 'mode' : category === 'restaurants' ? 'cuisine' : 'type'] = filters.type;
     }
 
     return {
@@ -172,6 +195,7 @@ export class Catalog {
     ),
     { initialValue: { status: 'loading', page: null } as CatalogState },
   );
+  
   readonly result = computed(() => this.state().page);
   readonly loading = computed(() => this.state().status === 'loading');
   readonly error = computed(() => this.state().status === 'error');
@@ -199,12 +223,10 @@ export class Catalog {
     }
   }
 
-  /** Removes every filter, including the sort order. */
   clearFilters(): void {
     this.updateFilters({ cityId: null, type: null, sort: null, page: null });
   }
 
-  /** Opens a result page (zero-based) through the URL; the first page keeps a clean URL without `page`. */
   goToPage(page: number): void {
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -213,25 +235,38 @@ export class Catalog {
     });
   }
 
-  /** Material icon for a place type, with a generic pin for unknown types. */
+  restaurantText(value: number): string {
+    return new Intl.NumberFormat(this.language.locale(), {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(value);
+  }
+
   placeIcon(type: string | null | undefined): string {
     return (type && PLACE_ICONS[type]) || 'place';
   }
 
-  /** Material icon for a transport mode, with a generic icon for unknown modes. */
   transportIcon(mode: string | null | undefined): string {
     return (mode && TRANSPORT_ICONS[mode]) || 'directions_transit';
   }
 
-  /**
-   * Merges filter changes into the URL (null removes a parameter) and returns to the first page.
-   * The URL is the single source of truth: changing it triggers the new search.
-   */
   private updateFilters(queryParams: Params): void {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { ...queryParams, page: null },
       queryParamsHandling: 'merge',
     });
+  }
+
+  titleError(): string {
+    return this.transloco.translate(ERROR_MESSAGES[this.category()]);
+  }
+
+  descriptionError(): string {
+    return this.transloco.translate(ERROR_DESCRIPTIONS[this.category()]);
+  }
+
+  readonly getSortKey = (sort: string): string =>{
+    return sort.split(',')[0];
   }
 }

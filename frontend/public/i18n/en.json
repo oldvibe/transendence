@@ -93,7 +93,7 @@
   },
   "footer": {
     "homeAria": "AtlasMatch home",
-    "description": "Welcome to Morocco 2030.",
+    "description": "Beyond the game.",
     "copyright": "All rights reserved.",
     "explore": "Explore",
     "account": "Account",
@@ -103,7 +103,8 @@
       "privacyPolicy": "Privacy Policy",
       "termsOfService": "Terms of Service"
     },
-    "osmCredit": "Place data © OpenStreetMap contributors"
+    "osmCredit": "Place data © OpenStreetMap contributors",
+    "logoAlt": "AtlaMatch Logo"
   },
   "legal": {
     "terms": {
@@ -123,7 +124,7 @@
     "hero": {
       "visualAlt": "A football stadium glowing under the night sky in Morocco",
       "eyebrow": "Where the world meets Morocco",
-      "titleLine1": "Welcome to Morocco 2030.",
+      "titleLine1": "Beyond the game.",
       "description": "Discover the cities, feel the passion, and plan your unforgettable football journey.",
       "exploreMatches": "Explore matches",
       "discoverCities": "Discover cities",
@@ -301,6 +302,7 @@
       "eyebrow": "Sign in with Google",
       "divider": "Or continue with",
       "loading": "Loading Google sign-in...",
+      "loadFailed": "Google sign-in could not be loaded. Please try again.",
       "notConfigured": "Google sign-in is not configured for this frontend.",
       "loadError": "Google sign-in could not be loaded. Please try again.",
       "signInError": "Google sign-in failed. Please try again.",
@@ -311,7 +313,7 @@
       "eyebrow": "Create your account",
       "title": "Join the match.",
       "description": "Build your fan profile and start discovering your community.",
-      "acknowledgementPrefix": "By creating an account, you acknowledge the",
+      "termsAck": "I have read and accept the ",
       "terms": "Terms of Service",
       "and": " and the ",
       "privacy": "Privacy Policy",
@@ -409,7 +411,7 @@
     "user": "User",
     "avatar": {
       "heading": "Profile image",
-      "imageAlt": "Profile image",
+      "alt": "Profile image",
       "noImage": "No profile image",
       "chooseFile": "Choose a JPEG or PNG image (maximum 5 MiB)",
       "selectImage": "Choose image",
@@ -777,42 +779,68 @@
     "eyebrow": {
       "hotels": "Stays across Morocco",
       "places": "Culture & landmarks",
-      "transport": "Intercity & local mobility"
+      "transport": "Intercity & local mobility",
+      "restaurants": "Dining across Morocco"
     },
     "title": {
       "hotels": "Hotels & stays",
       "places": "Places & attractions",
-      "transport": "Transport options"
+      "transport": "Transport options",
+      "restaurants": "Restaurants & cafés"
     },
     "description": {
       "hotels": "Browse riads, hotels and apartments across the host cities, filtered by city and stay type.",
       "places": "Discover historic medinas, coastal promenades, museums and cultural landmarks across Morocco.",
-      "transport": "Browse high-speed rail, tramways, buses and local connections across Morocco."
+      "transport": "Browse high-speed rail, tramways, buses and local connections across Morocco.",
+      "restaurants": "Discover Moroccan cuisine, Mediterranean dining, seafood and more across Morocco."
     },
     "tabs": {
       "hotels": "Hotels",
       "places": "Places",
-      "transport": "Transport"
+      "transport": "Transport",
+      "restaurants": "Restaurants"
     },
     "tabsLabel": "Catalog categories",
-    "restaurants": "Browse restaurants",
+    "errors": {
+      "titles": {
+        "hotels": "Could not load hotels",
+        "places": "Could not load places",
+        "restaurants": "Could not load restaurants",
+        "transport": "Could not load transport options"
+      },
+      "descriptions": {
+        "hotels": "The hotel service is unreachable right now. Try again.",
+        "places": "The place service is unreachable right now. Try again.",
+        "transport": "The transport service is unreachable right now. Try again.",
+        "restaurants": "The restaurant service is unreachable right now. Try again."
+      }
+    },
     "city": "City",
     "allCities": "All cities",
     "filterLabel": {
       "hotels": "Type",
       "places": "Category",
-      "transport": "Mode"
+      "transport": "Mode",
+      "restaurants": "Cuisine"
     },
     "allTypes": {
       "hotels": "All types",
       "places": "All categories",
-      "transport": "All modes"
+      "transport": "All modes",
+      "restaurants": "All cuisines"
     },
     "sort": "Sort by",
     "sortOptions": {
-      "name,asc": "Name",
-      "stars,desc": "Stars",
-      "distanceToStadiumKm,asc": "Distance to stadium (straight line)"
+      "cuisine": "Cuisine",
+      "priceRange": "Price range",
+      "name": "Name",
+      "stars": "Stars",
+      "minRating": "Rating",
+      "maxDistanceToStadiumKm": "Distance to stadium (straight line)",
+      "distanceToStadiumKm": "Distance to stadium (straight line)",
+      "rating": "Rating",
+      "price": "Price",
+      "capacity": "Capacity"
     },
     "entryTypes": {
       "HOTEL": "Hotel",
@@ -827,8 +855,20 @@
       "BUS": "Bus",
       "TRAIN": "Train",
       "TAXI": "Taxi",
-      "WALKING": "Walking"
+      "WALKING": "Walking",
+      "MOROCCAN": "Moroccan",
+      "MEDITERRANEAN": "Mediterranean",
+      "SEAFOOD": "Seafood",
+      "INTERNATIONAL": "International",
+      "FAST_FOOD": "Fast food",
+      "CAFE": "Café"
     },
+    "priceRange": {
+      "BUDGET": "$",
+      "MODERATE": "$$",
+      "PREMIUM": "$$$"
+    },
+    "distanceToStadium": "{{distance}} km to the stadium",
     "results": "{{count}} catalog entries",
     "emptyTitle": "No catalog entries found",
     "emptyDescription": "Catalog entries will appear here once they are published.",
@@ -1098,8 +1138,7 @@
       "sections": "Friends sections",
       "tabFriends": "Friends ({{count}})",
       "tabRequests": "Requests ({{count}})",
-      "tabAdd": "+ Add",
-      "empty": "No friends yet. Click someone in the chat or open \"+ Add\".",
+      "empty": "No friends yet. Find someone in the global chat to add them.",
       "remove": "Remove",
       "received": "Received",
       "sent": "Sent",
@@ -1114,9 +1153,6 @@
       },
       "accept": "Accept",
       "reject": "Reject",
-      "userId": "User ID",
-      "userIdPlaceholder": "Paste a user ID to add a friend",
-      "send": "Send request",
       "requestSent": "Friend request sent to {{name}}.",
       "accepted": "You and {{name}} are now friends.",
       "rejected": "Friend request rejected.",
@@ -1127,7 +1163,7 @@
         "action": "This action failed. Please try again.",
         "conflict": "You are already friends, or a request is already pending.",
         "notFound": "This user or request no longer exists.",
-        "invalid": "Enter the ID of another user."
+        "invalid": "This friend request is invalid."
       }
     },
     "profile": {

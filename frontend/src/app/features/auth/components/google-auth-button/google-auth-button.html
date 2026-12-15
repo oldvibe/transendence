@@ -1,11 +1,13 @@
-<ng-container *transloco="let t">
-  @if (!activated()) {
-    <button type="button" class="am-btn am-btn-secondary am-btn-md am-btn-block" (click)="activate()">
-      {{ t('auth.google.eyebrow') }}
-    </button>
+<div
+  *transloco="let t"
+  class="w-full flex flex-col items-center justify-center gap-2">
+  @if (error(); as msg) {
+    <p class="am-body-sm text-error">{{ t(msg) }}</p>
   }
-  @if (loadFailed()) {
-    <p class="am-body-sm m-0 mt-2 text-error" role="alert">{{ t('auth.google.loadError') }}</p>
-  }
-</ng-container>
-<div #googleButtonHost class="google-button-host" [style.display]="activated() ? null : 'none'"></div>
+  <div
+  #googleButtonHost
+  class="google-button-host w-full border border-red-100"
+  role="group"
+  [attr.aria-label]="t('auth.google.eyebrow')"
+  ></div>
+</div>

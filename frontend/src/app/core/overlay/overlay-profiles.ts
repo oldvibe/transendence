@@ -1,4 +1,4 @@
-// core/overlay/overlay-profiles.ts
+
 import { ElementRef } from '@angular/core';
 import { OverlayProfile } from './overlay.types';
 
@@ -25,6 +25,7 @@ export const dropdownProfile = (
     positionStrategy: overlay
       .position()
       .flexibleConnectedTo(origin)
+      .withGrowAfterOpen(true)
       .withPositions([
         {
           originX: alignment,

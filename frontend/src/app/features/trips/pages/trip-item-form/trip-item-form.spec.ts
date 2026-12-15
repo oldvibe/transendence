@@ -1,3 +1,10 @@
+/**
+ * Unit tests for the Add Trip Item page (`/trips/:tripId/items/new`).
+ *
+ * Tests adding a personal note, loading and paginating catalog choices,
+ * blocking empty notes/missing choices/out-of-range dates, and retrying load failures.
+ */
+
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -111,5 +118,55 @@ describe('trip item form', () => {
 
     http.expectNone('/api/v1/trips/trip-1/items');
     expect(page.dateOutOfRange()).toBe(true);
+  });
+
+  it('requires non-empty note text for NOTE items and formats MATCH names', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    http.expectOne('/api/v1/trips/trip-1').flush(trip);
+
+    page.form.controls.note.setValue('   ');
+    page.submit();
+    http.expectNone('/api/v1/trips/trip-1/items');
+    expect(page.noteRequired()).toBe(true);
+
+    expect(
+      page.choiceName({
+        id: 'match-1',
+        homeTeam: { name: 'Morocco' },
+        awayTeam: { name: 'Brazil' },
+      }),
+    ).toBe('Morocco — Brazil');
+    http.verify();
+  });
+
+  it('retries loading the parent trip and switches item types cleanly', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+
+    http.expectOne('/api/v1/trips/trip-1').flush({}, { status: 500, statusText: 'Error' });
+    expect(page.loadError()).toBe(true);
+
+    page.retryLoad();
+    http.expectOne('/api/v1/trips/trip-1').flush(trip);
+    expect(page.loadError()).toBe(false);
+
+    const fakeSelect = document.createElement('select');
+    const option = document.createElement('option');
+    option.value = 'MATCH';
+    fakeSelect.appendChild(option);
+    fakeSelect.value = 'MATCH';
+
+    page.onTypeChange({ target: fakeSelect } as unknown as Event);
+    const matchReq = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/matches'));
+    matchReq.flush({
+      content: [{ id: 'm-1', homeTeam: { name: 'Morocco' }, awayTeam: { name: 'Spain' } }],
+      page: 0,
+      size: 20,
+      totalElements: 1,
+      totalPages: 1,
+    });
+    expect(page.choices().length).toBe(1);
+    http.verify();
   });
 });

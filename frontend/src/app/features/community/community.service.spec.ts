@@ -1,3 +1,10 @@
+/**
+ * Unit tests for `CommunityService`.
+ *
+ * Uses `HttpTestingController` to verify URLs, HTTP methods, query parameters,
+ * request bodies, and live online/offline presence state.
+ */
+
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -102,12 +109,17 @@ describe('CommunityService', () => {
     expect(service.isOnline('user-2')).toBe(false);
   });
 
-  it('loads paginated global chat history', () => {
+  it('loads paginated global chat history and online users', () => {
     service.history(2).subscribe();
     const request = http.expectOne((req) => req.url === '/api/v1/chat/global/messages');
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('page')).toBe('2');
     expect(request.request.params.get('size')).toBe('50');
     request.flush({ content: [], page: 2, size: 50, totalElements: 0, totalPages: 0 });
+
+    service.onlineUsers().subscribe();
+    const onlineReq = http.expectOne('/api/v1/chat/global/online');
+    expect(onlineReq.request.method).toBe('GET');
+    onlineReq.flush([]);
   });
 });

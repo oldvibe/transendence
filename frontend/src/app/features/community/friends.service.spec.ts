@@ -1,3 +1,10 @@
+/**
+ * Unit tests for `FriendsService`.
+ *
+ * Verifies endpoints, query filters, and that every POST/DELETE call
+ * includes the CSRF token header.
+ */
+
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';

@@ -1,4 +1,4 @@
-// core/overlay/overlay-handle.ts
+
 import { signal } from '@angular/core';
 import { OverlayRef } from '@angular/cdk/overlay';
 import { Observable, Subject } from 'rxjs';
@@ -31,3 +31,4 @@ export class OverlayHandle<R> implements OverlayHandleBase {
     return true;
   }
 }
+

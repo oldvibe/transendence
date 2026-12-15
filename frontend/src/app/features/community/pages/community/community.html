@@ -1,4 +1,11 @@
+<!--
+  Community Page template.
+  Two-column layout (hidden while viewing a `<app-user-profile>`):
+  - Left column (`community-main`): Channels list, selected Channel Discussions + Replies, and Friends Panel.
+  - Right sticky column (`community-side`): Live Global Chat.
+-->
 <main *transloco="let t" class="community-page">
+  <!-- Page Header -->
   <header class="community-header">
     <p class="eyebrow">{{ t('community.eyebrow') }}</p>
     <h1>{{ t('community.title') }}</h1>
@@ -14,8 +21,10 @@
     </div>
   }
 
+  <!-- Main Two-Column Grid (Channels + Friends on left, Global Chat on right) -->
   <div class="community-grid" [hidden]="selectedProfile() !== null">
     <div class="community-main">
+      <!-- Channels Discovery & Creation Panel -->
       <section class="community-panel" aria-labelledby="channels-title">
         <div class="section-heading">
           <div>
@@ -107,6 +116,7 @@
         </details>
       </section>
 
+      <!-- Selected Channel Discussions & Thread Replies -->
       @if (selected(); as channel) {
         <section class="community-panel" aria-labelledby="selected-channel-title">
           <div class="section-heading">
@@ -241,20 +251,24 @@
         </section>
       }
 
+      <!-- Friends & Friend Requests Panel -->
       <app-friends-panel #friendsPanel (openProfile)="selectedProfile.set($event)" />
     </div>
 
+    <!-- Sticky Global Chat Sidebar -->
     <div class="community-side">
       <app-global-chat
         #globalChat
         [currentUserId]="currentUserId()"
         [avatarByUserId]="friendsPanel.avatarMap()"
+        [relationByUserId]="friendsPanel.relationMap()"
         (addFriend)="friendsPanel.sendRequest($event)"
         (openProfile)="openChatProfile($event, friendsPanel)"
       />
     </div>
   </div>
 
+  <!-- User Profile View (replaces the grid while open; closed via Back button) -->
   @if (selectedProfile(); as profile) {
     <app-user-profile
       [profile]="profile"
