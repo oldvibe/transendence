@@ -11,8 +11,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * NUMERIC/TIMESTAMPTZ/UUID behaviour matches what V2/V3 were verified against
  * (Postgres 17 probe pattern from Phase 2).
  *
- * Flyway stays OFF in tests: V1 is still a placeholder, so Hibernate creates
- * the schema instead (see src/test/resources/application.yml).
+ * Flyway stays OFF for most test contexts so Hibernate creates the schema
+ * (see src/test/resources/application.yml). FreshMigrationTest runs the full
+ * Flyway chain separately.
  */
 final class TestPostgres {
 

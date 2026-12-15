@@ -21,7 +21,7 @@ public class Conversation extends AuditableEntity
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, columnDefinition = "text")
-    private ConversationType type = ConversationType.GROUP;
+    private ConversationType type = ConversationType.GLOBAL;
 
     @Column(length = 120)
     private String title;

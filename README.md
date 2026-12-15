@@ -402,15 +402,6 @@ erDiagram
         uuid id PK
         text type
         varchar title
-        uuid created_by FK
-        timestamptz created_at
-        timestamptz updated_at
-    }
-
-    conversation_participants {
-        uuid id PK
-        uuid conversation_id FK
-        uuid user_id FK
         timestamptz created_at
         timestamptz updated_at
     }
@@ -466,9 +457,6 @@ erDiagram
     discussions ||--o{ discussion_replies : "has"
     users ||--o{ discussion_replies : "authors"
 
-    users ||--o{ conversations : "creates"
-    conversations ||--o{ conversation_participants : "has"
-    users ||--o{ conversation_participants : "joins"
     conversations ||--o{ chat_messages : "has"
     users ||--o{ chat_messages : "sends"
 ```
