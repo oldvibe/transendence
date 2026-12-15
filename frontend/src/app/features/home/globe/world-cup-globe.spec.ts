@@ -12,7 +12,12 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { WORLD_CUP_2030_COUNTRIES, buildCountrySearchUrl } from './globe-countries.data';
-import { buildIndexedAtlas, pickCountryAtLonLat, screenPointToLonLat } from './globe-renderer';
+import {
+  WorldCupGlobeEngine,
+  buildIndexedAtlas,
+  pickCountryAtLonLat,
+  screenPointToLonLat,
+} from './globe-renderer';
 import { MAX_GLOBE_ZOOM, MIN_GLOBE_ZOOM, WorldCupGlobe } from './world-cup-globe';
 
 describe('WorldCupGlobe', () => {
@@ -106,5 +111,61 @@ describe('WorldCupGlobe', () => {
       'noopener,noreferrer',
     );
     expect(buildCountrySearchUrl('Brazil')).toBe('https://www.google.com/search?q=Brazil');
+  });
+
+  it('never passes a negative radius to CanvasRenderingContext2D.arc at early timestamps', () => {
+    const arcRadii: number[] = [];
+    const mockCtx = {
+      save: vi.fn(),
+      restore: vi.fn(),
+      scale: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      closePath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      quadraticCurveTo: vi.fn(),
+      arc: vi.fn((_x: number, _y: number, radius: number) => {
+        if (radius < 0) {
+          throw new DOMException(`The radius provided (${radius}) is negative.`, 'IndexSizeError');
+        }
+        arcRadii.push(radius);
+      }),
+      ellipse: vi.fn(),
+      clip: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      fillRect: vi.fn(),
+      fillText: vi.fn(),
+      measureText: vi.fn(() => ({ width: 24 })),
+      drawImage: vi.fn(),
+      createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+      createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+    } as unknown as CanvasRenderingContext2D;
+
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((contextId: string) => (contextId === '2d' ? mockCtx : null));
+
+    const engine = new WorldCupGlobeEngine(vi.fn());
+    const webglCanvas = document.createElement('canvas');
+    const overlayCanvas = document.createElement('canvas');
+    const spain = WORLD_CUP_2030_COUNTRIES.find((c) => c.code === 'ESP')!;
+    const camera = {
+      yaw: (-3.7 * Math.PI) / 180,
+      pitch: (40.42 * Math.PI) / 180,
+    };
+
+    for (const timeSec of [0, 0.2, 0.4252, 0.53]) {
+      expect(() =>
+        engine.renderFrame(webglCanvas, overlayCanvas, 640, 520, 1, camera, 1, timeSec, null, spain.id, spain, true),
+      ).not.toThrow();
+    }
+
+    expect(arcRadii.length).toBeGreaterThan(0);
+    expect(arcRadii.every((r) => r >= 0)).toBe(true);
+    getContextSpy.mockRestore();
   });
 });

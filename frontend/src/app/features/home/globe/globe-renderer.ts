@@ -511,6 +511,11 @@ function drawPaletteFallbackFlag(
   ctx.fillRect(minX, minY + stripeH * 2, boxW, stripeH + 1);
 }
 
+/** Wraps a number into the half-open unit interval `[0, 1)` even when `value` is negative. */
+function positiveMod1(value: number): number {
+  return ((value % 1) + 1) % 1;
+}
+
 /**
  * Self-contained 3D WebGL + 2D Canvas rendering engine for the World Cup 2030 globe.
  *
@@ -634,6 +639,9 @@ export class WorldCupGlobeEngine {
     showArcs: boolean,
   ): void {
     const { centerX, centerY, radiusPx } = this.getGlobeMetrics(widthPx, heightPx, zoom);
+    if (widthPx <= 0 || heightPx <= 0 || radiusPx <= 0 || !Number.isFinite(radiusPx)) {
+      return;
+    }
 
     if (this.gl && this.glProgram) {
       this.renderWebGL(webglCanvas, widthPx, heightPx, dpr, centerX, centerY, radiusPx, camera, timeSec);
@@ -1088,7 +1096,7 @@ export class WorldCupGlobeEngine {
       }
 
       // Smooth sub-step interpolated flight pulse reaching all the way to t=1
-      const head = (timeSec * arc.speed + arc.offset) % 1;
+      const head = positiveMod1(timeSec * arc.speed + arc.offset);
       const headFloat = head * steps;
       const headFloor = Math.floor(headFloat);
       const headFrac = headFloat - headFloor;
@@ -1166,7 +1174,7 @@ export class WorldCupGlobeEngine {
       const limbFade = Math.min(1, (pt.z - 0.14) / 0.25);
       const isMorocco = nation.id === '504';
       const isFocused = focusedCountry?.id === nation.id;
-      const ringPhase = (timeSec * (isMorocco ? 1.15 : 0.85) + (nation.coords[0] % 1)) % 1;
+      const ringPhase = positiveMod1(timeSec * (isMorocco ? 1.15 : 0.85) + nation.coords[0]);
       const maxRing = isMorocco || isFocused ? 20 : 13;
 
       ctx.save();
