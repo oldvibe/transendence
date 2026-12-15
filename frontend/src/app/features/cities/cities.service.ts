@@ -39,7 +39,8 @@ export class CitiesService {
           map((response) => {
             this.totalPages.set(Math.ceil(response.totalElements / this.pageSize()));
             this.loadState.set('loaded');
-            console.log('Fetched cities page:', page, response.content.length, 'items, total:', response.totalElements);
+            console.log('Fetched cities page:', response);
+            console.log('Cities:', response.content);
             this.cityCache.set(page, response.content);
             return response.content;
           }),
