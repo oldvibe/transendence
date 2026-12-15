@@ -153,7 +153,7 @@ POST /api/friends/requests/{userId}
   "requester": {
     "id": "6d5e4f3a-2b1c-4d0e-8f9a-0b1c2d3e4f5a",
     "displayName": "Alice",
-    "image": "https://cdn.example.com/avatars/alice.png",
+    "image": "/api/v1/media/uploads/3f0c…",
     "anonymous": false
   },
   "addressee": {
@@ -315,7 +315,7 @@ Newest accepted friendship first.
   {
     "id": "6d5e4f3a-2b1c-4d0e-8f9a-0b1c2d3e4f5a",
     "displayName": "Alice",
-    "image": "https://cdn.example.com/avatars/alice.png",
+    "image": "/api/v1/media/uploads/3f0c…",
     "anonymous": false,
     "createdAt": "2026-12-01T09:15:44.001Z"
   },
@@ -553,7 +553,7 @@ The WebSocket handshake reuses the authenticated HTTP session cookie.
 
 ## 4. Online / offline presence
 
-Presence **is implemented**, but only over WebSocket — there is no REST endpoint for it.
+Changes are broadcast over WebSocket; a REST endpoint returns who is online now (section 4.6).
 
 ### 4.1 How it works
 
@@ -571,7 +571,7 @@ Presence **is implemented**, but only over WebSocket — there is no REST endpoi
 | --- | --- |
 | Server → client (`SUBSCRIBE`) | `/topic/global-presence` |
 
-There is no client → server presence destination and no presence request message.
+There is no client → server presence destination.
 
 ### 4.3 Presence event payload
 
@@ -616,19 +616,20 @@ Fields:
   **not** receive its own `ONLINE` event; other subscribers will.
 - **Disconnect:** when the WebSocket session closes, `OFFLINE` is broadcast only if that was
   the user's last open session.
-- **Reconnect:** connecting again broadcasts `ONLINE` again. Because the user receives no
-  presence snapshot, the frontend should keep its own `userId → ONLINE/OFFLINE` map and
-  update it from events.
+- **Reconnect:** connecting again broadcasts `ONLINE` again. The frontend keeps a
+  `userId → ONLINE/OFFLINE` map: it fills it from section 4.6 and updates it from events.
 - **Server restart:** presence resets to empty. Sessions that were open are lost; there is no
   `OFFLINE` broadcast for them, and clients that reconnect emit `ONLINE` again.
 
-### 4.6 Important limitation
+### 4.6 REST — who is online now
 
-There is **no initial presence snapshot and no "list online users" REST endpoint**. A client
-only learns about presence changes that happen after it subscribes. If you need the current
-online set when the chat screen opens, the backend currently provides no way to fetch it:
-treat users as unknown/offline until an `ONLINE` event arrives, or render presence only from
-live events.
+```
+GET /api/v1/chat/global/online
+```
+
+Requires a session. Returns `200` with a list of presence events (section 4.3), one per
+online user, each with status `ONLINE`. Subscribe to `/topic/global-presence` first, then
+call this endpoint, so that no change is missed between the two.
 
 ---
 
@@ -639,7 +640,7 @@ The following are **not** exposed by the current backend and must not be assumed
 - REST endpoints for conversations or direct/private messages. `ConversationService` and
   `MessageService` exist internally, but no controller exposes them.
 - Sending chat messages over REST.
-- A REST endpoint returning online users, or any presence history/snapshot.
+- Any presence history (only the current online users are available, section 4.6).
 - Real-time notifications for friend requests, accepts, or removals (the friend system is
   REST-only; poll or refresh manually).
 - A user search / "find user by name" endpoint. Friend requests require a `userId` that the
@@ -662,6 +663,7 @@ POST   /api/friends/requests/{requestId}/reject  200  FriendRequestResponse
 GET    /api/friends                              200  FriendResponse[]
 DELETE /api/friends/{userId}                     204  -
 GET    /api/v1/chat/global/messages?page=&size=  200  PageResponse<ChatMessageResponse>
+GET    /api/v1/chat/global/online                200  PresenceEvent[]
 ```
 
 All use the authenticated Principal from the HTTP session; the browser sends the session

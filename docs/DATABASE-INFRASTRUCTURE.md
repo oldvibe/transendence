@@ -205,10 +205,8 @@ cd backend && ./mvnw spring-boot:run 2>&1 | grep -Ei "flyway|database:|Started A
 If Flyway reports `Database: jdbc:postgresql://…` and then `Successfully applied …` (or
 `Schema "public" is up to date`), the backend is connected and authenticated.
 
-`/actuator/health` is now exposed and public: `spring-boot-starter-actuator` is on the
-classpath and the minimal `config/SecurityConfig.java` permits `/actuator/health` only.
-Every other request keeps Spring Security's default behaviour until the auth module
-lands its filter chain. `make verify` checks the endpoint automatically.
+The public catalog is the quickest end-to-end check:
+`curl -k https://localhost:4200/api/v1/cities` returns the six seeded host cities.
 
 ---
 
