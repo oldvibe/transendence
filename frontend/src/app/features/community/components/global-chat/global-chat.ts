@@ -86,6 +86,7 @@ export class GlobalChat implements OnInit {
         }
       });
 
+      this.loadOnlineUsers();
       this.loadLatest();
     };
 
@@ -121,6 +122,19 @@ export class GlobalChat implements OnInit {
       heartbeatIncoming: 0,
       heartbeatOutgoing: 0,
     });
+  }
+
+  /** Marks the users who were already online: the presence topic only reports later changes. */
+  private loadOnlineUsers(): void {
+    this.api
+      .onlineUsers()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (users) => users.forEach((user) => this.api.setPresence(user)),
+        error: () => {
+          // Presence is optional: the chat still works, and later changes still arrive.
+        },
+      });
   }
 
   send(): void {

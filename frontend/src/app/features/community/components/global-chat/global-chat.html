@@ -46,7 +46,7 @@
               type="button"
               class="sender-profile-btn"
               (click)="viewProfile(item)"
-              [attr.aria-label]="'View profile of ' + item.senderName"
+              [attr.aria-label]="t('community.viewProfile', { name: item.senderName })"
             >
               @if (avatarFor(item.senderId); as avatar) {
                 <img class="chat-avatar" [src]="avatar" [alt]="item.senderName" />
@@ -63,7 +63,7 @@
               </strong>
             </button>
             @if (isOnline(item.senderId)) {
-              <span class="presence-badge" title="Online">Online</span>
+              <span class="presence-badge">{{ t('community.online') }}</span>
             }
           </div>
           <div class="chat-actions">
@@ -73,7 +73,7 @@
                 class="link-button"
                 (click)="addFriend.emit(item.senderId)"
               >
-                + Friend
+                {{ t('community.addFriendShort') }}
               </button>
             }
             @if (formatTime(item.createdAt); as time) {

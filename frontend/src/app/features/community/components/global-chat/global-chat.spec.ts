@@ -47,6 +47,7 @@ class FakeStompClient {
 describe('GlobalChat', () => {
   let fakeClient: FakeStompClient;
   let historyMock: ReturnType<typeof vi.fn>;
+  let onlineUsersMock: ReturnType<typeof vi.fn>;
   let setPresenceMock: ReturnType<typeof vi.fn>;
   let clearPresenceMock: ReturnType<typeof vi.fn>;
   let isOnlineMock: ReturnType<typeof vi.fn>;
@@ -76,6 +77,7 @@ describe('GlobalChat', () => {
           provide: CommunityService,
           useValue: {
             history: historyMock,
+            onlineUsers: onlineUsersMock,
             setPresence: setPresenceMock,
             clearPresence: clearPresenceMock,
             isOnline: isOnlineMock,
@@ -95,6 +97,7 @@ describe('GlobalChat', () => {
     historyMock = vi.fn(() =>
       of({ content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 }),
     );
+    onlineUsersMock = vi.fn(() => of([]));
     setPresenceMock = vi.fn();
     clearPresenceMock = vi.fn();
     isOnlineMock = vi.fn(() => false);
@@ -102,6 +105,16 @@ describe('GlobalChat', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('marks users who were already online when it connects', async () => {
+    const bob: PresenceEvent = { userId: 'user-2', displayName: 'Bob', status: 'ONLINE' };
+    onlineUsersMock.mockReturnValue(of([bob]));
+    await render();
+
+    fakeClient.triggerConnect();
+
+    expect(setPresenceMock).toHaveBeenCalledWith(bob);
   });
 
   it('connects to /ws, subscribes to chat and presence topics, and loads history', async () => {

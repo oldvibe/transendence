@@ -1,5 +1,6 @@
 package ma.wcupatlas.modules.chat.presence;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -94,6 +95,18 @@ public class OnlineUserService
     {
         return sessions.values().stream()
             .anyMatch(user -> user.id().equals(userId));
+    }
+
+    /**
+     * Everyone online now, each user once. A client loads this after it
+     * subscribes, because the topic only reports later changes.
+     */
+    public List<PresenceEvent> onlineUsers()
+    {
+        return sessions.values().stream()
+            .distinct()
+            .map(user -> new PresenceEvent(user.id(), user.displayName(), PresenceStatus.ONLINE))
+            .toList();
     }
 
     private boolean hasOtherSession(UUID userId, String sessionId) 

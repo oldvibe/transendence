@@ -131,6 +131,11 @@ export class CommunityService {
     );
   }
 
+  /** Everyone connected to the global chat right now. */
+  onlineUsers() {
+    return this.http.get<PresenceEvent[]>('/api/v1/chat/global/online');
+  }
+
   history(page = 0) {
     return this.http.get<PageResponse<ChatMessage>>('/api/v1/chat/global/messages', {
       params: { page, size: 50 },

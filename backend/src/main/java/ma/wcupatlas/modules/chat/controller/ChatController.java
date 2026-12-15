@@ -1,6 +1,9 @@
 package ma.wcupatlas.modules.chat.controller;
 
+import java.util.List;
 import ma.wcupatlas.modules.chat.dto.ChatMessageResponse;
+import ma.wcupatlas.modules.chat.presence.OnlineUserService;
+import ma.wcupatlas.modules.chat.presence.PresenceEvent;
 import ma.wcupatlas.modules.chat.service.ChatService;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.pagination.WebPageables;
@@ -20,10 +23,12 @@ public class ChatController
 {
 
     private final ChatService chatService;
+    private final OnlineUserService onlineUsers;
 
-    public ChatController(ChatService chatService) 
+    public ChatController(ChatService chatService, OnlineUserService onlineUsers) 
     {
         this.chatService = chatService;
+        this.onlineUsers = onlineUsers;
     }
 
     /**
@@ -35,5 +40,12 @@ public class ChatController
     public PageResponse<ChatMessageResponse> globalHistory( @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) 
     {
         return chatService.history(WebPageables.of(page, size, null));
+    }
+
+    /** Users connected to the global chat right now, in the shape of the presence topic. */
+    @GetMapping("/global/online")
+    public List<PresenceEvent> globalOnline() 
+    {
+        return onlineUsers.onlineUsers();
     }
 }

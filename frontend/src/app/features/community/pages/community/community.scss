@@ -12,7 +12,7 @@ h4 { font-weight: 700; }
 .author-name { color: var(--am-primary); font-weight: 700; }
 .community-header .muted { margin-top: .5rem; }
 .community-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr); gap: 1.5rem; align-items: start; }
-.community-main, .community-side { display: grid; gap: 1.5rem; min-width: 0; }
+.community-main, .community-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; min-width: 0; }
 .community-side { position: sticky; top: 1.5rem; }
 .community-panel { display: grid; gap: 1rem; padding: 1.5rem; border: 1px solid var(--am-outline-variant); border-radius: var(--am-radius-lg); background: var(--am-surface-container-lowest); }
 .section-heading, .pager, .reply-header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }

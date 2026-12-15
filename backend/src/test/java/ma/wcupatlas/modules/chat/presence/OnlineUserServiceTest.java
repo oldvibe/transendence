@@ -62,6 +62,16 @@ class OnlineUserServiceTest {
     }
 
     @Test
+    void onlineUsersListsEachConnectedUserOnce() {
+        service.userConnected("alice-tab-1", aliceId, "Alice");
+        service.userConnected("alice-tab-2", aliceId, "Alice");
+
+        assertThat(service.onlineUsers()).containsExactly(
+            new PresenceEvent(aliceId, "Alice", PresenceStatus.ONLINE)
+        );
+    }
+
+    @Test
     void closingOneOfTwoSessionsKeepsTheUserOnline() {
         service.userConnected("alice-tab-1", aliceId, "Alice");
         service.userConnected("alice-tab-2", aliceId, "Alice");
