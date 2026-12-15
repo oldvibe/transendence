@@ -90,6 +90,16 @@ class TripIntegrationTest {
             .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))).with(csrf())
             .contentType(APPLICATION_JSON).content("{\"type\":\"RESTAURANT\",\"refId\":\"" + restaurant.getId() + "\",\"date\":\"2030-06-02\"}"))
             .andExpect(status().isCreated()).andExpect(jsonPath("$.title").value("Restaurant traduit"));
+        // A row hidden later stays in the trips that saved it, but cannot be added again.
+        restaurant.setListed(false);
+        restaurants.saveAndFlush(restaurant);
+        mvc.perform(get("/api/v1/trips/{id}", id).param("lang", "fr")
+            .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.days[1].items[0].title").value("Restaurant traduit"));
+        mvc.perform(post("/api/v1/trips/{id}/items", id)
+            .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(alice))).with(csrf())
+            .contentType(APPLICATION_JSON).content("{\"type\":\"RESTAURANT\",\"refId\":\"" + restaurant.getId() + "\",\"date\":\"2030-06-02\"}"))
+            .andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/trips/{id}", id)
             .with(SecurityMockMvcRequestPostProcessors.user(UserPrincipal.from(bob)))).andExpect(status().isNotFound());
         String wrongCity = "{\"type\":\"HOTEL\",\"refId\":\"" + hotel.getId() + "\",\"date\":\"2030-06-01\"}";

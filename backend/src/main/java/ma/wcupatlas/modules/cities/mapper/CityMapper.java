@@ -26,6 +26,7 @@ public final class CityMapper {
 		return new CityDetailDto(city.getId(), CatalogTranslation.nameOr(translation, city.getName()), city.getSlug(),
 				CatalogTranslation.stadiumNameOr(translation, city.getStadiumName()),
 				city.getStadiumCapacity(), matchCount, city.getLat(), city.getLon(), city.getImageUrl(),
-				CatalogTranslation.descriptionOr(translation, city.getDescription()));
+				CatalogTranslation.descriptionOr(translation, city.getDescription()),
+				city.getStadiumLat(), city.getStadiumLon(), city.getStadiumStatus());
 	}
 }

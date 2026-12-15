@@ -40,6 +40,17 @@ public class City extends AuditableEntity {
 	@Column(nullable = false, precision = 9, scale = 6)
 	private BigDecimal lon;
 
+	/** Position of the stadium, which can be far from the city centre; null when unknown. */
+	@Column(name = "stadium_lat", precision = 9, scale = 6)
+	private BigDecimal stadiumLat;
+
+	@Column(name = "stadium_lon", precision = 9, scale = 6)
+	private BigDecimal stadiumLon;
+
+	/** {@code OPERATIONAL} or {@code UNDER_CONSTRUCTION} (V30 CHECK); null when unknown. */
+	@Column(name = "stadium_status", columnDefinition = "text")
+	private String stadiumStatus;
+
 	@Column(columnDefinition = "text")
 	private String description;
 

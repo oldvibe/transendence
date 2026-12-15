@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * City detail — GET /api/v1/cities/{cityId}: adds the long description
- * on top of {@link CityDto}.
+ * and the stadium's own position and status on top of {@link CityDto}.
  */
 public record CityDetailDto(
 		UUID id,
@@ -17,5 +17,8 @@ public record CityDetailDto(
 		BigDecimal lat,
 		BigDecimal lon,
 		String imageUrl,
-		String description) {
+		String description,
+		BigDecimal stadiumLat,
+		BigDecimal stadiumLon,
+		String stadiumStatus) {
 }

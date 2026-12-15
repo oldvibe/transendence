@@ -146,4 +146,26 @@ class HotelRepositoryTest extends CatalogDataJpaTest {
 				Sort.by(Sort.Direction.ASC, "pricePerNight"));
 		assertThat(priceAsc).extracting(Hotel::getName).first().isEqualTo("Backpack Inn");
 	}
+
+	/** Unverified rows stay in the table for saved trips but never reach a list. */
+	@Test
+	void unlistedHotelIsLeftOutOfListsButReadableById() {
+		Hotel hidden = TestData.hotel(casablanca, "Unverified", HotelType.HOTEL, 5, "500.00", "4.50", "1.00");
+		hidden.setListed(false);
+		persist(hotelRepository, hidden);
+
+		assertThat(names(HotelQuery.of(casablanca.getId(), null, null, null, null, null))).doesNotContain("Unverified");
+		assertThat(hotelRepository.findById(hidden.getId())).isPresent();
+	}
+
+	/** A price filter must not return hotels whose price is unknown. */
+	@Test
+	void hotelWithoutPriceIsStoredAndExcludedFromPriceFilters() {
+		Hotel unpriced = TestData.hotel(casablanca, "No Price", HotelType.HOTEL, 5, "1.00", "4.50", "1.00");
+		unpriced.setPricePerNight(null);
+		persist(hotelRepository, unpriced);
+
+		assertThat(names(HotelQuery.of(casablanca.getId(), null, null, null, null, null))).contains("No Price");
+		assertThat(names(HotelQuery.of(casablanca.getId(), null, new BigDecimal("100000"), null, null, null))).doesNotContain("No Price");
+	}
 }

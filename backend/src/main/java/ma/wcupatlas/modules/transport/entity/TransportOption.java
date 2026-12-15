@@ -37,10 +37,11 @@ public class TransportOption extends CatalogItem {
 	@Column(name = "to_area", nullable = false)
 	private String toArea;
 
-	/** Fare in MAD; required (0 for free options such as walking). */
-	@Column(nullable = false, precision = 12, scale = 2)
+	/** Single fare in MAD; null when no reliable source gives one. */
+	@Column(precision = 12, scale = 2)
 	private BigDecimal price;
 
-	@Column(name = "duration_min", nullable = false)
+	/** Null when unknown. */
+	@Column(name = "duration_min")
 	private Integer durationMin;
 }

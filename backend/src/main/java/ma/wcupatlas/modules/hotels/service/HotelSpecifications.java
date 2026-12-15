@@ -20,7 +20,8 @@ public final class HotelSpecifications {
 
 	/** AND of every filter in the (already validated) query; null fields add no predicate. */
 	public static Specification<Hotel> of(HotelQuery q) {
-		return hasCity(q.cityId())
+		return isListed()
+				.and(hasCity(q.cityId()))
 				.and(priceAtLeast(q.minPrice()))
 				.and(priceAtMost(q.maxPrice()))
 				.and(starsAtLeast(q.minStars()))
@@ -28,6 +29,11 @@ public final class HotelSpecifications {
 				.and(distanceToStadiumAtMost(q.maxDistanceToStadiumKm()))
 				.and(distanceToTransportAtMost(q.maxDistanceToTransportKm()))
 				.and(hasType(q.type() == null ? null : q.type().toEnum()));
+	}
+
+	/** Only rows that were verified; see {@link ma.wcupatlas.modules.catalog.entity.CatalogItem}. */
+	private static Specification<Hotel> isListed() {
+		return (root, query, cb) -> cb.isTrue(root.get("listed"));
 	}
 
 	/** Hotels in the given city. */

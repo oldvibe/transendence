@@ -32,7 +32,8 @@ public final class MatchMapper {
 		return new MatchDto(match.getId(), match.getMatchCode(), match.getKickoffAt(), match.getStage().name(),
 				match.getGroupCode(), match.getStatus().name(), score(match),
 				team(match.getHomeTeamReference(), match.getHomeTeam(), teamTranslations),
-				team(match.getAwayTeamReference(), match.getAwayTeam(), teamTranslations), location(city, cityTranslation));
+				team(match.getAwayTeamReference(), match.getAwayTeam(), teamTranslations), location(city, cityTranslation),
+				match.isDemo());
 	}
 
 	/** City id plus translated city and stadium names. */

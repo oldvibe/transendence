@@ -27,8 +27,9 @@ public class Restaurant extends CatalogItem {
 	@Column(nullable = false)
 	private Cuisine cuisine;
 
+	/** Null when no reliable source gives a price level. */
 	@Enumerated(EnumType.STRING)
-	@Column(name = "price_level", nullable = false)
+	@Column(name = "price_level")
 	private PriceRange priceRange;
 
 	@Column(name = "rating_avg", precision = 3, scale = 2)
@@ -41,6 +42,7 @@ public class Restaurant extends CatalogItem {
 	@Column(name = "rating_count", nullable = false)
 	private Integer ratingCount = 0;
 
-	@Column(nullable = false)
-	private String address = "";
+	/** Street address, or null when unknown. */
+	@Column(length = 500)
+	private String address;
 }

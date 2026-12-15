@@ -66,6 +66,10 @@ public class Match extends AuditableEntity {
 	@Column(name = "away_score")
 	private Integer awayScore;
 
+	/** True for an invented sample fixture, so clients never present it as official. */
+	@Column(nullable = false)
+	private boolean demo;
+
 	/** Rule 1: STRING, never ORDINAL. */
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)

@@ -291,11 +291,11 @@ public class TripService {
         return switch (type) {
             case MATCH -> matches.findById(refId)
                 .orElseThrow(() -> new ResourceNotFoundException("Match", refId)).getCity().getId();
-            case HOTEL -> hotels.findById(refId)
+            case HOTEL -> hotels.findById(refId).filter(Hotel::isListed)
                 .orElseThrow(() -> new ResourceNotFoundException("Hotel", refId)).getCity().getId();
-            case RESTAURANT -> restaurants.findById(refId)
+            case RESTAURANT -> restaurants.findById(refId).filter(Restaurant::isListed)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", refId)).getCity().getId();
-            case PLACE -> places.findById(refId)
+            case PLACE -> places.findById(refId).filter(Place::isListed)
                 .orElseThrow(() -> new ResourceNotFoundException("Place", refId)).getCity().getId();
             case NOTE -> throw new IllegalArgumentException("A NOTE item has no catalog reference.");
         };

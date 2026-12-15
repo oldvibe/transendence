@@ -18,8 +18,14 @@ public final class PlaceSpecifications {
 
 	/** AND of the optional city and type filters; null adds no predicate. */
 	public static Specification<Place> of(PlaceQuery q) {
-		return hasCity(q.cityId())
+		return isListed()
+				.and(hasCity(q.cityId()))
 				.and(hasType(q.type() == null ? null : q.type().toEnum()));
+	}
+
+	/** Only rows that were verified; see {@link ma.wcupatlas.modules.catalog.entity.CatalogItem}. */
+	private static Specification<Place> isListed() {
+		return (root, query, cb) -> cb.isTrue(root.get("listed"));
 	}
 
 	/** Places in the given city. */
