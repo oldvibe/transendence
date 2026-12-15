@@ -94,33 +94,36 @@
         </a>
       </div>
 
-      <div class="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
-        @for (match of matchdays; track match.key) {
-          <a
-            [routerLink]="match.url"
-            class="flex flex-col justify-between gap-5 rounded-lg border border-outline-variant bg-surface-container-lowest p-6 transition-colors duration-[var(--am-duration-state)] hover:border-primary"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="am-label-sm text-on-surface-variant">{{ t('home.matches.groupStage') }}</span>
-              <span class="am-mono-sm rounded-full bg-primary-container px-2.5 py-0.5 text-on-primary-container">
-                {{ t('home.matches.status') }}
-              </span>
-            </div>
-
-            <div class="flex flex-col gap-2">
-              @for (row of [1, 2]; track row) {
-                <div class="flex items-center justify-between">
-                  <span class="am-title-md">{{ t('home.matches.toBeDecided') }}</span>
-                  <span class="am-mono-sm tabular-nums text-on-surface-variant">--</span>
-                </div>
+      @let matches = upcoming();
+      <div [attr.aria-busy]="matches.status === 'loading'" aria-live="polite">
+        @switch (matches.status) {
+          @case ('loading') {
+            <p class="sr-only" role="status">{{ t('errors.loading') }}</p>
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-3" aria-hidden="true">
+              @for (skeleton of skeletons; track $index) {
+                <app-placeholder className="h-56 w-full rounded-xl" />
               }
             </div>
-
-            <div class="flex items-center justify-between gap-2 border-t border-outline-variant/60 pt-4">
-              <span class="am-body-sm text-on-surface-variant">{{ t('home.cities.names.' + match.key) }}</span>
-              <span class="am-mono-sm tabular-nums text-on-surface-variant">{{ t('home.matches.kickoffTbd') }}</span>
-            </div>
-          </a>
+          }
+          @case ('error') {
+            <app-error-message
+              errorMessageTitle="errorMessage.matchesTitle"
+              errorMessageDescription="errorMessage.matchesDescription"
+              [retry]="true"
+              [retryFn]="retry"
+            />
+          }
+          @case ('success') {
+            @if (matches.matches.length > 0) {
+              <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
+                @for (match of matches.matches; track match.id) {
+                  <app-match-card [match]="match" />
+                }
+              </div>
+            } @else {
+              <app-empty-message icon="sports_soccer" title="matchesPage.emptyTitle" description="matchesPage.empty" />
+            }
+          }
         }
       </div>
     </div>
