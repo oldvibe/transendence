@@ -43,6 +43,7 @@ Key features:
 
 - **Tasks:** tracked with **GitHub Issues**.
 - **Communication:** **Discord**.
+- **Meetings:** the team met once a week.
 - **Split of the work:** each member owns one area (catalog, authentication, infrastructure,
   frontend foundation, frontend features), described in [`docs/team/`](docs/team/00-conventions.md).
 - **Branches:** work happens on separate branches (`backend_auth`, `websocket`,
@@ -51,7 +52,7 @@ Key features:
 - **Automatic checks:** GitHub Actions builds the project, runs the tests and starts the full
   stack on each code push and pull request.
 
-> **TODO:** add how often the team met, and who reviewed the pull requests.
+> **TODO:** add who reviewed the pull requests.
 
 ---
 
