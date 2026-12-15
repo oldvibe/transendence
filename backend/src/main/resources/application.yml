@@ -37,13 +37,3 @@ app:
     password: ${APP_ADMIN_PASSWORD:}
   cors:
     origin: ${APP_CORS_ORIGIN:http://localhost:4200}
-# Swagger UI + /v3/api-docs. Scans feature modules only, so framework internals
-# are never published in the API contract.
-springdoc:
-  api-docs:
-    path: /v3/api-docs
-  swagger-ui:
-    path: /swagger-ui.html
-    operations-sorter: method
-    tags-sorter: alpha
-  packages-to-scan: ma.wcupatlas.modules
