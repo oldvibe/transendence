@@ -41,18 +41,17 @@ Key features:
 
 ## Project management
 
-> **TODO (required by the evaluation):** describe how you actually worked. For example:
-> how tasks were split and tracked (GitHub Issues / Projects, Notion, Trello…),
-> meeting rhythm, communication channel (Discord…), and how PRs were reviewed.
+- **Tasks:** tracked with **GitHub Issues**.
+- **Communication:** **Discord**.
+- **Split of the work:** each member owns one area (catalog, authentication, infrastructure,
+  frontend foundation, frontend features), described in [`docs/team/`](docs/team/00-conventions.md).
+- **Branches:** work happens on separate branches (`backend_auth`, `websocket`,
+  `frontend-main`, …) that are brought together in `dev`, many of them through pull requests.
+- **Commits:** most follow Conventional Commits (`feat(auth): …`, `fix: …`).
+- **Automatic checks:** GitHub Actions builds the project, runs the tests and starts the full
+  stack on each code push and pull request.
 
-What the repository shows:
-
-- **GitHub Flow**: `main` is protected; work happens on feature branches (`backend_auth`,
-  `websocket`, `frontend-main`, …), integrated through `dev` and merged with pull requests.
-- **Conventional Commits** (`feat(auth): …`, `fix: …`). See [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Ownership** of each area is fixed per member (see [`docs/team/`](docs/team/00-conventions.md)).
-- **CI** on every push and PR (`.github/workflows/ci.yml`): build, tests, Docker build and
-  an integration check of the full stack.
+> **TODO:** add how often the team met, and who reviewed the pull requests.
 
 ---
 
