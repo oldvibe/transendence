@@ -1,6 +1,6 @@
 # Audit and fixes
 
-Date: 2026-12-15. Branch `dev`. The audit started at `ea38283`; `dd24196` (LAN access) was committed by the team during the audit and is included in the final state. Nothing from this audit is committed.
+Date: 2026-12-15. Branch `dev`. The audit started at `ea38283`; `dd24196` (LAN access) was committed by the team during the audit and is included in the final state. The fixes were committed on `dev` after the audit.
 
 Commands and results are in [`TEST_RESULTS.md`](TEST_RESULTS.md). Module status is in [`EVALUATION_READINESS.md`](EVALUATION_READINESS.md).
 
@@ -20,7 +20,7 @@ P1 breaks a main user action. P2 is a security gap or a server error that a user
 | F6 | P2 | An email over 255 characters gave 500 (column limit). | `@Size(max = 255)` in `RegisterRequest` and `ChangeEmailRequest` |
 | F7 | P2 security | The two-factor attempt limit could be bypassed with parallel requests: 14 of 60 wrong codes were checked, and the limit is 5. The user was read without a lock first, so the later locked read returned old data. | `AuthService.verifyTwoFactor` locks on the first read |
 | F8 | P2 security | A disabled account could keep posting in the chat over a connection that was already open. Only HTTP requests checked the account. | `SessionStompAuthenticationInterceptor` checks the account on each SEND and SUBSCRIBE |
-| F9 | P2 security | Changing the password left other devices signed in. | `EnabledAccountSessionFilter` ends sessions that hold the old password hash; `UserController` keeps the current one |
+| F9 | P2 security | Changing the password left other devices signed in. | `EnabledAccountSessionFilter` ends sessions that hold the old password hash; `UserController` keeps the current one under a new session id. Open chat connections and unfinished 2FA sign-ins that used the old password are refused too. A chat connection that only listens stays open until that browser makes a request; it receives only the public chat. |
 | F10 | P2 | Simultaneous friend requests gave 500 (unique index). | `GlobalExceptionHandler` answers 409 for duplicates only; other integrity errors stay 500 |
 | F11 | P2 | The message after turning 2FA on or off showed the raw translation key. | `two-factor-settings.ts` |
 | F12 | P2 | Google-only accounts saw an empty security page, and the delete form asked them for a password they do not have. | `account.html`, `delete-account.*` |

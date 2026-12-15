@@ -6,9 +6,9 @@ Tests ran on copies of the code and on a separate stack (`https://localhost:1420
 
 ## Before and after
 
-| Check | Before (`ea38283`) | After (working tree on `dd24196`) |
+| Check | Before (`ea38283`) | After |
 |---|---|---|
-| Backend `./mvnw -B -ntp verify` | 339 passed | **347 passed**, 0 failed, 0 skipped |
+| Backend `./mvnw -B -ntp verify` | 339 passed | **349 passed**, 0 failed, 0 skipped |
 | Frontend `npm test -- --watch=false --headless` | 131 passed | **138 passed**, 0 failed |
 | Frontend `npm run build` | Passed with size warnings | Passed with size warnings |
 | 60 parallel wrong 2FA codes, limit 5 | 14 checked | 5 checked, 55 refused |
@@ -31,6 +31,7 @@ The backend suite failed twice for reasons outside the code: the first baseline 
 | Team stack, read-only | Pages and public API answer 200; `/users/me` without a session answers 401; the running backend contains the fixes | |
 | Translations | 916 keys per language, none missing | Quality of the wording |
 | `npm audit --omit=dev` | 1 high package, see S6 | |
+| Follow-up to F9 (session id, chat, unfinished 2FA) | 3 tests failed before the change and pass after it | The browser checks above were made before this change and were not repeated |
 | `git diff --check`, conflict markers | Clean | |
 
 ## Not run
