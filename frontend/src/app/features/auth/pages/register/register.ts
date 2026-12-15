@@ -1,6 +1,6 @@
 import { AuthService } from '@/core/auth/auth.service';
 import {  RegisterRequest, ErrorResponse, TwoFactorChallengeResponse } from '@/core/auth/auth.models';
-import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
+import { getFormErrorMessage, notBlank, trimmedMinLength } from '@/shared/validators/form.validators';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, inject, Component, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -54,7 +54,7 @@ export class Register {
   form = new FormGroup({
     displayName: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(3), Validators.maxLength(50), notBlank]
+      validators: [Validators.required, trimmedMinLength(3), Validators.maxLength(50), notBlank]
     }),
     email: new FormControl('', {
       nonNullable: true,

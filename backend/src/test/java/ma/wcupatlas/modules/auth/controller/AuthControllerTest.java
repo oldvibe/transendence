@@ -74,7 +74,7 @@ class AuthControllerTest {
 
     @Test
     void registerRejectsDisplayNamesOutsideThreeToFiftyCharacters() throws Exception {
-        for (String displayName : java.util.List.of("ab", "A".repeat(51))) {
+        for (String displayName : java.util.List.of("ab", " a ", "A".repeat(51))) {
             mockMvc.perform(post("/api/v1/auth/register")
                     .contentType(APPLICATION_JSON)
                     .content(registrationBody(displayName)))
@@ -88,7 +88,7 @@ class AuthControllerTest {
         when(authService.register(any(), any())).thenReturn(
             new RegisterResponse(UUID.randomUUID(), "alice@example.com", "Alice"));
 
-        for (String displayName : java.util.List.of("abc", "A".repeat(50))) {
+        for (String displayName : java.util.List.of("abc", " abc ", "A".repeat(50))) {
             mockMvc.perform(post("/api/v1/auth/register")
                     .contentType(APPLICATION_JSON)
                     .content(registrationBody(displayName)))

@@ -12,4 +12,9 @@ public record RegisterRequest(
     @NotBlank(message = "{register.displayNameRequired}")
     @Size(min = 3, max = 50, message = "{register.displayNameSize}") String displayName,
     @AssertTrue(message = "You must accept the terms") boolean termsAccepted
-) {}
+) {
+    public RegisterRequest {
+        // Validate the same display name that will be stored by the service.
+        displayName = displayName == null ? null : displayName.trim();
+    }
+}
