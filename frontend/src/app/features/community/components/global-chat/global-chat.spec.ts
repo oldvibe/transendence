@@ -3,7 +3,7 @@ import { Client } from '@stomp/stompjs';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { translocoTesting } from '@/testing/transloco-testing';
-import { ChatMessage, CommunityService } from '../../community.service';
+import { ChatMessage, CommunityService, PresenceEvent } from '../../community.service';
 import { GlobalChat } from './global-chat';
 
 class FakeStompClient {
@@ -47,6 +47,9 @@ class FakeStompClient {
 describe('GlobalChat', () => {
   let fakeClient: FakeStompClient;
   let historyMock: ReturnType<typeof vi.fn>;
+  let setPresenceMock: ReturnType<typeof vi.fn>;
+  let clearPresenceMock: ReturnType<typeof vi.fn>;
+  let isOnlineMock: ReturnType<typeof vi.fn>;
 
   function makeMessage(id: string, createdAt: string, content = `msg-${id}`): ChatMessage {
     return {
@@ -68,7 +71,17 @@ describe('GlobalChat', () => {
 
     TestBed.configureTestingModule({
       imports: [GlobalChat, translocoTesting()],
-      providers: [{ provide: CommunityService, useValue: { history: historyMock } }],
+      providers: [
+        {
+          provide: CommunityService,
+          useValue: {
+            history: historyMock,
+            setPresence: setPresenceMock,
+            clearPresence: clearPresenceMock,
+            isOnline: isOnlineMock,
+          },
+        },
+      ],
     });
 
     const fixture = TestBed.createComponent(GlobalChat);
@@ -82,13 +95,16 @@ describe('GlobalChat', () => {
     historyMock = vi.fn(() =>
       of({ content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 }),
     );
+    setPresenceMock = vi.fn();
+    clearPresenceMock = vi.fn();
+    isOnlineMock = vi.fn(() => false);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('connects to /ws, subscribes to /topic/global-chat, and loads history', async () => {
+  it('connects to /ws, subscribes to chat and presence topics, and loads history', async () => {
     const fixture = await render();
     const chat = fixture.componentInstance;
 
@@ -101,7 +117,27 @@ describe('GlobalChat', () => {
 
     expect(chat.status()).toBe('connected');
     expect(fakeClient.subscriptions.has('/topic/global-chat')).toBe(true);
+    expect(fakeClient.subscriptions.has('/topic/global-presence')).toBe(true);
     expect(historyMock).toHaveBeenCalledWith(0);
+  });
+
+  it('forwards presence events from /topic/global-presence and clears on disconnect', async () => {
+    const fixture = await render();
+    fakeClient.triggerConnect();
+
+    const onlineEvent: PresenceEvent = {
+      userId: 'user-2',
+      displayName: 'Bob',
+      status: 'ONLINE',
+    };
+    fakeClient.triggerMessage('/topic/global-presence', onlineEvent);
+    expect(setPresenceMock).toHaveBeenCalledWith(onlineEvent);
+
+    fakeClient.onWebSocketClose?.();
+    expect(clearPresenceMock).toHaveBeenCalled();
+
+    fixture.destroy();
+    expect(fakeClient.deactivate).toHaveBeenCalledTimes(1);
   });
 
   it('loads the latest page first and loads older messages when requested', async () => {
@@ -152,6 +188,48 @@ describe('GlobalChat', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.messages().map((m) => m.id)).toEqual(['m-1', 'm-2', 'm-3']);
+  });
+
+  it('emits openProfile when clicking a sender in chat and distinguishes own messages', async () => {
+    const first = makeMessage('m-1', '2026-12-08T10:00:00Z', 'Hello');
+    historyMock.mockReturnValue(
+      of({ content: [first], page: 0, size: 50, totalElements: 1, totalPages: 1 }),
+    );
+
+    const fixture = await render();
+    fixture.componentRef.setInput('currentUserId', 'user-1');
+    fakeClient.triggerConnect();
+    fixture.detectChanges();
+
+    const profileSpy = vi.fn();
+    fixture.componentInstance.openProfile.subscribe(profileSpy);
+
+    const senderButton = fixture.nativeElement.querySelector('.sender-profile-btn') as HTMLButtonElement;
+    senderButton.click();
+
+    expect(profileSpy).toHaveBeenCalledWith({ id: 'user-2', displayName: 'Bob' });
+    expect(fixture.componentInstance.isOwnMessage('user-1')).toBe(true);
+    expect(fixture.componentInstance.isOwnMessage('user-2')).toBe(false);
+  });
+
+  it('scrolls the chat box to the bottom when a new message arrives', async () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = await render();
+      fakeClient.triggerConnect();
+      fixture.detectChanges();
+
+      const box = fixture.nativeElement.querySelector('.chat-messages') as HTMLElement;
+      Object.defineProperty(box, 'scrollHeight', { value: 500, configurable: true });
+      box.scrollTop = 0;
+
+      fakeClient.triggerMessage('/topic/global-chat', makeMessage('m-9', '2026-12-08T12:00:00Z', 'Hi'));
+      vi.runAllTimers();
+
+      expect(box.scrollTop).toBe(500);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('validates and publishes trimmed messages to /app/chat/global', async () => {
@@ -206,10 +284,8 @@ describe('GlobalChat', () => {
     expect(chat.messages().map((m) => m.id)).toEqual(['m-10']);
 
     fakeClient.connected = false;
-    fakeClient.onWebSocketClose?.();
-    expect(chat.status()).toBe('disconnected');
-
     fakeClient.onStompError?.();
+    expect(chat.status()).toBe('disconnected');
     expect(chat.sendError()).toBe(true);
 
     historyMock.mockClear();
@@ -220,8 +296,5 @@ describe('GlobalChat', () => {
     expect(chat.status()).toBe('connected');
     expect(chat.sendError()).toBe(false);
     expect(historyMock).toHaveBeenCalledWith(0);
-
-    fixture.destroy();
-    expect(fakeClient.deactivate).toHaveBeenCalledTimes(1);
   });
 });

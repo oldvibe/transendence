@@ -1,9 +1,24 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Client } from '@stomp/stompjs';
-import { ChatMessage, CommunityService } from '../../community.service';
+import { ChatMessage, CommunityService, PresenceEvent } from '../../community.service';
+
+export interface ChatUserSelection {
+  id: string;
+  displayName: string;
+}
 
 @Component({
   selector: 'app-global-chat',
@@ -14,6 +29,13 @@ import { ChatMessage, CommunityService } from '../../community.service';
 export class GlobalChat implements OnInit {
   private readonly api = inject(CommunityService);
   private readonly destroyRef = inject(DestroyRef);
+
+  @ViewChild('chatBox') chatBox?: ElementRef<HTMLElement>;
+
+  readonly currentUserId = input<string | null>(null);
+  readonly avatarByUserId = input<Record<string, string | null>>({});
+  readonly addFriend = output<string>();
+  readonly openProfile = output<ChatUserSelection>();
 
   private client?: Client;
   private failedPage: number | null = null;
@@ -46,9 +68,21 @@ export class GlobalChat implements OnInit {
           const incoming = JSON.parse(frame.body) as ChatMessage;
           if (incoming.id && incoming.content) {
             this.addMessages([incoming]);
+            this.scrollToBottom();
           }
         } catch {
           this.sendError.set(true);
+        }
+      });
+
+      client.subscribe('/topic/global-presence', (frame) => {
+        try {
+          const event = JSON.parse(frame.body) as PresenceEvent;
+          if (event.userId && event.status) {
+            this.api.setPresence(event);
+          }
+        } catch {
+          // Ignore malformed presence frame
         }
       });
 
@@ -58,20 +92,24 @@ export class GlobalChat implements OnInit {
     client.onStompError = () => {
       this.status.set('disconnected');
       this.sendError.set(true);
+      this.api.clearPresence();
     };
 
     client.onWebSocketClose = () => {
       this.status.set('disconnected');
+      this.api.clearPresence();
     };
 
     client.onWebSocketError = () => {
       this.status.set('disconnected');
+      this.api.clearPresence();
     };
 
     this.client = client;
     client.activate();
 
     this.destroyRef.onDestroy(() => {
+      this.api.clearPresence();
       client.deactivate();
     });
   }
@@ -120,8 +158,9 @@ export class GlobalChat implements OnInit {
             this.historyPage.set(0);
             this.addMessages(page.content);
             this.historyLoading.set(false);
+            this.scrollToBottom();
           } else {
-            this.loadHistory(lastPage);
+            this.loadHistory(lastPage, true);
           }
         },
         error: () => {
@@ -131,7 +170,7 @@ export class GlobalChat implements OnInit {
       });
   }
 
-  loadHistory(page: number): void {
+  loadHistory(page: number, scrollDown = false): void {
     if (page < 0) {
       return;
     }
@@ -149,6 +188,9 @@ export class GlobalChat implements OnInit {
           this.historyPage.set(result.page);
           this.addMessages(result.content);
           this.historyLoading.set(false);
+          if (scrollDown) {
+            this.scrollToBottom();
+          }
         },
         error: () => {
           this.historyError.set(true);
@@ -165,12 +207,51 @@ export class GlobalChat implements OnInit {
     }
   }
 
+  isOnline(userId: string): boolean {
+    return this.api.isOnline(userId);
+  }
+
+  isOwnMessage(senderId: string): boolean {
+    const me = this.currentUserId();
+    return Boolean(me && me === senderId);
+  }
+
+  canAddFriend(senderId: string): boolean {
+    const me = this.currentUserId();
+    return Boolean(me && me !== senderId);
+  }
+
+  avatarFor(userId: string): string | null {
+    return this.avatarByUserId()[userId] ?? null;
+  }
+
+  initialFor(name: string): string {
+    const clean = name.trim();
+    return clean ? clean[0].toUpperCase() : '?';
+  }
+
+  viewProfile(item: ChatMessage): void {
+    this.openProfile.emit({
+      id: item.senderId,
+      displayName: item.senderName,
+    });
+  }
+
   formatTime(createdAt: string): string {
     const date = new Date(createdAt);
     if (Number.isNaN(date.getTime())) {
       return '';
     }
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      const box = this.chatBox?.nativeElement;
+      if (box) {
+        box.scrollTop = box.scrollHeight;
+      }
+    }, 0);
   }
 
   private addMessages(incoming: ChatMessage[]): void {

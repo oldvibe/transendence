@@ -14,7 +14,7 @@
     </div>
   }
 
-  <div class="community-grid">
+  <div class="community-grid" [hidden]="selectedProfile() !== null">
     <div class="community-main">
       <section class="community-panel" aria-labelledby="channels-title">
         <div class="section-heading">
@@ -146,7 +146,7 @@
                 >
                   <strong>{{ discussion.title }}</strong>
                   <span>
-                    {{ discussion.authorName }}
+                    <span class="author-name">{{ discussion.authorName }}</span>
                     @if (formatDate(discussion.createdAt); as dateText) {
                       · <time [attr.datetime]="discussion.createdAt">{{ dateText }}</time>
                     }
@@ -203,7 +203,7 @@
               <article class="thread">
                 <h3>{{ thread.discussion.title }}</h3>
                 <p class="muted">
-                  {{ thread.discussion.authorName }}
+                  <span class="author-name">{{ thread.discussion.authorName }}</span>
                   @if (formatDate(thread.discussion.createdAt); as threadDate) {
                     · <time [attr.datetime]="thread.discussion.createdAt">{{ threadDate }}</time>
                   }
@@ -217,7 +217,7 @@
                 @for (item of thread.replies; track item.id) {
                   <div class="reply">
                     <div class="reply-header">
-                      <strong>{{ item.authorName }}</strong>
+                      <strong class="author-name">{{ item.authorName }}</strong>
                       @if (formatDate(item.createdAt); as replyDate) {
                         <time class="muted" [attr.datetime]="item.createdAt">{{ replyDate }}</time>
                       }
@@ -240,8 +240,33 @@
           }
         </section>
       }
+
+      <app-friends-panel #friendsPanel (openProfile)="selectedProfile.set($event)" />
     </div>
 
-    <app-global-chat />
+    <div class="community-side">
+      <app-global-chat
+        #globalChat
+        [currentUserId]="currentUserId()"
+        [avatarByUserId]="friendsPanel.avatarMap()"
+        (addFriend)="friendsPanel.sendRequest($event)"
+        (openProfile)="openChatProfile($event, friendsPanel)"
+      />
+    </div>
   </div>
+
+  @if (selectedProfile(); as profile) {
+    <app-user-profile
+      [profile]="profile"
+      [online]="isOnline(profile.id)"
+      [relation]="friendsPanel.relationFor(profile.id, currentUserId())"
+      [busy]="friendsPanel.busy()"
+      [chatMessages]="globalChat.messages()"
+      (close)="selectedProfile.set(null)"
+      (addFriend)="friendsPanel.sendRequest($event)"
+      (acceptRequest)="friendsPanel.acceptByUserId(profile.id)"
+      (rejectRequest)="friendsPanel.rejectByUserId(profile.id)"
+      (removeFriend)="friendsPanel.removeById($event, profile.displayName); selectedProfile.set(null)"
+    />
+  }
 </main>

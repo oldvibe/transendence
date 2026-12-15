@@ -3,6 +3,7 @@ import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AuthService } from '@/core/auth/auth.service';
 import { City } from '@/features/cities/city.model';
 import { PageResponse } from '@/shared/models/page-response';
 import {
@@ -11,16 +12,22 @@ import {
   Discussion,
   DiscussionDetail,
 } from '../../community.service';
-import { GlobalChat } from '../../components/global-chat/global-chat';
+import { FriendsPanel } from '../../components/friends-panel/friends-panel';
+import { ChatUserSelection, GlobalChat } from '../../components/global-chat/global-chat';
+import {
+  CommunityUserProfile,
+  UserProfile,
+} from '../../components/user-profile/user-profile';
 
 @Component({
   selector: 'app-community',
   templateUrl: './community.html',
   styleUrl: './community.scss',
-  imports: [FormsModule, TranslocoDirective, GlobalChat],
+  imports: [FormsModule, TranslocoDirective, GlobalChat, FriendsPanel, UserProfile],
 })
 export class Community implements OnInit {
   private readonly api = inject(CommunityService);
+  private readonly auth = inject(AuthService);
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -31,6 +38,7 @@ export class Community implements OnInit {
   readonly selected = signal<Channel | null>(null);
   readonly discussions = signal<Discussion[]>([]);
   readonly detail = signal<DiscussionDetail | null>(null);
+  readonly selectedProfile = signal<CommunityUserProfile | null>(null);
 
   readonly loading = signal(false);
   readonly busy = signal(false);
@@ -53,6 +61,28 @@ export class Community implements OnInit {
   ngOnInit(): void {
     this.loadChannels();
     this.loadCities();
+  }
+
+  currentUserId(): string | null {
+    return this.auth.currentUser()?.id ?? null;
+  }
+
+  isOnline(userId: string): boolean {
+    return this.api.isOnline(userId);
+  }
+
+  openChatProfile(user: ChatUserSelection, friendsPanel: FriendsPanel): void {
+    const me = this.auth.currentUser();
+    if (me && me.id === user.id) {
+      this.selectedProfile.set({
+        id: me.id,
+        displayName: me.displayName,
+        image: me.image,
+        anonymous: me.anonymous,
+      });
+      return;
+    }
+    this.selectedProfile.set(friendsPanel.buildProfile(user.id, user.displayName));
   }
 
   retry(): void {

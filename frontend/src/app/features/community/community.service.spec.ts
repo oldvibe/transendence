@@ -88,6 +88,20 @@ describe('CommunityService', () => {
     leave.flush(null);
   });
 
+  it('tracks live presence updates by userId', () => {
+    expect(service.isOnline('user-1')).toBe(false);
+
+    service.setPresence({ userId: 'user-1', displayName: 'Alice', status: 'ONLINE' });
+    expect(service.isOnline('user-1')).toBe(true);
+
+    service.setPresence({ userId: 'user-1', displayName: 'Alice', status: 'OFFLINE' });
+    expect(service.isOnline('user-1')).toBe(false);
+
+    service.setPresence({ userId: 'user-2', displayName: 'Bob', status: 'ONLINE' });
+    service.clearPresence();
+    expect(service.isOnline('user-2')).toBe(false);
+  });
+
   it('loads paginated global chat history', () => {
     service.history(2).subscribe();
     const request = http.expectOne((req) => req.url === '/api/v1/chat/global/messages');

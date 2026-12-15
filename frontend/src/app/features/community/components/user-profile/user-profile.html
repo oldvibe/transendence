@@ -1,0 +1,75 @@
+<section class="profile-page" aria-labelledby="profile-page-title">
+  <button type="button" class="back-button" (click)="close.emit()">
+    ← Back to community
+  </button>
+
+  <div class="profile-hero">
+    <div class="profile-avatar-wrap">
+      @if (profile().image; as img) {
+        <img class="profile-avatar" [src]="img" [alt]="profile().displayName" />
+      } @else {
+        <span class="profile-avatar profile-avatar--fallback" aria-hidden="true">
+          {{ initial() }}
+        </span>
+      }
+      <span
+        class="profile-dot"
+        [attr.data-online]="online()"
+        [title]="online() ? 'Online' : 'Offline'"
+      ></span>
+    </div>
+
+    <div class="profile-info">
+      <div class="profile-name-row">
+        <h2 id="profile-page-title" class="profile-name">{{ profile().displayName }}</h2>
+        <span class="presence-pill" [attr.data-online]="online()">
+          {{ online() ? 'Online' : 'Offline' }}
+        </span>
+      </div>
+      <p class="muted">{{ relationLabel() }}</p>
+    </div>
+
+    <div class="profile-actions">
+      @if (relation() === 'FRIEND') {
+        <button
+          type="button"
+          class="danger-button"
+          [disabled]="busy()"
+          (click)="removeFriend.emit(profile().id)"
+        >
+          Remove friend
+        </button>
+      } @else if (relation() === 'RECEIVED') {
+        <button type="button" [disabled]="busy()" (click)="acceptRequest.emit()">
+          Accept request
+        </button>
+        <button type="button" class="secondary-button" [disabled]="busy()" (click)="rejectRequest.emit()">
+          Reject
+        </button>
+      } @else if (relation() === 'SENT') {
+        <span class="pending-badge">Request sent</span>
+      } @else if (relation() === 'NONE') {
+        <button type="button" [disabled]="busy()" (click)="addFriend.emit(profile().id)">
+          Add friend
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="profile-card">
+    <h3>Recent chat messages</h3>
+    @if (!recentMessages().length) {
+      <p class="muted">No recent messages in global chat.</p>
+    }
+    <div class="recent-list">
+      @for (msg of recentMessages(); track msg.id) {
+        <article class="recent-item">
+          <p class="recent-content">{{ msg.content }}</p>
+          @if (formatTime(msg.createdAt); as time) {
+            <time class="muted" [attr.datetime]="msg.createdAt">{{ time }}</time>
+          }
+        </article>
+      }
+    </div>
+  </div>
+</section>

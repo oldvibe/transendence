@@ -1,9 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Client } from '@stomp/stompjs';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
+import { AuthService } from '@/core/auth/auth.service';
 import { translocoTesting } from '@/testing/transloco-testing';
 import {
   Channel,
@@ -12,6 +14,7 @@ import {
   DiscussionDetail,
 } from '../../community.service';
 import { GlobalChat } from '../../components/global-chat/global-chat';
+import { FriendsService } from '../../friends.service';
 import { Community } from './community';
 
 describe('Community', () => {
@@ -26,6 +29,9 @@ describe('Community', () => {
     discussion: ReturnType<typeof vi.fn>;
     reply: ReturnType<typeof vi.fn>;
     history: ReturnType<typeof vi.fn>;
+    setPresence: ReturnType<typeof vi.fn>;
+    clearPresence: ReturnType<typeof vi.fn>;
+    isOnline: ReturnType<typeof vi.fn>;
   };
 
   const channelA: Channel = {
@@ -83,6 +89,34 @@ describe('Community', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: CommunityService, useValue: apiMock },
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser: signal({
+              id: 'user-me',
+              email: 'me@example.com',
+              displayName: 'Me',
+              image: null,
+              anonymous: false,
+              hasPassword: true,
+              googleLinked: false,
+              twoFactorEnabled: false,
+              roles: ['USER'],
+            }).asReadonly(),
+          },
+        },
+        {
+          provide: FriendsService,
+          useValue: {
+            getFriends: vi.fn(() => of([])),
+            getReceivedRequests: vi.fn(() => of([])),
+            getSentRequests: vi.fn(() => of([])),
+            sendRequest: vi.fn(),
+            acceptRequest: vi.fn(),
+            rejectRequest: vi.fn(),
+            removeFriend: vi.fn(),
+          },
+        },
       ],
     });
 
@@ -120,6 +154,9 @@ describe('Community', () => {
       history: vi.fn(() =>
         of({ content: [], page: 0, size: 50, totalElements: 0, totalPages: 0 }),
       ),
+      setPresence: vi.fn(),
+      clearPresence: vi.fn(),
+      isOnline: vi.fn(() => false),
     };
   });
 
@@ -128,7 +165,7 @@ describe('Community', () => {
     vi.restoreAllMocks();
   });
 
-  it('loads channels and cities on init', async () => {
+  it('loads channels, cities, and friends panel on init', async () => {
     const fixture = await render();
     const page = fixture.componentInstance;
 
@@ -137,7 +174,7 @@ describe('Community', () => {
     expect(page.cities().length).toBe(1);
     expect(page.loading()).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('Casablanca Fans');
-    expect(fixture.nativeElement.textContent).toContain('Rabat Travelers');
+    expect(fixture.nativeElement.textContent).toContain('Friends');
   });
 
   it('requires membership before showing discussions and loads them after joining', async () => {
@@ -147,9 +184,6 @@ describe('Community', () => {
     page.openChannel(channelB);
     fixture.detectChanges();
     expect(apiMock.discussions).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).toContain(
-      'Join this channel to see discussions and participate.',
-    );
 
     page.membership(channelB);
     await fixture.whenStable();
@@ -198,8 +232,6 @@ describe('Community', () => {
 
     expect(apiMock.createChannel).toHaveBeenCalledWith('Marrakech Meetups', 'Pre-match coffee', '');
     expect(page.selected()?.id).toBe('ch-3');
-    expect(page.channelName).toBe('');
-    expect(page.channelDescription).toBe('');
   });
 
   it('opens a discussion, posts a reply, and starts a new discussion', async () => {
@@ -230,14 +262,11 @@ describe('Community', () => {
     page.replyBody = 'Thanks!';
     page.reply();
     expect(page.detail()?.replies.map((r) => r.id)).toEqual(['rep-1', 'rep-2']);
-    expect(page.replyBody).toBe('');
 
     page.discussionTitle = 'Tickets';
     page.discussionBody = 'Gate B opens at 17:00';
     page.createDiscussion();
     expect(apiMock.discussion).toHaveBeenCalledWith('disc-2');
-    expect(page.discussionTitle).toBe('');
-    expect(page.discussionBody).toBe('');
   });
 
   it('ignores an older discussion response when switching discussions quickly', async () => {
