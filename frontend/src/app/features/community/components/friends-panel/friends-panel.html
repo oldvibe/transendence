@@ -1,0 +1,182 @@
+<!--
+  Friends Panel template.
+  Shows two tabs ("Friends" and "Requests"), error/status feedback banners,
+  and the list of accepted friends or incoming/outgoing requests.
+-->
+<section *transloco="let t" class="community-panel" aria-labelledby="friends-title">
+  <!-- Panel header + Refresh button -->
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ t('community.friends.eyebrow') }}</p>
+      <h2 id="friends-title">{{ t('community.friends.title') }}</h2>
+    </div>
+    <button type="button" class="secondary-button" [disabled]="loading()" (click)="loadAll()">
+      {{ t('community.friends.refresh') }}
+    </button>
+  </div>
+
+  <!-- Tab bar: Friends vs Requests -->
+  <div class="tab-bar" role="tablist" [attr.aria-label]="t('community.friends.sections')">
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [attr.aria-selected]="activeTab() === 'friends'"
+      (click)="activeTab.set('friends')"
+    >
+      {{ t('community.friends.tabFriends', { count: friends().length }) }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [attr.aria-selected]="activeTab() === 'requests'"
+      (click)="activeTab.set('requests')"
+    >
+      {{ t('community.friends.tabRequests', { count: received().length }) }}
+    </button>
+  </div>
+
+  @if (errorMessage(); as err) {
+    <p class="error" role="alert">{{ err }}</p>
+  }
+
+  @if (statusMessage(); as msg) {
+    <p class="status-ok" role="status">{{ msg }}</p>
+  }
+
+  <!-- Accepted Friends List -->
+  @if (activeTab() === 'friends') {
+    <div class="friends-list">
+      @if (loading()) {
+        <p class="muted" role="status">{{ t('community.loading') }}</p>
+      }
+      @if (!loading() && !friends().length) {
+        <p class="muted">{{ t('community.friends.empty') }}</p>
+      }
+      @for (friend of friends(); track friend.id) {
+        <article class="friend-row">
+          <button
+            type="button"
+            class="friend-profile-btn"
+            (click)="viewFriend(friend)"
+            [attr.aria-label]="t('community.viewProfile', { name: friend.displayName })"
+          >
+            <span class="avatar-wrap">
+              @if (friend.image; as img) {
+                <img class="avatar" [src]="img" [alt]="friend.displayName" />
+              } @else {
+                <span class="avatar avatar--fallback" aria-hidden="true">
+                  {{ initial(friend.displayName) }}
+                </span>
+              }
+              <span class="online-dot" [attr.data-online]="isOnline(friend.id)"></span>
+            </span>
+            <span class="friend-meta">
+              <strong class="user-name">{{ friend.displayName }}</strong>
+              <small class="muted">{{ t(isOnline(friend.id) ? 'community.online' : 'community.offline') }}</small>
+            </span>
+          </button>
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="busy()"
+            (click)="remove(friend)"
+          >
+            {{ t('community.friends.remove') }}
+          </button>
+        </article>
+      }
+    </div>
+  }
+
+  <!-- Friend Requests Tab (Received + Sent lists with status filter dropdowns) -->
+  @if (activeTab() === 'requests') {
+    <div class="friends-list">
+      <div class="request-block">
+        <div class="friend-header">
+          <h3>{{ t('community.friends.received') }}</h3>
+          <select
+            name="receivedFilter"
+            [(ngModel)]="receivedFilter"
+            (ngModelChange)="loadReceived()"
+            [attr.aria-label]="t('community.friends.filterReceived')"
+          >
+            <option value="PENDING">{{ t('community.friends.status.PENDING') }}</option>
+            <option value="ACCEPTED">{{ t('community.friends.status.ACCEPTED') }}</option>
+            <option value="REJECTED">{{ t('community.friends.status.REJECTED') }}</option>
+          </select>
+        </div>
+        @if (!received().length) {
+          <p class="muted">{{ t('community.friends.noReceived') }}</p>
+        }
+        @for (req of received(); track req.id) {
+          <article class="friend-row">
+            <button
+              type="button"
+              class="friend-profile-btn"
+              (click)="viewSummary(req.requester)"
+            >
+              <span class="avatar avatar--fallback" aria-hidden="true">
+                {{ initial(req.requester.displayName) }}
+              </span>
+              <span class="friend-meta">
+                <strong class="user-name">{{ req.requester.displayName }}</strong>
+                <small class="muted">{{ t('community.friends.status.' + req.status) }}</small>
+              </span>
+            </button>
+            @if (req.status === 'PENDING') {
+              <div class="friend-actions">
+                <button type="button" [disabled]="busy()" (click)="accept(req)">{{ t('community.friends.accept') }}</button>
+                <button
+                  type="button"
+                  class="secondary-button"
+                  [disabled]="busy()"
+                  (click)="reject(req)"
+                >
+                  {{ t('community.friends.reject') }}
+                </button>
+              </div>
+            }
+          </article>
+        }
+      </div>
+
+      <div class="request-block">
+        <div class="friend-header">
+          <h3>{{ t('community.friends.sent') }}</h3>
+          <select
+            name="sentFilter"
+            [(ngModel)]="sentFilter"
+            (ngModelChange)="loadSent()"
+            [attr.aria-label]="t('community.friends.filterSent')"
+          >
+            <option value="PENDING">{{ t('community.friends.status.PENDING') }}</option>
+            <option value="ACCEPTED">{{ t('community.friends.status.ACCEPTED') }}</option>
+            <option value="REJECTED">{{ t('community.friends.status.REJECTED') }}</option>
+          </select>
+        </div>
+        @if (!sent().length) {
+          <p class="muted">{{ t('community.friends.noSent') }}</p>
+        }
+        @for (req of sent(); track req.id) {
+          <article class="friend-row">
+            <button
+              type="button"
+              class="friend-profile-btn"
+              (click)="viewSummary(req.addressee)"
+            >
+              <span class="avatar avatar--fallback" aria-hidden="true">
+                {{ initial(req.addressee.displayName) }}
+              </span>
+              <span class="friend-meta">
+                <strong class="user-name">{{ req.addressee.displayName }}</strong>
+                <small class="muted">{{ t('community.friends.status.' + req.status) }}</small>
+              </span>
+            </button>
+          </article>
+        }
+      </div>
+    </div>
+  }
+</section>

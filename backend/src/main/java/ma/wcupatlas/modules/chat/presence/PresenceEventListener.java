@@ -11,16 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
-/**
- * Keeps {@link OnlineUserService} in sync with the STOMP session lifecycle.
- *
- * <p>A user connects over STOMP with an authenticated HTTP session, which
- * {@code SessionStompAuthenticationInterceptor} checks while handling the
- * CONNECT frame. {@link SessionConnectedEvent} is published once that frame
- * is accepted, so an anonymous client never appears online.
- * Closing the WebSocket session publishes {@link SessionDisconnectEvent},
- * which is where the user goes offline.
- */
+
 @Component
 public class PresenceEventListener 
 {

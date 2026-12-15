@@ -1,4 +1,12 @@
+<!--
+  Trips list page template.
+  Displays:
+  1. Page header + "Create trip" button.
+  2. Loading skeleton cards while fetching, an error state with retry,
+     an empty state if the user has no trips, or the grid of trip cards + pagination.
+-->
 <main *transloco="let t" class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
+  <!-- Header with title and Create Trip CTA -->
   <header class="flex flex-wrap items-end justify-between gap-6 border-b border-outline-variant pb-8">
     <div class="flex flex-col gap-3">
       <div class="flex items-center gap-2.5">
@@ -14,6 +22,7 @@
     </a>
   </header>
 
+  <!-- Main trips list container (loading -> error -> empty -> cards + pagination) -->
   <section aria-live="polite" [attr.aria-busy]="loading()">
     @if (loading()) {
       <p class="sr-only" role="status">{{ t('errors.loading') }}</p>
@@ -31,8 +40,8 @@
       </div>
     } @else if (error()) {
       <app-error-message
-        errorMessageTitle="tripsPage.errorTitle"
-        errorMessageDescription="tripsPage.errorDescription"
+        [errorMessageTitle]="t('tripsPage.errorTitle')"
+        [errorMessageDescription]="t('tripsPage.errorDescription')"
         [retry]="true"
         [retryFn]="retry" />
     } @else if (result(); as data) {

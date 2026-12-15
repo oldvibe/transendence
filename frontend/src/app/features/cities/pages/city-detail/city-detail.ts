@@ -5,6 +5,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { APP_ROUTES } from '@/app-routes';
+import { googleMapsUrl } from '@/shared/utils/google-maps-url';
 import { Badge } from '@/shared/components/badge/badge';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { MatchCard } from '@/features/matches/components/match-card/match-card';
@@ -12,6 +13,7 @@ import { Match } from '@/features/matches/models/match.model';
 import { MatchesService } from '@/features/matches/matches.service';
 import { CityDetail as CityDetailModel, CityHotel, CityPlace, CityRestaurant, CityTransport } from '../../city.model';
 import { CitiesService } from '../../cities.service';
+import { CITY_PHOTO_GALLERY } from '../../city-photo-gallery';
 
 type CityDetailState =
   | { status: 'loading' }
@@ -121,6 +123,11 @@ export class CityDetail {
     const state = this.state();
     return state.status === 'success' ? state.city : null;
   });
+  /** Local photos of the city; empty when none are stored for its slug. */
+  readonly gallery = computed(() => {
+    const city = this.city();
+    return city ? CITY_PHOTO_GALLERY[city.slug] ?? [] : [];
+  });
   readonly matches = computed(() => {
     const state = this.state();
     return state.status === 'success' ? state.matches : [];
@@ -163,15 +170,19 @@ export class CityDetail {
   readonly locations = computed<CityLocation[]>(() => {
     const city = this.city();
     if (!city) return [];
-    const locations: CityLocation[] = [{
-      id: `stadium-${city.id}`,
-      category: 'stadium',
-      name: city.stadiumName,
-      lat: city.lat,
-      lon: city.lon,
-      imageUrl: city.imageUrl,
-      detail: null,
-    }];
+    const locations: CityLocation[] = [];
+    // No image: the city photo is not a photo of the stadium.
+    if (city.stadiumLat != null && city.stadiumLon != null) {
+      locations.push({
+        id: `stadium-${city.id}`,
+        category: 'stadium',
+        name: city.stadiumName,
+        lat: city.stadiumLat,
+        lon: city.stadiumLon,
+        imageUrl: null,
+        detail: null,
+      });
+    }
     for (const place of this.places()) {
       if (place.lat === null || place.lon === null) continue;
       locations.push({
@@ -235,9 +246,8 @@ export class CityDetail {
     this.activeCategory.set(category);
   }
 
-  googleMapsUrl(location: CityLocation): string {
-    const query = encodeURIComponent(`${location.lat},${location.lon}`);
-    return `https://www.google.com/maps/search/?api=1&query=${query}`;
+  googleMapsUrl(location: CityLocation): string | null {
+    return googleMapsUrl(location.lat, location.lon);
   }
 
   private catalogUrl(baseUrl: string): { url: string; queryParams: { cityId: string } } | null {

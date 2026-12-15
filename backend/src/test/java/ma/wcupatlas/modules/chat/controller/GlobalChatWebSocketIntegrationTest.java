@@ -234,6 +234,21 @@ class GlobalChatWebSocketIntegrationTest {
     }
 
     @Test
+    void onlinePresenceRequiresAuthentication() throws Exception {
+        User alice = createUser("Alice");
+
+        HttpResponse<String> anonymous = onlineRequest(null);
+        assertThat(anonymous.statusCode()).isEqualTo(401);
+
+        HttpResponse<String> invalid = onlineRequest("JSESSIONID=invalid-session");
+        assertThat(invalid.statusCode()).isEqualTo(401);
+
+        HttpResponse<String> authenticated = onlineRequest(sessionCookie(alice));
+        assertThat(authenticated.statusCode()).isEqualTo(200);
+        assertThat(objectMapper.readTree(authenticated.body()).isArray()).isTrue();
+    }
+
+    @Test
     void oneClientDisconnectingAndReconnectingDoesNotAffectTheOther() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
@@ -265,6 +280,45 @@ class GlobalChatWebSocketIntegrationTest {
             .as("reconnected client receives new messages again")
             .isNotNull();
         assertThat(aliceSession.isConnected()).isTrue();
+    }
+
+    /** The HTTP filter only sees new requests, so an open socket must be checked on its own. */
+    @Test
+    void disabledAccountCannotKeepChattingOverAnOpenConnection() throws Exception {
+        User alice = createUser("Alice");
+        User bob = createUser("Bob");
+        aliceSession = connect(sessionCookie(alice));
+        bobSession = connect(sessionCookie(bob));
+        BlockingQueue<ChatMessageResponse> receivedByAlice = subscribe(aliceSession);
+        BlockingQueue<ChatMessageResponse> receivedByBob = subscribe(bobSession);
+        awaitBothSubscribed(aliceSession, receivedByAlice, receivedByBob);
+
+        alice.setEnabled(false);
+        users.saveAndFlush(alice);
+        aliceSession.send("/app/chat/global", new ChatMessageRequest("sent after disable"));
+
+        assertThat(receivedByBob.poll(ABSENT_MESSAGE_WAIT_MS, TimeUnit.MILLISECONDS))
+            .as("a disabled account cannot post")
+            .isNull();
+        assertThat(aliceSession.isConnected()).as("the disabled account is disconnected").isFalse();
+    }
+
+    @Test
+    void connectionOpenedBeforeAPasswordChangeCannotSend() throws Exception {
+        User alice = createUser("Alice");
+        User bob = createUser("Bob");
+        aliceSession = connect(sessionCookie(alice));
+        bobSession = connect(sessionCookie(bob));
+        BlockingQueue<ChatMessageResponse> receivedByAlice = subscribe(aliceSession);
+        BlockingQueue<ChatMessageResponse> receivedByBob = subscribe(bobSession);
+        awaitBothSubscribed(aliceSession, receivedByAlice, receivedByBob);
+
+        alice.setPasswordHash(passwordEncoder.encode("AnotherPass123!"));
+        users.saveAndFlush(alice);
+        aliceSession.send("/app/chat/global", new ChatMessageRequest("sent with the old sign-in"));
+
+        assertThat(receivedByBob.poll(ABSENT_MESSAGE_WAIT_MS, TimeUnit.MILLISECONDS)).isNull();
+        assertThat(aliceSession.isConnected()).isFalse();
     }
 
     private void assertConnectRejected(String cookie) {
@@ -307,8 +361,16 @@ class GlobalChatWebSocketIntegrationTest {
     }
 
     private HttpResponse<String> historyRequest(String sessionCookie) throws Exception {
+        return getRequest("/api/v1/chat/global/messages", sessionCookie);
+    }
+
+    private HttpResponse<String> onlineRequest(String sessionCookie) throws Exception {
+        return getRequest("/api/v1/chat/global/online", sessionCookie);
+    }
+
+    private HttpResponse<String> getRequest(String path, String sessionCookie) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(
-                URI.create("http://localhost:" + port + "/api/v1/chat/global/messages"))
+                URI.create("http://localhost:" + port + path))
             .GET();
         if (sessionCookie != null) {
             request.header(HttpHeaders.COOKIE, sessionCookie);

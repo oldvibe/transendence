@@ -34,6 +34,7 @@ import ma.wcupatlas.modules.matches.repository.MatchRepository;
 import ma.wcupatlas.modules.matches.repository.PlayerRepository;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.pagination.WebPageables;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -83,14 +84,16 @@ public class MatchService {
 			requireCity(cityId);
 		}
 		Page<Match> matches = matchRepository.findAll(
-				MatchSpecifications.of(cityId, dateFrom, dateToExclusive), pageable);
+				MatchSpecifications.of(cityId, dateFrom, dateToExclusive),
+				WebPageables.withStableOrder(pageable));
 		return PageResponse.from(localize(matches, language));
 	}
 
 	/** GET /api/v1/cities/{cityId}/matches — 404 when the city doesn't exist. */
 	public PageResponse<MatchDto> listByCity(UUID cityId, Pageable pageable, String language) {
 		requireCity(cityId);
-		return PageResponse.from(localize(matchRepository.findByCityId(cityId, pageable), language));
+		return PageResponse.from(localize(
+				matchRepository.findByCityId(cityId, WebPageables.withStableOrder(pageable)), language));
 	}
 
 	/** GET /api/v1/matches/{matchId} — unknown id → 404 via the shared handler. */
@@ -126,7 +129,7 @@ public class MatchService {
 
 	/** Goals of the match in time order (minute, then added time). */
 	private List<GoalDto> goals(Match match) {
-		return matchGoalRepository.findByMatchIdOrderByMinuteAscAddedTimeAsc(match.getId()).stream()
+		return matchGoalRepository.findByMatchIdInTimeOrder(match.getId()).stream()
 				.map(MatchService::toGoalDto)
 				.toList();
 	}
@@ -175,7 +178,8 @@ public class MatchService {
 	/**
 	 * Detail block for one side of the match, or null when the side has no
 	 * team reference (legacy free-text team). A coach named blank or "TBA" is
-	 * returned as null; the stadium field and lineup status are not available yet.
+	 * returned as null. Flags and lineup status are not stored yet, so {@code flagUrl}
+	 * is null and the status is always {@code UNAVAILABLE}.
 	 */
 	private TeamMatchDetailDto teamDetail(Team team, Map<UUID, CatalogTranslation> translations,
 			Map<UUID, List<Player>> squads, Map<UUID, MatchRepository.TeamHistoryProjection> histories) {

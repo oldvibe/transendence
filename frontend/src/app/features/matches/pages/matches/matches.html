@@ -6,6 +6,10 @@
     </div>
     <h1 class="am-headline-lg m-0">{{ t('matchesPage.title') }}</h1>
     <p class="am-body-lg max-w-2xl text-pretty text-on-surface-variant">{{ t('matchesPage.description') }}</p>
+    <p class="am-body-sm m-0 flex max-w-2xl items-start gap-2 text-on-surface-variant">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">info</span>
+      {{ t('matchCard.demoNotice') }}
+    </p>
   </header>
 
   <div class="lg:hidden">
@@ -108,8 +112,8 @@
       </div>
     } @else if (state().status === 'error') {
       <app-error-message
-        errorMessageTitle="errorMessage.matchesTitle"
-        errorMessageDescription="errorMessage.matchesDescription"
+        [errorMessageTitle]="t('errorMessage.matchesTitle')"
+        [errorMessageDescription]="t('errorMessage.matchesDescription')"
         [retry]="true"
         [retryFn]="retry" />
     } @else if (matches().length === 0 && !dateRangeInvalid()) {

@@ -93,7 +93,7 @@
   },
   "footer": {
     "homeAria": "AtlasMatch home",
-    "description": "Welcome to Morocco 2030.",
+    "description": "Beyond the game.",
     "copyright": "All rights reserved.",
     "explore": "Explore",
     "account": "Account",
@@ -102,7 +102,9 @@
       "github": "GitHub",
       "privacyPolicy": "Privacy Policy",
       "termsOfService": "Terms of Service"
-    }
+    },
+    "osmCredit": "Place data © OpenStreetMap contributors",
+    "logoAlt": "AtlaMatch Logo"
   },
   "legal": {
     "terms": {
@@ -122,7 +124,7 @@
     "hero": {
       "visualAlt": "A football stadium glowing under the night sky in Morocco",
       "eyebrow": "Where the world meets Morocco",
-      "titleLine1": "Welcome to Morocco 2030.",
+      "titleLine1": "Beyond the game.",
       "description": "Discover the cities, feel the passion, and plan your unforgettable football journey.",
       "exploreMatches": "Explore matches",
       "discoverCities": "Discover cities",
@@ -145,19 +147,19 @@
           "tag": "Atlantic metropolis",
           "name": "Casablanca",
           "description": "Art Deco boulevards, Atlantic oceanfront, and grand stadium nights.",
-          "imageAlt": "Casablanca skyline with the Hassan II Mosque at golden hour"
+          "imageAlt": "Casablanca at sunrise with the Hassan II Mosque on the horizon"
         },
         "marrakech": {
           "tag": "Imperial warmth",
           "name": "Marrakech",
           "description": "Terracotta courtyards, gardens, and Atlas horizons.",
-          "imageAlt": "Koutoubia mosque rising above the gardens of Marrakech"
+          "imageAlt": "Koutoubia Mosque behind a fountain and palm trees in Marrakech"
         },
         "tangier": {
           "tag": "Mediterranean gateway",
           "name": "Tangier",
           "description": "Where the Atlantic meets the Mediterranean.",
-          "imageAlt": "Whitewashed Tangier hillside above the Strait of Gibraltar"
+          "imageAlt": "Port of Tangier with the Port Mosque and the bay"
         }
       }
     },
@@ -178,11 +180,11 @@
       "items": {
         "hotels": {
           "label": "Hotels",
-          "description": "Riads, coastal resorts, and city stays with MAD pricing."
+          "description": "Riads, coastal resorts and city stays near each stadium."
         },
         "restaurants": {
           "label": "Restaurants",
-          "description": "Moroccan gastronomy filtered by cuisine, rating, and stadium distance."
+          "description": "Restaurants filtered by city and cuisine, sorted by distance to the stadium."
         },
         "places": {
           "label": "Places",
@@ -203,7 +205,7 @@
       "sampleCount": "3 items",
       "items": {
         "hotel": {
-          "label": "Corniche Boutique Hotel",
+          "label": "Hyatt Regency Casablanca",
           "meta": "Hotel · 14:00"
         },
         "match": {
@@ -211,7 +213,7 @@
           "meta": "Match · 20:00"
         },
         "dinner": {
-          "label": "Habous Quarter dinner",
+          "label": "Rick's Café",
           "meta": "Restaurant · 22:30"
         }
       }
@@ -260,7 +262,7 @@
     "twoFactorVerify": {
       "eyebrow": "Two-factor authentication",
       "title": "Verify your identity",
-      "description": "Enter the six-digit code from your authenticator app to continue.",
+      "description": "Enter the six-digit code from your authenticator app, or one of your recovery codes.",
       "fields": {
         "code": "Two-factor authentication code"
       },
@@ -300,6 +302,7 @@
       "eyebrow": "Sign in with Google",
       "divider": "Or continue with",
       "loading": "Loading Google sign-in...",
+      "loadFailed": "Google sign-in could not be loaded. Please try again.",
       "notConfigured": "Google sign-in is not configured for this frontend.",
       "loadError": "Google sign-in could not be loaded. Please try again.",
       "signInError": "Google sign-in failed. Please try again.",
@@ -363,7 +366,10 @@
       "forbidden": "You do not have permission to access this resource.",
       "notFound": "The requested resource could not be found.",
       "serverError": "An unexpected server error occurred. Please try again later.",
-      "unknownError": "An unexpected error occurred. Please try again later."
+      "unknownError": "An unexpected error occurred. Please try again later.",
+      "accountDisabled": "This account has been disabled. Contact an administrator.",
+      "adminSelfLockout": "You cannot disable, delete or demote your own administrator account.",
+      "lastAdminRequired": "At least one active administrator must remain."
     },
     "deleteAccount": {
       "successMessage": "Account deleted successfully"
@@ -476,7 +482,7 @@
         },
         "changeEmail": {
           "title": "Change email",
-          "detail": "Update your account email address. A verification email will be sent to the new address."
+          "detail": "Update your account email address."
         }
       },
       "twoFactor": {
@@ -625,7 +631,10 @@
     "fanZonesAndEvents": "Fan zones and events",
     "planYourVisit": "Plan your visit",
     "stayAndDine": "Stay and dine",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "plannedCapacity": "Planned capacity",
+    "underConstruction": "Under construction",
+    "photoCredit": "Photo: {{author}}, {{license}}"
   },
   "tripsPage": {
     "eyebrow": "Personal travel workspace",
@@ -726,23 +735,17 @@
   "restaurantsPage": {
     "eyebrow": "Moroccan gastronomy",
     "title": "Restaurants",
-    "description": "Search restaurants across host cities by cuisine, minimum rating, and distance to the stadium.",
+    "description": "Search restaurants across the host cities by name and cuisine, and sort them by distance to the stadium.",
     "searchLabel": "Restaurant name",
     "searchPlaceholder": "Search by name...",
     "city": "City",
     "allCities": "All cities",
     "cuisine": "Cuisine",
     "allCuisines": "All cuisines",
-    "minRating": "Min. rating",
-    "anyRating": "Any rating",
-    "rating35": "3.5+",
-    "rating40": "4.0+",
-    "rating45": "4.5+",
     "sort": "Sort by",
     "sortOptions": {
       "name,asc": "Name",
-      "ratingAvg,desc": "Rating",
-      "distanceToStadiumKm,asc": "Distance to stadium"
+      "distanceToStadiumKm,asc": "Distance to stadium (straight line)"
     },
     "cuisines": {
       "MOROCCAN": "Moroccan",
@@ -758,7 +761,7 @@
       "PREMIUM": "$$$"
     },
     "results": "{{count}} restaurants",
-    "distanceToStadium": "{{distance}} km to stadium",
+    "distanceToStadium": "{{distance}} km to stadium (straight line)",
     "clearFilters": "Clear filters",
     "emptyTitle": "No restaurants found",
     "emptyDescription": "Restaurants will appear here once they are published.",
@@ -796,7 +799,20 @@
       "restaurants": "Restaurants"
     },
     "tabsLabel": "Catalog categories",
-    "restaurants": "Browse restaurants",
+    "errors": {
+      "titles": {
+        "hotels": "Could not load hotels",
+        "places": "Could not load places",
+        "restaurants": "Could not load restaurants",
+        "transport": "Could not load transport options"
+      },
+      "descriptions": {
+        "hotels": "The hotel service is unreachable right now. Try again.",
+        "places": "The place service is unreachable right now. Try again.",
+        "transport": "The transport service is unreachable right now. Try again.",
+        "restaurants": "The restaurant service is unreachable right now. Try again."
+      }
+    },
     "city": "City",
     "allCities": "All cities",
     "filterLabel": {
@@ -813,14 +829,16 @@
     },
     "sort": "Sort by",
     "sortOptions": {
-      "name,asc": "Name",
-      "ratingAvg,desc": "Rating",
-      "pricePerNight,asc": "Price · low to high",
-      "pricePerNight,desc": "Price · high to low",
-      "stars,desc": "Stars",
-      "distanceToStadiumKm,asc": "Distance to stadium",
-      "price,asc": "Price · low to high",
-      "price,desc": "Price · high to low"
+      "cuisine": "Cuisine",
+      "priceRange": "Price range",
+      "name": "Name",
+      "stars": "Stars",
+      "minRating": "Rating",
+      "maxDistanceToStadiumKm": "Distance to stadium (straight line)",
+      "distanceToStadiumKm": "Distance to stadium (straight line)",
+      "rating": "Rating",
+      "price": "Price",
+      "capacity": "Capacity"
     },
     "entryTypes": {
       "HOTEL": "Hotel",
@@ -862,7 +880,7 @@
     "pageIndicator": "Page {{current}} of {{total}}",
     "perNight": "night",
     "rating": "Rating",
-    "addressUnknown": "Address not available"
+    "priceUnavailable": "Price unavailable"
   },
   "matchCard": {
     "toBeDecided": "To be decided",
@@ -883,7 +901,9 @@
       "fullTime": "Full time",
       "postponed": "Postponed",
       "cancelled": "Cancelled"
-    }
+    },
+    "demo": "Sample fixture",
+    "demoNotice": "Sample fixtures: FIFA has not published the 2030 match schedule. Teams, dates and stages are examples."
   },
   "matchesPage": {
     "eyebrow": "Fixtures & venues",
@@ -981,7 +1001,8 @@
     "unknownError": "An unknown error occurred.",
     "unauthorized": "Unauthorized access. Please check your credentials.",
     "emailExists": "Email already exists. Please use a different email.",
-    "registrationFailed": "Registration failed. Please try again."
+    "registrationFailed": "Registration failed. Please try again.",
+    "welcome": "Welcome to AtlasMatch, {{name}}!"
   },
   "titles": {
     "home": "AtlasMatch",
@@ -1103,7 +1124,63 @@
     "messageLabel": "Message",
     "messagePlaceholder": "Write a message…",
     "send": "Send",
-    "time": "Time"
+    "time": "Time",
+    "online": "Online",
+    "offline": "Offline",
+    "viewProfile": "View profile of {{name}}",
+    "addFriendShort": "+ Friend",
+    "friends": {
+      "eyebrow": "Connections",
+      "title": "Friends",
+      "refresh": "Refresh",
+      "sections": "Friends sections",
+      "tabFriends": "Friends ({{count}})",
+      "tabRequests": "Requests ({{count}})",
+      "empty": "No friends yet. Find someone in the global chat to add them.",
+      "remove": "Remove",
+      "received": "Received",
+      "sent": "Sent",
+      "filterReceived": "Filter received requests",
+      "filterSent": "Filter sent requests",
+      "noReceived": "No received requests.",
+      "noSent": "No sent requests.",
+      "status": {
+        "PENDING": "Pending",
+        "ACCEPTED": "Accepted",
+        "REJECTED": "Rejected"
+      },
+      "accept": "Accept",
+      "reject": "Reject",
+      "requestSent": "Friend request sent to {{name}}.",
+      "accepted": "You and {{name}} are now friends.",
+      "rejected": "Friend request rejected.",
+      "removed": "{{name}} was removed from your friends.",
+      "errors": {
+        "load": "Friends could not be loaded.",
+        "requests": "Friend requests could not be loaded.",
+        "action": "This action failed. Please try again.",
+        "conflict": "You are already friends, or a request is already pending.",
+        "notFound": "This user or request no longer exists.",
+        "invalid": "This friend request is invalid."
+      }
+    },
+    "profile": {
+      "back": "Back to community",
+      "removeFriend": "Remove friend",
+      "accept": "Accept request",
+      "requestSent": "Request sent",
+      "addFriend": "Add friend",
+      "recent": "Recent chat messages",
+      "noRecent": "No recent messages in global chat.",
+      "relation": {
+        "SELF": "Your profile",
+        "FRIEND": "Friends",
+        "RECEIVED": "Sent you a friend request",
+        "SENT": "Friend request pending",
+        "NONE": "Community member"
+      },
+      "friendsSince": "Friends since {{date}}"
+    }
   },
   "changeEmail": {
     "successMessage": "Email changed successfully",

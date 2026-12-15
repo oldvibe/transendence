@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, Component, DestroyRef, ElementRef, ErrorHandler, OnDestroy, PLATFORM_ID, inject, output, viewChild } from '@angular/core';
+import { AfterViewInit, signal, Component, DestroyRef, ElementRef, ErrorHandler, OnDestroy, PLATFORM_ID, inject, output, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LanguageService } from '@/core/services/language.service';
@@ -19,6 +19,7 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly errorHandler = inject(ErrorHandler);
+  readonly error = signal<string | null>(null);
   private readonly googleIdentity = inject(GoogleIdentityService);
   private readonly buttonHost = viewChild.required<ElementRef<HTMLElement>>('googleButtonHost');
   private readonly localeChanges = toObservable(this.locale);
@@ -95,12 +96,11 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
 
     try {
       const width = Math.min(host.clientWidth, 400);
-      console.log(`Rendering Google button with locale "${locale}" and width ${width}px`);
       this.googleIdentity.renderButton(host, locale, width);
       this.renderedLocale = locale;
       this.renderedWidth = width;
     } catch (error) {
-      this.errorHandler.handleError(error);
+      this.error.set('auth.google.loadError');
     }
   }
 }

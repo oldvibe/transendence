@@ -15,6 +15,7 @@ import ma.wcupatlas.modules.hotels.mapper.HotelMapper;
 import ma.wcupatlas.modules.hotels.repository.HotelRepository;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.pagination.WebPageables;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -45,7 +46,8 @@ public class HotelService {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
-		Page<Hotel> hotels = hotelRepository.findAll(HotelSpecifications.of(query), pageable);
+		Page<Hotel> hotels = hotelRepository.findAll(HotelSpecifications.of(query),
+				WebPageables.withStableOrder(pageable));
 		List<UUID> hotelIds = hotels.getContent().stream().map(Hotel::getId).toList();
 		Map<UUID, CatalogTranslation> hotelTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.HOTEL, hotelIds, language);

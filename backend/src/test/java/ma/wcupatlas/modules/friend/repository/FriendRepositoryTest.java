@@ -77,12 +77,8 @@ class FriendRepositoryTest {
             alice.getId(), bob.getId(), bob.getId(), alice.getId())).isPresent();
         assertThat(friends.findByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(
             bob.getId(), alice.getId(), alice.getId(), bob.getId())).isPresent();
-        assertThat(friends.existsByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(
-            alice.getId(), bob.getId(), bob.getId(), alice.getId())).isTrue();
-        assertThat(friends.existsByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(
-            bob.getId(), alice.getId(), alice.getId(), bob.getId())).isTrue();
-        assertThat(friends.existsByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(
-            alice.getId(), carol.getId(), carol.getId(), alice.getId())).isFalse();
+        assertThat(friends.findByRequesterIdAndAddresseeIdOrRequesterIdAndAddresseeId(
+            alice.getId(), carol.getId(), carol.getId(), alice.getId())).isEmpty();
     }
 
     @Test

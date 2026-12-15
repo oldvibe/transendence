@@ -15,6 +15,7 @@ import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.matches.repository.MatchRepository;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.pagination.WebPageables;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -44,7 +45,7 @@ public class CityService {
 	 * Translations and match counts are loaded with one batch query each.
 	 */
 	public PageResponse<CityDto> list(Pageable pageable, String language) {
-		Page<City> cities = cityRepository.findAll(pageable);
+		Page<City> cities = cityRepository.findAll(WebPageables.withStableOrder(pageable));
 		List<UUID> cityIds = cities.getContent().stream().map(City::getId).toList();
 		Map<UUID, CatalogTranslation> translations = catalogLocalizationService.forResources(
 				TranslatableResource.CITY, cityIds, language);

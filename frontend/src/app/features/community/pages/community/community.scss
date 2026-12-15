@@ -1,41 +1,307 @@
-:host { display: block; }
-.community-page { max-width: 1280px; margin: auto; padding: 3rem 1.5rem; color: var(--atlas-text); }
-.community-header { margin-bottom: 2rem; }
-h1, h2, h3, h4, p { margin: 0; }
-h1 { font-size: clamp(2.2rem, 4vw, 3.8rem); font-weight: 750; }
-h2 { font-size: 1.45rem; font-weight: 700; }
-h3 { font-size: 1.15rem; font-weight: 700; margin-top: 1rem; }
-h4 { font-weight: 700; }
-.eyebrow { color: var(--atlas-accent); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.muted { color: var(--atlas-muted); }
-.community-header .muted { margin-top: .5rem; }
-.community-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr); gap: 1.5rem; align-items: start; }
-.community-main { display: grid; gap: 1.5rem; min-width: 0; }
-.community-panel { display: grid; gap: 1rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--atlas-card); }
-.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.channel-list, .discussion-list { display: grid; gap: .65rem; }
-.channel-card { display: flex; gap: .75rem; justify-content: space-between; align-items: center; padding: .9rem; border: 1px solid var(--border); border-radius: .7rem; }
-.channel-select, .discussion-card { text-align: start; background: transparent; color: inherit; padding: 0; border: 0; display: grid; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
-.channel-select[aria-pressed='true'] strong { color: var(--atlas-accent); }
-.channel-select span, .discussion-card span, small { color: var(--atlas-muted); font-size: .875rem; }
-.discussion-card { border: 1px solid var(--border); border-radius: .6rem; padding: .8rem; }
-.stacked-form { display: grid; gap: .8rem; margin-top: .8rem; }
-label { display: grid; gap: .3rem; font-weight: 600; }
-input, textarea, select { width: 100%; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: .45rem; color: var(--atlas-text); background: var(--atlas-input-bg); }
-textarea { min-height: 5rem; resize: vertical; }
-button:not(.channel-select):not(.discussion-card) { border-radius: .45rem; padding: .55rem .85rem; background: var(--atlas-button-bg); color: var(--atlas-button-text); font-weight: 650; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--atlas-accent); outline-offset: 3px; }
-.secondary-button { white-space: nowrap; }
-.pager { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-summary { cursor: pointer; font-weight: 700; color: var(--atlas-accent); }
-.thread { display: grid; gap: .8rem; border-top: 1px solid var(--border); padding-top: 1rem; }
-.reply { border-inline-start: 2px solid var(--atlas-accent); padding-inline-start: .75rem; }
-.message-body, .chat-message span { white-space: pre-wrap; overflow-wrap: anywhere; }
-.error { color: var(--atlas-error); }
-.connection { font-size: .8rem; color: var(--atlas-muted); }
-.chat-messages { min-height: 15rem; max-height: 32rem; overflow-y: auto; display: flex; flex-direction: column; gap: .8rem; padding: .5rem; }
-.chat-message { display: grid; gap: .2rem; border-bottom: 1px solid var(--border); padding-bottom: .65rem; }
-.chat-form { display: flex; gap: .5rem; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-@media (max-width: 800px) { .community-page { padding: 2rem 1rem; } .community-grid { grid-template-columns: 1fr; } .community-panel { padding: 1rem; } }
+/*
+ * Stylesheet for the main Community page (`/community`).
+ * Defines the responsive 2-column grid (main content + sticky Global Chat sidebar),
+ * channel/discussion card styles, thread reply lines, and form controls.
+ */
+
+:host {
+  display: block;
+  scrollbar-width: thin;
+  scrollbar-color: var(--am-primary) var(--am-surface-container);
+}
+
+.community-page {
+  max-width: 1280px;
+  margin: auto;
+  padding: 2.5rem 1.5rem 3.5rem;
+  color: var(--am-on-surface);
+}
+
+.community-header {
+  margin-bottom: 2rem;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--am-font-display);
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.15;
+  margin-top: 0.25rem;
+}
+
+h2 {
+  font-size: 1.375rem;
+}
+
+h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-top: 0.5rem;
+}
+
+h4 {
+  font-weight: 700;
+}
+
+.eyebrow {
+  color: var(--am-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--am-on-surface-variant);
+}
+
+.author-name {
+  color: var(--am-primary);
+  font-weight: 700;
+}
+
+.community-header .muted {
+  margin-top: 0.5rem;
+}
+
+/* Two-column layout on desktop: channels/friends on the left, global chat on the right */
+.community-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.community-main,
+.community-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+/* Keep the Global Chat visible as the user scrolls down channels */
+.community-side {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.community-panel {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--am-outline-variant);
+  border-radius: var(--am-radius-lg);
+  background: var(--am-surface-container-lowest);
+}
+
+.section-heading,
+.pager,
+.reply-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Scrollable lists of channels and discussions */
+.channel-list,
+.discussion-list {
+  display: grid;
+  gap: 0.65rem;
+  max-height: 24rem;
+  overflow-y: auto;
+  padding-inline-end: 0.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--am-primary) var(--am-surface-container);
+}
+
+.channel-list::-webkit-scrollbar,
+.discussion-list::-webkit-scrollbar {
+  width: 7px;
+}
+
+.channel-list::-webkit-scrollbar-thumb,
+.discussion-list::-webkit-scrollbar-thumb {
+  background: var(--am-outline);
+  border-radius: 9999px;
+}
+
+.channel-card {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem;
+  border: 1px solid var(--am-outline-variant);
+  border-radius: var(--am-radius-md);
+}
+
+.channel-card--selected,
+.discussion-card[aria-pressed='true'] {
+  border-color: var(--am-primary);
+  background: var(--am-surface-container-low);
+}
+
+.channel-select,
+.discussion-card {
+  text-align: start;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.channel-select[aria-pressed='true'] strong,
+.discussion-card[aria-pressed='true'] strong {
+  color: var(--am-primary);
+}
+
+.channel-select span,
+.discussion-card span,
+small {
+  color: var(--am-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.discussion-card {
+  border: 1px solid var(--am-outline-variant);
+  border-radius: var(--am-radius-default);
+  padding: 0.8rem;
+}
+
+/* Forms inside <details> accordions and reply boxes */
+.stacked-form {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--am-outline-variant);
+  border-radius: var(--am-radius-default);
+  color: var(--am-on-surface);
+  background: var(--am-surface-container-lowest);
+  font: inherit;
+}
+
+textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+button:not(.channel-select):not(.discussion-card) {
+  border: 1px solid transparent;
+  border-radius: var(--am-radius-default);
+  padding: 0.55rem 0.95rem;
+  min-height: 44px;
+  background: var(--am-primary);
+  color: var(--am-on-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary-button {
+  background: var(--am-surface-container-lowest);
+  color: var(--am-on-surface);
+  border-color: var(--am-outline-variant);
+  white-space: nowrap;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--am-primary);
+}
+
+/* Discussion thread and indented replies */
+.thread {
+  display: grid;
+  gap: 0.85rem;
+  border-top: 1px solid var(--am-outline-variant);
+  padding-top: 1rem;
+}
+
+.reply {
+  display: grid;
+  gap: 0.25rem;
+  border-inline-start: 2px solid var(--am-primary);
+  padding-inline-start: 0.75rem;
+}
+
+.reply-header time {
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.message-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: var(--am-radius-default);
+  background: var(--am-error-container);
+  color: var(--am-on-error-container);
+  font-weight: 500;
+}
+
+/* Collapse into a single vertical stack on tablets and mobile screens */
+@media (max-width: 900px) {
+  .community-page {
+    padding: 1.5rem 1rem 2.5rem;
+  }
+
+  .community-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .community-side {
+    position: static;
+  }
+
+  .community-panel {
+    padding: 1rem;
+  }
+}

@@ -1,9 +1,8 @@
 package ma.wcupatlas.modules.matches.entity;
 
 /**
- * Frozen contract — values agreed for the 48-team / 104-match 2030 format.
- * Stored as TEXT with a CHECK whitelist in V1 (owner: M1 — M3 must send this
- * list to M1 before V1 is filled). Never rename or remove a value; add-only.
+ * Tournament stages of the 48-team format. Part of the public API and of the
+ * V1 CHECK constraint on {@code matches.stage}: never rename or remove a value.
  */
 public enum MatchStage {
 	GROUP_STAGE,

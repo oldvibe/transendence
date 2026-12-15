@@ -2,6 +2,8 @@ package ma.wcupatlas.modules.user.service;
 
 import java.util.UUID;
 import java.util.Locale;
+import ma.wcupatlas.modules.auth.security.PasswordRules;
+import ma.wcupatlas.modules.auth.security.UserPrincipal;
 import ma.wcupatlas.modules.user.dto.ChangeEmailRequest;
 import ma.wcupatlas.modules.user.dto.ChangePasswordRequest;
 import ma.wcupatlas.modules.user.dto.DeleteUser;
@@ -48,10 +50,6 @@ public class UserService {
             user.setDisplayName(request.displayName().trim());
         }
 
-        if (request.image() != null) {
-            user.setImage(request.image().trim());
-        }
-
         return UserDto.from(userRepository.save(user));
     }
 
@@ -68,12 +66,14 @@ public class UserService {
         return UserDto.from(userRepository.save(user));
     }
 
+    /** Returns the updated identity: sessions that still hold the old password hash are signed out. */
     @Transactional
-    public void changePassword(UUID userId, ChangePasswordRequest request) {
+    public UserPrincipal changePassword(UUID userId, ChangePasswordRequest request) {
         User user = findById(userId);
         verifyCurrentPassword(user, request.currentPassword());
+        PasswordRules.requireHashable(request.newPassword());
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
-        userRepository.save(user);
+        return UserPrincipal.from(userRepository.save(user));
     }
 
     @Transactional

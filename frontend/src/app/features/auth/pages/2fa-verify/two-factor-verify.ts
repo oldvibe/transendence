@@ -8,10 +8,12 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
-import { RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { getFormErrorMessage } from '@/shared/validators/form.validators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { handleServerError } from '@/shared/errors/server-error-handler';
+
+const CODE_PATTERN = /^\d{6}$/;
 
 type state = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -42,10 +44,11 @@ export class TwoFactorVerify {
   protected form = new FormGroup({
     code: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/^\d{6}$/)]
+      validators: [Validators.required, Validators.pattern(CODE_PATTERN)]
     })
   });
 
+  /** Completes the pending login, loads the user, and opens the page they asked for. */
   verify(): void {
     if (this.form.invalid) {
       this.state = 'error';
@@ -71,7 +74,7 @@ export class TwoFactorVerify {
           }
         });
       },
-      error: (error) => {
+      error: (error: HttpErrorResponse) => {
         this.state = 'error';
         this.serverError.set(handleServerError(error, this.transloco));
         this.clearFeedback();

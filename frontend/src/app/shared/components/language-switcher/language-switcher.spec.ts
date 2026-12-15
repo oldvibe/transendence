@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { LanguageService } from '@/core/services/language.service';
 import { translocoTesting } from '../../../testing/transloco-testing';
@@ -9,13 +9,14 @@ describe('language switcher', () => {
   const setLocale = vi.fn();
   const locale = signal<'en' | 'fr' | 'ar'>('en');
 
-  function render(): HTMLElement {
+  function render(): ComponentFixture<LanguageSwitcher> {
     TestBed.configureTestingModule({
       imports: [LanguageSwitcher, translocoTesting()],
       providers: [{
         provide: LanguageService,
         useValue: {
           locale,
+          dir: () => 'ltr',
           setLocale,
           languages: [
             { code: 'en', region: 'US', label: 'English', dir: 'ltr' },
@@ -27,16 +28,18 @@ describe('language switcher', () => {
     });
     const fixture = TestBed.createComponent(LanguageSwitcher);
     fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
+    return fixture;
   }
 
-  it('marks the active language as pressed and switches on click', () => {
-    const element = render();
-    const buttons = Array.from(element.querySelectorAll('button'));
+  it('marks the active language in the menu and switches on click', () => {
+    const fixture = render();
+    fixture.nativeElement.querySelector('button').click();
+    fixture.detectChanges();
+    const options = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitemradio"]'));
 
-    expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    expect(options.map((option) => option.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false']);
 
-    buttons[1].click();
+    options[1].click();
 
     expect(setLocale).toHaveBeenCalledWith('fr');
   });

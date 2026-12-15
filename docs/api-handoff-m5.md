@@ -1,5 +1,8 @@
 # M3 Catalog — API Handoff Note for M5
 
+> **Since V30** the sample values below (names, prices, ratings, distances) are no longer in the
+> database: they were invented. The formats still apply. See [`data-quality/`](data-quality/).
+
 > From **Person 3 (Backend Catalog)** to **Person 5 (Frontend)** — T8.2.
 > Contract source of truth: [`api-conventions.md`](api-conventions.md) ("Cities & matches — M3",
 > "Catalog — M3"). This note adds what the frozen contract alone can't tell you: exact param

@@ -66,7 +66,12 @@ X-XSRF-TOKEN: <csrf-token>
 The backend verifies Google's token signature, expiry, issuer, audience, and
 verified-email claim. It uses Google's `sub` as the account identity. If the
 verified email matches an existing account, that Google identity is linked to
-that account; otherwise a user account is created. Configure `GOOGLE_CLIENT_ID` for the backend and `googleClientId` in
+that account; otherwise a user account is created. Linking removes the
+account's password and ends its other sessions, because registration does not
+check who owns an email and the password may belong to someone else. From then
+on, that account signs in with Google. Two-factor authentication stays on.
+
+Configure `GOOGLE_CLIENT_ID` for the backend and `googleClientId` in
 `frontend/src/environments/environment.ts` and
 `frontend/src/environments/environment.development.ts` with the same OAuth
 client ID. The backend rejects Google sign-in while its client ID is unset;
@@ -106,18 +111,14 @@ is unset.
    retrieve them later.
 
 3. To disable 2FA, call `POST /auth/2fa/disable` with both the current account
-   password and a six-digit authenticator code:
+   password, if the account has one, and a six-digit authenticator code:
 
    ```json
    { "currentPassword": "<password>", "code": "123456" }
    ```
 
-   Success is `204 No Content`. This endpoint requires a password-backed
-   account; a Google-only account without a password cannot disable 2FA through
-   this endpoint. `/users/me` does not expose whether an account has a password
-   or is Google-only, and no separate Google-only disable contract is
-   documented. The settings UI therefore labels the password requirement and
-   does not attempt another authentication flow.
+   Success is `204 No Content`. An account without a password (`hasPassword` is
+   false in `/users/me`) sends only the code.
 
 TOTP uses six digits, a 30-second period, and SHA-1. The setup secret is
 encrypted at rest. Configure `APP_2FA_ENCRYPTION_KEY` as a base64-encoded

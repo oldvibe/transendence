@@ -3,10 +3,12 @@ package ma.wcupatlas.modules.restaurants.dto;
 import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.UUID;
+import ma.wcupatlas.modules.catalog.CatalogFilterNumbers;
 import ma.wcupatlas.modules.restaurants.entity.Cuisine;
 import ma.wcupatlas.modules.restaurants.entity.PriceRange;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ErrorCode;
+import ma.wcupatlas.shared.exception.LocalizedMessage;
 
 /**
  * Restaurant search filters — T6.1. Immutable record built via {@link #of},
@@ -89,11 +91,14 @@ public record RestaurantQuery(
 	 * Validates and builds the query; every argument may be null (= no filter).
 	 * The search text is stripped, and blank search becomes null.
 	 *
-	 * @throws BusinessException 400 for a rating outside 0–5, a negative distance
-	 *                           or a search longer than 120 characters
+	 * @throws BusinessException 400 for a rating outside 0–5, a negative distance,
+	 *                           an unusable number, a search longer than 120
+	 *                           characters or a search containing a NUL character
 	 */
 	public static RestaurantQuery of(UUID cityId, CuisineParam cuisine, PriceRangeParam priceRange, BigDecimal minRating,
 			BigDecimal maxDistanceToStadiumKm, String search) {
+		CatalogFilterNumbers.requireUsable("minRating", minRating);
+		CatalogFilterNumbers.requireUsable("maxDistanceToStadiumKm", maxDistanceToStadiumKm);
 		if (minRating != null && (minRating.signum() < 0 || minRating.compareTo(MAX_RATING) > 0)) {
 			throw new BusinessException(ErrorCode.INVALID_RATING, "Rating must be between 0 and 5.");
 		}
@@ -103,6 +108,11 @@ public record RestaurantQuery(
 		String normalizedSearch = search == null ? null : search.strip();
 		if (normalizedSearch != null && normalizedSearch.length() > MAX_SEARCH_LENGTH) {
 			throw new BusinessException(ErrorCode.SEARCH_TOO_LONG, "Keep the search at 120 characters or fewer.");
+		}
+		// PostgreSQL text cannot contain NUL, so passing it on would fail the query with a 500.
+		if (normalizedSearch != null && normalizedSearch.indexOf('\0') >= 0) {
+			throw new BusinessException(ErrorCode.VALIDATION_ERROR,
+				LocalizedMessage.of("error.validation.invalidValue", "search"));
 		}
 		return new RestaurantQuery(cityId, cuisine, priceRange, minRating, maxDistanceToStadiumKm,
 				normalizedSearch == null || normalizedSearch.isBlank() ? null : normalizedSearch);

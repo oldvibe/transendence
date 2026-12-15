@@ -3,6 +3,7 @@ package ma.wcupatlas.modules.hotels.dto;
 import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.UUID;
+import ma.wcupatlas.modules.catalog.CatalogFilterNumbers;
 import ma.wcupatlas.modules.hotels.entity.HotelType;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
@@ -32,11 +33,16 @@ public record HotelQuery(
 	 * Validates and builds the query; every argument may be null (= no filter).
 	 *
 	 * @throws BusinessException 400 for a negative price or distance, stars outside 1–5,
-	 *                           rating outside 0–5 or maxPrice below minPrice
+	 *                           rating outside 0–5, maxPrice below minPrice or an unusable number
 	 */
 	public static HotelQuery of(UUID cityId, BigDecimal minPrice, BigDecimal maxPrice,
 			Integer minStars, BigDecimal minRating, BigDecimal maxDistanceToStadiumKm,
 			BigDecimal maxDistanceToTransportKm, HotelTypeParam type) {
+		CatalogFilterNumbers.requireUsable("minPrice", minPrice);
+		CatalogFilterNumbers.requireUsable("maxPrice", maxPrice);
+		CatalogFilterNumbers.requireUsable("minRating", minRating);
+		CatalogFilterNumbers.requireUsable("maxDistanceToStadiumKm", maxDistanceToStadiumKm);
+		CatalogFilterNumbers.requireUsable("maxDistanceToTransportKm", maxDistanceToTransportKm);
 		if (minPrice != null && minPrice.signum() < 0) {
 			throw new BusinessException(ErrorCode.NEGATIVE_PRICE,
 				LocalizedMessage.of("error.validation.nonNegative", "minPrice"));

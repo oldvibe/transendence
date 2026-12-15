@@ -82,9 +82,6 @@ export class Login {
     const reason = this.route.snapshot.queryParamMap.get(REASON_PARAM);
     const logoutReason = this.authService.readLogoutReason();
     const returnUrl = this.route.snapshot.queryParamMap.get(RETURN_URL_PARAM);
-    console.log(returnUrl, reason);
-    console.log(history['state']);
-    console.log('Login page initialized with email:', email, 'logoutReason:', logoutReason, 'returnUrl:', returnUrl);
     if (typeof email === 'string') {
       this.form.controls.email.setValue(email);
     }

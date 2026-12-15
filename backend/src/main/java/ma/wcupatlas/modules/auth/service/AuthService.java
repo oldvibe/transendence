@@ -9,6 +9,7 @@ import ma.wcupatlas.modules.auth.dto.RegisterResponse;
 import ma.wcupatlas.modules.auth.dto.TwoFactorDisableRequest;
 import ma.wcupatlas.modules.auth.dto.TwoFactorEnableResponse;
 import ma.wcupatlas.modules.auth.dto.TwoFactorSetupResponse;
+import ma.wcupatlas.modules.auth.security.PasswordRules;
 import ma.wcupatlas.modules.auth.security.UserPrincipal;
 import ma.wcupatlas.modules.user.entity.Role;
 import ma.wcupatlas.modules.user.entity.User;
@@ -17,12 +18,9 @@ import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
-import ma.wcupatlas.shared.exception.ResourceNotFoundException;
 import ma.wcupatlas.shared.exception.UnauthorizedException;
 import ma.wcupatlas.shared.exception.ErrorCode;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -35,27 +33,30 @@ public class AuthService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
-    private final AuthenticationManager authenticationManager;
     private final TwoFactorService twoFactorService;
     private final GoogleIdentityService googleIdentityService;
     private final TermsService termsService;
+    private final LoginAttemptLimiter loginAttempts;
+    /** Compared against when there is no password to check, to take the same time. */
+    private final String unusedPasswordHash;
 
     public AuthService(
         UserRepository userRepository,
         RoleRepository roleRepository,
         PasswordEncoder passwordEncoder,
-        AuthenticationManager authenticationManager,
         TwoFactorService twoFactorService,
         GoogleIdentityService googleIdentityService,
-        TermsService termsService
+        TermsService termsService,
+        LoginAttemptLimiter loginAttempts
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
-        this.authenticationManager = authenticationManager;
         this.twoFactorService = twoFactorService;
         this.googleIdentityService = googleIdentityService;
         this.termsService = termsService;
+        this.loginAttempts = loginAttempts;
+        this.unusedPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
     @Transactional
@@ -67,6 +68,7 @@ public class AuthService {
         if (request.password() == null || request.password().length() < 8) {
             throw new BusinessException(ErrorCode.PASSWORD_TOO_SHORT, "Password must be at least 8 characters.");
         }
+        PasswordRules.requireHashable(request.password());
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS,
                 LocalizedMessage.of("ERROR_EMAIL_REGISTERED", normalizedEmail));
@@ -86,36 +88,23 @@ public class AuthService {
         return new RegisterResponse(saved.getId(), saved.getEmail(), saved.getDisplayName());
     }
 
-    @Transactional
-    public LoginResult login(LoginRequest request) {
-        User existing = userRepository.findByEmailIgnoreCase(request.email().trim()).orElse(null);
-        if (existing == null) {
-            throw new UnauthorizedException(ErrorCode.USER_NOT_FOUND,
-                "No account found with this email.");
+    /**
+     * Every refused login gets the same answer and checks exactly one password hash, so neither
+     * the reply nor its duration tells which emails have an account.
+     */
+    @Transactional(readOnly = true)
+    public LoginResult login(LoginRequest request, String ipAddress) {
+        loginAttempts.begin(request.email(), ipAddress);
+        User user = userRepository.findByEmailIgnoreCase(request.email().trim()).orElse(null);
+        boolean hasPassword = user != null && user.getPasswordHash() != null;
+        boolean matches = passwordEncoder.matches(
+            request.password(), hasPassword ? user.getPasswordHash() : unusedPasswordHash);
+        if (!hasPassword || !matches) {
+            throw new UnauthorizedException(ErrorCode.INVALID_CREDENTIALS,
+                LocalizedMessage.of("error.auth.invalidCredentials"));
         }
-        if (!existing.isEnabled()) {
-            throw new UnauthorizedException(ErrorCode.ACCOUNT_DISABLED,
-                LocalizedMessage.of("error.auth.accountDisabled"));
-        }
-        if (existing.getPasswordHash() == null) {
-            throw new UnauthorizedException(ErrorCode.USE_GOOGLE_LOGIN,
-                "This account uses Google sign-in. Please use 'Continue with Google'.");
-        }
-        Authentication authentication;
-        try {
-            authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email().trim(), request.password())
-            );
-        } catch (BadCredentialsException exception) {
-            throw new UnauthorizedException(ErrorCode.WRONG_PASSWORD,
-                "Incorrect password. Try again or reset it.");
-        }
-        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
-        User user = userRepository.findById(principal.userId())
-            .orElseThrow(() -> new ResourceNotFoundException("User", principal.userId()));
-        return user.isTwoFactorEnabled()
-            ? LoginResult.twoFactor(user.getId())
-            : LoginResult.authenticated(authentication);
+        loginAttempts.succeeded(request.email(), ipAddress);
+        return signIn(user);
     }
 
     @Transactional
@@ -130,6 +119,9 @@ public class AuthService {
                     throw new BusinessException(ErrorCode.INVALID_GOOGLE_TOKEN,
                         LocalizedMessage.of("error.auth.googleInvalid"));
                 }
+                // Google proves who owns this email; registering with it did not. The password may
+                // belong to someone else, so it stops working, and so do the sessions it opened.
+                existing.setPasswordHash(null);
                 existing.setGoogleId(googleId);
                 return userRepository.save(existing);
             }
@@ -144,6 +136,11 @@ public class AuthService {
             created.getRoles().add(userRole);
             return userRepository.save(created);
         });
+        return signIn(user);
+    }
+
+    /** The last step of every login, once the password or the Google token was accepted. */
+    private static LoginResult signIn(User user) {
         if (!user.isEnabled()) {
             throw new UnauthorizedException(ErrorCode.ACCOUNT_DISABLED,
                 LocalizedMessage.of("error.auth.accountDisabled"));
@@ -152,22 +149,25 @@ public class AuthService {
         Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
             principal, null, principal.getAuthorities());
         return user.isTwoFactorEnabled()
-            ? LoginResult.twoFactor(user.getId())
+            ? LoginResult.twoFactor(principal)
             : LoginResult.authenticated(authentication);
     }
 
     @Transactional(noRollbackFor = BusinessException.class)
-    public Authentication verifyTwoFactor(UUID userId, String code) {
-        User user = userRepository.findById(userId)
+    public Authentication verifyTwoFactor(UserPrincipal pending, String code) {
+        // Lock on the first read: an unlocked read would stay cached in this transaction, and
+        // parallel requests would then all check their code against the same old attempt count.
+        User user = userRepository.findByIdForUpdate(pending.userId())
             .orElseThrow(() -> new UnauthorizedException(ErrorCode.AUTH_REQUIRED, "Please sign in again."));
         if (!user.isEnabled()) {
             throw new UnauthorizedException(ErrorCode.ACCOUNT_DISABLED,
                 LocalizedMessage.of("error.auth.accountDisabled"));
         }
-        if (!user.isTwoFactorEnabled()) {
+        // The password step of this login no longer counts if the password changed since.
+        if (!user.isTwoFactorEnabled() || !pending.hasCurrentPassword(user)) {
             throw new UnauthorizedException(ErrorCode.AUTH_REQUIRED, "Please sign in again.");
         }
-        twoFactorService.verifyLoginCode(userId, code);
+        twoFactorService.verifyLoginCode(user.getId(), code);
         UserPrincipal principal = UserPrincipal.from(user);
         return UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
     }
@@ -187,13 +187,13 @@ public class AuthService {
         twoFactorService.disable(userId, request.currentPassword(), request.code());
     }
 
-    public record LoginResult(Authentication authentication, UUID twoFactorUserId) {
+    public record LoginResult(Authentication authentication, UserPrincipal twoFactorUser) {
         static LoginResult authenticated(Authentication authentication) {
             return new LoginResult(authentication, null);
         }
 
-        static LoginResult twoFactor(UUID userId) {
-            return new LoginResult(null, userId);
+        static LoginResult twoFactor(UserPrincipal user) {
+            return new LoginResult(null, user);
         }
     }
 }

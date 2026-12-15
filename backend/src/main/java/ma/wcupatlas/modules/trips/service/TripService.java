@@ -31,6 +31,8 @@ import ma.wcupatlas.modules.trips.repository.TripRepository;
 import ma.wcupatlas.modules.user.entity.User;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.dto.PageResponse;
+import ma.wcupatlas.shared.pagination.WebPageables;
+import ma.wcupatlas.shared.date.CalendarDates;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ErrorCode;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
@@ -112,13 +114,15 @@ public class TripService {
 
     /**
      * Lists the owner's visible trips as summary cards, optionally restricted
-     * to one city (used by the "Add to trip" picker).
+     * to one city (used by the "Add to trip" picker). Oldest trips come first,
+     * so editing a trip never moves it to another page.
      */
     @Transactional(readOnly = true)
     public PageResponse<TripDtos.Summary> list(UUID ownerId, UUID cityId, Pageable pageable, String language) {
+        Pageable stablePage = WebPageables.withStableOrder(pageable);
         Page<Trip> page = cityId == null
-            ? trips.findByOwnerIdAndDeletedAtIsNull(ownerId, pageable)
-            : trips.findByOwnerIdAndCityIdAndDeletedAtIsNull(ownerId, cityId, pageable);
+            ? trips.findByOwnerIdAndDeletedAtIsNull(ownerId, stablePage)
+            : trips.findByOwnerIdAndCityIdAndDeletedAtIsNull(ownerId, cityId, stablePage);
         return PageResponse.from(page.map(trip -> summary(trip, language)));
     }
 
@@ -233,8 +237,14 @@ public class TripService {
             .orElseThrow(() -> new ResourceNotFoundException("Trip", tripId));
     }
 
-    /** Rejects reversed date ranges and trips longer than 366 calendar days (bounds the generated day list). */
+    /**
+     * Rejects years the database cannot store, reversed date ranges and trips
+     * longer than 366 calendar days (bounds the generated day list).
+     */
     private void validateDates(LocalDate start, LocalDate end) {
+        if (!CalendarDates.hasFourDigitYear(start) || !CalendarDates.hasFourDigitYear(end)) {
+            throw new BusinessException(ErrorCode.INVALID_DATE, "Please enter a valid date in YYYY-MM-DD format.");
+        }
         if (end.isBefore(start)) {
             throw new BusinessException(ErrorCode.INVALID_TRIP_DATES,
                 "The end date must be on or after the start date.");
@@ -281,11 +291,11 @@ public class TripService {
         return switch (type) {
             case MATCH -> matches.findById(refId)
                 .orElseThrow(() -> new ResourceNotFoundException("Match", refId)).getCity().getId();
-            case HOTEL -> hotels.findById(refId)
+            case HOTEL -> hotels.findById(refId).filter(Hotel::isListed)
                 .orElseThrow(() -> new ResourceNotFoundException("Hotel", refId)).getCity().getId();
-            case RESTAURANT -> restaurants.findById(refId)
+            case RESTAURANT -> restaurants.findById(refId).filter(Restaurant::isListed)
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant", refId)).getCity().getId();
-            case PLACE -> places.findById(refId)
+            case PLACE -> places.findById(refId).filter(Place::isListed)
                 .orElseThrow(() -> new ResourceNotFoundException("Place", refId)).getCity().getId();
             case NOTE -> throw new IllegalArgumentException("A NOTE item has no catalog reference.");
         };
@@ -438,7 +448,7 @@ public class TripService {
     /** Returns the catalog row's name in the requested language, or the English fallback. */
     private String translatedName(TranslatableResource type, UUID id, String fallback, String language) {
         CatalogTranslation translation = localization.forResources(type, List.of(id), language).get(id);
-        return translation == null ? fallback : translation.nameOr(fallback);
+        return CatalogTranslation.nameOr(translation, fallback);
     }
 
     /** Returns the city's name in the requested language, or its English name. */
@@ -450,7 +460,7 @@ public class TripService {
     private String stadiumName(City city, String language) {
         CatalogTranslation translation = localization
             .forResources(TranslatableResource.CITY, List.of(city.getId()), language).get(city.getId());
-        return translation == null ? city.getStadiumName() : translation.stadiumNameOr(city.getStadiumName());
+        return CatalogTranslation.stadiumNameOr(translation, city.getStadiumName());
     }
 
     /**

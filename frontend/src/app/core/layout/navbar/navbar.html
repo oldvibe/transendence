@@ -3,19 +3,20 @@
   class="sticky top-0 z-40 border-b border-outline-variant bg-surface/95 backdrop-blur-md"
 >
   <div class="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between gap-6 px-6 lg:px-12">
-    <!-- Brand wordmark -->
     <a
-      class="inline-flex shrink-0 items-center gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      class="inline-flex shrink-0 items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
       [routerLink]="homeUrl"
       [attr.aria-label]="t('nav.homeAria')"
       (click)="closeMenu()"
     >
-      <span translate="no" dir="ltr" class="am-title-md tracking-tight">
-        <span class="text-brand-green">Atlas<span class="text-brand-red">
-        Match
-        </span>
-        </span>
-      </span>
+      
+      <img
+        class="h-8 w-auto"
+        width="75"
+        height="75"
+        src="/assets/logo/logo.svg"
+        alt="AtlasMatch Logo"
+      />
     </a>
 
     <!-- Primary navigation (lg+) -->

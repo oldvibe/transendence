@@ -47,6 +47,10 @@ class TripServiceTest {
         assertThatThrownBy(() -> service.create(user, new TripRequests.Create("Trip", UUID.randomUUID(), start, start.plusDays(366)), "en"))
             .isInstanceOf(BusinessException.class)
             .extracting("code").isEqualTo(ErrorCode.TRIP_TOO_LONG);
+        LocalDate unsupportedYear = LocalDate.of(300_000, 1, 1);
+        assertThatThrownBy(() -> service.create(user, new TripRequests.Create("Trip", UUID.randomUUID(), unsupportedYear, unsupportedYear), "en"))
+            .isInstanceOf(BusinessException.class)
+            .extracting("code").isEqualTo(ErrorCode.INVALID_DATE);
         verifyNoInteractions(trips);
     }
 

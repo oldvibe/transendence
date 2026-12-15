@@ -1,8 +1,13 @@
-
 <div
   *transloco="let t"
+  class="w-full flex flex-col items-center justify-center gap-2">
+  @if (error(); as msg) {
+    <p class="am-body-sm text-error">{{ t(msg) }}</p>
+  }
+  <div
   #googleButtonHost
   class="google-button-host w-full border border-red-100"
   role="group"
   [attr.aria-label]="t('auth.google.eyebrow')"
-></div>
+  ></div>
+</div>

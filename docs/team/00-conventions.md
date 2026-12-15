@@ -8,12 +8,12 @@
 ```bash
 git clone <repo-url> && cd <repo>
 docker compose up -d db          # PostgreSQL
-cd backend && ./mvnw spring-boot:run      # backend  :8080 (Swagger: /swagger-ui.html)
+cd backend && ./mvnw spring-boot:run      # backend  :8080
 cd ../frontend && npm install && ng serve --proxy-config proxy.conf.json   # frontend :4200
 ```
 
 - Backend boots against seeded demo data (6 host cities) — if you see an empty database, check `.env` then re-run Flyway.
-- Verify: `http://localhost:8080/actuator/health` returns `UP`, and `http://localhost:4200` shows the Angular shell.
+- Verify: `http://localhost:8080/api/v1/cities` returns the host cities, and `http://localhost:4200` shows the Angular shell.
 
 ## Rules that apply to everyone
 
@@ -21,11 +21,11 @@ cd ../frontend && npm install && ng serve --proxy-config proxy.conf.json   # fro
 2. **Controllers never return JPA entities.** Always DTOs via the module's `mapper/`.
 3. **Flyway owns the schema.** `ddl-auto: validate`. Never hand-edit the DB; never edit or renumber a merged migration.
 4. **`User`/`Role` live only in `modules/user`.** Other modules reference them via repositories, never redefine them.
-5. **Branch naming:** `feature/…`, `fix/…`, `chore/…`, `docs/…` — one branch per feature, PR into `main`.
+5. **Branch naming:** `feature/…`, `fix/…`, `chore/…`, `docs/…` — one branch per feature, PR into `dev`.
 6. **Commits:** Conventional Commits (`feat(auth): establish session on login`).
 7. **PR = 1 approving review + green CI.** Keep PRs small; review within a day.
 8. **Never commit:** `.env`, secrets, `node_modules/`, `target/`, `dist/`, `.angular/`, IDE folders.
-9. **Definition of Done** applies to every feature, for every member (see [`../project.md`](../project.md#14-definition-of-done)): tests, validation, Swagger accuracy, loading/empty/error states on the frontend, works against seeded data.
+9. **Definition of Done** applies to every feature, for every member (see [`../project.md`](../project.md#14-definition-of-done)): tests, validation, accurate API docs, loading/empty/error states on the frontend, works against seeded data.
 
 ## Daily ritual (10 min, whole team)
 

@@ -42,7 +42,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>Security filters are ON (2026-10-03): the public-GET whitelist landed in
  * SecurityConfig, so the journey runs unauthenticated — exactly what M4/M5 get
- * at runtime. Writes still 401 until M2's auth lands; /v3/api-docs is public too.
+ * at runtime. Writes still 401 until M2's auth lands.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -139,16 +139,10 @@ class CatalogJourneyTest {
 	}
 
 	@Test
-	void journey_publicReadsAndSwaggerAreOpen() throws Exception {
+	void journey_publicReadsAreOpen() throws Exception {
 		// Catalog GETs are whitelisted (SecurityConfig) — unauthenticated, like M5's browser.
 		mockMvc.perform(get("/api/v1/cities")).andExpect(status().isOk());
 		mockMvc.perform(get("/api/v1/hotels")).andExpect(status().isOk());
-
-		// OpenAPI doc (T8.1): public, and the annotations describe the catalog.
-		mockMvc.perform(get("/v3/api-docs"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.openapi").exists())
-				.andExpect(jsonPath("$.paths['/api/v1/cities']").exists());
 	}
 
 	@Test

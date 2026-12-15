@@ -5,5 +5,5 @@ import { App } from './app/app';
 
 bootstrapApplication(App, appConfig)
   .catch((err) => {
-  console.log(err);
+  console.error(err);
 });

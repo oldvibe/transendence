@@ -16,8 +16,8 @@
     @case ('error') {
       <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-16 sm:px-6 lg:px-8">
         <app-error-message
-          [errorMessageTitle]="'citiesPage.unavailable'"
-          [errorMessageDescription]="'citiesPage.unavailableDescription'" />
+          [errorMessageTitle]="t('citiesPage.unavailable')"
+          [errorMessageDescription]="t('citiesPage.unavailableDescription')" />
         <a class="am-btn am-btn-secondary am-btn-md self-start" routerLink="/cities">{{ t('citiesPage.back') }}</a>
       </div>
     }
@@ -66,14 +66,35 @@
               <h2 class="am-headline-sm m-0 break-words">{{ selectedCity.stadiumName }}</h2>
               @if (selectedCity.stadiumCapacity) {
                 <p class="am-body-md m-0 text-on-surface-variant">
-                  {{ t('citiesPage.capacity') }} · <span class="tabular-nums">{{ selectedCity.stadiumCapacity | number }}</span>
+                  {{ t(selectedCity.stadiumStatus === 'UNDER_CONSTRUCTION' ? 'citiesPage.plannedCapacity' : 'citiesPage.capacity') }} · <span class="tabular-nums">{{ selectedCity.stadiumCapacity | number }}</span>
                 </p>
+              }
+              @if (selectedCity.stadiumStatus === 'UNDER_CONSTRUCTION') {
+                <app-badge class="self-start" variant="warning" icon="construction">{{ t('citiesPage.underConstruction') }}</app-badge>
               }
               <div class="flex items-center justify-between gap-4 border-t border-outline-variant pt-4">
                 <span class="am-body-sm text-on-surface-variant">{{ t('citiesPage.scheduledFixtures') }}</span>
                 <span class="am-mono-sm tabular-nums text-on-surface">{{ t('citiesPage.matchCountShort', { count: selectedCity.matchCount }) }}</span>
               </div>
             </section>
+
+            @if (gallery().length > 0) {
+              <section class="flex flex-col gap-6" aria-labelledby="city-gallery-title">
+                <h2 id="city-gallery-title" class="am-headline-sm m-0">{{ t('citiesPage.photoGallery') }}</h2>
+                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  @for (photo of gallery(); track photo.src; let i = $index) {
+                    <figure class="m-0 flex flex-col gap-2">
+                      <img class="h-56 w-full rounded-xl object-cover" [src]="photo.src" [alt]="t('citiesPage.galleryImageAlt', { city: selectedCity.name, number: i + 1 })" loading="lazy" />
+                      @if (photo.credit; as credit) {
+                        <figcaption class="am-body-sm text-on-surface-variant">
+                          <a class="underline" [href]="credit.sourceUrl" target="_blank" rel="noopener noreferrer">{{ t('citiesPage.photoCredit', { author: credit.author, license: credit.license }) }}</a>
+                        </figcaption>
+                      }
+                    </figure>
+                  }
+                </div>
+              </section>
+            }
 
             @if (matches().length > 0) {
               <section class="flex flex-col gap-6" aria-labelledby="city-matches-title">
@@ -123,7 +144,7 @@
                         </app-badge>
                         <h3 class="am-title-md m-0 break-words">{{ location.name }}</h3>
                         @if (location.detail) {
-                          <p class="am-body-sm m-0 text-on-surface-variant">{{ location.detail }}</p>
+                          <p class="am-body-sm m-0 text-on-surface-variant"><bdi>{{ location.detail }}</bdi></p>
                         }
                         <a
                           class="am-btn am-btn-secondary am-btn-sm mt-auto self-start"
@@ -154,7 +175,7 @@
                       @for (option of transport().slice(0, 3); track option.id) {
                         <li class="am-body-sm text-on-surface-variant">
                           <span class="block font-semibold text-on-surface">{{ option.name }}</span>
-                          {{ option.mode }}
+                          {{ t('catalogPage.entryTypes.' + option.mode) }}
                         </li>
                       }
                     </ul>
@@ -175,7 +196,7 @@
                       @for (place of attractions().slice(0, 3); track place.id) {
                         <li class="am-body-sm text-on-surface-variant">
                           <span class="block font-semibold text-on-surface">{{ place.name }}</span>
-                          @if (place.address) { {{ place.address }} }
+                          @if (place.address) { <bdi>{{ place.address }}</bdi> }
                         </li>
                       }
                     </ul>
@@ -226,7 +247,7 @@
                           <div class="flex min-w-0 flex-col gap-0.5">
                             <span class="am-title-md break-words">{{ hotel.name }}</span>
                             @if (hotel.address) {
-                              <span class="am-body-sm text-on-surface-variant">{{ hotel.address }}</span>
+                              <span class="am-body-sm text-on-surface-variant"><bdi>{{ hotel.address }}</bdi></span>
                             }
                           </div>
                           @if (hotel.pricePerNight) {
@@ -255,10 +276,10 @@
                           <div class="flex min-w-0 flex-col gap-0.5">
                             <span class="am-title-md break-words">{{ restaurant.name }}</span>
                             @if (restaurant.address) {
-                              <span class="am-body-sm text-on-surface-variant">{{ restaurant.address }}</span>
+                              <span class="am-body-sm text-on-surface-variant"><bdi>{{ restaurant.address }}</bdi></span>
                             }
                           </div>
-                          <span class="am-mono-sm shrink-0 text-on-surface-variant">{{ restaurant.priceRange }}</span>
+                          <span class="am-body-sm shrink-0 text-on-surface-variant">{{ t('restaurantsPage.cuisines.' + restaurant.cuisine) }}</span>
                         </div>
                       }
                     </div>

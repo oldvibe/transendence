@@ -62,6 +62,8 @@ Accept-Language: fr-MA
   million pixels total. The server checks the image contents and decodes it;
   the filename and claimed MIME type are not trusted. Invalid images return
   400; requests over the configured multipart limit return 413.
+- The upload is the only way to set a profile image: `PATCH /api/v1/users/me` ignores
+  `image`, so a profile cannot point other visitors' browsers at an outside site.
 - Uploaded images are stored in PostgreSQL and served publicly by their opaque
   URLs. Replacing or deleting an uploaded image invalidates its former URL.
   Profile images are removed when their owning account is deleted.
@@ -87,8 +89,6 @@ Accept-Language: fr-MA
 - `POST /api/v1/auth/register`, `POST /api/v1/auth/login`,
   `POST /api/v1/auth/google`, `POST /api/v1/auth/2fa/verify`,
   `POST /api/v1/auth/logout`
-- Swagger UI: `/swagger-ui.html`, docs: `/v3/api-docs`
-- Health: `/actuator/health`
 
 ### Protected (any authenticated session)
 
@@ -178,6 +178,11 @@ Filter semantics agreed with M5:
 - `minPrice`/`maxPrice` in MAD; distance filters are km to the city's primary stadium or transport option.
 - `HotelDto.pricePerNight` and `TransportOptionDto.price` are amounts in MAD.
   Restaurants deliberately expose `priceRange`, not a numeric price.
+- Since V30, unknown values are null, never guessed: `pricePerNight`, `priceRange`, `address`,
+  `ratingAvg`, transport `price` and `durationMin`. Price and rating filters skip these rows.
+- Lists leave out rows that could not be verified (`listed = false`). They still answer by id.
+- City detail has `stadiumLat`, `stadiumLon` and `stadiumStatus` (`OPERATIONAL`, `UNDER_CONSTRUCTION`
+  or null). `lat`/`lon` stay the city centre. `MatchDto.demo` marks an invented sample fixture.
 - Hotel sort whitelist: `pricePerNight`, `ratingAvg`, `stars`, `distanceToStadiumKm`, `name`; restaurant sort whitelist: `name`, `ratingAvg`, `distanceToStadiumKm`.
 - Unknown filter values → `400 VALIDATION_ERROR`, not empty results.
 - Transport and places use the shared pagination envelope. Their sort fields are
@@ -281,6 +286,11 @@ the same `ChatMessage` returned by REST.
 - Defaults: `page=0`, `size=20`; size is clamped to the inclusive range 1–100.
 - `sort=field,asc|desc` — only whitelisted fields per endpoint; a missing
   direction means ascending, and any other direction is a `400 VALIDATION_ERROR`.
+- Catalog and trip lists have a stable order: equal values are ordered by `id`, and
+  without `sort` rows come in creation order. Missing values (e.g. a hotel without
+  stars) come last in both directions.
+- A page whose row offset exceeds 2147483647 is a `400 INVALID_PAGE`; a normal page
+  past the end is an empty page.
 
 ## WebSocket (chat — later phases)
 
@@ -288,8 +298,3 @@ the same `ChatMessage` returned by REST.
 - Server prefix: `/app`; topic prefix: `/topic` (broadcast) and `/queue` (per-user).
 - Auth: authenticated HTTP session cookie on the WebSocket handshake; anonymous connections are rejected.
 - Payloads reuse the same error shape inside message-error frames.
-
-## Swagger / OpenAPI
-
-- Every controller annotated so `/swagger-ui.html` reflects reality — checked in review.
-- DTO records documented with `@Schema` descriptions for non-obvious fields.

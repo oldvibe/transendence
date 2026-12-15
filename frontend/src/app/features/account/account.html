@@ -15,6 +15,14 @@
             {{ t(link.labelKey) }}
           </a>
         }
+        @if (isAdmin()) {
+          <a
+            class="am-label-md inline-flex min-h-10 items-center gap-2.5 rounded-md border-t border-outline-variant px-3 py-2.5 text-primary no-underline transition-colors hover:bg-surface-container-lowest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:mt-1 lg:pt-3"
+            [routerLink]="APP_ROUTES.admin">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
+            {{ t('nav.account.admin') }}
+          </a>
+        }
       </nav>
     </aside>
     <div class="flex flex-col gap-6 lg:col-span-9">
@@ -96,7 +104,7 @@
                   <app-avatar
                     [src]="avatarPreview() || image"
                     [displayName]="currentUser()?.displayName || ''"
-                    [alt]="t('account.avatar.alt', { name: currentUser()?.displayName || t('account.user') })"
+                    [alt]="t('account.avatar.imageAlt')"
                     [size]="96" />
                 } @else {
                   <div class="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-primary/40 bg-surface-container-low" [attr.aria-label]="t('account.avatar.noImage')">

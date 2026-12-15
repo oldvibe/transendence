@@ -26,13 +26,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Validated
 @RestController
 @RequestMapping("/api/v1/admin")
-@Tag(name = "Admin", description = "Administration of users and moderated content")
 public class AdminController {
 
     private final AdminService service;
@@ -42,7 +39,6 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    @Operation(summary = "Search users")
     public PageResponse<AdminUserDto> users(
         @RequestParam(required = false) @Size(max = 100) String q,
         @RequestParam(defaultValue = "0") int page,
@@ -56,13 +52,11 @@ public class AdminController {
     }
 
     @GetMapping("/users/{userId}")
-    @Operation(summary = "View a user")
     public AdminUserDto user(@PathVariable UUID userId) {
         return service.getUser(userId);
     }
 
     @PatchMapping("/users/{userId}/status")
-    @Operation(summary = "Enable or disable a user account")
     public AdminUserDto status(
         @AuthenticationPrincipal UserPrincipal principal,
         @PathVariable UUID userId,
@@ -72,7 +66,6 @@ public class AdminController {
     }
 
     @PatchMapping("/users/{userId}/roles")
-    @Operation(summary = "Replace a user's roles")
     public AdminUserDto roles(
         @AuthenticationPrincipal UserPrincipal principal,
         @PathVariable UUID userId,
@@ -83,7 +76,6 @@ public class AdminController {
 
     @DeleteMapping("/users/{userId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Delete a user")
     public void deleteUser(
         @AuthenticationPrincipal UserPrincipal principal,
         @PathVariable UUID userId
@@ -92,7 +84,6 @@ public class AdminController {
     }
 
     @GetMapping("/moderation")
-    @Operation(summary = "List content for moderation")
     public PageResponse<ModerationItemDto> moderation(
         @RequestParam ModerationType type,
         @RequestParam(required = false) Boolean hidden,
@@ -107,7 +98,6 @@ public class AdminController {
 
     @PatchMapping("/moderation/{type}/{contentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Hide or restore content")
     public void moderate(
         @PathVariable ModerationType type,
         @PathVariable UUID contentId,

@@ -1,33 +1,286 @@
+<!--
+  Community Page template.
+  Two-column layout (hidden while viewing a `<app-user-profile>`):
+  - Left column (`community-main`): Channels list, selected Channel Discussions + Replies, and Friends Panel.
+  - Right sticky column (`community-side`): Live Global Chat.
+-->
 <main *transloco="let t" class="community-page">
-  <header class="community-header"><p class="eyebrow">{{ t('community.eyebrow') }}</p><h1>{{ t('community.title') }}</h1><p class="muted">{{ t('community.subtitle') }}</p></header>
-  @if (error()) { <div class="error" role="alert">{{ t('community.error') }} <button type="button" (click)="loadChannels()">{{ t('community.retry') }}</button></div> }
-  <div class="community-grid">
+  <!-- Page Header -->
+  <header class="community-header">
+    <p class="eyebrow">{{ t('community.eyebrow') }}</p>
+    <h1>{{ t('community.title') }}</h1>
+    <p class="muted">{{ t('community.subtitle') }}</p>
+  </header>
+
+  @if (error()) {
+    <div class="error" role="alert">
+      <span>{{ t('community.error') }}</span>
+      <button type="button" class="secondary-button" (click)="retry()">
+        {{ t('community.retry') }}
+      </button>
+    </div>
+  }
+
+  <!-- Main Two-Column Grid (Channels + Friends on left, Global Chat on right) -->
+  <div class="community-grid" [hidden]="selectedProfile() !== null">
     <div class="community-main">
+      <!-- Channels Discovery & Creation Panel -->
       <section class="community-panel" aria-labelledby="channels-title">
-        <div class="section-heading"><div><p class="eyebrow">{{ t('community.discover') }}</p><h2 id="channels-title">{{ t('community.channels') }}</h2></div></div>
-        @if (loading()) { <p role="status">{{ t('community.loading') }}</p> }
-        @if (!loading() && !channels().length) { <p class="muted">{{ t('community.noChannels') }}</p> }
-        <div class="channel-list">@for (channel of channels(); track channel.id) {
-          <article class="channel-card"><button type="button" class="channel-select" (click)="openChannel(channel)" [attr.aria-pressed]="selected()?.id === channel.id"><strong>{{ channel.name }}</strong>@if (channel.cityName) { <small>{{ channel.cityName }}</small> }@if (channel.description) { <span>{{ channel.description }}</span> }</button><button type="button" class="secondary-button" [disabled]="busy()" (click)="membership(channel)">{{ t(channel.joined ? 'community.leave' : 'community.join') }}</button></article>
-        }</div>
-        <nav class="pager" [attr.aria-label]="t('community.channels')"><button type="button" [disabled]="channelPage === 0 || loading()" (click)="loadChannels(channelPage - 1)">{{ t('community.previous') }}</button><span>{{ channelPage + 1 }} / {{ channelPages || 1 }}</span><button type="button" [disabled]="channelPage + 1 >= channelPages || loading()" (click)="loadChannels(channelPage + 1)">{{ t('community.next') }}</button></nav>
-        <details><summary>{{ t('community.createChannel') }}</summary><form (ngSubmit)="createChannel()" class="stacked-form"><label>{{ t('community.channelName') }}<input name="channelName" [(ngModel)]="channelName" required maxlength="80"></label><label>{{ t('community.description') }}<textarea name="description" [(ngModel)]="channelDescription" maxlength="500"></textarea></label><label>{{ t('community.cityOptional') }}<select name="city" [(ngModel)]="cityId"><option value="">{{ t('community.anyCity') }}</option>@for (city of cities(); track city.id) { <option [value]="city.id">{{ city.name }}</option> }</select></label><button type="submit" [disabled]="busy() || !channelName.trim()">{{ t('community.create') }}</button></form></details>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">{{ t('community.discover') }}</p>
+            <h2 id="channels-title">{{ t('community.channels') }}</h2>
+          </div>
+        </div>
+
+        @if (loading()) {
+          <p class="muted" role="status">{{ t('community.loading') }}</p>
+        }
+        @if (!loading() && !channels().length) {
+          <p class="muted">{{ t('community.noChannels') }}</p>
+        }
+
+        <div class="channel-list">
+          @for (channel of channels(); track channel.id) {
+            <article class="channel-card" [class.channel-card--selected]="selected()?.id === channel.id">
+              <button
+                type="button"
+                class="channel-select"
+                (click)="openChannel(channel)"
+                [attr.aria-pressed]="selected()?.id === channel.id"
+              >
+                <strong>{{ channel.name }}</strong>
+                @if (channel.cityName) {
+                  <small>{{ channel.cityName }}</small>
+                }
+                @if (channel.description) {
+                  <span>{{ channel.description }}</span>
+                }
+              </button>
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="busy()"
+                (click)="membership(channel)"
+              >
+                {{ t(channel.joined ? 'community.leave' : 'community.join') }}
+              </button>
+            </article>
+          }
+        </div>
+
+        <nav class="pager" [attr.aria-label]="t('community.channels')">
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="channelPage() === 0 || loading()"
+            (click)="loadChannels(channelPage() - 1)"
+          >
+            {{ t('community.previous') }}
+          </button>
+          <span>{{ channelPage() + 1 }} / {{ channelPages() || 1 }}</span>
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="channelPage() + 1 >= channelPages() || loading()"
+            (click)="loadChannels(channelPage() + 1)"
+          >
+            {{ t('community.next') }}
+          </button>
+        </nav>
+
+        <details>
+          <summary>{{ t('community.createChannel') }}</summary>
+          <form (ngSubmit)="createChannel()" class="stacked-form">
+            <label>
+              {{ t('community.channelName') }}
+              <input name="channelName" [(ngModel)]="channelName" required maxlength="80" />
+            </label>
+            <label>
+              {{ t('community.description') }}
+              <textarea name="description" [(ngModel)]="channelDescription" maxlength="500"></textarea>
+            </label>
+            <label>
+              {{ t('community.cityOptional') }}
+              <select name="city" [(ngModel)]="cityId">
+                <option value="">{{ t('community.anyCity') }}</option>
+                @for (city of cities(); track city.id) {
+                  <option [value]="city.id">{{ city.name }}</option>
+                }
+              </select>
+            </label>
+            <button type="submit" [disabled]="busy() || !channelName.trim()">
+              {{ t('community.create') }}
+            </button>
+          </form>
+        </details>
       </section>
+
+      <!-- Selected Channel Discussions & Thread Replies -->
       @if (selected(); as channel) {
-        <section class="community-panel" aria-labelledby="selected-channel-title"><div class="section-heading"><div><p class="eyebrow">{{ t('community.channel') }}</p><h2 id="selected-channel-title">{{ channel.name }}</h2></div></div>
-          @if (!channel.joined) { <p class="muted">{{ t('community.joinToParticipate') }}</p><button type="button" [disabled]="busy()" (click)="membership(channel)">{{ t('community.join') }}</button> }
-          @else {
+        <section class="community-panel" aria-labelledby="selected-channel-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">{{ t('community.channel') }}</p>
+              <h2 id="selected-channel-title">{{ channel.name }}</h2>
+            </div>
+            @if (channel.cityName) {
+              <small class="muted">{{ channel.cityName }}</small>
+            }
+          </div>
+
+          @if (!channel.joined) {
+            <p class="muted">{{ t('community.joinToParticipate') }}</p>
+            <div>
+              <button type="button" [disabled]="busy()" (click)="membership(channel)">
+                {{ t('community.join') }}
+              </button>
+            </div>
+          } @else {
             <h3>{{ t('community.discussions') }}</h3>
-            @if (detailLoading()) { <p role="status">{{ t('community.loading') }}</p> }
-            @if (!detailLoading() && !discussions().length) { <p class="muted">{{ t('community.noDiscussions') }}</p> }
-            <div class="discussion-list">@for (discussion of discussions(); track discussion.id) { <button type="button" class="discussion-card" (click)="openDiscussion(discussion.id)"><strong>{{ discussion.title }}</strong><span>{{ discussion.authorName }}</span></button> }</div>
-            <nav class="pager" [attr.aria-label]="t('community.discussions')"><button type="button" [disabled]="discussionPage === 0 || detailLoading()" (click)="openChannel(channel, discussionPage - 1)">{{ t('community.previous') }}</button><span>{{ discussionPage + 1 }} / {{ discussionPages || 1 }}</span><button type="button" [disabled]="discussionPage + 1 >= discussionPages || detailLoading()" (click)="openChannel(channel, discussionPage + 1)">{{ t('community.next') }}</button></nav>
-            <details><summary>{{ t('community.startDiscussion') }}</summary><form (ngSubmit)="createDiscussion()" class="stacked-form"><label>{{ t('community.discussionTitle') }}<input name="title" [(ngModel)]="discussionTitle" required maxlength="160"></label><label>{{ t('community.discussionBody') }}<textarea name="body" [(ngModel)]="discussionBody" required maxlength="8000"></textarea></label><button type="submit" [disabled]="busy() || !discussionTitle.trim() || !discussionBody.trim()">{{ t('community.post') }}</button></form></details>
-            @if (detail(); as thread) { <article class="thread"><h3>{{ thread.discussion.title }}</h3><p class="muted">{{ thread.discussion.authorName }}</p><p class="message-body">{{ thread.discussion.body }}</p><h4>{{ t('community.replies') }}</h4>@if (!thread.replies.length) { <p class="muted">{{ t('community.noReplies') }}</p> }@for (reply of thread.replies; track reply.id) { <div class="reply"><strong>{{ reply.authorName }}</strong><p class="message-body">{{ reply.body }}</p></div> }<form (ngSubmit)="reply()" class="stacked-form"><label>{{ t('community.reply') }}<textarea name="reply" [(ngModel)]="replyBody" required maxlength="8000"></textarea></label><button type="submit" [disabled]="busy() || !replyBody.trim()">{{ t('community.postReply') }}</button></form></article> }
+
+            @if (discussionsLoading()) {
+              <p class="muted" role="status">{{ t('community.loading') }}</p>
+            }
+            @if (!discussionsLoading() && !discussions().length) {
+              <p class="muted">{{ t('community.noDiscussions') }}</p>
+            }
+
+            <div class="discussion-list">
+              @for (discussion of discussions(); track discussion.id) {
+                <button
+                  type="button"
+                  class="discussion-card"
+                  (click)="openDiscussion(discussion.id)"
+                  [attr.aria-pressed]="detail()?.discussion?.id === discussion.id"
+                >
+                  <strong>{{ discussion.title }}</strong>
+                  <span>
+                    <span class="author-name">{{ discussion.authorName }}</span>
+                    @if (formatDate(discussion.createdAt); as dateText) {
+                      · <time [attr.datetime]="discussion.createdAt">{{ dateText }}</time>
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+
+            <nav class="pager" [attr.aria-label]="t('community.discussions')">
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="discussionPage() === 0 || discussionsLoading()"
+                (click)="openChannel(channel, discussionPage() - 1)"
+              >
+                {{ t('community.previous') }}
+              </button>
+              <span>{{ discussionPage() + 1 }} / {{ discussionPages() || 1 }}</span>
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="discussionPage() + 1 >= discussionPages() || discussionsLoading()"
+                (click)="openChannel(channel, discussionPage() + 1)"
+              >
+                {{ t('community.next') }}
+              </button>
+            </nav>
+
+            <details>
+              <summary>{{ t('community.startDiscussion') }}</summary>
+              <form (ngSubmit)="createDiscussion()" class="stacked-form">
+                <label>
+                  {{ t('community.discussionTitle') }}
+                  <input name="title" [(ngModel)]="discussionTitle" required maxlength="160" />
+                </label>
+                <label>
+                  {{ t('community.discussionBody') }}
+                  <textarea name="body" [(ngModel)]="discussionBody" required maxlength="8000"></textarea>
+                </label>
+                <button
+                  type="submit"
+                  [disabled]="busy() || !discussionTitle.trim() || !discussionBody.trim()"
+                >
+                  {{ t('community.post') }}
+                </button>
+              </form>
+            </details>
+
+            @if (threadLoading()) {
+              <p class="muted" role="status">{{ t('community.loading') }}</p>
+            }
+
+            @if (detail(); as thread) {
+              <article class="thread">
+                <h3>{{ thread.discussion.title }}</h3>
+                <p class="muted">
+                  <span class="author-name">{{ thread.discussion.authorName }}</span>
+                  @if (formatDate(thread.discussion.createdAt); as threadDate) {
+                    · <time [attr.datetime]="thread.discussion.createdAt">{{ threadDate }}</time>
+                  }
+                </p>
+                <p class="message-body">{{ thread.discussion.body }}</p>
+
+                <h4>{{ t('community.replies') }}</h4>
+                @if (!thread.replies.length) {
+                  <p class="muted">{{ t('community.noReplies') }}</p>
+                }
+                @for (item of thread.replies; track item.id) {
+                  <div class="reply">
+                    <div class="reply-header">
+                      <strong class="author-name">{{ item.authorName }}</strong>
+                      @if (formatDate(item.createdAt); as replyDate) {
+                        <time class="muted" [attr.datetime]="item.createdAt">{{ replyDate }}</time>
+                      }
+                    </div>
+                    <p class="message-body">{{ item.body }}</p>
+                  </div>
+                }
+
+                <form (ngSubmit)="reply()" class="stacked-form">
+                  <label>
+                    {{ t('community.reply') }}
+                    <textarea name="reply" [(ngModel)]="replyBody" required maxlength="8000"></textarea>
+                  </label>
+                  <button type="submit" [disabled]="busy() || !replyBody.trim()">
+                    {{ t('community.postReply') }}
+                  </button>
+                </form>
+              </article>
+            }
           }
         </section>
       }
+
+      <!-- Friends & Friend Requests Panel -->
+      <app-friends-panel #friendsPanel (openProfile)="selectedProfile.set($event)" />
     </div>
-    <app-global-chat />
+
+    <!-- Sticky Global Chat Sidebar -->
+    <div class="community-side">
+      <app-global-chat
+        #globalChat
+        [currentUserId]="currentUserId()"
+        [avatarByUserId]="friendsPanel.avatarMap()"
+        [relationByUserId]="friendsPanel.relationMap()"
+        (addFriend)="friendsPanel.sendRequest($event)"
+        (openProfile)="openChatProfile($event, friendsPanel)"
+      />
+    </div>
   </div>
+
+  <!-- User Profile View (replaces the grid while open; closed via Back button) -->
+  @if (selectedProfile(); as profile) {
+    <app-user-profile
+      [profile]="profile"
+      [online]="isOnline(profile.id)"
+      [relation]="friendsPanel.relationFor(profile.id, currentUserId())"
+      [busy]="friendsPanel.busy()"
+      [chatMessages]="globalChat.messages()"
+      (close)="selectedProfile.set(null)"
+      (addFriend)="friendsPanel.sendRequest($event)"
+      (acceptRequest)="friendsPanel.acceptByUserId(profile.id)"
+      (rejectRequest)="friendsPanel.rejectByUserId(profile.id)"
+      (removeFriend)="friendsPanel.removeById($event, profile.displayName); selectedProfile.set(null)"
+    />
+  }
 </main>

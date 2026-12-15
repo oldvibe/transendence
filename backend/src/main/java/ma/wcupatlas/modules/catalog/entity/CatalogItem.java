@@ -48,6 +48,13 @@ public abstract class CatalogItem extends AuditableEntity {
 	@Column(nullable = false, precision = 9, scale = 6)
 	private BigDecimal longitude;
 
+	/**
+	 * False for a row whose real-world existence could not be verified (V30).
+	 * It is left out of lists but stays readable by id for trips that saved it.
+	 */
+	@Column(nullable = false)
+	private boolean listed = true;
+
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "city_id", nullable = false)
 	private City city;

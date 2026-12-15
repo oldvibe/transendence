@@ -152,7 +152,6 @@
    Maps semantic --am-* variables and light-* utilities into Tailwind
    ========================================================================== */
 @theme inline {
-  /* Semantic Theme-Agnostic Tokens */
   --color-brand-green: var(--am-brand-green);
   --color-brand-red: var(--am-brand-red);
   --color-sandstone: var(--am-sandstone);

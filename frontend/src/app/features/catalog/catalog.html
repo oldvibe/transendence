@@ -73,7 +73,7 @@
               [value]="filters().sort"
               (change)="onSelect($event, 'sort')">
               @for (value of sortValues(); track value) {
-                <option [value]="value">{{ t('catalogPage.sortOptions.' + value) }}</option>
+                <option [value]="value">{{ t('catalogPage.sortOptions.' + getSortKey(value)) }}</option>
               }
             </select>
             <span class="am-field__icon am-field__icon--trailing material-symbols-outlined" aria-hidden="true">expand_more</span>
@@ -107,8 +107,8 @@
       </div>
     } @else if (error()) {
       <app-error-message
-        errorMessageTitle="catalogPage.errorTitle"
-        errorMessageDescription="catalogPage.errorDescription"
+        [errorMessageTitle]="titleError()"
+        [errorMessageDescription]="descriptionError()"
         [retry]="true"
         [retryFn]="retry" />
     } @else if (result(); as data) {

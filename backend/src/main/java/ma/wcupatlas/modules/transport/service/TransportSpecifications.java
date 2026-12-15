@@ -18,8 +18,14 @@ public final class TransportSpecifications {
 
 	/** AND of the optional city and mode filters; null adds no predicate. */
 	public static Specification<TransportOption> of(TransportQuery q) {
-		return hasCity(q.cityId())
+		return isListed()
+				.and(hasCity(q.cityId()))
 				.and(hasMode(q.mode() == null ? null : q.mode().toEnum()));
+	}
+
+	/** Only rows that were verified; see {@link ma.wcupatlas.modules.catalog.entity.CatalogItem}. */
+	private static Specification<TransportOption> isListed() {
+		return (root, query, cb) -> cb.isTrue(root.get("listed"));
 	}
 
 	/** Options in the given city. */

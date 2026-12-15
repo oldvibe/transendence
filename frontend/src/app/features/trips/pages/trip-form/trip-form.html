@@ -1,9 +1,16 @@
+<!--
+  Trip Create / Edit Form template.
+  Shows loading skeletons when opening in edit mode, an error message if loading failed,
+  or the trip form (title, host city, start date, end date, and submit/cancel buttons).
+-->
 <main *transloco="let t" class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-12 sm:px-6">
+  <!-- Back link to Trips list -->
   <a class="inline-flex items-center gap-2 am-label-md self-start text-primary no-underline hover:underline" [routerLink]="tripsUrl">
     <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">arrow_back</span>
     {{ t('tripsPage.backToTrips') }}
   </a>
 
+  <!-- Form Header (Create vs Edit title) -->
   <header class="flex flex-col gap-2">
     <span class="am-label-sm uppercase text-primary">
       {{ isEdit() ? t('tripsPage.editEyebrow') : t('tripsPage.createEyebrow') }}
@@ -21,7 +28,7 @@
   } @else if (loadError()) {
     <div class="flex flex-col gap-6">
       <app-error-message
-        errorMessageTitle="tripsPage.form.loadError"
+        [errorMessageTitle]="t('tripsPage.form.loadError')"
         [retry]="true"
         [retryFn]="retryLoad" />
       <a class="am-btn am-btn-secondary am-btn-md self-start no-underline" [routerLink]="tripsUrl">{{ t('tripsPage.backToTrips') }}</a>
@@ -40,6 +47,14 @@
           <span class="am-body-sm text-on-error-container">{{ t('tripsPage.form.errorDescription') }}</span>
         </div>
       </div>
+    }
+
+    @if (citiesFailed()) {
+      <app-error-message
+        [inline]="true"
+        [errorMessageTitle]="t('citiesPage.errorTitle')"
+        [retry]="true"
+        [retryFn]="retryCities" />
     }
 
     <form class="flex flex-col gap-6 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 sm:p-8" [formGroup]="form" (ngSubmit)="submit()">
@@ -104,7 +119,7 @@
             formControlName="endDate"
             [attr.min]="form.controls.startDate.value || null"
             [attr.aria-invalid]="showError('endDate') || rangeInvalid()"
-            [attr.aria-describedby]="showError('endDate') ? 'trip-end-error' : (rangeInvalid() ? 'trip-range-error' : null)" />
+            [attr.aria-describedby]="endDateDescribedBy()" />
           @if (showError('endDate')) {
             <p id="trip-end-error" class="am-field__error am-body-sm">{{ t('tripsPage.form.endRequired') }}</p>
           } @else if (rangeInvalid()) {

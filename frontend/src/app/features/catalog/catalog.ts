@@ -13,6 +13,8 @@ import { City } from '@/features/cities/city.model';
 import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { PageResponse } from '@/shared/models/page-response';
+import { googleMapsUrl } from '@/shared/utils/google-maps-url';
+import { TranslocoService } from '@jsverse/transloco';
 
 export interface CatalogEntry {
   id: string;
@@ -21,17 +23,33 @@ export interface CatalogEntry {
   description?: string | null;
   type?: string | null;
   cuisine?: string | null;
+  distanceToStadiumKm?: number | null;
   priceRange?: string | null;
   mode?: string | null;
   price?: number | null;
   pricePerNight?: number | null;
   stars?: number | null;
   ratingAvg?: number | null;
-  distanceToStadiumKm?: number | null;
   imageUrl?: string | null;
 }
 
 export type Category = 'hotels' | 'places' | 'transport' | 'restaurants';
+
+const ERROR_MESSAGES: Record<Category, string> = {
+  hotels: 'catalogPage.errors.titles.hotels',
+  places: 'catalogPage.errors.titles.places',
+  transport: 'catalogPage.errors.titles.transport',
+  restaurants: 'catalogPage.errors.titles.restaurants',
+};
+
+const ERROR_DESCRIPTIONS: Record<Category, string> = {
+  hotels: 'catalogPage.errors.descriptions.hotels',
+  places: 'catalogPage.errors.descriptions.places',
+  transport: 'catalogPage.errors.descriptions.transport',
+  restaurants: 'catalogPage.errors.descriptions.restaurants',
+};
+
+
 
 interface CatalogState {
   status: 'loading' | 'success' | 'error';
@@ -51,10 +69,10 @@ const CATEGORY_ENDPOINTS: Record<Category, string> = {
 const DEFAULT_SORT = 'name,asc';
 
 const SORT_OPTIONS: Record<Category, readonly string[]> = {
-  hotels: ['name,asc', 'ratingAvg,desc', 'pricePerNight,asc', 'pricePerNight,desc', 'stars,desc', 'distanceToStadiumKm,asc'],
+  restaurants: ['cuisine,asc', 'priceRange,asc', 'minRating,desc', 'maxDistanceToStadiumKm,asc'],
+  hotels: ['name,asc', 'stars,desc', 'distanceToStadiumKm,asc'],
   places: [DEFAULT_SORT],
   transport: ['name,asc', 'price,asc', 'price,desc'],
-  restaurants: ['name,asc', 'ratingAvg,desc', 'distanceToStadiumKm,asc'],
 };
 
 const TYPE_VALUES: Record<Category, readonly string[]> = {
@@ -83,6 +101,10 @@ function isCategory(value: unknown): value is Category {
   return typeof value === 'string' && (CATEGORIES as readonly string[]).includes(value);
 }
 
+/**
+ * Catalog browser for hotels, places and transport. The route selects the category;
+ * city, type, sort and page come from the URL, and invalid values fall back to defaults.
+ */
 @Component({
   selector: 'app-catalog',
   imports: [DecimalPipe, EmptyMessage, ErrorMessage, RouterLink, TranslocoDirective],
@@ -95,12 +117,13 @@ export class Catalog {
   private readonly language = inject(LanguageService);
   private readonly citiesService = inject(CitiesService);
   private readonly retryCount = signal(0);
-
+  private readonly transloco = inject(TranslocoService);
   private readonly routeData = toSignal(this.route.data, { initialValue: this.route.snapshot.data });
   private readonly queryParamMap = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
   });
 
+  readonly googleMapsUrl = googleMapsUrl;
   readonly categories = CATEGORIES;
   readonly cities = computed<City[]>(() => this.citiesService.cities());
   readonly category = computed<Category>(() => {
@@ -178,17 +201,21 @@ export class Catalog {
   readonly error = computed(() => this.state().status === 'error');
   readonly skeletons = Array.from({ length: PAGE_SIZE });
 
+  /** Repeats the current request after an error. */
   readonly retry = () => this.retryCount.update((count) => count + 1);
 
+  /** Keeps the selected city when switching category; type and sort are category-specific and dropped. */
   tabLinkParams(): Params {
     const cityId = this.filters().cityId;
     return cityId ? { cityId } : {};
   }
 
+  /** Button classes for a category tab, highlighting the current one. */
   tabClass(category: Category): string {
     return `am-btn am-btn-sm no-underline ${category === this.category() ? 'am-btn-primary' : 'am-btn-ghost'}`;
   }
 
+  /** Applies a filter dropdown change; the empty option removes that filter. */
   onSelect(event: Event, key: 'cityId' | 'type' | 'sort'): void {
     const target = event.target;
     if (target instanceof HTMLSelectElement) {
@@ -229,5 +256,17 @@ export class Catalog {
       queryParams: { ...queryParams, page: null },
       queryParamsHandling: 'merge',
     });
+  }
+
+  titleError(): string {
+    return this.transloco.translate(ERROR_MESSAGES[this.category()]);
+  }
+
+  descriptionError(): string {
+    return this.transloco.translate(ERROR_DESCRIPTIONS[this.category()]);
+  }
+
+  readonly getSortKey = (sort: string): string =>{
+    return sort.split(',')[0];
   }
 }

@@ -91,7 +91,9 @@
       "github": "GitHub",
       "privacyPolicy": "Politique de confidentialité",
       "termsOfService": "Conditions d'utilisation"
-    }
+    },
+    "osmCredit": "Données des lieux © les contributeurs d’OpenStreetMap",
+    "logoAlt": "Logo d'AtlasMatch"
   },
   "legal": {
     "terms": {
@@ -112,7 +114,6 @@
       "visualAlt": "Un stade de football illuminé sous le ciel nocturne au Maroc",
       "eyebrow": "Là où le monde rencontre le Maroc",
       "titleLine1": "Au-delà du jeu.",
-      "titleLine2": "Au cœur du Maroc.",
       "description": "Découvrez les villes, vibrez au rythme de la passion et planifiez un voyage footballistique inoubliable.",
       "exploreMatches": "Explorer les matchs",
       "discoverCities": "Découvrir les villes",
@@ -135,19 +136,19 @@
           "tag": "Métropole atlantique",
           "name": "Casablanca",
           "description": "Boulevards Art déco, front de mer atlantique et grandes soirées de stade.",
-          "imageAlt": "La skyline de Casablanca et la mosquée Hassan II à l'heure dorée"
+          "imageAlt": "Casablanca au lever du soleil, avec la mosquée Hassan-II à l'horizon"
         },
         "marrakech": {
           "tag": "Chaleur impériale",
           "name": "Marrakech",
           "description": "Patios en terre cuite, jardins et horizons de l'Atlas.",
-          "imageAlt": "La Koutoubia dominant les jardins de Marrakech"
+          "imageAlt": "La Koutoubia derrière une fontaine et des palmiers à Marrakech"
         },
         "tangier": {
           "tag": "Porte méditerranéenne",
           "name": "Tanger",
           "description": "Là où l'Atlantique rencontre la Méditerranée.",
-          "imageAlt": "Collines blanchies de Tanger au-dessus du détroit de Gibraltar"
+          "imageAlt": "Le port de Tanger avec la mosquée du port et la baie"
         }
       }
     },
@@ -168,11 +169,11 @@
       "items": {
         "hotels": {
           "label": "Hôtels",
-          "description": "Riads, resorts côtiers et séjours urbains avec tarifs en MAD."
+          "description": "Riads, hôtels de bord de mer et séjours en ville près de chaque stade."
         },
         "restaurants": {
           "label": "Restaurants",
-          "description": "Gastronomie marocaine filtrée par cuisine, note et distance du stade."
+          "description": "Restaurants filtrés par ville et par cuisine, triés par distance au stade."
         },
         "places": {
           "label": "Lieux",
@@ -193,7 +194,7 @@
       "sampleCount": "3 éléments",
       "items": {
         "hotel": {
-          "label": "Corniche Boutique Hotel",
+          "label": "Hyatt Regency Casablanca",
           "meta": "Hôtel · 14:00"
         },
         "match": {
@@ -201,7 +202,7 @@
           "meta": "Match · 20:00"
         },
         "dinner": {
-          "label": "Dîner au quartier Habous",
+          "label": "Rick's Café",
           "meta": "Restaurant · 22:30"
         }
       }
@@ -260,22 +261,25 @@
         "usernameBlank": "Le nom d'utilisateur ne peut pas être vide.",
         "usernameLength": "Le nom d'utilisateur doit contenir au moins 3 caractères.",
         "usernameMaxLength": "Le nom d'utilisateur ne doit pas dépasser 50 caractères.",
-        "termsAccepted": "Veuillez reconnaître et accepter les conditions d’utilisation et la politique de confidentialité."
+        "termsAccepted": "Veuillez reconnaître et accepter les conditions d’utilisation et la politique de confidentialité.",
+        "twoFactorCodeRequired": "Le code d'authentification à deux facteurs est requis.",
+        "twoFactorCodeInvalid": "Le code d'authentification à deux facteurs est invalide."
       },
       "password": {
         "required": "Le mot de passe est requis.",
         "minLength": "Le mot de passe doit contenir au moins 8 caractères."
-      }
+      },
+      "emailRequired": "L'adresse e-mail est requise.",
+      "emailInvalid": "Saisissez une adresse e-mail valide.",
+      "passwordRequired": "Le mot de passe est requis.",
+      "passwordBlank": "Le mot de passe ne peut pas être vide."
     },
-      "logoutReasons": {
-      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
-      "tokenInvalid": "Votre session a expiré. Veuillez vous reconnecter.",
-      "authRequired": "Vous devez être connecté pour accéder à cette ressource."
-    },
+  
     "google": {
       "eyebrow": "Se connecter avec Google",
       "divider": "Ou continuer avec",
       "loading": "Chargement de la connexion Google...",
+      "loadFailed": "Impossible de charger la connexion Google. Veuillez réessayer.",
       "notConfigured": "La connexion Google n'est pas configurée pour cette interface.",
       "loadError": "Impossible de charger la connexion Google. Veuillez réessayer.",
       "signInError": "Échec de la connexion Google. Veuillez réessayer.",
@@ -300,35 +304,6 @@
         "uppercase": "Le mot de passe doit contenir au moins une lettre majuscule.",
         "lowercase": "Le mot de passe doit contenir au moins une lettre minuscule.",
         "number": "Le mot de passe doit contenir au moins un chiffre."
-      },
-      "errors": {
-        "missingFields": "Veuillez remplir tous les champs obligatoires.",
-        "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
-        "passwordTooShort": "Le mot de passe doit comporter au moins 8 caractères.",
-        "termsNotAccepted": "Veuillez reconnaître et accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.",
-        "invalidValue": "Le formulaire contient des valeurs invalides.",
-        "malformedRequest": "La requête est mal formée. Veuillez vérifier les informations saisies.",
-        "missingFile": "Fichier requis manquant.",
-        "tooLarge": "Le fichier envoyé est trop volumineux.",
-        "authRequired": "Vous devez être connecté pour accéder à cette ressource.",
-        "userNotFound": "Aucun utilisateur ne correspond aux identifiants fournis.",
-        "wrongPassword": "Le mot de passe saisi est incorrect.",
-        "useGoogleLogin": "Ce compte a été créé avec Google. Veuillez utiliser l’option de connexion Google.",
-        "twoFactorRequired": "La connexion nécessite une vérification en deux étapes.",
-        "twoFactorAlreadyEnabled": "L’authentification à deux facteurs est déjà activée.",
-        "twoFactorNotEnabled": "L’authentification à deux facteurs n’est pas activée.",
-        "towFactorLocked": "Trop de tentatives de vérification en deux étapes. Veuillez patienter avant de réessayer.",
-        "towFactorInvalidCode": "Le code de vérification ou de récupération est invalide.",
-        "googleNotConfigured": "La connexion Google n’est pas configurée.",
-        "googleLoginInvalid": "Jeton d’identité Google invalide.",
-        "emailAlreadyRegistered": "Cette adresse e-mail est déjà enregistrée.",
-        "tokenExpired": "Votre session a expiré. Veuillez vous reconnecter.",
-        "tokenInvalid": "Votre session a expiré. Veuillez vous reconnecter.",
-        "tokenRevoked": "Votre session a expiré. Veuillez vous reconnecter.",
-        "forbidden": "Vous n’êtes pas autorisé à accéder à cette ressource.",
-        "notFound": "La ressource demandée est introuvable.",
-        "serverError": "Une erreur inattendue s’est produite sur le serveur. Veuillez réessayer plus tard.",
-        "unknownError": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard."
       }
     },
     "errors": {
@@ -358,19 +333,36 @@
       "forbidden": "Vous n’êtes pas autorisé à accéder à cette ressource.",
       "notFound": "La ressource demandée est introuvable.",
       "serverError": "Une erreur inattendue s’est produite sur le serveur. Veuillez réessayer plus tard.",
-      "unknownError": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard."
+      "unknownError": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard.",
+      "missingFields": "Veuillez remplir tous les champs obligatoires.",
+      "towFactorLocked": "Trop de tentatives de vérification en deux étapes. Veuillez patienter avant de réessayer.",
+      "towFactorInvalidCode": "Le code de vérification ou de récupération est invalide.",
+      "emailAlreadyRegistered": "Cette adresse e-mail est déjà enregistrée.",
+      "accountDisabled": "Ce compte a été désactivé. Contactez un administrateur.",
+      "adminSelfLockout": "Vous ne pouvez pas désactiver, supprimer ou rétrograder votre propre compte administrateur.",
+      "lastAdminRequired": "Au moins un administrateur actif doit être conservé."
     },
     "twoFactorVerify": {
-      "description": "Entrez le code à six chiffres de votre application d’authentification pour continuer.",
+      "description": "Entrez le code à six chiffres de votre application d’authentification, ou l’un de vos codes de récupération.",
       "eyebrow": "Authentification en deux facteurs",
       "fields": {
         "code": "Code d’authentification en deux facteurs"
       },
       "submit": "Vérifier",
-      "title": "Vérifier votre identité"
+      "title": "Vérifier votre identité",
+      "errors": {
+        "codeRequired": "Le code d'authentification à deux facteurs est requis.",
+        "codeInvalid": "Le code d'authentification à deux facteurs est invalide."
+      }
     },
     "deleteAccount": {
       "successMessage": "Compte supprimé avec succès"
+    },
+    "logoutReasons": {
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+      "authRequired": "Vous devez être connecté pour accéder à cette ressource.",
+      "twoFactorRequired": "La connexion nécessite une vérification en deux étapes.",
+      "sessionCheck": "La vérification de la session a échoué. Veuillez vous reconnecter."
     }
   },
   "account": {
@@ -480,7 +472,7 @@
         },
         "changeEmail": {
           "title": "Modifier l'e-mail",
-          "detail": "Mettez à jour l'adresse e-mail de votre compte. Un e-mail de vérification sera envoyé à la nouvelle adresse."
+          "detail": "Mettez à jour l'adresse e-mail de votre compte."
         }
       },
       "twoFactor": {
@@ -629,7 +621,10 @@
     "fanZonesAndEvents": "Fan zones et événements",
     "planYourVisit": "Planifier votre visite",
     "stayAndDine": "Se loger et se restaurer",
-    "viewAll": "Tout voir"
+    "viewAll": "Tout voir",
+    "plannedCapacity": "Capacité prévue",
+    "underConstruction": "En construction",
+    "photoCredit": "Photo : {{author}}, {{license}}"
   },
   "tripsPage": {
     "eyebrow": "Espace de voyage personnel",
@@ -730,23 +725,17 @@
   "restaurantsPage": {
     "eyebrow": "Gastronomie marocaine",
     "title": "Restaurants",
-    "description": "Recherchez des restaurants dans les villes hôtes par cuisine, note minimale et distance au stade.",
+    "description": "Cherchez un restaurant par nom et par cuisine dans les villes hôtes, et triez par distance au stade.",
     "searchLabel": "Nom du restaurant",
     "searchPlaceholder": "Rechercher par nom...",
     "city": "Ville",
     "allCities": "Toutes les villes",
     "cuisine": "Cuisine",
     "allCuisines": "Toutes les cuisines",
-    "minRating": "Note minimale",
-    "anyRating": "Toute note",
-    "rating35": "3,5+",
-    "rating40": "4,0+",
-    "rating45": "4,5+",
     "sort": "Trier par",
     "sortOptions": {
       "name,asc": "Nom",
-      "ratingAvg,desc": "Note",
-      "distanceToStadiumKm,asc": "Distance au stade"
+      "distanceToStadiumKm,asc": "Distance au stade (à vol d'oiseau)"
     },
     "cuisines": {
       "MOROCCAN": "Marocaine",
@@ -762,7 +751,7 @@
       "PREMIUM": "$$$"
     },
     "results": "{{count}} restaurants",
-    "distanceToStadium": "{{distance}} km du stade",
+    "distanceToStadium": "{{distance}} km du stade (à vol d'oiseau)",
     "clearFilters": "Effacer les filtres",
     "emptyTitle": "Aucun restaurant trouvé",
     "emptyDescription": "Les restaurants apparaîtront ici dès leur publication.",
@@ -799,6 +788,20 @@
       "transport": "Transport",
       "restaurants": "Restaurants"
     },
+    "errors": {
+      "titles": {
+        "hotels": "Impossible de charger les hôtels. Réessayez.",
+        "places": "Impossible de charger les lieux. Réessayez.",
+        "transport": "Impossible de charger les options de transport. Réessayez.",
+        "restaurants": "Impossible de charger les restaurants. Réessayez."
+      },
+      "descriptions": {
+        "hotels": "Le service des hôtels est injoignable pour le moment.",
+        "places": "Le service des lieux est injoignable pour le moment.",
+        "transport": "Le service de transport est injoignable pour le moment.",
+        "restaurants": "Le service des restaurants est injoignable pour le moment."
+      }
+    },
     "tabsLabel": "Catégories du catalogue",
     "restaurants": "Voir les restaurants",
     "city": "Ville",
@@ -817,14 +820,15 @@
     },
     "sort": "Trier par",
     "sortOptions": {
-      "name,asc": "Nom",
-      "ratingAvg,desc": "Note",
-      "pricePerNight,asc": "Prix · croissant",
-      "pricePerNight,desc": "Prix · décroissant",
-      "stars,desc": "Étoiles",
-      "distanceToStadiumKm,asc": "Distance au stade",
-      "price,asc": "Prix · croissant",
-      "price,desc": "Prix · décroissant"
+      "name": "Nom",
+      "stars": "Étoiles",
+      "priceRange": "Gamme de prix",
+      "distanceToStadiumKm": "Distance au stade (à vol d'oiseau)",
+      "maxDistanceToStadiumKm": "Distance maximale au stade (à vol d'oiseau)",
+      "minRating": "Note minimale",
+      "cuisine": "Cuisine",
+      "price": "Prix",
+      "rating": "Note"
     },
     "entryTypes": {
       "HOTEL": "Hôtel",
@@ -866,7 +870,7 @@
     "pageIndicator": "Page {{current}} sur {{total}}",
     "perNight": "nuit",
     "rating": "Note",
-    "addressUnknown": "Adresse non disponible"
+    "priceUnavailable": "Prix indisponible"
   },
   "matchCard": {
     "toBeDecided": "À déterminer",
@@ -887,7 +891,9 @@
       "fullTime": "Terminé",
       "postponed": "Reporté",
       "cancelled": "Annulé"
-    }
+    },
+    "demo": "Match fictif",
+    "demoNotice": "Matchs d'exemple : la FIFA n'a pas publié le calendrier 2030. Les équipes, dates et tours sont fictifs."
   },
   "matchesPage": {
     "eyebrow": "Rencontres et stades",
@@ -946,7 +952,7 @@
     "loading": "Chargement"
   },
   "notifications": {
-    "welcome": "Bienvenue sur Transcendence !",
+    "welcome": "Bienvenue sur AtlasMatch, {{name}} !",
     "authRequired": "Vous devez vous connecter pour voir cette page.",
     "welcomeBack": "Bon retour, {{name}} !",
     "registrationSuccess": "Inscription réussie ! Vous pouvez maintenant vous connecter à votre compte.",
@@ -979,7 +985,8 @@
     "legalTerms": "AtlasMatch | Conditions d'utilisation",
     "legalPrivacy": "AtlasMatch | Politique de confidentialité",
     "forbidden": "Accès refusé",
-    "notFound": "Page introuvable"
+    "notFound": "Page introuvable",
+    "twoFactorVerify": "AtlasMatch | Vérification en deux étapes"
   },
   "defaults": {
     "close": "Fermer",
@@ -1027,7 +1034,8 @@
     "confirmDelete": "Supprimer ce voyage et tous ses éléments ?",
     "save": "Enregistrer les modifications",
     "editItem": "Modifier l'élément",
-    "time": "Heure"
+    "time": "Heure",
+    "searchName": "Nom du restaurant"
   },
   "matchDetailPage": {
     "backToMatches": "Retour aux matchs",
@@ -1052,7 +1060,14 @@
     "noSquad": "Aucun joueur enregistré.",
     "teamUnavailable": "Détails de l’équipe pas encore disponibles.",
     "toBeDecided": "À déterminer",
-    "viewAllCityMatches": "Afficher tous les matchs de cette ville"
+    "viewAllCityMatches": "Afficher tous les matchs de cette ville",
+    "notFoundTitle": "Match introuvable",
+    "notFoundDescription": "Ce match n'est peut-être plus disponible, ou le lien est incorrect.",
+    "browserTitle": "{{home}} - {{away}} | AtlasMatch",
+    "otherMatchesErrorTitle": "Impossible de charger les autres matchs",
+    "otherMatchesErrorDescription": "Réessayez pour charger les matchs de cette ville.",
+    "venueErrorTitle": "Impossible de charger les informations du stade",
+    "venueErrorDescription": "Réessayez pour charger les informations du stade."
   },
   "community": {
     "eyebrow": "Communauté de supporters",
@@ -1098,7 +1113,64 @@
     "chatError": "Message non envoyé ou non reçu. Vérifiez votre connexion.",
     "messageLabel": "Message",
     "messagePlaceholder": "Écrivez un message…",
-    "send": "Envoyer"
+    "send": "Envoyer",
+    "time": "Heure",
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "viewProfile": "Voir le profil de {{name}}",
+    "addFriendShort": "+ Ami",
+    "friends": {
+      "eyebrow": "Relations",
+      "title": "Amis",
+      "refresh": "Actualiser",
+      "sections": "Sections des amis",
+      "tabFriends": "Amis ({{count}})",
+      "tabRequests": "Demandes ({{count}})",
+      "empty": "Aucun ami pour le moment. Trouvez une personne dans le chat global pour l'ajouter.",
+      "remove": "Retirer",
+      "received": "Reçues",
+      "sent": "Envoyées",
+      "filterReceived": "Filtrer les demandes reçues",
+      "filterSent": "Filtrer les demandes envoyées",
+      "noReceived": "Aucune demande reçue.",
+      "noSent": "Aucune demande envoyée.",
+      "status": {
+        "PENDING": "En attente",
+        "ACCEPTED": "Acceptée",
+        "REJECTED": "Refusée"
+      },
+      "accept": "Accepter",
+      "reject": "Refuser",
+      "requestSent": "Demande d'ami envoyée à {{name}}.",
+      "accepted": "{{name}} et vous êtes maintenant amis.",
+      "rejected": "Demande d'ami refusée.",
+      "removed": "{{name}} a été retiré de vos amis.",
+      "errors": {
+        "load": "Impossible de charger les amis.",
+        "requests": "Impossible de charger les demandes d'ami.",
+        "action": "L'action a échoué. Veuillez réessayer.",
+        "conflict": "Vous êtes déjà amis, ou une demande est déjà en attente.",
+        "notFound": "Cet utilisateur ou cette demande n'existe plus.",
+        "invalid": "Cette demande d'ami est invalide."
+      }
+    },
+    "profile": {
+      "back": "Retour à la communauté",
+      "removeFriend": "Retirer l'ami",
+      "accept": "Accepter la demande",
+      "requestSent": "Demande envoyée",
+      "addFriend": "Ajouter en ami",
+      "recent": "Messages récents",
+      "noRecent": "Aucun message récent dans le chat global.",
+      "relation": {
+        "SELF": "Votre profil",
+        "FRIEND": "Amis",
+        "RECEIVED": "Vous a envoyé une demande d'ami",
+        "SENT": "Demande d'ami en attente",
+        "NONE": "Membre de la communauté"
+      },
+      "friendsSince": "Amis depuis le {{date}}"
+    }
   },
   "changeEmail": {
     "successMessage": "E-mail mis à jour avec succès",
@@ -1107,5 +1179,23 @@
   "changePassword": {
     "successMessage": "Mot de passe mis à jour avec succès",
     "unknownError": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard."
+  },
+  "common": {
+    "loading": "Chargement…",
+    "back": "Retour",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "confirm": "Confirmer",
+    "yes": "Oui",
+    "no": "Non",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "applyFilters": "Appliquer les filtres",
+    "clearFilters": "Effacer les filtres",
+    "next": "Suivant",
+    "previous": "Précédent"
   }
 }

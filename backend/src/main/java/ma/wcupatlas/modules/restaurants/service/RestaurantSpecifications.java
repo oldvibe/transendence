@@ -34,7 +34,8 @@ public final class RestaurantSpecifications {
 
 	/** AND of every filter in the (already validated) query; null fields add no predicate. */
 	public static Specification<Restaurant> of(RestaurantQuery q, String language) {
-		return hasCity(q.cityId())
+		return isListed()
+				.and(hasCity(q.cityId()))
 				.and(hasCuisine(q.cuisine() == null ? null : q.cuisine().toEnum()))
 				.and(hasPriceRange(q.priceRange() == null ? null : q.priceRange().toEnum()))
 				.and(ratingAtLeast(q.minRating()))
@@ -72,6 +73,11 @@ public final class RestaurantSpecifications {
 	/** Escapes the LIKE escape character first, then the {@code %} and {@code _} wildcards. */
 	private static String escapeLike(String text) {
 		return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+	}
+
+	/** Only rows that were verified; see {@link ma.wcupatlas.modules.catalog.entity.CatalogItem}. */
+	private static Specification<Restaurant> isListed() {
+		return (root, query, cb) -> cb.isTrue(root.get("listed"));
 	}
 
 	/** Restaurants in the given city. */

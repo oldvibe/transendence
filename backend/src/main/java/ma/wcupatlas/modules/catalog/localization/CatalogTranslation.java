@@ -64,24 +64,28 @@ public class CatalogTranslation extends AuditableEntity {
     @Column(name = "to_area", columnDefinition = "text")
     private String toArea;
 
-    /** Translated name, or {@code fallback} (the English value) when missing or blank. */
-    public String nameOr(String fallback) {
-        return valueOr(name, fallback);
+    /**
+     * Translated name, or {@code fallback} (the English value).
+     *
+     * @param translation the row for the requested language; null when there is none
+     */
+    public static String nameOr(CatalogTranslation translation, String fallback) {
+        return translation == null ? fallback : valueOr(translation.name, fallback);
     }
 
-    /** Translated description, or {@code fallback} when missing or blank. */
-    public String descriptionOr(String fallback) {
-        return valueOr(description, fallback);
+    /** Translated description, or {@code fallback}; {@code translation} may be null. */
+    public static String descriptionOr(CatalogTranslation translation, String fallback) {
+        return translation == null ? fallback : valueOr(translation.description, fallback);
     }
 
-    /** Translated stadium name (cities only), or {@code fallback} when missing or blank. */
-    public String stadiumNameOr(String fallback) {
-        return valueOr(stadiumName, fallback);
+    /** Translated stadium name (cities only), or {@code fallback}; {@code translation} may be null. */
+    public static String stadiumNameOr(CatalogTranslation translation, String fallback) {
+        return translation == null ? fallback : valueOr(translation.stadiumName, fallback);
     }
 
-    /** Translated official name (teams only), or {@code fallback} when missing or blank. */
-    public String officialNameOr(String fallback) {
-        return valueOr(officialName, fallback);
+    /** Translated official name (teams only), or {@code fallback}; {@code translation} may be null. */
+    public static String officialNameOr(CatalogTranslation translation, String fallback) {
+        return translation == null ? fallback : valueOr(translation.officialName, fallback);
     }
 
     /** Shared fallback rule: a null or blank translation never hides the English value. */

@@ -107,7 +107,7 @@ a structured suggested itinerary from platform data.
 | Database | PostgreSQL 17, Flyway migrations |
 | Frontend | Angular (standalone components, signals), TypeScript, SCSS, `@stomp/stompjs` |
 | DevOps | Docker + docker-compose, GitHub Actions CI |
-| Docs/API | OpenAPI / Swagger UI |
+| Docs/API | Markdown contracts in `docs/` |
 | Testing | JUnit 5, Mockito, MockMvc, Testcontainers · Angular TestBed, Playwright |
 
 ---
@@ -158,7 +158,7 @@ Rules:
 │   ├── pom.xml
 │   └── src/main/java/ma/wcupatlas/
 │       ├── AtlasApiApplication.java
-│       ├── config/                 # Security, CORS, WebSocket, OpenAPI, Jackson
+│       ├── config/                 # Security, CORS, WebSocket, Jackson
 │       ├── shared/                 # AuditableEntity, PageResponse, exceptions
 │       └── modules/
 │           ├── auth/  user/
@@ -199,7 +199,7 @@ git clone <repo-url> && cd <repo>
 # 2. Start PostgreSQL
 docker compose up -d db
 
-# 3. Backend (http://localhost:8080, Swagger at /swagger-ui.html)
+# 3. Backend (http://localhost:8080)
 cd backend
 ./mvnw spring-boot:run            # Windows: mvnw.cmd spring-boot:run
 
@@ -221,7 +221,7 @@ Names must match `application.yml` keys — don't invent new ones.
 
 | Variable | Used by | Example |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | backend | `jdbc:postgresql://localhost:5432/atlas` |
+| `SPRING_DATASOURCE_URL` | backend | `jdbc:postgresql://localhost:5431/atlas` |
 | `SPRING_DATASOURCE_USERNAME` | backend | `atlas` |
 | `SPRING_DATASOURCE_PASSWORD` | backend | `atlas` |
 | `APP_CORS_ORIGIN` | backend | `http://localhost:4200` |
@@ -238,8 +238,7 @@ Spring profiles: `dev` (local defaults) / `prod` (env-var driven).
 - Auth: the browser carries the server-side session id in an HttpOnly `JSESSIONID` cookie.
   Include credentials on requests. Fetch `/api/v1/auth/csrf` first and send its token as
   `X-XSRF-TOKEN` on unsafe methods.
-- Public (no session): `GET` on cities, matches, hotels, restaurants, transport, places,
-  Swagger, `/actuator/health`. Everything else requires auth; `/api/v1/admin/**` requires `ADMIN`.
+- Public (no session): `GET` on cities, matches, hotels, restaurants, transport, places. Everything else requires auth; `/api/v1/admin/**` requires `ADMIN`.
 
 ### Endpoints (frozen contract — announce changes in the team channel before merging)
 
@@ -389,7 +388,7 @@ Every feature, every member:
 - [ ] Service + DTOs + mapper; controllers return the agreed shapes
 - [ ] Bean Validation; errors via `GlobalExceptionHandler`
 - [ ] Unit test + at least one slice/integration test
-- [ ] Swagger/OpenAPI reflects reality
+- [ ] API docs reflect reality
 - [ ] Frontend page has loading / empty / error states
 - [ ] Works locally against seeded data
 - [ ] Lint + build + tests green in CI

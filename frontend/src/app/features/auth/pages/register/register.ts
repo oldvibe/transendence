@@ -118,8 +118,7 @@ export class Register {
     this.setFormBusy(true);
     const request = this.form.getRawValue() as RegisterRequest;
     this.authService.register(request).subscribe({
-      next: (response) => {
-        console.log(response);
+      next: () => {
         this.state = 'success';
         this.setFormBusy(false);
         this.navigation.goToLoginWithEmail(this.form.controls.email.value);
@@ -157,7 +156,6 @@ export class Register {
           next: (user) => {
             this.authService.setCurrentUser(user);
             this.state = 'success';
-            console.log('User registered and logged in with Google:', user);
             this.notificationService.success(this.transloco.translate('notifications.welcome', { name: user.displayName }));
             void this.navigation.goto(this.navigation.readReturnUrl());
           },

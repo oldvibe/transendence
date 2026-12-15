@@ -7,7 +7,7 @@
 
 | Area | Paths |
 |---|---|
-| App wiring | `backend/src/main/java/ma/wcupatlas/config/` (Security, CORS, WebSocket, OpenAPI, Jackson) |
+| App wiring | `backend/src/main/java/ma/wcupatlas/config/` (Security, CORS, WebSocket, Jackson) |
 | Shared kernel | `backend/…/shared/` — `AuditableEntity`, `PageResponse`, exceptions, `GlobalExceptionHandler` |
 | Build & config | `backend/pom.xml`, `application.yml`, `application-dev.yml` |
 | DevOps | `docker-compose.yml`, `.env.example`, `.github/workflows/ci.yml` |
@@ -17,7 +17,7 @@
 
 - [ ] Backend boots with PostgreSQL via `docker compose up -d db`
 - [ ] Flyway V1 applied; `ddl-auto: validate` passes
-- [ ] Security wiring with public routes open (`GET` catalog endpoints, Swagger, `/actuator/health`)
+- [ ] Security wiring with public routes open (`GET` catalog endpoints)
 - [ ] Error shape (`GlobalExceptionHandler`) + pagination shape (`PageResponse`) match the contract
 - [ ] CI green: build + tests on every PR; `main` protected
 - [ ] `.env.example` up to date

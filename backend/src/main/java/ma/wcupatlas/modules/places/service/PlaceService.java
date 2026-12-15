@@ -14,6 +14,7 @@ import ma.wcupatlas.modules.places.entity.Place;
 import ma.wcupatlas.modules.places.mapper.PlaceMapper;
 import ma.wcupatlas.modules.places.repository.PlaceRepository;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.pagination.WebPageables;
 import ma.wcupatlas.shared.dto.PageResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -48,7 +49,8 @@ public class PlaceService {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
-		Page<Place> places = placeRepository.findAll(PlaceSpecifications.of(query), pageable);
+		Page<Place> places = placeRepository.findAll(PlaceSpecifications.of(query),
+				WebPageables.withStableOrder(pageable));
 		List<UUID> placeIds = places.getContent().stream().map(Place::getId).toList();
 		Map<UUID, CatalogTranslation> placeTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.PLACE, placeIds, language);

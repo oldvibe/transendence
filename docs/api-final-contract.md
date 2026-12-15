@@ -135,7 +135,7 @@ These come from the project doc and keep their URLs. Section 1 now applies to th
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/register` | No | body `{ email, password, displayName }` | `201 RegisterResponse` |
 | GET | `/api/v1/auth/csrf` | No | none | `200 { token }` and sets `XSRF-TOKEN` |
-| POST | `/api/v1/auth/login` | CSRF token | body `{ email, password }` | `200 {}` or `200 { twoFactorRequired: true }`; sets session on completed login |
+| POST | `/api/v1/auth/login` | CSRF token | body `{ email, password }` | `200 {}` or `200 { twoFactorRequired: true }`; sets session on completed login. A refused login is always `401 INVALID_CREDENTIALS`; five wrong passwords for the same email and address give `429 TOO_MANY_LOGIN_ATTEMPTS` for up to five minutes |
 | POST | `/api/v1/auth/2fa/verify` | CSRF token | body `{ code }`; uses pending session | `200 {}` and completes session login |
 | POST | `/api/v1/auth/logout` | CSRF token | no body | `204`, invalidates session |
 | GET | `/api/v1/users/me` | Session cookie | none | `200 User` |

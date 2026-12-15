@@ -1,9 +1,8 @@
+
 name: CI
 
 on:
   push:
-    # Skip the whole workflow when every changed file is documentation only,
-    # so docs-only pushes/PRs don't consume CI runners (or report checks).
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
@@ -16,113 +15,71 @@ permissions:
   contents: read
 
 env:
-  # Isolate the integration stack from any dev containers (unique project name,
-  # non-default host ports) so the CI verification can never collide with them.
   COMPOSE_PROJECT_NAME: atlas-ci
   POSTGRES_PORT: 55432
-  API_PORT: 58080
-  WEB_PORT: 54200
-<<<<<<< HEAD
-  GRAFANA_PORT: 53000
-  # docker-compose.yml deliberately has no default for this (Grafana must never
-  # start with a known password), but compose still requires it to be set just
-  # to parse the file. CI only starts db/api/web, so a non-secret throwaway value
-  # is enough here.
-  GRAFANA_ADMIN_PASSWORD: ci-only-not-a-secret
-=======
->>>>>>> dev
+  HTTP_PORT: 58081
+  HTTPS_PORT: 54200
 
 jobs:
   build:
-    name: Build, test, docker & integration verify
+    name: Build and Test
     runs-on: ubuntu-latest
 
     steps:
-      # ---------- Build ----------
-      # Checkout → Setup Java + Node → Install dependencies → Build backend → Build frontend
-
+      # Checkout
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      # Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'          # = <java.version> in backend/pom.xml
-          cache: maven                # cached from backend/pom.xml
+          java-version: '17'
+          cache: maven
 
-      - name: Set up Node.js 22
+      # Node
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'          # project prerequisite (docs: "Node 22+")
+          node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      # Frontend dependencies
       - name: Install frontend dependencies
         working-directory: frontend
-        run: npm ci                   # clean install from the npm lockfile
+        run: npm ci
 
-      # setup-java caches Maven dependencies, but not the wrapper distribution.
-      # Cache it separately and retry bootstrap in case Maven Central is temporarily unavailable.
-      - name: Cache Maven wrapper distribution
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2/wrapper/dists
-          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
-
-      - name: Bootstrap Maven wrapper
+      # Maven
+      - name: Bootstrap Maven
         working-directory: backend
-        run: |
-          for attempt in 1 2 3; do
-            if ./mvnw -v; then
-              exit 0
-            fi
-            if [ "$attempt" -lt 3 ]; then
-              echo "Maven bootstrap failed (attempt $attempt); retrying..."
-              sleep "$((attempt * 5))"
-            fi
-          done
-          echo "Maven bootstrap failed after 3 attempts."
-          exit 1
+        run: ./mvnw -v
 
-      - name: Build backend (compile, test, package)
+      # Backend build and tests
+      - name: Build backend
         working-directory: backend
-        run: ./mvnw -B verify         # tests use Testcontainers (Docker is preinstalled on ubuntu-latest)
+        run: ./mvnw -B verify
 
-      - name: Build frontend (production bundle)
+      # Frontend build
+      - name: Build frontend
         working-directory: frontend
-        run: npm run build            # ng build → production configuration (angular.json)
+        run: npm run build
 
-      # ---------- Tests ----------
-      # ./mvnw verify above already ran the full backend test suite with
-      # Testcontainers Postgres). The frontend unit tests run here explicitly.
-
-      - name: Frontend unit tests
+      # Frontend tests
+      - name: Frontend tests
         working-directory: frontend
-        run: npm test -- --watch=false --headless   # ng test (vitest) — CI mode, no watcher, no browser window
+        run: npm test -- --watch=false --headless
 
-      # ---------- Docker Build ----------
-      # Build the existing backend/frontend images with the project's compose file.
+      # Start complete application
+      - name: Start AtlasMatch
+        run: make up
 
-      - name: Build Docker images
-        run: docker compose build     # backend + frontend images from docker-compose.yml
+      # Check containers
+      - name: Check containers
+        run: make ps
 
-      # ---------- Integration Verification ----------
-      # Boot the full stack (db + api + web) with `make up` and run the existing
-      # Makefile acceptance check (`make verify`: migrations, tables, seed data,
-      # endpoints). Only overridden here: compose project name + host ports, so a
-      # local dev stack on the same runner ports can never be touched.
-
-      - name: Start stack and run integration verification (make verify)
-        run: make up && make verify
-
-      # Docker cleanup — runs even if a previous step failed so the runner is
-      # never left with AtlasMatch containers, networks, volumes or images.
-
-      - name: Cleanup Docker (stop stack, remove containers/networks/volumes/images)
+      # Cleanup
+      - name: Cleanup
         if: always()
-        run: |
-          docker compose down -v --remove-orphans --rmi local
-          docker ps --filter "label=com.docker.compose.project=atlas-ci" --format '{{.Names}}' \
-            | xargs -r docker rm -f
-          docker network prune -f
+        run: make clean

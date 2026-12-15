@@ -15,12 +15,16 @@
     <span class="am-mono-sm min-w-0 text-on-surface-variant">
       {{ match().group ? t('matchCard.group', { group: match().group }) : t(stageTranslationKey()) }}
     </span>
-    <app-badge
-      [variant]="statusVariant()"
-      [icon]="statusIcon()"
-      [dot]="match().status === 'ONGOING'">
-      {{ t(statusLabelKey()) }}
-    </app-badge>
+    @if (match().demo) {
+      <app-badge icon="info">{{ t('matchCard.demo') }}</app-badge>
+    } @else {
+      <app-badge
+        [variant]="statusVariant()"
+        [icon]="statusIcon()"
+        [dot]="match().status === 'ONGOING'">
+        {{ t(statusLabelKey()) }}
+      </app-badge>
+    }
   </div>
 
   <div class="grid grid-cols-3 items-start gap-2 py-1 sm:gap-3">

@@ -95,43 +95,7 @@ export function translateFormErrorMessages(
   return messages;
 }
 
-/*
-Updated the backend error contract:
-
-Added "success": false to every error response.
-Added stable, cause-specific UPPER_SNAKE_CASE codes.
-Preserved existing HTTP status codes.
-Added specialized auth, validation, token, 2FA, Google, and security mappings.
-Focused auth/exception tests pass, and the backend compiles.
-Codes added
-MISSING_FIELDS — Required email, password, token, or other field is missing.
-INVALID_EMAIL — Email format is invalid.
-INVALID_PASSWORD — Password does not meet length/complexity requirements.
-TERMS_NOT_ACCEPTED — Terms acceptance is required.
-INVALID_VALUE — A query or path value has an invalid format/type.
-MALFORMED_REQUEST — Request JSON is malformed or unreadable.
-MISSING_FILE — No file was included in an upload request.
-TOO_LARGE — Uploaded file exceeds the configured size limit.
-AUTH_REQUIRED — No authentication token was provided.
-USER_NOT_FOUND — Login email does not belong to an account.
-WRONG_PASSWORD — Current or login password is incorrect.
-USE_GOOGLE_LOGIN — Account has no password and requires Google sign-in.
-TWO_FACTOR_REQUIRED — Login requires a 2FA verification step.
-TWO_FACTOR_ALREADY_ENABLED — 2FA is already enabled.
-TWO_FACTOR_NOT_ENABLED — Attempted operation requires enabled 2FA.
-TWO_FACTOR_LOCKED — Too many 2FA attempts temporarily lock the account.
-TWO_FACTOR_INVALID_CODE — 2FA verification or recovery code is invalid.
-GOOGLE_NOT_CONFIGURED — Google authentication is unavailable server-side.
-GOOGLE_LOGIN_INVALID — Google ID token or account identity is invalid.
-EMAIL_ALREADY_EXISTS — Registration or email change uses an existing email.
-TOKEN_EXPIRED — Access, refresh, or 2FA token has expired.
-TOKEN_INVALID — Token signature, format, type, or payload is invalid.
-TOKEN_REVOKED — Refresh token was already used or revoked.
-FORBIDDEN — Authenticated user lacks permission.
-NOT_FOUND — Requested resource or route does not exist.
-SERVER_ERROR — Unexpected server-side failure.
-*/
-
+/** Text for each code of the backend's `ErrorCode` that the auth and account forms can receive. */
 const SERVER_ERROR_MESSAGE_CODES: Record<string, string> = {
   'MISSING_FIELDS': 'auth.errors.missingField',
   'INVALID_EMAIL': 'auth.errors.invalidEmail',
@@ -149,9 +113,14 @@ const SERVER_ERROR_MESSAGE_CODES: Record<string, string> = {
   'TWO_FACTOR_ALREADY_ENABLED': 'auth.errors.twoFactorAlreadyEnabled',
   'TWO_FACTOR_NOT_ENABLED': 'auth.errors.twoFactorNotEnabled',
   'TWO_FACTOR_LOCKED': 'auth.errors.twoFactorLocked',
-  'TWO_FACTOR_INVALID_CODE': 'auth.errors.twoFactorInvalidCode',
+  'INVALID_TWO_FACTOR_CODE': 'auth.errors.twoFactorInvalidCode',
   'GOOGLE_NOT_CONFIGURED': 'auth.errors.googleNotConfigured',
-  'GOOGLE_LOGIN_INVALID': 'auth.errors.googleLoginInvalid',
+  'INVALID_GOOGLE_TOKEN': 'auth.errors.googleLoginInvalid',
+  'ACCOUNT_DISABLED': 'auth.errors.accountDisabled',
+  'ADMIN_SELF_LOCKOUT': 'auth.errors.adminSelfLockout',
+  'LAST_ADMIN_REQUIRED': 'auth.errors.lastAdminRequired',
+  'VALIDATION_ERROR': 'auth.errors.invalidValue',
+  'UNAUTHORIZED': 'auth.errors.authRequired',
   'EMAIL_ALREADY_EXISTS': 'auth.errors.emailAlreadyExists',
   'TOKEN_EXPIRED': 'auth.errors.tokenExpired',
   'TOKEN_INVALID': 'auth.errors.tokenInvalid',

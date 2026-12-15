@@ -1,5 +1,4 @@
 
-
 const BASE_URL = '/api/v1';
 
 const withoutQueryOrFragment = (endpoint: string): string => endpoint.split(/[?#]/, 1)[0];

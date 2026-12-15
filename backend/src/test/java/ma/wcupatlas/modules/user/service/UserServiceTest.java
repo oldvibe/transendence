@@ -102,7 +102,7 @@ class UserServiceTest {
     void updateCurrentUserReturnsNotFoundForUnknownId() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.updateCurrentUser(USER_ID, new UserUpdateRequest(null, null)))
+        assertThatThrownBy(() -> userService.updateCurrentUser(USER_ID, new UserUpdateRequest(null)))
             .isInstanceOf(ResourceNotFoundException.class);
         verify(userRepository, never()).save(user);
     }
@@ -113,11 +113,10 @@ class UserServiceTest {
         when(userRepository.save(user)).thenReturn(user);
 
         var result = userService.updateCurrentUser(
-            USER_ID, new UserUpdateRequest("Alice Updated", " image.png "));
+            USER_ID, new UserUpdateRequest("Alice Updated"));
 
         assertThat(result.displayName()).isEqualTo("Alice Updated");
         assertThat(result.email()).isEqualTo("alice@example.com");
-        assertThat(result.image()).isEqualTo("image.png");
     }
 
     @Test
@@ -126,7 +125,7 @@ class UserServiceTest {
         when(userRepository.save(user)).thenReturn(user);
 
         var result = userService.updateCurrentUser(
-            USER_ID, new UserUpdateRequest("Alice Updated", null));
+            USER_ID, new UserUpdateRequest("Alice Updated"));
 
         assertThat(result.email()).isEqualTo("alice@example.com");
         verify(userRepository, never()).existsByEmailIgnoreCase(org.mockito.ArgumentMatchers.anyString());
@@ -137,7 +136,7 @@ class UserServiceTest {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
         when(userRepository.save(user)).thenReturn(user);
 
-        var result = userService.updateCurrentUser(USER_ID, new UserUpdateRequest(null, null));
+        var result = userService.updateCurrentUser(USER_ID, new UserUpdateRequest(null));
 
         assertThat(result.displayName()).isEqualTo("Alice");
         assertThat(result.email()).isEqualTo("alice@example.com");

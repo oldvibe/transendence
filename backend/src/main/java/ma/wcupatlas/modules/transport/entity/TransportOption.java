@@ -12,7 +12,7 @@ import lombok.Setter;
 import ma.wcupatlas.modules.catalog.entity.CatalogItem;
 
 /**
- * V2 table `transport` (owner: M3 — me). Extends {@link CatalogItem} —
+ * V2 table `transport`. Extends {@link CatalogItem} —
  * name = human label ("Tram T1 → Stadium"), from_area/to_area give the route.
  * List-only endpoint (no detail) per the frozen contract.
  */
@@ -37,10 +37,11 @@ public class TransportOption extends CatalogItem {
 	@Column(name = "to_area", nullable = false)
 	private String toArea;
 
-	/** Fare in MAD; required (0 for free options such as walking). */
-	@Column(nullable = false, precision = 12, scale = 2)
+	/** Single fare in MAD; null when no reliable source gives one. */
+	@Column(precision = 12, scale = 2)
 	private BigDecimal price;
 
-	@Column(name = "duration_min", nullable = false)
+	/** Null when unknown. */
+	@Column(name = "duration_min")
 	private Integer durationMin;
 }
