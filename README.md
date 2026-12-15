@@ -14,7 +14,7 @@ Key features:
 - Browse the 6 host cities, the 12 seeded matches (teams, squads, line-ups, goals) and,
   per city, hotels, restaurants, transport options and places to visit.
 - Build a personal trip itinerary day by day, mixing free notes and catalog items.
-- Discuss with other fans in community channels.
+- Discuss with other fans in community channels, chat live in the global chat, add friends and see who is online.
 - Accounts with email/password or Google sign-in, optional two-factor authentication,
   account settings (change email/password, delete account).
 - Admin panel: user management, roles, account status and content moderation.
@@ -35,7 +35,7 @@ Key features:
 | Yasyn Nait Edderhm | `yanait-e` | `TODO` | Backend catalog (cities, matches, teams, hotels, restaurants, transport, places), trips, community, catalog/trips frontend integration |
 | El Hassane El M'barki | `elel-m-b` | `TODO` | Infrastructure: Docker Compose, Makefile, CI, database setup, HTTPS (Caddy), WebSocket chat backend, friends API |
 | Ossama Essmiri | `oessmiri` | `TODO` | Backend auth & users: registration/login, sessions, Google sign-in, 2FA, account management, admin & moderation API |
-| `TODO: full name` (N0ViP) | `TODO` | `TODO` | Frontend: admin user-management UI, trips pages |
+| Yahya Jaafar (N0ViP) | `yjaafar` | `TODO` | Frontend: admin panel, community (live chat, friends, profiles, presence), trips pages |
 
 ---
 
@@ -128,49 +128,51 @@ More detail: [docs/database.md](docs/database.md) and [docs/uml/](docs/uml/READM
 | Account settings | Change email (password required), change password, delete account | Ossama (backend), Mohamed (frontend) |
 | Cities | List and detail pages with photo galleries | Yasyn (backend), Mohamed / Yasyn (frontend) |
 | Matches & teams | Schedule, match details, line-ups, goals, team squads | Yasyn (backend), Mohamed / Yasyn (frontend) |
-| Hotels, restaurants, transport, places | Per-city catalog with filters, sorting and pagination (API) | Yasyn |
-| Trip planner | Create trips, add notes or catalog items per day, reorder and move items between days | Yasyn (backend), N0ViP / Yasyn (frontend) |
+| Hotels, restaurants, transport, places | Per-city catalog with search, filters, sorting and pagination | Yasyn (backend), Yasyn / Mohamed (frontend) |
+| Trip planner | Create trips, add notes or catalog items per day, reorder and move items between days | Yasyn (backend), Yahya / Yasyn (frontend) |
 | Community | City channels, discussions and replies | Yasyn |
-| Admin panel | Users, roles, enable/disable accounts, content moderation | Ossama (backend), N0ViP (frontend) |
-| Image upload | Users upload images, which can be assigned to catalog items | `TODO` |
-| Chat & presence (backend) | WebSocket/STOMP global chat, conversations, online status | El Hassane |
-| Friends (backend) | Friend requests: send, accept, reject, list | El Hassane |
+| Admin panel | Users, roles, enable/disable accounts, content moderation | Ossama (backend), Yahya (frontend) |
+| Image upload | Profile photo (JPEG or PNG, 5 MiB), checked on both sides, replaced or removed by its owner | Yasyn (from the Git history) |
+| Live chat & presence | WebSocket/STOMP global chat with saved history, reconnection and online status | El Hassane (backend), Yahya (frontend) |
+| Friends & profiles | Send, accept or reject requests, remove friends, view profiles | El Hassane (backend), Yahya (frontend) |
 | i18n & RTL | English, French, Arabic; RTL layout for Arabic; localized API content | Mohamed (frontend), Yasyn (backend catalog) |
 | Themes | Light / dark mode | Mohamed |
-| Legal pages | Privacy Policy and Terms of Service, linked from the footer | `TODO` (content still to be written) |
+| Legal pages | Privacy Policy and Terms of Service in three languages, linked from the footer | Mohamed (page). **TODO:** the whole team reads and approves the text |
 | Infrastructure | Docker Compose, Makefile, CI, Flyway, HTTPS with Caddy | El Hassane |
 
 ---
 
 ## Modules
 
-> **TODO:** check every name and point value below against the module list in the
-> current subject PDF. Only modules that work in the demo count.
+> Names and points follow the module list of the subject. Only modules that work in the demo count.
 
 | # | Module | Type | Pts | Justification | Members | Status |
 |---|---|---|---|---|---|---|
-| 1 | Use a framework for both frontend and backend | Major | 2 | Angular 21 + Spring Boot 4 | All | ✅ Done |
-| 2 | Use an ORM | Minor | 1 | Hibernate / Spring Data JPA, Flyway-managed schema | Yasyn, Ossama | ✅ Done |
-| 3 | Remote authentication (OAuth 2.0) | Minor | 1 | Google sign-in | Ossama, Mohamed | ✅ Done (needs `GOOGLE_CLIENT_ID`) |
-| 4 | Two-factor authentication | Minor | 1 | TOTP + recovery codes | Ossama, Mohamed | ✅ Done (needs `APP_2FA_ENCRYPTION_KEY`) |
-| 5 | Support for multiple languages | Minor | 1 | en / fr / ar, language switcher, translated catalog | Mohamed, Yasyn | ✅ Done |
-| 6 | Right-to-left language support | Minor | 1 | Arabic switches the layout to RTL | Mohamed | ✅ Done |
-| 7 | Advanced permissions system | Major | 2 | Roles (USER / ADMIN), admin panel, account status, moderation | Ossama, N0ViP | ⚠️ Test end to end |
-| 8 | Custom design system | Minor | 1 | Reusable components in `shared/components` (button, modal, select, text field, toast, dropdown, badge, avatar…) | Mohamed | ⚠️ Document at least 10 components |
-| 9 | File upload and management | Minor | 1 | Image upload, validation, assignment to catalog items | `TODO` | ⚠️ Check the frontend flow |
-| 10 | Advanced search (filters, sorting, pagination) | Minor | 1 | JPA Specifications on every catalog endpoint | Yasyn | ❌ Frontend filters missing |
-| 11 | Real-time features (WebSockets) | Major | 2 | STOMP global chat + presence | El Hassane | ❌ Frontend chat component is still empty |
-| 12 | User interaction (chat, profile, friends) | Major | 2 | Chat, friends, public profile | El Hassane, `TODO` | ❌ Frontend missing |
-| 13 | Standard user management (profile, avatar, friends, online status) | Major | 2 | Profile, avatar, friends list, online indicator | Ossama, `TODO` | ❌ Friends and online-status frontend missing |
+| 1 | Use a framework for both frontend and backend | Major | 2 | Angular 21 + Spring Boot 4 | All | ✅ Verified |
+| 2 | Real-time features (WebSockets) | Major | 2 | STOMP global chat and presence, broadcast to every client, automatic reconnection | El Hassane, Yahya | ✅ Verified |
+| 3 | User interaction (chat, profile, friends) | Major | 2 | Global chat, profile view, friend requests and friends list | El Hassane, Yahya | ✅ Verified |
+| 4 | Standard user management | Major | 2 | Editable profile, avatar with a default, friends with online status, profile page | Ossama, Mohamed, Yahya | ✅ Verified |
+| 5 | Advanced permissions system | Major | 2 | USER / ADMIN roles, admin panel (view, change role, disable, delete), moderation | Ossama, Yahya | ✅ Verified |
+| 6 | Use an ORM | Minor | 1 | Hibernate / Spring Data JPA, Flyway-managed schema | Yasyn, Ossama | ✅ Verified |
+| 7 | Support for multiple languages | Minor | 1 | Full en / fr / ar translations, language switcher, translated catalog | Mohamed, Yasyn | ✅ Verified |
+| 8 | Right-to-left language support | Minor | 1 | Arabic mirrors the whole layout | Mohamed | ✅ Verified |
+| 9 | Advanced search (filters, sorting, pagination) | Minor | 1 | Catalog pages backed by JPA Specifications; the URL keeps the search | Yasyn | ✅ Verified |
+| 10 | Two-factor authentication | Minor | 1 | TOTP, recovery codes, lockout | Ossama, Mohamed | ✅ Verified (needs `APP_2FA_ENCRYPTION_KEY`) |
+| 11 | Custom design system | Minor | 1 | 12 reusable components in use from `shared/components`, color tokens, typography, icons | Mohamed | ✅ Present; prepare the demo |
+| 12 | Remote authentication (OAuth 2.0) | Minor | 1 | Google sign-in | Ossama, Mohamed | ❌ Google refuses `https://localhost:4200` until it is added to the client's authorized origins |
 
 **Point calculation**
 
 | | Points |
 |---|---|
-| Done (1–6) | 7 |
-| To verify (7–9) | +4 → 11 |
-| To finish (10–13) | +7 → 18 |
+| Verified (1–10) | 15 |
+| Design system (11) | +1 → 16 |
+| Google sign-in, once the origin is authorized (12) | +1 → 17 |
 | **Required to pass** | **14** |
+
+"Verified" means tested in Chrome on 2026-12-15; the evaluator decides which modules count.
+File upload is not claimed: the subject asks for several file types and upload progress,
+and the app only accepts profile photos.
 
 ---
 
@@ -183,7 +185,7 @@ More detail: [docs/database.md](docs/database.md) and [docs/uml/](docs/uml/READM
 - **Yasyn Nait Edderhm (yanait-e):** `TODO`
 - **El Hassane El M'barki (elel-m-b):** `TODO`
 - **Ossama Essmiri (oessmiri):** `TODO`
-- **`TODO` (N0ViP):** `TODO`
+- **Yahya Jaafar (yjaafar):** `TODO`
 
 ---
 
@@ -208,10 +210,11 @@ make
 
 Then open **https://localhost:4200**.
 
-`make` starts PostgreSQL, waits until it is healthy, builds and starts the backend
-(Flyway applies all migrations and seeds the demo data), starts the frontend, and
-starts **Caddy**, the HTTPS reverse proxy. Caddy is the only service published to the
-host: every browser connection (pages, `/api`, WebSocket `/ws`) is encrypted.
+`make` builds and starts PostgreSQL, the backend (Flyway applies all migrations and seeds
+the demo data), the frontend, and **Caddy**, the HTTPS reverse proxy. The backend and
+frontend need up to a minute after `make` returns. Browsers only reach the app through
+Caddy, so pages, `/api` and the WebSocket `/ws` are encrypted. PostgreSQL is also published
+on the host for database tools; the backend and frontend are not.
 
 Caddy signs its certificate with its own local CA (`tls internal`), so the browser
 shows a warning on the first visit: accept it once to continue.
@@ -225,7 +228,7 @@ shows a warning on the first visit: accept it once to continue.
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `atlas` | Database credentials (also used by the backend) |
 | `HTTPS_PORT` | `4200` | Host port of the app (HTTPS, through Caddy) |
 | `HTTP_PORT` | `8081` | Host HTTP port; only redirects to HTTPS |
-| `POSTGRES_PORT` | `5432` | Host port of PostgreSQL (for psql / DBeaver) |
+| `POSTGRES_PORT` | `5431` | Host port of PostgreSQL (for psql / DBeaver) |
 | `SPRING_PROFILES_ACTIVE` | `dev` | Spring profile |
 | `SESSION_COOKIE_SECURE` / `SESSION_COOKIE_SAME_SITE` / `SESSION_TIMEOUT` | `true` / `lax` / `30m` | Session cookie settings |
 | `APP_CORS_ORIGIN` | `https://localhost:4200` | Origin allowed to call the API and open the WebSocket |
@@ -245,14 +248,12 @@ shows a warning on the first visit: accept it once to continue.
 
 | Command | What it does |
 |---|---|
-| `make` / `make up` | Start the whole stack |
+| `make` / `make up` | Build and start the whole stack |
 | `make down` | Stop (keeps the database volume) |
 | `make logs [SERVICE=api]` | Follow logs |
-| `make status` | Containers + Flyway history |
-| `make verify` | Check containers, Flyway migrations and the HTTPS endpoints |
-| `make check-ports` | Check that the configured host ports are free |
-| `make db-reset` | Delete the database volume and rebuild it from V1 |
-| `make clean` | Remove containers and images built from this repo |
+| `make ps` | Show the running containers |
+| `make backend` / `make frontend` | Start only that part of the stack |
+| `make clean` | **Deletes the database volume**, the containers and the images |
 | `make help` | List all commands |
 
 Troubleshooting and infrastructure details: [docs/DATABASE-INFRASTRUCTURE.md](docs/DATABASE-INFRASTRUCTURE.md).
