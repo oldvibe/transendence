@@ -35,6 +35,7 @@ export const API_CONFIG = {
     PLACES: '/places' as const,
     TRIPS: '/trips' as const,
     COMMUNITY: '/community' as const,
+    FRIENDS: '/friends' as const,
     CHAT: '/chat' as const,
     ADMIN: '/admin' as const,
     PUBLIC: [] as string[],

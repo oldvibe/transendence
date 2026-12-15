@@ -1,15 +1,14 @@
 /**
- * HTTP service for managing friendships and friend requests (`/api/friends`).
+ * HTTP service for managing friendships and friend requests (`/api/v1/friends`).
  *
- * State-changing calls (POST / DELETE) first fetch a CSRF token from `CsrfService`
- * and attach it in the `X-XSRF-TOKEN` header (`CSRF_HEADER_NAME`).
+ * State-changing calls (POST / DELETE) rely on `crsfHeaderInterceptor` to attach
+ * the `X-XSRF-TOKEN` header automatically for `/api/v1/*` endpoints.
  */
 
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, switchMap } from 'rxjs';
-import { CSRF_HEADER_NAME } from '@/core/auth/auth.models';
-import { CsrfService } from '@/core/auth/csrf.service';
+import { Observable } from 'rxjs';
+import { API_CONFIG } from '@/core/api/api.config';
 
 /** Possible states of a friend request. */
 export type FriendStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED';
@@ -26,7 +25,7 @@ export interface FriendUserSummary {
   anonymous: boolean;
 }
 
-/** An accepted friend entry returned by `GET /api/friends`. */
+/** An accepted friend entry returned by `GET /api/v1/friends`. */
 export interface FriendResponse {
   /** Friend's user ID. */
   id: string;
@@ -59,8 +58,7 @@ export interface FriendRequestResponse {
 @Injectable({ providedIn: 'root' })
 export class FriendsService {
   private readonly http = inject(HttpClient);
-  private readonly csrf = inject(CsrfService);
-  private readonly base = '/api/friends';
+  private readonly base = `${API_CONFIG.BASE_URL}${API_CONFIG.FRIENDS}`;
 
   /** Lists all accepted friends of the signed-in user. */
   getFriends(): Observable<FriendResponse[]> {
@@ -87,44 +85,27 @@ export class FriendsService {
     return this.http.get<FriendRequestResponse[]>(`${this.base}/requests/sent`);
   }
 
-  /** Sends a friend request to `userId` (after fetching a CSRF token). */
+  /** Sends a friend request to `userId`. */
   sendRequest(userId: string): Observable<FriendRequestResponse> {
     const cleanId = encodeURIComponent(userId.trim());
-    return this.withCsrf((headers) =>
-      this.http.post<FriendRequestResponse>(`${this.base}/requests/${cleanId}`, null, { headers }),
-    );
+    return this.http.post<FriendRequestResponse>(`${this.base}/requests/${cleanId}`, null);
   }
 
   /** Accepts an incoming friend request by its request ID and returns the new `FriendResponse`. */
   acceptRequest(requestId: string): Observable<FriendResponse> {
     const cleanId = encodeURIComponent(requestId);
-    return this.withCsrf((headers) =>
-      this.http.post<FriendResponse>(`${this.base}/requests/${cleanId}/accept`, null, { headers }),
-    );
+    return this.http.post<FriendResponse>(`${this.base}/requests/${cleanId}/accept`, null);
   }
 
   /** Rejects an incoming friend request by its request ID. */
   rejectRequest(requestId: string): Observable<FriendRequestResponse> {
     const cleanId = encodeURIComponent(requestId);
-    return this.withCsrf((headers) =>
-      this.http.post<FriendRequestResponse>(`${this.base}/requests/${cleanId}/reject`, null, {
-        headers,
-      }),
-    );
+    return this.http.post<FriendRequestResponse>(`${this.base}/requests/${cleanId}/reject`, null);
   }
 
   /** Removes an existing friend by their user ID. */
   removeFriend(userId: string): Observable<void> {
     const cleanId = encodeURIComponent(userId);
-    return this.withCsrf((headers) =>
-      this.http.delete<void>(`${this.base}/${cleanId}`, { headers }),
-    );
-  }
-
-  /** Fetches the CSRF token, builds the header, and executes the provided HTTP call. */
-  private withCsrf<T>(sendRequest: (headers: HttpHeaders) => Observable<T>): Observable<T> {
-    return this.csrf
-      .getCsrfToken()
-      .pipe(switchMap((token) => sendRequest(new HttpHeaders({ [CSRF_HEADER_NAME]: token }))));
+    return this.http.delete<void>(`${this.base}/${cleanId}`);
   }
 }

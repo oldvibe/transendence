@@ -7,6 +7,7 @@ describe('API_CONFIG route classification', () => {
     expect(API_CONFIG.isPublicEndpoint('/api/v1/cities?lang=ar')).toBe(true);
     expect(API_CONFIG.isPublicEndpoint('/api/v1/users/me')).toBe(false);
     expect(API_CONFIG.isPublicEndpoint('/api/v1/community/channels')).toBe(false);
+    expect(API_CONFIG.isPublicEndpoint('/api/v1/friends')).toBe(false);
     expect(API_CONFIG.isPublicEndpoint('/api/v1/chat/global/messages')).toBe(false);
     expect(API_CONFIG.isApiEndpoint('/assets/logo.svg')).toBe(false);
   });
