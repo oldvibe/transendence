@@ -1,5 +1,23 @@
 {
   "language": "English",
+  "common": {
+    "loading": "Loading...",
+    "back": "Back",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "yes": "Yes",
+    "no": "No",
+    "search": "Search",
+    "filter": "Filter",
+    "applyFilters": "Apply filters",
+    "clearFilters": "Clear filters",
+    "next": "Next",
+    "previous": "Previous"
+  },
   "errorMessage": {
     "title": "We couldn’t load the cities",
     "description": "Check your connection and try again",

@@ -37,7 +37,7 @@ app:
     password: ${APP_ADMIN_PASSWORD:}
   cors:
     origin: ${APP_CORS_ORIGIN:http://localhost:4200}
-# Swagger UI + /v3/api-docs. Scans feature modules only, so actuator internals
+# Swagger UI + /v3/api-docs. Scans feature modules only, so framework internals
 # are never published in the API contract.
 springdoc:
   api-docs:
@@ -47,14 +47,3 @@ springdoc:
     operations-sorter: method
     tags-sorter: alpha
   packages-to-scan: ma.wcupatlas.modules
-# Docker's healthcheck and `make verify` hit /actuator/health. Only that
-# endpoint is exposed — never `*`. `show-details` is off (no internals leaked);
-# the DB health indicator still drives the status.
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health
-  endpoint:
-    health:
-      show-details: never

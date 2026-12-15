@@ -36,7 +36,8 @@ import ma.wcupatlas.shared.entity.AuditableEntity;
 @NoArgsConstructor
 @Entity
 @Table(name = "conversations")
-public class Conversation extends AuditableEntity {
+public class Conversation extends AuditableEntity 
+{
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, columnDefinition = "text")
@@ -55,7 +56,8 @@ public class Conversation extends AuditableEntity {
     /**
      * Adds a participant and keeps both sides of the association in sync.
      */
-    public void addParticipant(ConversationParticipant participant) {
+    public void addParticipant(ConversationParticipant participant) 
+    {
         participants.add(participant);
         participant.setConversation(this);
     }
@@ -63,7 +65,8 @@ public class Conversation extends AuditableEntity {
     /**
      * Removes a participant and keeps both sides of the association in sync.
      */
-    public void removeParticipant(ConversationParticipant participant) {
+    public void removeParticipant(ConversationParticipant participant) 
+    {
         participants.remove(participant);
         participant.setConversation(null);
     }
