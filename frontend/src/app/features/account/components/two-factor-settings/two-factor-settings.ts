@@ -3,7 +3,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { interval, Subscription } from 'rxjs';
 import QRCode from 'qrcode-generator';
 import { AuthService } from '@/core/auth/auth.service';
@@ -11,6 +11,7 @@ import { NotificationService } from '@/core/services/notification.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { notBlank, readBackendError } from '@/shared/validators/form.validators';
 import { translateServerErrorMessage } from '@/shared/forms/form-error-messages';
+import { TranslocoService } from '@jsverse/transloco';
 
 type SettingsView = 'overview' | 'setup' | 'recovery' | 'disable';
 type Operation = 'setup' | 'enable' | 'disable' | null;
@@ -40,9 +41,8 @@ export class TwoFactorSettingsComponent implements OnDestroy {
   readonly lockoutSeconds = signal(0);
   readonly copyFeedback = signal<string | null>(null);
   readonly copyCooldown = signal(false);
-  /** An account that only signs in with Google has no password to confirm with. */
-  readonly hasPassword = computed(() => this.auth.currentUser()?.hasPassword ?? true);
   readonly twoFactorEnabled = computed(() => this.auth.currentUser()?.twoFactorEnabled === true);
+  readonly hasPassword = computed(() => !!this.auth.currentUser()?.hasPassword);
 
   readonly enableForm = new FormGroup({
     code: new FormControl('', {
@@ -84,7 +84,7 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     this.disableForm.reset();
   }
 
-  refreshStatus(successMessageKey?: string): void {
+  refreshStatus(successMessage?: string): void {
     if (this.statusLoading()) {
       return;
     }
@@ -95,8 +95,8 @@ export class TwoFactorSettingsComponent implements OnDestroy {
       next: () => {
         this.statusLoading.set(false);
         this.statusReady.set(true);
-        if (successMessageKey) {
-          this.notification.success(this.transloco.translate(successMessageKey));
+        if (successMessage) {
+          this.notification.success(successMessage);
         }
       },
       error: (error: HttpErrorResponse) => {
@@ -140,6 +140,7 @@ export class TwoFactorSettingsComponent implements OnDestroy {
         this.view.set('overview');
         this.clearSetup();
         this.handleError(error);
+        console.log('Error starting 2FA setup:', error);
       }
     });
   }
@@ -204,12 +205,6 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     this.errorMessage.set(null);
     this.copyFeedback.set(null);
     this.disableForm.reset();
-    const password = this.disableForm.controls.currentPassword;
-    if (this.hasPassword()) {
-      password.enable();
-    } else {
-      password.disable();
-    }
     this.view.set('disable');
   }
 

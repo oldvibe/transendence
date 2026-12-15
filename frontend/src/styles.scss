@@ -152,6 +152,8 @@
    Maps semantic --am-* variables and light-* utilities into Tailwind
    ========================================================================== */
 @theme inline {
+  --font-roboto: "Roboto", sans-serif;
+  --font-space-grotesk: "Space Grotesk", sans-serif;
   --color-brand-green: var(--am-brand-green);
   --color-brand-red: var(--am-brand-red);
   --color-sandstone: var(--am-sandstone);
@@ -591,6 +593,7 @@ html {
     background-color: color-mix(in srgb, var(--am-primary) 85%, transparent);
     border-color: transparent;
     color: var(--am-on-primary);
+    transition: background-color var(--am-duration-state) ease;
   }
 
   .am-btn-primary:hover:not(:disabled) {
