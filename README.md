@@ -1,6 +1,6 @@
 # AtlasMatch — World Cup 2030 Travel & Community Platform
 
-*This project has been created as part of the 42 curriculum by `TODO: login1`, `TODO: login2`, `TODO: login3`, `TODO: login4`, `TODO: login5`.*
+*This project has been created as part of the 42 curriculum by yanait-e, `TODO: login2`, `TODO: login3`, `TODO: login4`, `TODO: login5`.*
 
 ## Description
 
@@ -32,7 +32,7 @@ Key features:
 | Member | Login | Role (PO / PM / Tech Lead / Dev) | Area |
 |---|---|---|---|
 | Mohamed Ouahmane | `TODO` | `TODO` | Frontend foundation: layout, navbar/footer, shared component library, auth pages, account settings, cities & matches pages |
-| Yasyn Nait Edderhm | `yanait-e` | `TODO` | Backend catalog (cities, matches, teams, hotels, restaurants, transport, places), trips, community, catalog/trips frontend integration |
+| Yasyn Nait Edderhm | `yanait-e` | Product Owner (PO) | Backend catalog (cities, matches, teams, hotels, restaurants, transport, places), trips, community, catalog/trips frontend integration |
 | El Hassane El M'barki | `elel-m-b` | `TODO` | Infrastructure: Docker Compose, Makefile, CI, database setup, HTTPS (Caddy), WebSocket chat backend, friends API |
 | Ossama Essmiri | `oessmiri` | `TODO` | Backend auth & users: registration/login, sessions, Google sign-in, 2FA, account management, admin & moderation API |
 | Yahya Jaafar (N0ViP) | `yjaafar` | `TODO` | Frontend: admin panel, community (live chat, friends, profiles, presence), trips pages |
@@ -182,7 +182,21 @@ and the app only accepts profile photos.
 > the challenges they hit and how they solved them. The evaluator will ask each of you.
 
 - **Mohamed Ouahmane:** `TODO`
-- **Yasyn Nait Edderhm (yanait-e):** `TODO`
+- **Yasyn Nait Edderhm (yanait-e):**
+  - **Built:** the backend catalog (cities, matches, teams and squads, hotels, restaurants,
+    transport, places): its database schema, demo data, filters, sorting, pagination and
+    English / French / Arabic content. Also the trip planner and the community channels and
+    discussions (API and first frontend integration), profile photo upload, and the tests of
+    these modules on a real PostgreSQL database (Testcontainers).
+  - **Challenge, search:** `%` and `_` typed by a user acted as SQL wildcards, and a French or
+    Arabic name was not found. The search now escapes these characters and looks in both the
+    original and the translated name.
+  - **Challenge, trip order:** moving an item to another day could leave a gap in the order of
+    the items. The new position is now computed before the date changes, so each day stays
+    numbered without holes.
+  - **Challenge, merging branches:** several branches added Flyway migrations with the same
+    version number. They were renumbered into one sequence, and a test runs all of them on an
+    empty database.
 - **El Hassane El M'barki (elel-m-b):** `TODO`
 - **Ossama Essmiri (oessmiri):** `TODO`
 - **Yahya Jaafar (yjaafar):** `TODO`
@@ -285,3 +299,8 @@ docker-compose.yml + Makefile   The whole stack in one command
 
 > **TODO (required by the subject):** say which tasks AI was used for
 > (e.g. documentation, debugging, test writing) and which parts of the project.
+> Each member adds their own line.
+
+- **Yasyn (yanait-e):** an AI assistant was used to clean up and document the catalog code,
+  merge the team's branches into `dev`, find and fix bugs across the app, write tests, and
+  draft this README and the legal pages.
