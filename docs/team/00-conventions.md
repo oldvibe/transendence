@@ -21,7 +21,7 @@ cd ../frontend && npm install && ng serve --proxy-config proxy.conf.json   # fro
 2. **Controllers never return JPA entities.** Always DTOs via the module's `mapper/`.
 3. **Flyway owns the schema.** `ddl-auto: validate`. Never hand-edit the DB; never edit or renumber a merged migration.
 4. **`User`/`Role` live only in `modules/user`.** Other modules reference them via repositories, never redefine them.
-5. **Branch naming:** `feature/…`, `fix/…`, `chore/…`, `docs/…` — one branch per feature, PR into `main`.
+5. **Branch naming:** `feature/…`, `fix/…`, `chore/…`, `docs/…` — one branch per feature, PR into `dev`.
 6. **Commits:** Conventional Commits (`feat(auth): establish session on login`).
 7. **PR = 1 approving review + green CI.** Keep PRs small; review within a day.
 8. **Never commit:** `.env`, secrets, `node_modules/`, `target/`, `dist/`, `.angular/`, IDE folders.
