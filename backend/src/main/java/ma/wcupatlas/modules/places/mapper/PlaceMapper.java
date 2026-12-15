@@ -17,24 +17,14 @@ public final class PlaceMapper {
 
 	/** List item with the translated name; {@code translation} may be null. */
 	public static PlaceDto toDto(Place place, CatalogTranslation translation) {
-		return new PlaceDto(place.getId(), place.getCity().getId(), place.getType().name(), name(translation, place.getName()),
+		return new PlaceDto(place.getId(), place.getCity().getId(), place.getType().name(), CatalogTranslation.nameOr(translation, place.getName()),
 				place.getAddress(), place.getLatitude(), place.getLongitude(), place.getStartsAt(), place.getEndsAt(), place.getImageUrl());
 	}
 
 	/** Detail view: the list fields plus the translated description. */
 	public static PlaceDetailDto toDetailDto(Place place, CatalogTranslation translation) {
-		return new PlaceDetailDto(place.getId(), place.getCity().getId(), name(translation, place.getName()), place.getType().name(),
+		return new PlaceDetailDto(place.getId(), place.getCity().getId(), CatalogTranslation.nameOr(translation, place.getName()), place.getType().name(),
 				place.getAddress(), place.getLatitude(), place.getLongitude(), place.getStartsAt(), place.getEndsAt(),
-				place.getImageUrl(), description(translation, place.getDescription()));
-	}
-
-	/** Translated name or the English fallback; {@code translation} may be null. */
-	private static String name(CatalogTranslation translation, String fallback) {
-		return translation == null ? fallback : translation.nameOr(fallback);
-	}
-
-	/** Translated description or the English fallback; {@code translation} may be null. */
-	private static String description(CatalogTranslation translation, String fallback) {
-		return translation == null ? fallback : translation.descriptionOr(fallback);
+				place.getImageUrl(), CatalogTranslation.descriptionOr(translation, place.getDescription()));
 	}
 }

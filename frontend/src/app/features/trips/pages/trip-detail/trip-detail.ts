@@ -87,30 +87,37 @@ export class TripDetail {
     this.trip()?.days.reduce((total, day) => total + day.items.length, 0) ?? 0,
   );
 
+  /** Link to the edit form. */
   editUrl(tripId: string): string {
     return APP_ROUTES.tripEdit(tripId);
   }
 
+  /** Link to the form that adds an item to this trip. */
   addItemUrl(tripId: string): string {
     return APP_ROUTES.tripItemNew(tripId);
   }
 
+  /** Localized date range of the trip. */
   dateRange(trip: Trip): string {
     return formatTripRange(trip.startDate, trip.endDate, this.language.locale());
   }
 
+  /** Localized heading of one trip day. */
   dayLabel(date: string): string {
     return formatTripDate(date, this.language.locale());
   }
 
+  /** Localized date of an item, with its time when set. */
   itemDate(item: TripItem): string {
     return formatTripDateAndTime(item.date, item.time, this.language.locale());
   }
 
+  /** Material icon for an item type. */
   icon(type: ItemType): string {
     return ITEM_ICONS[type];
   }
 
+  /** Moves an item to a zero-based position within its day; moving above the first is ignored. */
   move(tripId: string, item: TripItem, position: number): void {
     if (position < 0) {
       return;
@@ -122,6 +129,7 @@ export class TripDetail {
     });
   }
 
+  /** Saves the inline edit of an item; empty time or note clears the stored value. */
   saveItem(tripId: string, item: TripItem, date: string, time: string, note: string): void {
     if (!date) {
       return;
@@ -133,6 +141,7 @@ export class TripDetail {
     });
   }
 
+  /** Removes an item from the trip without asking for confirmation. */
   remove(tripId: string, item: TripItem): void {
     this.api.deleteItem(tripId, item.id).subscribe({
       next: () => this.retryCount.update((count) => count + 1),
@@ -140,6 +149,7 @@ export class TripDetail {
     });
   }
 
+  /** Deletes the trip after confirmation, then returns to the trip list. */
   deleteTrip(trip: Trip): void {
     this.dialog.open(ConfirmDialogue, {
       data: {
@@ -162,6 +172,7 @@ export class TripDetail {
     });
   }
 
+  /** Reloads the trip after an error. */
   retry(): void {
     this.retryCount.update((count) => count + 1);
   }

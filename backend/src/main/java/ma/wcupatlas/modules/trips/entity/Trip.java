@@ -12,6 +12,7 @@ import ma.wcupatlas.shared.entity.AuditableEntity;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+/** A user's plan for one city and date range; {@code deletedAt} is set when moderation hides it. */
 @Getter
 @Setter
 @NoArgsConstructor

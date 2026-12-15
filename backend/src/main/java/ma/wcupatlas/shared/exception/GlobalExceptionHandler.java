@@ -19,6 +19,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -140,6 +141,16 @@ public class GlobalExceptionHandler {
 		fieldErrors.put(ex.getName(), "Please enter a valid value.");
 		return build(ErrorCode.VALIDATION_ERROR,
 				localized("error.invalid-value", request, ex.getName()), request, fieldErrors);
+	}
+
+	/** A blank path id (e.g. {@code /cities/%20}) is an invalid value, not a server error. */
+	@ExceptionHandler(MissingPathVariableException.class)
+	public ResponseEntity<ApiError> handleMissingPathVariable(MissingPathVariableException ex,
+			HttpServletRequest request) {
+		Map<String, String> fieldErrors = new LinkedHashMap<>();
+		fieldErrors.put(ex.getVariableName(), "Please enter a valid value.");
+		return build(ErrorCode.VALIDATION_ERROR,
+				localized("error.invalid-value", request, ex.getVariableName()), request, fieldErrors);
 	}
 
 	@ExceptionHandler(MissingServletRequestParameterException.class)

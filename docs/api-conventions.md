@@ -281,6 +281,11 @@ the same `ChatMessage` returned by REST.
 - Defaults: `page=0`, `size=20`; size is clamped to the inclusive range 1–100.
 - `sort=field,asc|desc` — only whitelisted fields per endpoint; a missing
   direction means ascending, and any other direction is a `400 VALIDATION_ERROR`.
+- Catalog and trip lists have a stable order: equal values are ordered by `id`, and
+  without `sort` rows come in creation order. Missing values (e.g. a hotel without
+  stars) come last in both directions.
+- A page whose row offset exceeds 2147483647 is a `400 INVALID_PAGE`; a normal page
+  past the end is an empty page.
 
 ## WebSocket (chat — later phases)
 

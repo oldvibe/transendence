@@ -16,10 +16,9 @@ import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
 /**
- * World Cup fixture — V1 table `matches` (owner: M1).
- * Column names per docs/database.md V1 spec; M1 must confirm exact names
- * when filling V1. `stage` is stored as TEXT via {@link MatchStage} — the
- * CHECK whitelist M1 writes in V1 must match the enum values exactly.
+ * World Cup fixture — V1 table {@code matches}, extended in V7 with team
+ * references, group, status and score. {@code stage} and {@code status} are TEXT
+ * columns whose CHECK constraints must list exactly the enum values.
  */
 @Getter
 @Setter

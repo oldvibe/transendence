@@ -71,24 +71,30 @@ export class Trips {
   readonly result = computed(() => this.state().page);
   readonly loading = computed(() => this.state().status === 'loading');
   readonly error = computed(() => this.state().status === 'error');
+  /** Reloads the current page, after an error or a deletion. */
   readonly retry = () => this.retryCount.update((count) => count + 1);
 
+  /** Link to the trip page. */
   tripUrl(tripId: string): string {
     return APP_ROUTES.tripDetail(tripId);
   }
 
+  /** Link to the edit form. */
   editUrl(tripId: string): string {
     return APP_ROUTES.tripEdit(tripId);
   }
 
+  /** Localized date range of a trip card. */
   dateRange(trip: TripSummary): string {
     return formatTripRange(trip.startDate, trip.endDate, this.language.locale());
   }
 
+  /** Localized day of the trip's first saved match (UTC calendar day). */
   kickoffDate(kickoffAt: string): string {
     return formatTripDate(kickoffAt.slice(0, 10), this.language.locale());
   }
 
+  /** Opens a result page (zero-based) through the URL; the first page keeps a clean URL without `page`. */
   goToPage(page: number): void {
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -96,6 +102,7 @@ export class Trips {
     });
   }
 
+  /** Deletes a trip after confirmation, then reloads the list. */
   deleteTrip(trip: TripSummary): void {
     this.dialog.open(ConfirmDialogue, {
       data: {

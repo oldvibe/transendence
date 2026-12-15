@@ -12,6 +12,7 @@ import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { PageResponse } from '@/shared/models/page-response';
 
+/** Fields of the restaurant list DTO shown on a result card. */
 interface Restaurant {
   id: string;
   name: string;
@@ -31,6 +32,7 @@ interface RestaurantsState {
 const PAGE_SIZE = 6;
 const RESTAURANTS_ENDPOINT = `${API_CONFIG.BASE_URL}${API_CONFIG.RESTAURANTS}`;
 const DEFAULT_SORT = 'name,asc';
+/** Cuisine codes accepted by `GET /api/v1/restaurants?cuisine=` (backend `Cuisine` enum). */
 const CUISINES = ['MOROCCAN', 'MEDITERRANEAN', 'SEAFOOD', 'INTERNATIONAL', 'FAST_FOOD', 'CAFE'] as const;
 const SORT_VALUES = ['name,asc', 'ratingAvg,desc', 'distanceToStadiumKm,asc'] as const;
 const RATING_VALUES = ['3.5', '4.0', '4.5'] as const;
@@ -40,6 +42,10 @@ const RATING_LABEL_KEYS: Record<string, string> = {
   '4.5': 'restaurantsPage.rating45',
 };
 
+/**
+ * Restaurant search: name search (also matches the translated name), city, cuisine and
+ * minimum-rating filters, sorting and pagination, all kept in the URL.
+ */
 @Component({
   selector: 'app-restaurants',
   imports: [EmptyMessage, ErrorMessage, TranslocoDirective],
@@ -129,8 +135,10 @@ export class Restaurants {
   readonly error = computed(() => this.state().status === 'error');
   readonly skeletons = Array.from({ length: PAGE_SIZE });
 
+  /** Repeats the current request after an error. */
   readonly retry = () => this.retryCount.update((count) => count + 1);
 
+  /** Keeps the search box in sync with the URL, and searches 300 ms after the last keystroke. */
   constructor() {
     effect(() => this.searchText.set(this.filters().search));
 
@@ -139,6 +147,7 @@ export class Restaurants {
       .subscribe((value) => this.updateFilters({ search: value.trim() || null }));
   }
 
+  /** Shows typed text immediately and queues it for the debounced search. */
   onSearchInput(event: Event): void {
     const target = event.target;
     if (target instanceof HTMLInputElement) {
@@ -147,6 +156,7 @@ export class Restaurants {
     }
   }
 
+  /** Applies a filter dropdown change; the empty option removes that filter. */
   onSelect(event: Event, key: 'cityId' | 'cuisine' | 'minRating' | 'sort'): void {
     const target = event.target;
     if (target instanceof HTMLSelectElement) {
@@ -154,10 +164,12 @@ export class Restaurants {
     }
   }
 
+  /** Translation key for a minimum-rating option. */
   ratingLabelKey(value: string): string {
     return RATING_LABEL_KEYS[value] ?? 'restaurantsPage.rating35';
   }
 
+  /** Formats a rating with one decimal in the current language. */
   ratingText(value: number): string {
     return new Intl.NumberFormat(this.language.locale(), {
       minimumFractionDigits: 1,
@@ -165,6 +177,7 @@ export class Restaurants {
     }).format(value);
   }
 
+  /** Formats a distance in km with one decimal in the current language (the template adds the unit). */
   distanceText(value: number): string {
     return new Intl.NumberFormat(this.language.locale(), {
       minimumFractionDigits: 1,
@@ -172,10 +185,12 @@ export class Restaurants {
     }).format(value);
   }
 
+  /** Removes every filter, including the search and sort order. */
   clearFilters(): void {
     this.updateFilters({ cityId: null, search: null, cuisine: null, minRating: null, sort: null, page: null });
   }
 
+  /** Opens a result page (zero-based) through the URL; the first page keeps a clean URL without `page`. */
   goToPage(page: number): void {
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -184,6 +199,10 @@ export class Restaurants {
     });
   }
 
+  /**
+   * Merges filter changes into the URL (null removes a parameter) and returns to the first page.
+   * The URL is the single source of truth: changing it triggers the new search.
+   */
   private updateFilters(queryParams: Params): void {
     void this.router.navigate([], {
       relativeTo: this.route,

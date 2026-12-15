@@ -13,6 +13,7 @@ import ma.wcupatlas.modules.transport.entity.TransportOption;
 import ma.wcupatlas.modules.transport.mapper.TransportOptionMapper;
 import ma.wcupatlas.modules.transport.repository.TransportOptionRepository;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.pagination.WebPageables;
 import ma.wcupatlas.shared.dto.PageResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -47,7 +48,8 @@ public class TransportOptionService {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
-		Page<TransportOption> options = transportOptionRepository.findAll(TransportSpecifications.of(query), pageable);
+		Page<TransportOption> options = transportOptionRepository.findAll(TransportSpecifications.of(query),
+				WebPageables.withStableOrder(pageable));
 		List<UUID> optionIds = options.getContent().stream().map(TransportOption::getId).toList();
 		Map<UUID, CatalogTranslation> optionTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.TRANSPORT, optionIds, language);

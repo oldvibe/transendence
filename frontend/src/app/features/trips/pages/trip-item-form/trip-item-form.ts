@@ -47,28 +47,34 @@ export class TripItemForm {
     note: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(4000)] }),
   });
 
+  /** Loads the trip, whose city and dates limit what can be added. */
   constructor() {
     this.loadTrip();
   }
 
+  /** True for a free-text note, which needs no catalog item. */
   isNote(): boolean {
     return this.form.controls.type.value === 'NOTE';
   }
 
+  /** Localized trip dates, shown as a hint; empty until the trip is loaded. */
   tripRange(): string {
     const trip = this.trip();
     return trip ? formatTripRange(trip.startDate, trip.endDate, this.language.locale()) : '';
   }
 
+  /** Link back to the trip, or to the trip list when the URL has no trip id. */
   detailUrl(): string {
     const tripId = this.tripId();
     return tripId ? APP_ROUTES.tripDetail(tripId) : this.tripsUrl;
   }
 
+  /** Display name of a choice; matches have no name, so their teams are shown. */
   choiceName(choice: CatalogChoice): string {
     return choice.name ?? `${choice.homeTeam?.name ?? '?'} — ${choice.awayTeam?.name ?? '?'}`;
   }
 
+  /** Switches the item type, clearing the previous selection and loading matching choices. */
   onTypeChange(event: Event): void {
     const target = event.target;
     if (!(target instanceof HTMLSelectElement)) {
@@ -83,6 +89,7 @@ export class TripItemForm {
     this.loadChoices(0);
   }
 
+  /** Loads one page of the trip city's items of the selected type; notes have none. */
   loadChoices(page = 0): void {
     const trip = this.trip();
     const type = this.form.controls.type.value;
@@ -109,20 +116,24 @@ export class TripItemForm {
     });
   }
 
+  /** True when the chosen date is outside the trip. */
   dateOutOfRange(): boolean {
     const trip = this.trip();
     const date = this.form.controls.date.value;
     return Boolean(trip && date && (date < trip.startDate || date > trip.endDate));
   }
 
+  /** True when submitting a note without text. */
   noteRequired(): boolean {
     return this.isNote() && this.submitted() && !this.form.controls.note.value.trim();
   }
 
+  /** True when submitting a catalog item without choosing one. */
   choiceRequired(): boolean {
     return !this.isNote() && this.submitted() && !this.form.controls.refId.value;
   }
 
+  /** Adds the item when the form is valid, then returns to the trip page. */
   submit(): void {
     this.submitted.set(true);
     this.serverError.set(false);
@@ -153,6 +164,7 @@ export class TripItemForm {
     });
   }
 
+  /** Loads the trip and preselects its first day. */
   private loadTrip(): void {
     const tripId = this.tripId();
     if (!tripId) {
@@ -176,5 +188,6 @@ export class TripItemForm {
     });
   }
 
+  /** Loads the trip again after an error. */
   retryLoad = () => this.loadTrip();
 }

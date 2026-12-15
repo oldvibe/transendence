@@ -15,6 +15,7 @@ import ma.wcupatlas.modules.restaurants.mapper.RestaurantMapper;
 import ma.wcupatlas.modules.restaurants.repository.RestaurantRepository;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.pagination.WebPageables;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -47,7 +48,7 @@ public class RestaurantService {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
 		Page<Restaurant> restaurants = restaurantRepository.findAll(
-				RestaurantSpecifications.of(query, language), pageable);
+				RestaurantSpecifications.of(query, language), WebPageables.withStableOrder(pageable));
 		List<UUID> restaurantIds = restaurants.getContent().stream().map(Restaurant::getId).toList();
 		Map<UUID, CatalogTranslation> restaurantTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.RESTAURANT, restaurantIds, language);

@@ -66,7 +66,7 @@ class MatchControllerTest {
 	@BeforeEach
 	void defaultTranslationsToEmpty() {
 		when(catalogLocalizationService.forResources(any(), any(), any())).thenReturn(Collections.emptyMap());
-		when(matchGoalRepository.findByMatchIdOrderByMinuteAscAddedTimeAsc(any())).thenReturn(List.of());
+		when(matchGoalRepository.findByMatchIdInTimeOrder(any())).thenReturn(List.of());
 		when(matchLineupRepository.findByMatchIdOrderByTeamNameAsc(any())).thenReturn(List.of());
 	}
 

@@ -47,7 +47,7 @@ describe('CitiesService', () => {
     const service = TestBed.inject(CitiesService);
 
     await vi.waitFor(() => expect(service.cities()).toEqual([city]));
-    expect(api.get).toHaveBeenCalledWith('/api/v1/cities', { page: 0, size: 10 });
+    expect(api.get).toHaveBeenCalledWith('/api/v1/cities', { page: 0, size: 6 });
   });
 
   it('reloads cities when the language changes', async () => {
@@ -70,6 +70,18 @@ describe('CitiesService', () => {
 
     await vi.waitFor(() => expect(console.error).toHaveBeenCalledWith('Error fetching cities:', error));
     expect(service.cities()).toEqual([]);
+  });
+
+  it('requests the best-rated hotels and restaurants of a city', () => {
+    api.get.mockReturnValue(of({ content: [] }));
+    const service = TestBed.inject(CitiesService);
+
+    service.getHotels('rabat');
+    service.getRestaurants('rabat');
+
+    const params = { cityId: 'rabat', size: 3, sort: 'ratingAvg,desc' };
+    expect(api.get).toHaveBeenCalledWith('/api/v1/hotels', params);
+    expect(api.get).toHaveBeenCalledWith('/api/v1/restaurants', params);
   });
 
   it('requests city details with an encoded id', async () => {

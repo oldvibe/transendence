@@ -12,6 +12,7 @@ import { Match } from '@/features/matches/models/match.model';
 import { MatchesService } from '@/features/matches/matches.service';
 import { CityDetail as CityDetailModel, CityHotel, CityPlace, CityRestaurant, CityTransport } from '../../city.model';
 import { CitiesService } from '../../cities.service';
+import { CITY_PHOTO_GALLERY } from '../../city-photo-gallery';
 
 type CityDetailState =
   | { status: 'loading' }
@@ -120,6 +121,11 @@ export class CityDetail {
   readonly city = computed(() => {
     const state = this.state();
     return state.status === 'success' ? state.city : null;
+  });
+  /** Local photos of the city; empty when none are stored for its slug. */
+  readonly gallery = computed(() => {
+    const city = this.city();
+    return city ? CITY_PHOTO_GALLERY[city.slug] ?? [] : [];
   });
   readonly matches = computed(() => {
     const state = this.state();

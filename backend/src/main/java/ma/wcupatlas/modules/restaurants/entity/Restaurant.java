@@ -12,7 +12,7 @@ import lombok.Setter;
 import ma.wcupatlas.modules.catalog.entity.CatalogItem;
 
 /**
- * V2 table `restaurants` (owner: M3 — me). Extends {@link CatalogItem}.
+ * V2 table `restaurants`. Extends {@link CatalogItem}.
  * Enum name is {@link PriceRange} (matches API param `?priceRange=`) but the
  * DB column stays `price_level` per docs/database.md.
  */
@@ -34,7 +34,7 @@ public class Restaurant extends CatalogItem {
 	@Column(name = "rating_avg", precision = 3, scale = 2)
 	private BigDecimal ratingAvg;
 
-	/** Distance to the city's PRIMARY stadium, in km — document in handoff. */
+	/** Distance to the city's PRIMARY stadium, in km. */
 	@Column(name = "distance_km", nullable = false, precision = 7, scale = 2)
 	private BigDecimal distanceKm;
 

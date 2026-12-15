@@ -42,12 +42,15 @@ export class TripForm {
   readonly submitted = signal(false);
   readonly serverError = signal(false);
 
+  /** In edit mode, fills the form with the saved trip. */
   constructor() {
     this.loadTrip();
   }
 
+  /** Loads the trip again after an error. */
   retryLoad = () => this.loadTrip();
 
+  /** Loads the trip being edited; does nothing when creating a new one. */
   private loadTrip(): void {
     const tripId = this.tripId();
     if (!tripId) {
@@ -74,16 +77,19 @@ export class TripForm {
     });
   }
 
+  /** True when both dates are set and the end is before the start. */
   rangeInvalid(): boolean {
     const { startDate, endDate } = this.form.getRawValue();
     return Boolean(startDate && endDate && endDate < startDate);
   }
 
+  /** Whether to show a field error: only once the user touched the field or tried to submit. */
   showError(name: 'title' | 'cityId' | 'startDate' | 'endDate'): boolean {
     const control = this.form.controls[name];
     return control.invalid && (control.touched || this.submitted());
   }
 
+  /** Creates or updates the trip when the form is valid, then opens its page. */
   submit(): void {
     this.submitted.set(true);
     this.serverError.set(false);

@@ -9,6 +9,7 @@ import ma.wcupatlas.shared.localization.ApiLanguageResolver;
 import ma.wcupatlas.modules.matches.dto.MatchDetailsDto;
 import ma.wcupatlas.modules.matches.dto.MatchDto;
 import ma.wcupatlas.modules.matches.service.MatchService;
+import ma.wcupatlas.shared.date.CalendarDates;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ErrorCode;
@@ -75,10 +76,14 @@ public class MatchController {
 			return null;
 		}
 		try {
-			return LocalDate.parse(value);
+			LocalDate date = LocalDate.parse(value);
+			if (CalendarDates.hasFourDigitYear(date)) {
+				return date;
+			}
 		} catch (DateTimeParseException e) {
-			throw new BusinessException(ErrorCode.INVALID_DATE, "Please enter a valid date in YYYY-MM-DD format.");
+			// Not an ISO date: rejected below with the same message as an unsupported year.
 		}
+		throw new BusinessException(ErrorCode.INVALID_DATE, "Please enter a valid date in YYYY-MM-DD format.");
 	}
 
 	/** Midnight of {@code day} in Morocco time, so date filters follow the local match calendar. */

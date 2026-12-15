@@ -43,3 +43,13 @@ feature has passed evaluation. Record the test run and environment in the handof
 - Readability cleanup and Javadoc/TSDoc for the M3 catalog and Trips code. Removed code with no references: `MatchMapper.toDto(match, cityTranslation)`, four `CatalogTranslation` fallback helpers, `TripItemRepository.countByTripId`, and the frontend `TripsService` stub. No API route, parameter, JSON field or migration changed. The only text change is the message for `TRIP_ITEM_OUTSIDE_DATES` on trip update; its code and status stay the same.
 - Backend `./mvnw -B -ntp verify`: 313 tests passed, including `CatalogJourneyTest` and `FreshMigrationTest`. Frontend: 56 tests passed and the production build succeeded, with the existing bundle/style budget warnings.
 - Not verified: a browser run of the changed pages and the deployed stack. The running Compose stack was not rebuilt.
+
+## Verification on 2026-12-15
+
+- Invalid public catalog requests that returned 500 now return 400: dates outside years 0001–9999, page offsets above the integer limit, numbers with extreme exponents, a NUL character in the restaurant search, and a blank path id. Trip dates follow the same year rule.
+- Catalog and trip lists are ordered deterministically, and missing values sort last. Goals at 45' now come before 45+2'. `CatalogEdgeCaseTest` covers these cases against PostgreSQL.
+- City pages request the best-rated hotels and restaurants (they requested the lowest-rated ones), and the city photo gallery is shown again.
+- The translation fallback lives only in `CatalogTranslation`. The unused frontend `TripsService` stub, brought back by a merge, was removed again.
+- Backend `./mvnw -B -ntp test`: 331 tests passed. The production frontend build succeeded with the existing budget warnings.
+- `ng test` does not compile on `dev` because `auth.service.spec.ts` uses members removed from the auth code. With that file excluded, 59 tests passed and 2 failed (`theme.service.spec.ts`, `language-switcher.spec.ts`); both also fail without these changes.
+- Not verified: the changed pages in a browser, and the deployed stack.

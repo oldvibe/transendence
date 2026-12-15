@@ -14,6 +14,10 @@ import { EmptyMessage } from '@/shared/components/empty-message/empty-message';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { PageResponse } from '@/shared/models/page-response';
 
+/**
+ * Card fields shared by the hotel, place and transport lists. Each category fills only
+ * some of them (e.g. `pricePerNight` for hotels, `mode` and `price` for transport).
+ */
 export interface CatalogEntry {
   id: string;
   name: string;
@@ -68,10 +72,15 @@ const TRANSPORT_ICONS: Record<string, string> = {
   WALKING: 'directions_walk',
 };
 
+/** Narrows the route's `data.category` to a known category. */
 function isCategory(value: unknown): value is Category {
   return typeof value === 'string' && (CATEGORIES as readonly string[]).includes(value);
 }
 
+/**
+ * Catalog browser for hotels, places and transport. The route selects the category;
+ * city, type, sort and page come from the URL, and invalid values fall back to defaults.
+ */
 @Component({
   selector: 'app-catalog',
   imports: [DecimalPipe, EmptyMessage, ErrorMessage, RouterLink, TranslocoDirective],
@@ -162,17 +171,21 @@ export class Catalog {
   readonly error = computed(() => this.state().status === 'error');
   readonly skeletons = Array.from({ length: PAGE_SIZE });
 
+  /** Repeats the current request after an error. */
   readonly retry = () => this.retryCount.update((count) => count + 1);
 
+  /** Keeps the selected city when switching category; type and sort are category-specific and dropped. */
   tabLinkParams(): Params {
     const cityId = this.filters().cityId;
     return cityId ? { cityId } : {};
   }
 
+  /** Button classes for a category tab, highlighting the current one. */
   tabClass(category: Category): string {
     return `am-btn am-btn-sm no-underline ${category === this.category() ? 'am-btn-primary' : 'am-btn-ghost'}`;
   }
 
+  /** Applies a filter dropdown change; the empty option removes that filter. */
   onSelect(event: Event, key: 'cityId' | 'type' | 'sort'): void {
     const target = event.target;
     if (target instanceof HTMLSelectElement) {
@@ -180,10 +193,12 @@ export class Catalog {
     }
   }
 
+  /** Removes every filter, including the sort order. */
   clearFilters(): void {
     this.updateFilters({ cityId: null, type: null, sort: null, page: null });
   }
 
+  /** Opens a result page (zero-based) through the URL; the first page keeps a clean URL without `page`. */
   goToPage(page: number): void {
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -192,14 +207,20 @@ export class Catalog {
     });
   }
 
+  /** Material icon for a place type, with a generic pin for unknown types. */
   placeIcon(type: string | null | undefined): string {
     return (type && PLACE_ICONS[type]) || 'place';
   }
 
+  /** Material icon for a transport mode, with a generic icon for unknown modes. */
   transportIcon(mode: string | null | undefined): string {
     return (mode && TRANSPORT_ICONS[mode]) || 'directions_transit';
   }
 
+  /**
+   * Merges filter changes into the URL (null removes a parameter) and returns to the first page.
+   * The URL is the single source of truth: changing it triggers the new search.
+   */
   private updateFilters(queryParams: Params): void {
     void this.router.navigate([], {
       relativeTo: this.route,

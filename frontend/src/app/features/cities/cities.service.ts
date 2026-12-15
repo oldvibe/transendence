@@ -39,13 +39,11 @@ export class CitiesService {
           map((response) => {
             this.totalPages.set(Math.ceil(response.totalElements / this.pageSize()));
             this.loadState.set('loaded');
-            console.log('Fetched cities page:', response);
-            console.log('Cities:', response.content);
             this.cityCache.set(page, response.content);
             return response.content;
           }),
           catchError((error) => {
-            console.log('Error fetching cities:', error);
+            console.error('Error fetching cities:', error);
             this.loadState.set('error');
             return of([] as City[]);
           }),
@@ -72,19 +70,21 @@ export class CitiesService {
     });
   }
 
+  /** The city's three best-rated hotels (without `desc` the API returns the lowest ratings first). */
   getHotels(cityId: string) {
     return this.apiClient.get<PageResponse<CityHotel>>(API_CONFIG.BASE_URL + API_CONFIG.HOTELS, {
       cityId,
       size: 3,
-      sort: 'ratingAvg',
+      sort: 'ratingAvg,desc',
     });
   }
 
+  /** The city's three best-rated restaurants. */
   getRestaurants(cityId: string) {
     return this.apiClient.get<PageResponse<CityRestaurant>>(API_CONFIG.BASE_URL + API_CONFIG.RESTAURANTS, {
       cityId,
       size: 3,
-      sort: 'ratingAvg',
+      sort: 'ratingAvg,desc',
     });
   }
 

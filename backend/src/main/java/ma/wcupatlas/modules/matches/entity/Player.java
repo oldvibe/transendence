@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
+/** Member of a national team, with tournament statistics shown on the match detail page. */
 @Getter
 @Setter
 @NoArgsConstructor
