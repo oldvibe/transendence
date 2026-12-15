@@ -1,3 +1,15 @@
+/**
+ * Community page component (`/community`).
+ *
+ * Brings together four main features on one screen:
+ * 1. Community Channels (browse, join/leave, and create city-based channels)
+ * 2. Channel Discussions & Replies (read threads and post replies inside joined channels)
+ * 3. Friends Panel (`<app-friends-panel>`) on the left column
+ * 4. Live Global Chat (`<app-global-chat>`) on the sticky right sidebar
+ *
+ * Clicking any user in Global Chat or Friends Panel switches temporarily to `<app-user-profile>`.
+ */
+
 import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -31,26 +43,45 @@ export class Community implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Tracks the discussion ID currently being loaded so out-of-order responses are ignored. */
   private activeDiscussionId: string | null = null;
 
+  // --- Channel, discussion, and profile data signals ---
+  /** Current page of community channels. */
   readonly channels = signal<Channel[]>([]);
+  /** Optional list of host cities shown when creating a channel. */
   readonly cities = signal<City[]>([]);
+  /** Channel currently selected by the user, or `null`. */
   readonly selected = signal<Channel | null>(null);
+  /** Discussions inside the selected channel. */
   readonly discussions = signal<Discussion[]>([]);
+  /** Currently opened discussion thread + its replies, or `null`. */
   readonly detail = signal<DiscussionDetail | null>(null);
+  /** User profile currently open, or `null` when showing the main community grid. */
   readonly selectedProfile = signal<CommunityUserProfile | null>(null);
 
+  // --- Loading, action, and pagination state ---
+  /** True while loading the list of channels. */
   readonly loading = signal(false);
+  /** True while creating a channel/discussion/reply or joining/leaving a channel. */
   readonly busy = signal(false);
+  /** True if a channel/discussion request failed (shows the top error banner). */
   readonly error = signal(false);
+  /** True while loading discussions for the selected channel. */
   readonly discussionsLoading = signal(false);
+  /** True while loading a discussion thread and its replies. */
   readonly threadLoading = signal(false);
 
+  /** Zero-based current page index for channels. */
   readonly channelPage = signal(0);
+  /** Total pages available for channels. */
   readonly channelPages = signal(0);
+  /** Zero-based current page index for discussions inside the selected channel. */
   readonly discussionPage = signal(0);
+  /** Total pages available for discussions inside the selected channel. */
   readonly discussionPages = signal(0);
 
+  // --- Form inputs (two-way bound with `[(ngModel)]`) ---
   channelName = '';
   channelDescription = '';
   cityId = '';
@@ -58,19 +89,27 @@ export class Community implements OnInit {
   discussionBody = '';
   replyBody = '';
 
+  /** Loads the first page of channels and the cities dropdown when the page opens. */
   ngOnInit(): void {
     this.loadChannels();
     this.loadCities();
   }
 
+  /** Returns the signed-in user's ID, or `null` if not loaded yet. */
   currentUserId(): string | null {
     return this.auth.currentUser()?.id ?? null;
   }
 
+  /** Checks live online presence for `userId`. */
   isOnline(userId: string): boolean {
     return this.api.isOnline(userId);
   }
 
+  /**
+   * Opens `<app-user-profile>` when clicking a sender in Global Chat.
+   * Uses `auth.currentUser()` for our own profile, or asks `FriendsPanel` to look up
+   * cached friend/request details for other users.
+   */
   openChatProfile(user: ChatUserSelection, friendsPanel: FriendsPanel): void {
     const me = this.auth.currentUser();
     if (me && me.id === user.id) {
@@ -85,6 +124,7 @@ export class Community implements OnInit {
     this.selectedProfile.set(friendsPanel.buildProfile(user.id, user.displayName));
   }
 
+  /** Retries loading the current channel page (and cities if they failed earlier). */
   retry(): void {
     this.loadChannels(this.channelPage());
     if (!this.cities().length) {
@@ -92,6 +132,7 @@ export class Community implements OnInit {
     }
   }
 
+  /** Loads host cities for the optional "City" select inside the Create Channel form. */
   loadCities(): void {
     this.http
       .get<PageResponse<City>>('/api/v1/cities', { params: { size: 100 } })
@@ -104,6 +145,7 @@ export class Community implements OnInit {
       });
   }
 
+  /** Fetches one paginated page of community channels and syncs the selected channel if needed. */
   loadChannels(page = this.channelPage()): void {
     if (page < 0) {
       return;
@@ -122,6 +164,7 @@ export class Community implements OnInit {
           this.channelPages.set(result.totalPages);
           this.loading.set(false);
 
+          // Keep the currently selected channel up to date after refreshing.
           const current = this.selected();
           if (current) {
             const updated = result.content.find((item) => item.id === current.id);
@@ -137,6 +180,7 @@ export class Community implements OnInit {
       });
   }
 
+  /** Creates a new community channel, clears the form, reloads page 0, and opens the new channel. */
   createChannel(): void {
     if (this.busy() || !this.channelName.trim()) {
       return;
@@ -164,6 +208,7 @@ export class Community implements OnInit {
       });
   }
 
+  /** Joins or leaves `channel` and updates the channel list + selected panel state. */
   membership(channel: Channel): void {
     if (this.busy()) {
       return;
@@ -172,9 +217,7 @@ export class Community implements OnInit {
     this.busy.set(true);
     this.error.set(false);
 
-    const request = channel.joined
-      ? this.api.leave(channel.id)
-      : this.api.join(channel.id);
+    const request = channel.joined ? this.api.leave(channel.id) : this.api.join(channel.id);
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
@@ -197,6 +240,7 @@ export class Community implements OnInit {
     });
   }
 
+  /** Opens a channel and loads its discussions (if the user has joined it). */
   openChannel(channel: Channel, page = 0): void {
     this.selected.set(channel);
     this.detail.set(null);
@@ -237,14 +281,13 @@ export class Community implements OnInit {
       });
   }
 
+  /** Creates a new discussion inside the selected joined channel and opens it. */
   createDiscussion(): void {
     const channel = this.selected();
-    if (
-      !channel?.joined ||
-      this.busy() ||
-      !this.discussionTitle.trim() ||
-      !this.discussionBody.trim()
-    ) {
+    if (!channel?.joined || this.busy()) {
+      return;
+    }
+    if (!this.discussionTitle.trim() || !this.discussionBody.trim()) {
       return;
     }
 
@@ -271,6 +314,7 @@ export class Community implements OnInit {
       });
   }
 
+  /** Opens a discussion thread and loads its replies, ignoring stale out-of-order responses. */
   openDiscussion(id: string): void {
     const channelId = this.selected()?.id;
     if (!channelId) {
@@ -286,6 +330,7 @@ export class Community implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (detail) => {
+          // Ignore this response if the user already switched to a different channel or discussion.
           if (this.selected()?.id !== channelId || this.activeDiscussionId !== id) {
             return;
           }
@@ -302,6 +347,7 @@ export class Community implements OnInit {
       });
   }
 
+  /** Posts a reply to the currently open discussion thread and appends it locally. */
   reply(): void {
     const currentDetail = this.detail();
     if (!currentDetail || this.busy() || !this.replyBody.trim()) {
@@ -332,6 +378,7 @@ export class Community implements OnInit {
       });
   }
 
+  /** Formats an ISO timestamp into a readable date + time string, or empty if invalid. */
   formatDate(createdAt: string): string {
     const date = new Date(createdAt);
     if (Number.isNaN(date.getTime())) {

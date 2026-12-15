@@ -1,3 +1,10 @@
+/**
+ * Unit tests for the Trip Form page (`/trips/new` and `/trips/:tripId/edit`).
+ *
+ * Tests validation blocking, date range checks, creating a trip (`POST`),
+ * editing a trip (`GET` + `PATCH`), retry on load failure, and server errors.
+ */
+
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -15,7 +22,7 @@ describe('trip form', () => {
   const reloadCities = vi.fn();
   let http: HttpTestingController;
 
-  function render(): ReturnType<typeof TestBed.createComponent<TripForm>> {
+  function render(params: Record<string, string> = {}): ReturnType<typeof TestBed.createComponent<TripForm>> {
     TestBed.configureTestingModule({
       imports: [TripForm, translocoTesting()],
       providers: [
@@ -30,8 +37,8 @@ describe('trip form', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            paramMap: of(convertToParamMap({})),
-            snapshot: { paramMap: convertToParamMap({}) },
+            paramMap: of(convertToParamMap(params)),
+            snapshot: { paramMap: convertToParamMap(params) },
           },
         },
       ],
@@ -114,5 +121,67 @@ describe('trip form', () => {
 
     expect(reloadCities).toHaveBeenCalled();
     citiesState.set('loaded');
+  });
+
+  it('loads the existing trip in edit mode, retries on load error, and patches updates', async () => {
+    const fixture = render({ tripId: 'trip-1' });
+    const page = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    expect(page.isEdit()).toBe(true);
+    http.expectOne('/api/v1/trips/trip-1').flush({}, { status: 500, statusText: 'Error' });
+    expect(page.loadError()).toBe(true);
+
+    page.retryLoad();
+    http.expectOne('/api/v1/trips/trip-1').flush({
+      id: 'trip-1',
+      title: 'Rabat weekend',
+      cityId: 'city-1',
+      cityName: 'Rabat',
+      startDate: '2030-06-14',
+      endDate: '2030-06-19',
+      days: [],
+      updatedAt: '2030-06-01T10:00:00Z',
+    });
+    expect(page.form.getRawValue().title).toBe('Rabat weekend');
+
+    page.form.controls.title.setValue('Rabat extended');
+    page.submit();
+
+    const patchReq = http.expectOne('/api/v1/trips/trip-1');
+    expect(patchReq.request.method).toBe('PATCH');
+    expect(patchReq.request.body.title).toBe('Rabat extended');
+    patchReq.flush({
+      id: 'trip-1',
+      title: 'Rabat extended',
+      cityId: 'city-1',
+      cityName: 'Rabat',
+      startDate: '2030-06-14',
+      endDate: '2030-06-19',
+      days: [],
+      updatedAt: '2030-06-02T10:00:00Z',
+    });
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/trips/trip-1']);
+    http.verify();
+  });
+
+  it('sets serverError when saving fails', () => {
+    const fixture = render();
+    const page = fixture.componentInstance;
+    page.form.setValue({
+      title: 'Rabat weekend',
+      cityId: 'city-1',
+      startDate: '2030-06-14',
+      endDate: '2030-06-19',
+    });
+
+    page.submit();
+    http.expectOne('/api/v1/trips').flush({}, { status: 400, statusText: 'Bad Request' });
+    http.verify();
+
+    expect(page.busy()).toBe(false);
+    expect(page.serverError()).toBe(true);
   });
 });

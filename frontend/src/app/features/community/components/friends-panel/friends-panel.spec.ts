@@ -1,3 +1,10 @@
+/**
+ * Unit tests for `FriendsPanel`.
+ *
+ * Verifies loading friends/requests, sending/accepting/rejecting/removing friendships,
+ * building profile summaries, computing relationship states, error translation, and polling.
+ */
+
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
@@ -196,5 +203,86 @@ describe('FriendsPanel', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('computes relationships, builds profiles, builds avatar map, and handles by-userId helpers', async () => {
+    const bobFriend: FriendResponse = {
+      id: 'user-bob',
+      displayName: 'Bob',
+      image: null,
+      anonymous: false,
+      createdAt: '2026-12-08T14:10:00Z',
+    };
+    friendsMock.acceptRequest.mockReturnValue(of(bobFriend));
+    friendsMock.rejectRequest.mockReturnValue(of({ ...incomingBob, status: 'REJECTED' }));
+
+    const fixture = await render();
+    const panel = fixture.componentInstance;
+
+    expect(panel.relationFor('user-me', 'user-me')).toBe('SELF');
+    expect(panel.relationFor('user-alice', 'user-me')).toBe('FRIEND');
+    expect(panel.relationFor('user-bob', 'user-me')).toBe('RECEIVED');
+    expect(panel.relationFor('user-carol', 'user-me')).toBe('SENT');
+    expect(panel.relationFor('user-stranger', 'user-me')).toBe('NONE');
+
+    expect(panel.avatarMap()).toEqual({ 'user-alice': null });
+    expect(panel.buildProfile('user-alice', 'Alice').createdAt).toBe('2026-12-08T14:00:00Z');
+    expect(panel.buildProfile('user-bob', 'Bob').id).toBe('user-bob');
+    expect(panel.buildProfile('user-carol', 'Carol').id).toBe('user-carol');
+    expect(panel.buildProfile('user-stranger', 'Stranger')).toEqual({
+      id: 'user-stranger',
+      displayName: 'Stranger',
+      image: null,
+      anonymous: false,
+    });
+
+    panel.acceptByUserId('user-bob');
+    expect(friendsMock.acceptRequest).toHaveBeenCalledWith('req-bob');
+
+    panel.received.set([incomingBob]);
+    panel.rejectByUserId('user-bob');
+    expect(friendsMock.rejectRequest).toHaveBeenCalledWith('req-bob');
+  });
+
+  it('shows translated errors for 404 and load failures', async () => {
+    friendsMock.getFriends.mockReturnValueOnce(throwError(() => new Error('network')));
+    const fixture = await render();
+    const panel = fixture.componentInstance;
+
+    expect(panel.errorMessage()).toBe('Friends could not be loaded.');
+
+    friendsMock.sendRequest.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 404 })),
+    );
+    panel.sendRequest('missing-user');
+    expect(panel.errorMessage()).toBe('This user or request no longer exists.');
+  });
+
+  it('updates relationMap from sent pending requests to FRIEND after acceptance', async () => {
+    const fixture = await render();
+    const panel = fixture.componentInstance;
+
+    expect(panel.relationMap()).toEqual({
+      'user-alice': 'FRIEND',
+      'user-bob': 'RECEIVED',
+      'user-carol': 'SENT',
+    });
+
+    // Once Carol accepts and appears in friends, relationMap updates her to FRIEND.
+    friendsMock.getFriends.mockReturnValueOnce(
+      of([
+        alice,
+        {
+          id: 'user-carol',
+          displayName: 'Carol',
+          image: null,
+          anonymous: false,
+          createdAt: '2026-12-08T15:00:00Z',
+        },
+      ]),
+    );
+    friendsMock.getSentRequests.mockReturnValueOnce(of([]));
+    panel.loadAll();
+    expect(panel.relationMap()['user-carol']).toBe('FRIEND');
   });
 });

@@ -1,9 +1,16 @@
+<!--
+  Trip Detail page template.
+  Switches between 4 states: loading skeletons, notFound, error (with retry), and success.
+  In the success state, shows the trip summary header and the day-by-day itinerary timeline.
+-->
 <main *transloco="let t" class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
+  <!-- Back link to the Trips list -->
   <a class="inline-flex items-center gap-2 am-label-md self-start text-primary no-underline hover:underline" [routerLink]="tripsUrl">
     <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">arrow_back</span>
     {{ t('tripsPage.backToTrips') }}
   </a>
 
+  <!-- Main view switcher based on loading / notFound / error / success -->
   @switch (state().status) {
     @case ('loading') {
       <div role="status" aria-busy="true">
@@ -33,6 +40,7 @@
     }
     @case ('success') {
       @if (trip(); as currentTrip) {
+        <!-- Trip Header Card (dates, city, title, Edit / Delete / Add Item buttons) -->
         <section class="flex flex-wrap items-start justify-between gap-6 rounded-xl border border-outline-variant bg-surface-container-low p-7 sm:p-8">
           <div class="flex max-w-2xl flex-col gap-2">
             <div class="flex flex-wrap items-center gap-3">
@@ -63,6 +71,7 @@
           </div>
         </section>
 
+        <!-- Day-by-Day Itinerary Timeline -->
         <section class="flex flex-col gap-4" [attr.aria-label]="t('tripsPage.savedItinerary')">
           <h2 class="am-headline-sm m-0">{{ t('tripsPage.savedItinerary') }}</h2>
 

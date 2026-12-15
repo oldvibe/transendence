@@ -1,3 +1,10 @@
+/**
+ * Integration-style unit tests for the main `Community` page (`/community`).
+ *
+ * Tests channels loading/creation/joining, discussion threads and replies,
+ * race-condition guarding, opening chat profiles (self vs other user), and error retries.
+ */
+
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -310,5 +317,46 @@ describe('Community', () => {
     page.retry();
     expect(page.error()).toBe(false);
     expect(page.channels()).toEqual([channelA]);
+  });
+
+  it('opens own profile and another chat user profile, and ignores blank submissions', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance;
+    const friendsPanel = {
+      buildProfile: vi.fn((id: string, displayName: string) => ({
+        id,
+        displayName,
+        image: null,
+        anonymous: false,
+      })),
+    };
+
+    page.openChatProfile({ id: 'user-me', displayName: 'Me' }, friendsPanel as never);
+    expect(page.selectedProfile()).toEqual({
+      id: 'user-me',
+      displayName: 'Me',
+      image: null,
+      anonymous: false,
+    });
+    expect(friendsPanel.buildProfile).not.toHaveBeenCalled();
+
+    page.openChatProfile({ id: 'user-bob', displayName: 'Bob' }, friendsPanel as never);
+    expect(friendsPanel.buildProfile).toHaveBeenCalledWith('user-bob', 'Bob');
+    expect(page.selectedProfile()?.id).toBe('user-bob');
+
+    page.channelName = '   ';
+    page.createChannel();
+    expect(apiMock.createChannel).not.toHaveBeenCalled();
+
+    page.discussionTitle = '   ';
+    page.discussionBody = 'Body';
+    page.createDiscussion();
+    expect(apiMock.createDiscussion).not.toHaveBeenCalled();
+
+    page.replyBody = '   ';
+    page.reply();
+    expect(apiMock.reply).not.toHaveBeenCalled();
+
+    expect(page.formatDate('invalid-date')).toBe('');
   });
 });

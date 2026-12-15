@@ -1,3 +1,10 @@
+/**
+ * Unit and route-guard tests for the Admin page (`/admin`).
+ *
+ * Uses `HttpTestingController` to intercept HTTP calls and return fake backend
+ * responses without needing a live server.
+ */
+
 import { Dialog } from '@angular/cdk/dialog';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -366,6 +373,129 @@ describe('admin page', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('تحديث');
     expect(el.textContent).toContain('غير مسموح (403)');
+  });
+
+  it('clears search, refreshes current tab, and ignores out-of-range pagination', () => {
+    const { fixture } = render();
+    flushInitialPage();
+
+    fixture.componentInstance.applySearch('bob');
+    http.expectOne((r) => r.urlWithParams.includes('q=bob')).flush({
+      content: [sampleUsers[1]],
+      page: 0,
+      size: 20,
+      totalElements: 1,
+      totalPages: 1,
+    });
+
+    fixture.componentInstance.clearSearch();
+    const clearReq = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users'));
+    expect(clearReq.request.urlWithParams).not.toContain('q=');
+    clearReq.flush({
+      content: sampleUsers,
+      page: 0,
+      size: 20,
+      totalElements: 2,
+      totalPages: 1,
+    });
+
+    fixture.componentInstance.goToPage(-1);
+    fixture.componentInstance.goToPage(1);
+    http.expectNone((r) => r.urlWithParams.startsWith('/api/v1/admin/users'));
+
+    fixture.componentInstance.refresh();
+    flushInitialPage();
+    http.verify();
+  });
+
+  it('does not delete a user when confirmation dialog is cancelled', () => {
+    const { fixture } = render();
+    flushInitialPage();
+
+    const dialog = TestBed.inject(Dialog);
+    vi.spyOn(dialog, 'open').mockReturnValue({ closed: of(false) } as ReturnType<Dialog['open']>);
+
+    fixture.componentInstance.deleteUser(sampleUsers[1]);
+    http.expectNone('/api/v1/admin/users/user-2');
+    http.verify();
+  });
+
+  it('filters moderation by type and visibility and restores hidden content', () => {
+    const { fixture } = render();
+    flushInitialPage();
+
+    fixture.componentInstance.switchTab('moderation');
+    http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/moderation')).flush({
+      content: sampleModeration,
+      page: 0,
+      size: 20,
+      totalElements: 1,
+      totalPages: 1,
+    });
+
+    fixture.componentInstance.setModerationType('CHAT_MESSAGE');
+    const typeReq = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/moderation'));
+    expect(typeReq.request.urlWithParams).toContain('type=CHAT_MESSAGE');
+    typeReq.flush({
+      content: [],
+      page: 0,
+      size: 20,
+      totalElements: 0,
+      totalPages: 0,
+    });
+
+    fixture.componentInstance.setModerationFilter('hidden');
+    const filterReq = http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/moderation'));
+    expect(filterReq.request.urlWithParams).toContain('hidden=true');
+    const hiddenItem: ModerationItem = {
+      ...sampleModeration[0],
+      type: 'CHAT_MESSAGE',
+      hiddenAt: '2026-12-14T05:00:00Z',
+    };
+    filterReq.flush({
+      content: [hiddenItem],
+      page: 0,
+      size: 20,
+      totalElements: 1,
+      totalPages: 1,
+    });
+
+    fixture.componentInstance.toggleModerationHidden(hiddenItem);
+    http.expectOne('/api/v1/auth/csrf').flush({ token: 'csrf-token' });
+    const restoreReq = http.expectOne('/api/v1/admin/moderation/CHAT_MESSAGE/trip-1');
+    expect(restoreReq.request.body).toEqual({ hidden: false });
+    restoreReq.flush(null);
+
+    http.expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/moderation')).flush({
+      content: [],
+      page: 0,
+      size: 20,
+      totalElements: 0,
+      totalPages: 0,
+    });
+    http.verify();
+  });
+
+  it('shows clear messages for 401 unauthorized and 409 self-lockout errors', () => {
+    const { fixture } = render();
+    http
+      .expectOne((r) => r.urlWithParams.startsWith('/api/v1/admin/users'))
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.error()).toContain('401');
+
+    fixture.componentInstance.loadUsers(0);
+    flushInitialPage();
+
+    fixture.componentInstance.toggleStatus(sampleUsers[1]);
+    http.expectOne('/api/v1/auth/csrf').flush({ token: 'csrf-token' });
+    http
+      .expectOne('/api/v1/admin/users/user-2/status')
+      .flush({ code: 'ADMIN_SELF_LOCKOUT' }, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+    http.verify();
+
+    expect(fixture.componentInstance.error()).toContain('your own admin account');
   });
 });
 
