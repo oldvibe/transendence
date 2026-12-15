@@ -1,4 +1,5 @@
 import type { TranslocoService } from '@jsverse/transloco';
+import type { BackendCode } from '@/core/auth/auth.models';
 
 const accountEmail = {
   required: 'auth.shared.errors.emailRequired',
@@ -40,7 +41,7 @@ export const FORM_ERROR_MESSAGE_KEYS = {
       notBlank: 'auth.shared.errors.passwordBlank'
     },
     terms: {
-      required: 'auth.shared.errors.termsAccepted'
+      requiredTrue: 'auth.shared.errors.termsAccepted'
     }
   },
   account: {

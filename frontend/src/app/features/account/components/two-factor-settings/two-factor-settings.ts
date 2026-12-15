@@ -10,6 +10,8 @@ import { AuthService } from '@/core/auth/auth.service';
 import { NotificationService } from '@/core/services/notification.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { notBlank, readBackendError } from '@/shared/validators/form.validators';
+import { translateServerErrorMessage } from '@/shared/forms/form-error-messages';
+import { TranslocoService } from '@jsverse/transloco';
 
 type SettingsView = 'overview' | 'setup' | 'recovery' | 'disable';
 type Operation = 'setup' | 'enable' | 'disable' | null;
@@ -23,6 +25,7 @@ type Operation = 'setup' | 'enable' | 'disable' | null;
 export class TwoFactorSettingsComponent implements OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
+  private readonly transloco = inject(TranslocoService);
   private lockoutTimer: Subscription | null = null;
   private copyCooldownTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -137,7 +140,7 @@ export class TwoFactorSettingsComponent implements OnDestroy {
         this.view.set('overview');
         this.clearSetup();
         this.handleError(error);
-        console.error('Error starting 2FA setup:', error);
+        console.log('Error starting 2FA setup:', error);
       }
     });
   }
@@ -160,7 +163,8 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     this.operation.set('enable');
     this.errorMessage.set(null);
     this.copyFeedback.set(null);
-    this.auth.enableTwoFactor(this.enableForm.getRawValue()).subscribe({
+    const request = this.enableForm.getRawValue();
+    this.auth.enableTwoFactor(request).subscribe({
       next: (response) => {
         this.operation.set(null);
         this.enableForm.reset();
@@ -310,7 +314,7 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     const backendError = readBackendError(error);
     const errorCode = backendError?.code?.toUpperCase() ?? '';
     this.errorMessage.set(
-      backendError?.message || 'account.accountSecurity.twoFactor.error'
+      translateServerErrorMessage(errorCode || 'UNKNOWN_ERROR', this.transloco)
     );
 
     if (error.status === 423 || error.status === 429 || errorCode.includes('LOCKED')) {

@@ -5,8 +5,8 @@ import { CommonModule } from '@angular/common';
   selector: 'app-button',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './button.component.html',
-  styleUrl: './button.component.scss',
+  templateUrl: './button.html',
+  styleUrl: './button.scss',
 })
 export class ButtonComponent implements OnInit, OnChanges {
   variant = input<'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'>('primary');
@@ -17,7 +17,7 @@ export class ButtonComponent implements OnInit, OnChanges {
   block = input<boolean>(false);
   icon = input<string | null>(null);
   iconPosition = input<'start' | 'end'>('start');
-
+  class = input<string | null>(null);
   click = output<MouseEvent>();
 
   ngOnInit(): void {}

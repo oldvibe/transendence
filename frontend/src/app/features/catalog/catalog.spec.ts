@@ -101,6 +101,30 @@ describe('Catalog', () => {
     });
   });
 
+  it('loads the restaurants category with the city filter from the URL', async () => {
+    const results = {
+      content: [{ id: 'restaurant-1', name: 'Restaurant 1', cuisine: 'MOROCCAN' }],
+      page: 0,
+      size: 9,
+      totalElements: 1,
+      totalPages: 1,
+    };
+    api.get.mockReturnValue(of(results));
+
+    const fixture = await render('restaurants', { cityId: 'city-1' });
+    const page = fixture.componentInstance;
+
+    expect(api.get).toHaveBeenCalledWith(`${API_CONFIG.BASE_URL}${API_CONFIG.RESTAURANTS}`, {
+      page: 0,
+      size: 9,
+      sort: 'name,asc',
+      cityId: 'city-1',
+    });
+    expect(page.category()).toBe('restaurants');
+    expect(page.result()).toEqual(results);
+    expect(page.loading()).toBe(false);
+  });
+
   it('shows an error when the catalog request fails', async () => {
     api.get.mockReturnValue(throwError(() => new Error('request failed')));
 

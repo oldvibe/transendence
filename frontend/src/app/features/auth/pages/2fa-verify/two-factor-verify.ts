@@ -11,6 +11,7 @@ import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/fo
 import { RouterLink } from '@angular/router';
 import { getFormErrorMessage } from '@/shared/validators/form.validators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { handleServerError } from '@/shared/errors/server-error-handler';
 
 type state = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -18,11 +19,12 @@ type state = 'idle' | 'submitting' | 'success' | 'error';
   selector: 'app-two-factor-verify',
   templateUrl: './two-factor-verify.html',
   styleUrl: './two-factor-verify.scss',
-  imports: [TranslocoDirective,
+  imports: [
+    TranslocoDirective,
     ErrorMessage,
     ReactiveFormsModule,
-    TextFieldComponent,
-    RouterLink],
+    TextFieldComponent
+  ],
 })
 
 export class TwoFactorVerify {
@@ -56,17 +58,30 @@ export class TwoFactorVerify {
     const code = this.form.getRawValue().code;
     this.auth.verifyTwoFactorCode({ code }).subscribe({
       next: () => {
-        this.state = 'success';
-        this.setFormBusy(false);
-        this.navigation.goHome();
+        this.auth.loadCurrentUser().subscribe({
+          next: () => {
+            this.state = 'success';
+            this.clearFeedback();
+            this.navigation.continueAfterAuth();
+          },
+          error: (error) => {
+            this.state = 'error';
+            this.serverError.set(handleServerError(error, this.transloco));
+            this.clearFeedback();
+          }
+        });
       },
       error: (error) => {
         this.state = 'error';
-        this.serverError.set(error.message);
-        this.codeError = null;
-        this.setFormBusy(false);
+        this.serverError.set(handleServerError(error, this.transloco));
+        this.clearFeedback();
       }
     });
+  }
+
+  clearFeedback() {
+    this.setFormBusy(false);
+    this.codeError = null;
   }
 
   updateFieldErrors(): void {
@@ -80,6 +95,7 @@ export class TwoFactorVerify {
       this.form.enable({ emitEvent: false });
     }
   }
+
 
   constructor() {
     this.transloco.langChanges$

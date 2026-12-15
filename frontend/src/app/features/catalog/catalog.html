@@ -10,11 +10,6 @@
         {{ t('catalogPage.description.' + category()) }}
       </p>
     </div>
-    <a class="am-btn am-btn-secondary am-btn-sm no-underline" routerLink="/explore/restaurants">
-      <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">restaurant</span>
-      {{ t('catalogPage.restaurants') }}
-      <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">arrow_forward</span>
-    </a>
   </header>
 
   <div class="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-low p-5">
@@ -165,7 +160,13 @@
                     } @else {
                       <div class="flex h-full w-full items-center justify-center bg-atlas-forest" aria-hidden="true">
                         <span class="material-symbols-outlined text-[36px] text-sandstone">
-                          {{ category() === 'hotels' ? 'hotel' : placeIcon(entry.type) }}
+                          {{
+                            category() === 'hotels'
+                              ? 'hotel'
+                              : category() === 'restaurants'
+                                ? 'restaurant'
+                                : placeIcon(entry.type)
+                          }}
                         </span>
                       </div>
                     }
@@ -173,12 +174,23 @@
                   <div class="flex flex-1 flex-col gap-3 p-6">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="am-label-sm uppercase text-primary">
-                        @if (entry.type) {
+                        @if (category() === 'restaurants' && entry.cuisine) {
+                          {{ t('catalogPage.entryTypes.' + entry.cuisine) }}
+                        } @else if (entry.type) {
                           {{ t('catalogPage.entryTypes.' + entry.type) }}
                         } @else {
                           {{ t('catalogPage.tabs.' + category()) }}
                         }
+                        @if (category() === 'restaurants' && entry.priceRange) {
+                          · {{ t('catalogPage.priceRange.' + entry.priceRange) }}
+                        }
                       </span>
+                      @if (category() === 'restaurants' && entry.ratingAvg != null) {
+                        <span class="inline-flex items-center gap-1 text-on-surface">
+                          <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">star</span>
+                          <span class="am-mono-sm tabular-nums">{{ restaurantText(entry.ratingAvg) }}</span>
+                        </span>
+                      }
                       @if (category() === 'hotels' && entry.pricePerNight != null) {
                         <span class="am-mono-sm tabular-nums text-on-surface">
                           {{ entry.pricePerNight | number }} MAD / {{ t('catalogPage.perNight') }}
@@ -189,7 +201,7 @@
                     @if (entry.description) {
                       <p class="am-body-sm m-0 text-pretty text-on-surface-variant">{{ entry.description }}</p>
                     }
-                    @if (entry.address && category() === 'hotels') {
+                    @if (entry.address && (category() === 'hotels' || category() === 'restaurants')) {
                       <p class="am-body-sm m-0 text-on-surface-variant">{{ entry.address }}</p>
                     }
 
@@ -201,6 +213,16 @@
                           }
                           @if (entry.ratingAvg != null) {
                             {{ entry.stars != null ? '·' : '' }} {{ t('catalogPage.rating') }} {{ entry.ratingAvg }}
+                          }
+                        </span>
+                      } @else if (category() === 'restaurants') {
+                        <span class="inline-flex items-center gap-1.5 am-body-sm text-on-surface-variant">
+                          @if (entry.distanceToStadiumKm != null) {
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stadium</span>
+                            {{ t('catalogPage.distanceToStadium', { distance: restaurantText(entry.distanceToStadiumKm) }) }}
+                          } @else {
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">place</span>
+                            {{ entry.address ?? t('catalogPage.addressUnknown') }}
                           }
                         </span>
                       } @else {

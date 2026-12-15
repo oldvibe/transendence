@@ -1,5 +1,12 @@
 {
   "language": "Français",
+  "common": {
+    "loading": "Chargement...",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent"
+  },
   "errorMessage": {
     "title": "Impossible de charger les villes",
     "description": "Vérifiez votre connexion et réessayez",
@@ -260,6 +267,11 @@
         "minLength": "Le mot de passe doit contenir au moins 8 caractères."
       }
     },
+      "logoutReasons": {
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+      "tokenInvalid": "Votre session a expiré. Veuillez vous reconnecter.",
+      "authRequired": "Vous devez être connecté pour accéder à cette ressource."
+    },
     "google": {
       "eyebrow": "Se connecter avec Google",
       "divider": "Ou continuer avec",
@@ -274,7 +286,7 @@
       "eyebrow": "Créez votre compte",
       "title": "Rejoignez le match.",
       "description": "Créez votre profil de supporter et commencez à découvrir votre communauté.",
-      "acknowledgementPrefix": "En créant un compte, vous reconnaissez les",
+      "termsAck": "J'ai lu et j'accepte les ",
       "terms": "conditions d’utilisation",
       "and": " et la ",
       "privacy": "politique de confidentialité",
@@ -396,7 +408,7 @@
     "user": "Utilisateur",
     "avatar": {
       "heading": "Photo de profil",
-      "imageAlt": "Photo de profil",
+      "alt": "Photo de profil",
       "noImage": "Aucune photo de profil",
       "chooseFile": "Choisissez une image JPEG ou PNG (5 Mio maximum)",
       "selectImage": "Choisir une image",
@@ -766,22 +778,26 @@
     "eyebrow": {
       "hotels": "Séjours au Maroc",
       "places": "Culture et patrimoine",
-      "transport": "Mobilité interurbaine et locale"
+      "transport": "Mobilité interurbaine et locale",
+      "restaurants": "Saveurs du Maroc"
     },
     "title": {
       "hotels": "Hôtels et séjours",
       "places": "Lieux et attractions",
-      "transport": "Options de transport"
+      "transport": "Options de transport",
+      "restaurants": "Restaurants et cafés"
     },
     "description": {
       "hotels": "Parcourez les riads, hôtels et appartements des villes hôtes, filtrables par ville et par type de séjour.",
       "places": "Découvrez les médinas historiques, promenades côtières, musées et sites culturels du Maroc.",
-      "transport": "Explorez les trains à grande vitesse, tramways, bus et liaisons locales à travers le Maroc."
+      "transport": "Explorez les trains à grande vitesse, tramways, bus et liaisons locales à travers le Maroc.",
+      "restaurants": "Découvrez la cuisine marocaine, méditerranéenne, les fruits de mer et bien plus encore."
     },
     "tabs": {
       "hotels": "Hôtels",
       "places": "Lieux",
-      "transport": "Transport"
+      "transport": "Transport",
+      "restaurants": "Restaurants"
     },
     "tabsLabel": "Catégories du catalogue",
     "restaurants": "Voir les restaurants",
@@ -790,12 +806,14 @@
     "filterLabel": {
       "hotels": "Type",
       "places": "Catégorie",
-      "transport": "Mode"
+      "transport": "Mode",
+      "restaurants": "Cuisine"
     },
     "allTypes": {
       "hotels": "Tous les types",
       "places": "Toutes les catégories",
-      "transport": "Tous les modes"
+      "transport": "Tous les modes",
+      "restaurants": "Toutes les cuisines"
     },
     "sort": "Trier par",
     "sortOptions": {
@@ -821,8 +839,20 @@
       "BUS": "Bus",
       "TRAIN": "Train",
       "TAXI": "Taxi",
-      "WALKING": "À pied"
+      "WALKING": "À pied",
+      "MOROCCAN": "Marocaine",
+      "MEDITERRANEAN": "Méditerranéenne",
+      "SEAFOOD": "Fruits de mer",
+      "INTERNATIONAL": "Internationale",
+      "FAST_FOOD": "Restauration rapide",
+      "CAFE": "Café"
     },
+    "priceRange": {
+      "BUDGET": "$",
+      "MODERATE": "$$",
+      "PREMIUM": "$$$"
+    },
+    "distanceToStadium": "{{distance}} km du stade",
     "results": "{{count}} entrées au catalogue",
     "emptyTitle": "Aucune entrée trouvée",
     "emptyDescription": "Les entrées du catalogue apparaîtront ici dès leur publication.",

@@ -11,7 +11,9 @@
   [class.am-btn-md]="size() === 'medium'"
   [class.am-btn-lg]="size() === 'large'"
   [class.am-btn-block]="block()"
-  (click)="handleClick($event)">
+  (click)="handleClick($event)"
+  [ngClass]="class()"
+  >
 
   @if (icon()) {
     <span class="material-symbols-outlined" aria-hidden="true">{{ icon() }}</span>

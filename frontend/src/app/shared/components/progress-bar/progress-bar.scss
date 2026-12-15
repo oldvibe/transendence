@@ -1,0 +1,120 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.am-progress-bar__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.375rem;
+}
+
+.am-progress-bar__label {
+  color: var(--am-on-surface);
+  font-family: var(--am-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.am-progress-bar__value {
+  flex: 0 0 auto;
+  color: var(--am-on-surface-variant);
+  font-family: var(--am-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.am-progress-bar {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: var(--am-surface-container);
+}
+
+.am-progress-bar--small {
+  height: 6px;
+}
+
+.am-progress-bar--medium {
+  height: 10px;
+}
+
+.am-progress-bar--large {
+  height: 14px;
+}
+
+.am-progress-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--am-primary);
+  transition: width 300ms ease;
+}
+
+.am-progress-bar--animated .am-progress-bar__fill {
+  transition: width 300ms ease;
+}
+
+.am-progress-bar:not(.am-progress-bar--animated) .am-progress-bar__fill {
+  transition: none;
+}
+
+.am-progress-bar--primary .am-progress-bar__fill {
+  background-color: var(--am-primary);
+}
+
+.am-progress-bar--secondary .am-progress-bar__fill {
+  background-color: var(--am-secondary);
+}
+
+.am-progress-bar--success .am-progress-bar__fill {
+  background-color: var(--am-primary);
+}
+
+.am-progress-bar--danger .am-progress-bar__fill {
+  background-color: var(--am-error);
+}
+
+.am-progress-bar__fill--indeterminate {
+  width: 40%;
+  animation: am-progress-indeterminate 1.5s ease-in-out infinite;
+}
+
+@keyframes am-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+[dir='rtl'] .am-progress-bar__fill--indeterminate {
+  animation-name: am-progress-indeterminate-rtl;
+}
+
+@keyframes am-progress-indeterminate-rtl {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .am-progress-bar__fill {
+    transition: none;
+  }
+
+  .am-progress-bar__fill--indeterminate {
+    /* Keep a static segment so the unknown state stays visible. */
+    transform: none;
+    animation: none;
+  }
+}

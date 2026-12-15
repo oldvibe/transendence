@@ -4,7 +4,7 @@ import { Injectable, inject, computed } from '@angular/core';
 import { Observable, tap, BehaviorSubject } from 'rxjs';
 import { finalize, filter, take } from 'rxjs/operators';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 
 import {
   LoginRequest,
@@ -37,7 +37,6 @@ const AUTH_ENDPOINTS = {
   TWO_FACTOR_DISABLE: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_DISABLE}`,
   TWO_FACTOR_VERIFY: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.TWO_FACTOR_VERIFY}`,
   LOGOUT: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.LOGOUT}`,
-  REFRESH: `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.REFRESH}`,
   USERS: {
     ME: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.ME}`,
     AVATAR: `${API_CONFIG.BASE_URL}${API_CONFIG.USERS.AVATAR}`,
@@ -152,10 +151,13 @@ export class AuthService {
     return this.http.patch<User>(AUTH_ENDPOINTS.USERS.ME, request);
   }
 
-  uploadCurrentUserAvatar(file: File): Observable<void> {
+  uploadCurrentUserAvatar(file: File): Observable<HttpEvent<void>> {
     const body = new FormData();
     body.append('file', file);
-    return this.http.post<void>(AUTH_ENDPOINTS.USERS.AVATAR, body);
+    return this.http.post<void>(AUTH_ENDPOINTS.USERS.AVATAR, body, {
+      reportProgress: true,
+      observe: 'events'
+    });
   }
 
   removeCurrentUserAvatar(): Observable<void> {

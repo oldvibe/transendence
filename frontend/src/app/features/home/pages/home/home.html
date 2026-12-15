@@ -1,5 +1,4 @@
 <div *transloco="let t" class="flex flex-col">
-  <!-- 01 — Cinematic hero -->
   <section class="relative overflow-hidden bg-stadium-midnight text-warm-ivory">
     <img
       class="absolute inset-0 h-full w-full object-cover opacity-60"
@@ -143,7 +142,7 @@
         <div class="pt-1">
           <a
             [routerLink]="routes.trips"
-            class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-primary px-6 py-3 text-on-primary transition-colors duration-[var(--am-duration-state)] hover:bg-secondary hover:text-on-secondary"
+            class="am-btn am-btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md px-6 py-3"
           >
             <span class="am-label-lg">{{ t('home.planner.cta') }}</span>
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>

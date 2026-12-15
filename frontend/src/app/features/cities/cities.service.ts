@@ -12,6 +12,7 @@ const CITIES_ENDPOINT = API_CONFIG.BASE_URL + API_CONFIG.CITIES;
 @Injectable({
   providedIn: 'root'
 })
+
 export class CitiesService {
   private readonly apiClient = inject(ApiClient);
   private readonly language = inject(LanguageService);
@@ -20,12 +21,9 @@ export class CitiesService {
 
   private readonly reloadTrigger = signal(0);
 
-  // Pagination state
   readonly currentPage = signal<number>(0);
   readonly pageSize = signal<number>(6);
   private readonly totalPages = signal<number>(1);
-
-  // Cache: page number -> cities array
   private readonly cityCache = new Map<number, City[]>();
 
   readonly cities = toSignal(
@@ -37,10 +35,9 @@ export class CitiesService {
         const page = this.currentPage();
         return this.apiClient.get<PageResponse<City>>(CITIES_ENDPOINT, { page, size: this.pageSize() }).pipe(
           map((response) => {
+            console.log(response);
             this.totalPages.set(Math.ceil(response.totalElements / this.pageSize()));
             this.loadState.set('loaded');
-            console.log('Fetched cities page:', response);
-            console.log('Cities:', response.content);
             this.cityCache.set(page, response.content);
             return response.content;
           }),
@@ -57,7 +54,6 @@ export class CitiesService {
 
   reload(): void {
     this.reloadTrigger.update((value) => value + 1);
-    // Clear cache on reload
     this.cityCache.clear();
   }
 

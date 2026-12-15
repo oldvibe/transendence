@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { APP_ROUTES } from '@/app-routes';
+import { ProgressBar } from '@/shared/components/progress-bar/progress-bar';
 
 interface HomeLink {
   key: string;
@@ -24,7 +25,7 @@ interface ItineraryItem {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslocoDirective],
+  imports: [RouterLink, TranslocoDirective, ProgressBar],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

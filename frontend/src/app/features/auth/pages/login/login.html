@@ -8,7 +8,7 @@
     @if (serverError(); as error) {
       <app-error-message
           [inline]="true"
-          [errorMessageDescription]="error.message"
+          [errorMessageDescription]="error"
       />
     }
 

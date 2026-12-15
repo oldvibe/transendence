@@ -64,29 +64,29 @@
       @switch (authState()) {
         @case ('authenticated') {
           <button
-            #desktopProfileDropdownOrigin
+            #profileDropdownOrigin
             type="button"
             class="inline-flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-haspopup="menu"
-            [attr.aria-expanded]="desktopProfileDropdown.isOpen()"
-            [attr.aria-controls]="desktopProfileDropdown.panelId"
-            (click)="desktopProfileDropdown.toggle($event)"
-            (keydown)="desktopProfileDropdown.onTriggerKeydown($event)"
+            [attr.aria-expanded]="profileDropdown.isOpen()"
+            [attr.aria-controls]="profileDropdown.panelId"
+            (click)="profileDropdown.toggle($event)"
+            (keydown)="profileDropdown.onTriggerKeydown($event)"
           >
             <app-avatar
-              [src]="auth.currentUser()?.image || null"
+              [src]="auth.currentUser()?.image || '/assets/avatar/default.png'"
               [displayName]="auth.currentUser()?.displayName || ''"
               [alt]="''"
             />
           </button>
 
           <app-dropdown
-            #desktopProfileDropdown
-            [origin]="desktopProfileDropdownOrigin"
+            #profileDropdown
+            [origin]="profileDropdownOrigin"
             [alignment]="'end'"
             [panelClass]="'w-72'"
           >
-            <app-profile-dropdown
+            <app-profile
               [user]="auth.currentUser()!"
               [accountUrl]="accountUrl"
               [tripsUrl]="tripsUrl"
@@ -101,12 +101,12 @@
         }
         @default {
           <a
-            class="am-label-md hidden min-h-[40px] items-center justify-center rounded-md border border-outline-variant px-5 py-2 text-on-surface transition-colors hover:bg-surface-container-low lg:inline-flex"
+            class="border am-label-md hidden min-h-[40px] items-center justify-center rounded-md border border-outline-variant px-5 py-2 text-on-surface transition-colors hover:bg-surface-container-low lg:inline-flex"
             [routerLink]="signInUrl"
             (click)="closeMenu()"
           >{{ t('nav.signIn') }}</a>
           <a
-            class="am-label-md inline-flex min-h-[40px] items-center justify-center rounded-sm bg-primary px-5 py-2 text-on-primary transition duration-150 hover:bg-primary hover:brightness-110"
+            class="am-label-md border inline-flex min-h-[40px] items-center justify-center rounded-sm bg-primary px-5 py-2 text-on-primary transition duration-150 hover:bg-primary hover:brightness-110"
             [routerLink]="signUpUrl"
             (click)="closeMenu()"
           >{{ t('nav.signUp') }}</a>

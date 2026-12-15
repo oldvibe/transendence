@@ -17,11 +17,10 @@ export class ApiClient {
     private readonly http = inject(HttpClient);
     private readonly language = inject(LanguageService);    
     private readonly headers = computed(() => new HttpHeaders({
-        'Accept-Language': this.formatLanguageHeader(this.language.locale())
+      'Accept-Language': this.formatLanguageHeader(this.language.locale())
     }));
 
     private formatLanguageHeader(locale: string): string {
-      console.log('Formatting language header for locale:', locale);
         const language = this.language.languages.find(lang => lang.code === locale);
         return language ? `${language.code}-${language.region}` : 'en-US';
     }

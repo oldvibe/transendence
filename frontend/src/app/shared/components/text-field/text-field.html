@@ -65,18 +65,21 @@
     <p class="am-field__hint am-body-sm" [id]="hintId()">{{ hint() }}</p>
   }
 } @else {
-  <input
-    [id]="inputId()"
-    type="checkbox"
-    [checked]="value() === true"
-    [class]="checkboxClass()"
-    [disabled]="disabled()"
-    [attr.aria-invalid]="ariaInvalid() ?? isInvalid()"
-    [attr.aria-describedby]="describedBy()"
-    (change)="onCheckboxChange($any($event.target).checked)"
-    (blur)="onBlur()"
-  />
-  <ng-content></ng-content>
+  <div class="am-field__checkbox flex items-center">
+    <input
+      class="block"
+      [id]="inputId()"
+      type="checkbox"
+      [checked]="value() === true"
+      [class]="checkboxClass()"
+      [disabled]="disabled()"
+      [attr.aria-invalid]="ariaInvalid() ?? isInvalid()"
+      [attr.aria-describedby]="describedBy()"
+      (change)="onCheckboxChange($any($event.target).checked)"
+      (blur)="onBlur()"
+    />
+    <ng-content></ng-content>
+  </div>
   @if (isInvalid()) {
     <span class="am-field__error am-body-sm" [id]="errorId()">
       <span class="material-symbols-outlined" aria-hidden="true">error</span>

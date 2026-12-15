@@ -20,15 +20,18 @@ export interface CatalogEntry {
   address?: string | null;
   description?: string | null;
   type?: string | null;
+  cuisine?: string | null;
+  priceRange?: string | null;
   mode?: string | null;
   price?: number | null;
   pricePerNight?: number | null;
   stars?: number | null;
   ratingAvg?: number | null;
+  distanceToStadiumKm?: number | null;
   imageUrl?: string | null;
 }
 
-export type Category = 'hotels' | 'places' | 'transport';
+export type Category = 'hotels' | 'places' | 'transport' | 'restaurants';
 
 interface CatalogState {
   status: 'loading' | 'success' | 'error';
@@ -36,30 +39,38 @@ interface CatalogState {
 }
 
 const PAGE_SIZE = 9;
-const CATEGORIES: readonly Category[] = ['hotels', 'places', 'transport'];
+const CATEGORIES: readonly Category[] = ['hotels', 'places', 'transport', 'restaurants'];
 
 const CATEGORY_ENDPOINTS: Record<Category, string> = {
   hotels: `${API_CONFIG.BASE_URL}${API_CONFIG.HOTELS}`,
   places: `${API_CONFIG.BASE_URL}${API_CONFIG.PLACES}`,
   transport: `${API_CONFIG.BASE_URL}${API_CONFIG.TRANSPORT}`,
+  restaurants: `${API_CONFIG.BASE_URL}${API_CONFIG.RESTAURANTS}`,
 };
+
 const DEFAULT_SORT = 'name,asc';
+
 const SORT_OPTIONS: Record<Category, readonly string[]> = {
   hotels: ['name,asc', 'ratingAvg,desc', 'pricePerNight,asc', 'pricePerNight,desc', 'stars,desc', 'distanceToStadiumKm,asc'],
   places: [DEFAULT_SORT],
   transport: ['name,asc', 'price,asc', 'price,desc'],
+  restaurants: ['name,asc', 'ratingAvg,desc', 'distanceToStadiumKm,asc'],
 };
+
 const TYPE_VALUES: Record<Category, readonly string[]> = {
   hotels: ['HOTEL', 'RIAD', 'APARTMENT', 'HOSTEL'],
   places: ['ATTRACTION', 'FAN_ZONE', 'EVENT', 'STATION'],
   transport: ['TRAM', 'BUS', 'TRAIN', 'TAXI', 'WALKING'],
+  restaurants: ['MOROCCAN', 'MEDITERRANEAN', 'SEAFOOD', 'INTERNATIONAL', 'FAST_FOOD', 'CAFE'],
 };
+
 const PLACE_ICONS: Record<string, string> = {
   ATTRACTION: 'photo_camera',
   FAN_ZONE: 'celebration',
   EVENT: 'event',
   STATION: 'train',
 };
+
 const TRANSPORT_ICONS: Record<string, string> = {
   TRAM: 'tram',
   BUS: 'directions_bus',
@@ -96,11 +107,14 @@ export class Catalog {
     const category = this.routeData()['category'];
     return isCategory(category) ? category : 'hotels';
   });
+  
   readonly tabRoutes: Record<Category, string> = {
     hotels: APP_ROUTES.hotels,
     places: APP_ROUTES.places,
     transport: APP_ROUTES.transport,
+    restaurants: APP_ROUTES.restaurants,
   };
+
   readonly typeValues = computed(() => TYPE_VALUES[this.category()]);
   readonly sortValues = computed(() => SORT_OPTIONS[this.category()]);
 
@@ -120,6 +134,7 @@ export class Catalog {
       page,
     };
   });
+
   readonly hasFilters = computed(() => {
     const { cityId, type, sort } = this.filters();
     return Boolean(cityId || type || sort !== DEFAULT_SORT);
@@ -134,7 +149,7 @@ export class Catalog {
       params['cityId'] = filters.cityId;
     }
     if (filters.type) {
-      params[category === 'transport' ? 'mode' : 'type'] = filters.type;
+      params[category === 'transport' ? 'mode' : category === 'restaurants' ? 'cuisine' : 'type'] = filters.type;
     }
 
     return {
@@ -157,6 +172,7 @@ export class Catalog {
     ),
     { initialValue: { status: 'loading', page: null } as CatalogState },
   );
+  
   readonly result = computed(() => this.state().page);
   readonly loading = computed(() => this.state().status === 'loading');
   readonly error = computed(() => this.state().status === 'error');
@@ -190,6 +206,13 @@ export class Catalog {
       queryParams: { page: page > 0 ? page : null },
       queryParamsHandling: 'merge',
     });
+  }
+
+  restaurantText(value: number): string {
+    return new Intl.NumberFormat(this.language.locale(), {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(value);
   }
 
   placeIcon(type: string | null | undefined): string {

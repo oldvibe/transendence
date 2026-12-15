@@ -16,6 +16,7 @@ import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErr
 import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { LOGOUT_REASONS_KEYS } from '@/core/auth/auth.utils';
+import { handleServerError } from '@/shared/errors/server-error-handler';
 
 
 type LoginState = 'idle' | 'submitting' | 'success' | 'error';
@@ -51,13 +52,11 @@ export class Login {
       validators: [Validators.required, notBlank]
     })
   });
-
   fieldErrors = {
     email: null as string | null,
     password: null as string | null
   };
-
-  serverError = signal<{ code: string; message: string } | null>(null);
+  serverError = signal<string | null>(null);
 
   constructor() {
     this.transloco.langChanges$
@@ -117,25 +116,8 @@ export class Login {
       next: (response) => this.completeAuthentication(response),
       error: (error) => {
         this.state = 'error';
-        const backendError = readBackendError(error);
-        console.log('Login error:', backendError);
-        if (backendError?.code == 'VALIDATION_ERROR' && backendError.fieldErrors) {
-          this.updateServerFieldErrors(backendError.fieldErrors);
-          return;
-		    }
-
-        if (backendError?.status == 400 || backendError?.status == 401) {
-          this.serverError.set({
-            code: backendError.code,
-            message: translateServerErrorMessage(backendError.code, this.transloco)
-          });
-          return;
-        }
-
-        this.serverError.set({
-          code: backendError?.code || 'UNKNOWN_ERROR',
-          message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco)
-        });
+        console.log('Login error:', error);
+        this.serverError.set(handleServerError(error, this.transloco));
       }
     });
   }
@@ -151,37 +133,22 @@ export class Login {
       next: (response) => this.completeAuthentication(response),
       error: (error) => {
         this.state = 'error';
-        const backendError = readBackendError(error);
-        this.serverError.set({
-          code: backendError?.code || 'UNKNOWN_ERROR',
-          message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco)
-        });
+        this.serverError.set(handleServerError(error, this.transloco));
       }
     });
   }
 
   private completeAuthentication(response: AuthResponse) {
     console.log('Authentication response:', response);
-    // 
-
+  
     if ((response as TwoFactorChallengeResponse).twoFactorRequired) {
-      // Handle two-factor authentication
       console.log('Two-factor authentication required. Redirecting to 2FA page.');
+      console.log('Response: ', response);
       this.navigation.goto(APP_ROUTES.twoFactorVerify, {
         queryParams: {
           [RETURN_URL_PARAM]: this.navigation.readReturnUrl(),
           [REASON_PARAM]: REASONS.AUTH_REQUIRED,
-          twoFactorToken: (response as TwoFactorChallengeResponse).twoFactorToken
         }
-      });
-      return;
-    }
-
-    if (!(response)) {
-      this.state = 'error';
-      this.serverError.set({
-        code: 'TWO_FACTOR_REQUIRED',
-        message: translateServerErrorMessage('TWO_FACTOR_REQUIRED', this.transloco),
       });
       return;
     }
@@ -195,22 +162,8 @@ export class Login {
       },
       error: (error) => {
         this.state = 'error';
-        const backendError = readBackendError(error);
-        this.serverError.set({
-          code: backendError?.code || 'UNKNOWN_ERROR',
-          message: translateServerErrorMessage(backendError?.code || 'UNKNOWN_ERROR', this.transloco)
-        });
+        this.serverError.set(handleServerError(error, this.transloco));
       }
     });
-  }
-
-  private updateServerFieldErrors(fieldErrors: Record<string, string>) {
-    for (const field in fieldErrors) {
-      if (field === 'email') {
-        this.fieldErrors.email = fieldErrors[field];
-      } else if (field === 'password') {
-        this.fieldErrors.password = fieldErrors[field];
-      }
-    }
   }
 }

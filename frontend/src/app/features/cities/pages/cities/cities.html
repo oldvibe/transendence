@@ -22,11 +22,8 @@
             <app-city-card [city]="city" />
           }
         </div>
-        <!-- Pagination controls -->
         @if (hasCities() && loadState() !== 'loading') {
-          <!-- Pagination controls, always visible -->
-          <div class="flex gap-2"><!---->
-            <!-- Previous button: disabled when at first page -->
+          <div class="flex gap-2">
             @if (currentPage() > 0) {
               <button
                 class="am-btn am-btn-outline"
@@ -37,7 +34,6 @@
             } @else {
               <button class="am-btn am-btn-outline" disabled>{{ t('common.previous') }}</button>
             }
-            <!-- Next button: disabled when at last page -->
             @if (currentPage() < 3) {
               <button
                 class="am-btn am-btn-outline"
