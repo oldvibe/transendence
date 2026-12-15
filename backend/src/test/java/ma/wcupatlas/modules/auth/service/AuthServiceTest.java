@@ -196,7 +196,7 @@ class AuthServiceTest {
     void twoFactorVerificationReturnsAuthenticatedPrincipal() {
         User user = userWithId();
         user.setTwoFactorEnabled(true);
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
 
         Authentication result = authService.verifyTwoFactor(USER_ID, "123456");
 

@@ -1,0 +1,187 @@
+package ma.wcupatlas.modules.auth;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import ma.wcupatlas.modules.PostgresProperties;
+import ma.wcupatlas.modules.SessionTestSupport;
+import ma.wcupatlas.modules.auth.service.TwoFactorService;
+import ma.wcupatlas.modules.user.entity.Role;
+import ma.wcupatlas.modules.user.entity.User;
+import ma.wcupatlas.modules.user.repository.RoleRepository;
+import ma.wcupatlas.modules.user.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+/** Account rules that only show up over real HTTP sessions, parallel requests and PostgreSQL. */
+@SpringBootTest(
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    // 32 zero bytes: a throwaway key for encrypting test secrets.
+    properties = "app.2fa.encryption-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
+@Import(PostgresProperties.class)
+class AccountSecurityIntegrationTest {
+
+    private static final String PASSWORD = "StrongPass123!";
+    private static final int MAX_TWO_FACTOR_ATTEMPTS = 5;
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    @LocalServerPort private int port;
+    @Autowired private UserRepository users;
+    @Autowired private RoleRepository roles;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private TwoFactorService twoFactorService;
+
+    private final HttpClient client = HttpClient.newHttpClient();
+
+    @BeforeEach
+    void setUp() {
+        roles.findByName("USER").orElseGet(() -> roles.saveAndFlush(new Role("USER")));
+    }
+
+    @Test
+    void parallelWrongTwoFactorCodesCannotExceedTheAttemptLimit() throws Exception {
+        User user = createUser();
+        twoFactorService.setup(user.getId());
+        User enrolled = users.findById(user.getId()).orElseThrow();
+        enrolled.setTwoFactorEnabled(true);
+        users.saveAndFlush(enrolled);
+        String pendingSession = SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD);
+
+        List<HttpResponse<String>> responses = inParallel(30, () ->
+            send("POST", "/api/v1/auth/2fa/verify", pendingSession, Map.of("code", "not-a-code")));
+
+        assertThat(responses).filteredOn(response -> "INVALID_TWO_FACTOR_CODE".equals(code(response)))
+            .as("codes evaluated before the account locks")
+            .hasSize(MAX_TWO_FACTOR_ATTEMPTS);
+        assertThat(responses).filteredOn(response -> "TWO_FACTOR_LOCKED".equals(code(response)))
+            .hasSize(30 - MAX_TWO_FACTOR_ATTEMPTS);
+    }
+
+    @Test
+    void changingThePasswordSignsOutOtherSessionsButKeepsTheCurrentOne() throws Exception {
+        User user = createUser();
+        String current = SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD);
+        String other = SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD);
+
+        HttpResponse<String> change = send("PATCH", "/api/v1/users/me/password", current,
+            Map.of("currentPassword", PASSWORD, "newPassword", "AnotherPass123!"));
+
+        assertThat(change.statusCode()).isEqualTo(204);
+        assertThat(send("GET", "/api/v1/users/me", current, null).statusCode()).isEqualTo(200);
+        assertThat(send("GET", "/api/v1/users/me", other, null).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void passwordsOverTheBcryptLimitAreRejectedInsteadOfFailing() throws Exception {
+        // 40 Arabic letters are 80 bytes in UTF-8, above the 72 bytes BCrypt accepts.
+        String tooManyBytes = "ب".repeat(40);
+        HttpResponse<String> register = send("POST", "/api/v1/auth/register", null, Map.of(
+            "email", UUID.randomUUID() + "@example.com", "password", tooManyBytes,
+            "displayName", "Long password", "termsAccepted", true));
+        assertThat(register.statusCode()).isEqualTo(400);
+        assertThat(code(register)).isEqualTo("PASSWORD_TOO_LONG");
+
+        User user = createUser();
+        HttpResponse<String> change = send("PATCH", "/api/v1/users/me/password",
+            SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD),
+            Map.of("currentPassword", PASSWORD, "newPassword", "a".repeat(73)));
+        assertThat(change.statusCode()).isEqualTo(400);
+        assertThat(code(change)).isEqualTo("PASSWORD_TOO_LONG");
+    }
+
+    @Test
+    void passwordsAtTheBcryptLimitStillWork() throws Exception {
+        String email = UUID.randomUUID() + "@example.com";
+        String longest = "a".repeat(72);
+        assertThat(send("POST", "/api/v1/auth/register", null, Map.of(
+            "email", email, "password", longest,
+            "displayName", "Long password", "termsAccepted", true)).statusCode()).isEqualTo(201);
+        assertThat(SessionTestSupport.loginCookie(port, email, longest)).startsWith("JSESSIONID=");
+    }
+
+    @Test
+    void emailsLongerThanTheColumnAreRejectedInsteadOfFailing() throws Exception {
+        String label = "b".repeat(60);
+        String email = "a".repeat(60) + "@" + String.join(".", label, label, label, label) + ".com";
+        HttpResponse<String> register = send("POST", "/api/v1/auth/register", null, Map.of(
+            "email", email, "password", PASSWORD, "displayName", "Long email", "termsAccepted", true));
+        assertThat(register.statusCode()).isEqualTo(400);
+        assertThat(code(register)).isEqualTo("INVALID_EMAIL");
+    }
+
+    private User createUser() {
+        User user = new User();
+        user.setEmail(UUID.randomUUID() + "@example.com");
+        user.setDisplayName("Account test");
+        user.setPasswordHash(passwordEncoder.encode(PASSWORD));
+        user.getRoles().add(roles.findByName("USER").orElseThrow());
+        return users.saveAndFlush(user);
+    }
+
+    private static String code(HttpResponse<String> response) {
+        try {
+            JsonNode body = JSON.readTree(response.body());
+            return body.path("code").asText();
+        } catch (java.io.IOException exception) {
+            throw new java.io.UncheckedIOException(exception);
+        }
+    }
+
+    /** Sends one request with a valid CSRF token, as the frontend does. */
+    private HttpResponse<String> send(String method, String path, String sessionCookie, Map<String, ?> body)
+            throws Exception {
+        String csrf = UUID.randomUUID().toString();
+        HttpRequest.BodyPublisher publisher = body == null
+            ? HttpRequest.BodyPublishers.noBody()
+            : HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body));
+        return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+            .header(HttpHeaders.CONTENT_TYPE, "application/json")
+            .header(HttpHeaders.COOKIE,
+                "XSRF-TOKEN=" + csrf + (sessionCookie == null ? "" : "; " + sessionCookie))
+            .header("X-XSRF-TOKEN", csrf)
+            .method(method, publisher)
+            .build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static <T> List<T> inParallel(int count, Callable<T> task) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(count);
+        try {
+            CountDownLatch start = new CountDownLatch(1);
+            List<Future<T>> futures = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                futures.add(pool.submit(() -> {
+                    start.await();
+                    return task.call();
+                }));
+            }
+            start.countDown();
+            List<T> results = new ArrayList<>();
+            for (Future<T> future : futures) {
+                results.add(future.get());
+            }
+            return results;
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+}

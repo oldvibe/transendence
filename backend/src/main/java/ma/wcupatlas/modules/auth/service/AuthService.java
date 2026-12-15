@@ -9,6 +9,7 @@ import ma.wcupatlas.modules.auth.dto.RegisterResponse;
 import ma.wcupatlas.modules.auth.dto.TwoFactorDisableRequest;
 import ma.wcupatlas.modules.auth.dto.TwoFactorEnableResponse;
 import ma.wcupatlas.modules.auth.dto.TwoFactorSetupResponse;
+import ma.wcupatlas.modules.auth.security.PasswordRules;
 import ma.wcupatlas.modules.auth.security.UserPrincipal;
 import ma.wcupatlas.modules.user.entity.Role;
 import ma.wcupatlas.modules.user.entity.User;
@@ -67,6 +68,7 @@ public class AuthService {
         if (request.password() == null || request.password().length() < 8) {
             throw new BusinessException(ErrorCode.PASSWORD_TOO_SHORT, "Password must be at least 8 characters.");
         }
+        PasswordRules.requireHashable(request.password());
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS,
                 LocalizedMessage.of("ERROR_EMAIL_REGISTERED", normalizedEmail));
@@ -158,7 +160,9 @@ public class AuthService {
 
     @Transactional(noRollbackFor = BusinessException.class)
     public Authentication verifyTwoFactor(UUID userId, String code) {
-        User user = userRepository.findById(userId)
+        // Lock on the first read: an unlocked read would stay cached in this transaction, and
+        // parallel requests would then all check their code against the same old attempt count.
+        User user = userRepository.findByIdForUpdate(userId)
             .orElseThrow(() -> new UnauthorizedException(ErrorCode.AUTH_REQUIRED, "Please sign in again."));
         if (!user.isEnabled()) {
             throw new UnauthorizedException(ErrorCode.ACCOUNT_DISABLED,

@@ -338,6 +338,7 @@
       "missingFields": "Please fill in all required fields.",
       "invalidEmail": "Please enter a valid email address.",
       "passwordTooShort": "Password must be at least 8 characters long.",
+      "passwordTooLong": "This password is too long. Please choose a shorter one.",
       "termsNotAccepted": "Please acknowledge and accept the Terms of Service and Privacy Policy to create an account.",
       "invalidValue": "You have invalid values in your form",
       "malformedRequest": "The request was malformed. Please check your input.",

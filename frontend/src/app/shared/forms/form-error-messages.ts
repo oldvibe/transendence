@@ -99,6 +99,7 @@ const SERVER_ERROR_MESSAGE_CODES: Record<string, string> = {
   'MISSING_FIELDS': 'auth.errors.missingField',
   'INVALID_EMAIL': 'auth.errors.invalidEmail',
   'PASSWORD_TOO_SHORT': 'auth.errors.passwordTooShort',
+  'PASSWORD_TOO_LONG': 'auth.errors.passwordTooLong',
   'TERMS_NOT_ACCEPTED': 'auth.errors.termsNotAccepted',
   'INVALID_VALUE': 'auth.errors.invalidValue',
   'MALFORMED_REQUEST': 'auth.errors.malformedRequest',

@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Objects;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -30,7 +31,9 @@ public class EnabledAccountSessionFilter extends OncePerRequestFilter {
         Authentication authentication = contextHolderStrategy.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof UserPrincipal principal) {
             var user = users.findById(principal.userId()).orElse(null);
-            if (user == null || !user.isEnabled()) {
+            boolean passwordChanged = user != null
+                && !Objects.equals(principal.password(), user.getPasswordHash());
+            if (user == null || !user.isEnabled() || passwordChanged) {
                 var session = request.getSession(false);
                 if (session != null) {
                     session.invalidate();
