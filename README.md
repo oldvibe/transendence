@@ -347,20 +347,6 @@ erDiagram
         timestamptz updated_at
     }
 
-    reviews {
-        uuid id PK
-        uuid owner_id FK
-        text target_type
-        uuid target_id
-        numeric overall_rating
-        numeric location_rating
-        numeric value_rating
-        numeric transport_rating
-        text comment
-        timestamptz created_at
-        timestamptz updated_at
-    }
-
     community_channels {
         uuid id PK
         varchar name
@@ -447,7 +433,6 @@ erDiagram
 
     users ||--o{ trips : "owns"
     trips ||--o{ trip_items : "contains"
-    users ||--o{ reviews : "writes"
 
     users ||--o{ community_channels : "creates"
     community_channels ||--o{ community_members : "has"
@@ -610,7 +595,7 @@ may require a separately configured authorized origin.
 | `SPRING_PROFILES_ACTIVE` | `dev` | Spring profile |
 | `SESSION_COOKIE_SECURE` / `SESSION_COOKIE_SAME_SITE` / `SESSION_TIMEOUT` | `true` / `lax` / `30m` | Session cookie settings |
 | `APP_CORS_ORIGIN` | `https://localhost:4200` | Origin allowed to call the API and open the WebSocket |
-| `APP_2FA_ENCRYPTION_KEY` | *(empty)* | **Required for 2FA**: `openssl rand -base64 32` |
+| `APP_2FA_ENCRYPTION_KEY` | *(created by `make`)* | Encrypts the 2FA secrets. Keep it: without it, saved 2FA stops working. Without `make`, set it to the output of `openssl rand -base64 32` |
 | `GOOGLE_CLIENT_ID` | *(empty)* | **Required for Google sign-in** |
 | `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD` | *(empty)* | Seeds the first admin account on startup |
 

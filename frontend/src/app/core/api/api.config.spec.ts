@@ -12,8 +12,8 @@ describe('API_CONFIG route classification', () => {
   });
 
   it('matches auth routes when they use the versioned API prefix', () => {
-    expect(API_CONFIG.matchesApiRoute('/api/v1/auth/refresh?retry=1', API_CONFIG.AUTH.REFRESH)).toBe(true);
-    expect(API_CONFIG.matchesApiRoute('/api/v1/auth/login', API_CONFIG.AUTH.REFRESH)).toBe(false);
+    expect(API_CONFIG.matchesApiRoute('/api/v1/auth/logout?retry=1', API_CONFIG.AUTH.LOGOUT)).toBe(true);
+    expect(API_CONFIG.matchesApiRoute('/api/v1/auth/login', API_CONFIG.AUTH.LOGOUT)).toBe(false);
   });
 
   it('keeps Google login and 2FA verification public, but protects 2FA setup', () => {

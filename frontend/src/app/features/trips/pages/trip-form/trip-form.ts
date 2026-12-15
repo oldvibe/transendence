@@ -14,7 +14,6 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { APP_ROUTES } from '@/app-routes';
 import { CitiesService } from '@/features/cities/cities.service';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
-import { TripPayload } from '../../models/trip.model';
 import { TripsApi } from '../../trips-api.service';
 
 /** Union of all form field names so helper methods stay type-safe. */
@@ -80,8 +79,11 @@ export class TripForm {
   /** True if the backend returned an error on save. */
   readonly serverError = signal(false);
 
-  /** Runs when the component is created: loads the trip if we are in edit mode. */
+  /** Runs when the component is created: in edit mode, locks the city and loads the saved trip. */
   constructor() {
+    if (this.isEdit()) {
+      this.form.controls.cityId.disable();
+    }
     this.loadTrip();
   }
 
@@ -126,11 +128,11 @@ export class TripForm {
       return;
     }
 
-    const payload: TripPayload = this.form.getRawValue();
+    const { cityId, ...details } = this.form.getRawValue();
     const tripId = this.tripId();
     this.busy.set(true);
 
-    const request = tripId ? this.api.update(tripId, payload) : this.api.create(payload);
+    const request = tripId ? this.api.update(tripId, details) : this.api.create({ ...details, cityId });
     request.subscribe({
       next: (trip) => {
         this.busy.set(false);

@@ -35,7 +35,6 @@ export class CitiesService {
         const page = this.currentPage();
         return this.apiClient.get<PageResponse<City>>(CITIES_ENDPOINT, { page, size: this.pageSize() }).pipe(
           map((response) => {
-            console.log(response);
             this.totalPages.set(Math.ceil(response.totalElements / this.pageSize()));
             this.loadState.set('loaded');
             this.cityCache.set(page, response.content);

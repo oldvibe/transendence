@@ -30,6 +30,8 @@ export interface CatalogEntry {
   pricePerNight?: number | null;
   stars?: number | null;
   ratingAvg?: number | null;
+  lat?: number | null;
+  lon?: number | null;
   imageUrl?: string | null;
 }
 
@@ -69,7 +71,8 @@ const CATEGORY_ENDPOINTS: Record<Category, string> = {
 const DEFAULT_SORT = 'name,asc';
 
 const SORT_OPTIONS: Record<Category, readonly string[]> = {
-  restaurants: ['cuisine,asc', 'priceRange,asc', 'minRating,desc', 'maxDistanceToStadiumKm,asc'],
+  // Only orders the API accepts (RestaurantController.SORT_ALIASES); others are answered with a 400.
+  restaurants: ['name,asc', 'distanceToStadiumKm,asc'],
   hotels: ['name,asc', 'stars,desc', 'distanceToStadiumKm,asc'],
   places: [DEFAULT_SORT],
   transport: ['name,asc', 'price,asc', 'price,desc'],

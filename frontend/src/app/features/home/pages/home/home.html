@@ -3,7 +3,7 @@
   <section class="relative overflow-hidden bg-stadium-midnight text-warm-ivory">
     <img
       class="absolute inset-0 h-full w-full object-cover opacity-60"
-      [src]="heroImage"
+      [src]="stadiumPhoto.src"
       [alt]="t('home.hero.visualAlt')"
     />
     <div class="absolute inset-0 bg-linear-to-r from-stadium-midnight via-stadium-midnight/85 to-stadium-midnight/30"></div>
@@ -96,6 +96,7 @@
       </div>
     </div>
     <p class="am-body-sm m-0 mt-4 flex flex-wrap gap-x-4 gap-y-1 text-on-surface-variant">
+      <a class="underline" [href]="stadiumPhoto.credit.sourceUrl" target="_blank" rel="noopener noreferrer">{{ t('home.hero.photoPlace') }}: {{ t('citiesPage.photoCredit', { author: stadiumPhoto.credit.author, license: stadiumPhoto.credit.license }) }}</a>
       @for (city of featuredCities; track city.key) {
         @if (city.photo.credit; as credit) {
           <a class="underline" [href]="credit.sourceUrl" target="_blank" rel="noopener noreferrer">{{ t('home.cities.items.' + city.key + '.name') }}: {{ t('citiesPage.photoCredit', { author: credit.author, license: credit.license }) }}</a>

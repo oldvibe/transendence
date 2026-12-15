@@ -1,4 +1,13 @@
+<!--
+  Global Chat template.
+  Displays:
+  1. Header with live WebSocket connection status badge (Connecting / Connected / Disconnected).
+  2. Optional history error banner with Retry button and "Older messages" pagination button.
+  3. Scrollable message log (each message lets you click the sender's name or click "+ Friend").
+  4. Bottom message composer form.
+-->
 <section *transloco="let t" class="community-panel" aria-labelledby="global-chat-title">
+  <!-- Chat header & WebSocket connection status -->
   <div class="section-heading">
     <div>
       <p class="eyebrow">{{ t('community.live') }}</p>
@@ -31,6 +40,7 @@
     </button>
   }
 
+  <!-- Scrollable chat message feed -->
   <div #chatBox class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
     @if (historyLoading()) {
       <p class="muted" role="status">{{ t('community.loading') }}</p>
@@ -90,6 +100,7 @@
     <p class="error" role="alert">{{ t('community.chatError') }}</p>
   }
 
+  <!-- Message input & Send button -->
   <form (ngSubmit)="send()" class="chat-form">
     <label for="chat-message" class="sr-only">{{ t('community.messageLabel') }}</label>
     <input

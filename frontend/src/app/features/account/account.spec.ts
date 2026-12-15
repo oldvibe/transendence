@@ -1,3 +1,4 @@
+import { HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { signal } from '@angular/core';
@@ -28,7 +29,7 @@ describe('account settings', () => {
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:preview') });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
     patchUser = vi.fn(() => of({}));
-    uploadCurrentUserAvatar = vi.fn(() => of(undefined));
+    uploadCurrentUserAvatar = vi.fn(() => of(new HttpResponse<void>()));
     removeCurrentUserAvatar = vi.fn(() => of(undefined));
     loadCurrentUser = vi.fn(() => of({}));
     openDialog = vi.fn(() => ({ closed: of(true) }));

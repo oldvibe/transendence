@@ -78,12 +78,12 @@ describe('Catalog', () => {
   it('sends hotel type and sort filters', async () => {
     api.get.mockReturnValue(of({ content: [], page: 0, size: 9, totalElements: 0, totalPages: 0 }));
 
-    await render('hotels', { type: 'RIAD', sort: 'pricePerNight,asc' });
+    await render('hotels', { type: 'RIAD', sort: 'distanceToStadiumKm,asc' });
 
     expect(api.get).toHaveBeenCalledWith(`${API_CONFIG.BASE_URL}${API_CONFIG.HOTELS}`, {
       page: 0,
       size: 9,
-      sort: 'pricePerNight,asc',
+      sort: 'distanceToStadiumKm,asc',
       type: 'RIAD',
     });
   });
@@ -123,6 +123,34 @@ describe('Catalog', () => {
     expect(page.category()).toBe('restaurants');
     expect(page.result()).toEqual(results);
     expect(page.loading()).toBe(false);
+  });
+
+  it('says when a hotel price is unavailable and links to its position', async () => {
+    api.get.mockReturnValue(of({
+      content: [{
+        id: 'h', name: 'Riad Kalaa', type: 'RIAD', stars: null, pricePerNight: null, ratingAvg: null,
+        address: 'Médina', lat: 34.02, lon: -6.83, distanceToStadiumKm: 8.9,
+      }],
+      page: 0, size: 9, totalElements: 1, totalPages: 1,
+    }));
+
+    const page: HTMLElement = (await render('hotels')).nativeElement;
+
+    expect(page.textContent).toContain('Price unavailable');
+    expect(page.textContent).toContain('8.9 km to the stadium');
+    expect(page.textContent).not.toMatch(/null|undefined|NaN/);
+    expect(page.querySelector<HTMLAnchorElement>('a[href*="google.com/maps"]')?.href).toContain('34.02%2C-6.83');
+  });
+
+  it('offers only restaurant sort orders that the API accepts', async () => {
+    api.get.mockReturnValue(of({ content: [], page: 0, size: 9, totalElements: 0, totalPages: 0 }));
+
+    const page = (await render('restaurants')).componentInstance;
+
+    // RestaurantController.SORT_ALIASES: any other property is answered with a 400.
+    const accepted = ['name', 'ratingAvg', 'distanceToStadiumKm'];
+    expect(page.sortValues()).toContain(page.filters().sort);
+    expect(page.sortValues().filter((sort) => !accepted.includes(sort.split(',')[0]))).toEqual([]);
   });
 
   it('shows an error when the catalog request fails', async () => {

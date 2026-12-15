@@ -11,7 +11,6 @@ import { NotificationService } from '@/core/services/notification.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { notBlank, readBackendError } from '@/shared/validators/form.validators';
 import { translateServerErrorMessage } from '@/shared/forms/form-error-messages';
-import { TranslocoService } from '@jsverse/transloco';
 
 type SettingsView = 'overview' | 'setup' | 'recovery' | 'disable';
 type Operation = 'setup' | 'enable' | 'disable' | null;
@@ -141,7 +140,6 @@ export class TwoFactorSettingsComponent implements OnDestroy {
         this.view.set('overview');
         this.clearSetup();
         this.handleError(error);
-        console.log('Error starting 2FA setup:', error);
       }
     });
   }

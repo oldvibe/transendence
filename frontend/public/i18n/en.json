@@ -122,7 +122,8 @@
   },
   "home": {
     "hero": {
-      "visualAlt": "A football stadium glowing under the night sky in Morocco",
+      "photoPlace": "Prince Moulay Abdellah Stadium, Rabat",
+      "visualAlt": "Fans in the stands of the Prince Moulay Abdellah Stadium in Rabat",
       "eyebrow": "Where the world meets Morocco",
       "titleLine1": "Beyond the game.",
       "description": "Discover the cities, feel the passion, and plan your unforgettable football journey.",
@@ -229,7 +230,7 @@
     "layout": {
       "accountAccess": "Account access",
       "stadiumAside": "AtlasMatch stadium",
-      "stadiumAlt": "Stadium lights illuminating a football pitch",
+      "stadiumAlt": "Fans in the stands of the Prince Moulay Abdellah Stadium in Rabat",
       "eyebrow": "Your matchday starts here",
       "titleFirst": "Find your people.",
       "titleSecond": "Follow the game.",
@@ -426,7 +427,8 @@
       "uploadRefreshFailed": "Image saved, but the profile could not be refreshed.",
       "removeSuccess": "Profile image removed.",
       "removeFailed": "Could not remove the profile image.",
-      "removeRefreshFailed": "Image removed, but the profile could not be refreshed."
+      "removeRefreshFailed": "Image removed, but the profile could not be refreshed.",
+      "imageAlt": "Profile photo"
     },
     "quickSettings": {
       "title": "Quick settings",
@@ -699,6 +701,7 @@
       "errorDescription": "Trip title is required and the end date must be on or after the start date.",
       "titleRequired": "Enter a trip title.",
       "cityRequired": "Choose a host city.",
+      "cityLocked": "The city can't be changed. Create a new trip for another city.",
       "startRequired": "Choose a start date.",
       "endRequired": "Choose an end date.",
       "endBeforeStart": "The end date must be on or after the start date.",
@@ -882,7 +885,8 @@
     "pageIndicator": "Page {{current}} of {{total}}",
     "perNight": "night",
     "rating": "Rating",
-    "priceUnavailable": "Price unavailable"
+    "priceUnavailable": "Price unavailable",
+    "addressUnknown": "Address not available"
   },
   "matchCard": {
     "toBeDecided": "To be decided",
@@ -993,7 +997,8 @@
     "notFoundLabel": "404 - Page Not Found",
     "home": "Go back to Home",
     "closeNotification": "Close notification",
-    "loading": "Loading"
+    "loading": "Loading",
+    "serverError": "Something went wrong on our side. Please try again later."
   },
   "notifications": {
     "authRequired": "You must sign in to view this page.",
@@ -1095,6 +1100,7 @@
     "next": "Next",
     "createChannel": "Create a channel",
     "channelName": "Channel name",
+    "channelNameTaken": "A channel with this name already exists for this city choice. Choose another name.",
     "description": "Description (optional)",
     "cityOptional": "City (optional)",
     "anyCity": "Any city",

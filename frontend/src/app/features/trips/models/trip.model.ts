@@ -110,6 +110,9 @@ export interface TripPayload {
   endDate: string;
 }
 
+/** A trip keeps its city: its saved items belong to that city. */
+export type TripUpdatePayload = Omit<TripPayload, 'cityId'>;
+
 /** Request body sent when adding or updating a trip item. */
 export interface TripItemPayload {
   /** Category of the item. */

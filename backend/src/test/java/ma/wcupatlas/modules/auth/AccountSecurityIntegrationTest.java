@@ -138,6 +138,27 @@ class AccountSecurityIntegrationTest {
         assertThat(code(change)).isEqualTo("PASSWORD_TOO_LONG");
     }
 
+    /** 7 MB is above the limit of the server itself, so the upload never reaches the image checks. */
+    @Test
+    void uploadsOverTheServerLimitUseTheStandardErrorShape() throws Exception {
+        String session = SessionTestSupport.loginCookie(port, createUser().getEmail(), PASSWORD);
+        String csrf = UUID.randomUUID().toString();
+        String body = "--limit\r\nContent-Disposition: form-data; name=\"file\"; filename=\"big.png\"\r\n"
+            + "Content-Type: image/png\r\n\r\n" + "0".repeat(7 * 1024 * 1024) + "\r\n--limit--\r\n";
+
+        HttpResponse<String> response = client.send(HttpRequest.newBuilder(
+                URI.create("http://localhost:" + port + "/api/v1/users/me/avatar"))
+            .header(HttpHeaders.CONTENT_TYPE, "multipart/form-data; boundary=limit")
+            .header(HttpHeaders.COOKIE, "XSRF-TOKEN=" + csrf + "; " + session)
+            .header("X-XSRF-TOKEN", csrf)
+            .POST(HttpRequest.BodyPublishers.ofString(body))
+            .build(), HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(413);
+        assertThat(code(response)).as(response.body()).isEqualTo("PAYLOAD_TOO_LARGE");
+        assertThat(JSON.readTree(response.body()).path("success").isBoolean()).isTrue();
+    }
+
     @Test
     void passwordsAtTheBcryptLimitStillWork() throws Exception {
         String email = UUID.randomUUID() + "@example.com";

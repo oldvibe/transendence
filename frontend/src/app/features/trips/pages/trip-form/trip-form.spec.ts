@@ -111,6 +111,40 @@ describe('trip form', () => {
     http.verify();
   });
 
+  it('locks the city when editing, because a trip cannot move to another city', () => {
+    const fixture = render({ tripId: 'trip-1' });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const trip = {
+      id: 'trip-1',
+      title: 'Rabat weekend',
+      cityId: 'city-1',
+      cityName: 'Rabat',
+      startDate: '2030-06-14',
+      endDate: '2030-06-19',
+      days: [],
+      updatedAt: '2030-06-01T10:00:00Z',
+    };
+    http.expectOne('/api/v1/trips/trip-1').flush(trip);
+    fixture.detectChanges();
+
+    const city = fixture.nativeElement.querySelector('#trip-city') as HTMLSelectElement;
+    expect(city.disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('#trip-city-locked')).not.toBeNull();
+
+    fixture.componentInstance.form.controls.title.setValue('Rabat week');
+    fixture.componentInstance.submit();
+
+    const request = http.expectOne('/api/v1/trips/trip-1');
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({
+      title: 'Rabat week',
+      startDate: '2030-06-14',
+      endDate: '2030-06-19',
+    });
+    request.flush(trip);
+    http.verify();
+  });
+
   it('explains that the cities could not load and offers a retry', () => {
     citiesState.set('error');
     const fixture = render();

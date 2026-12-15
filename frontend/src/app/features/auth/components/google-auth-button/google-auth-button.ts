@@ -6,6 +6,10 @@ import { LanguageService } from '@/core/services/language.service';
 import { distinctUntilChanged } from 'rxjs';
 import { GoogleIdentityService } from './google-identity.service';
 
+/**
+ * Google sign-in. Google's script is only loaded after the visitor asks for it,
+ * so the other pages never contact Google.
+ */
 @Component({
   selector: 'app-google-auth-button',
   templateUrl: './google-auth-button.html',
@@ -14,6 +18,7 @@ import { GoogleIdentityService } from './google-identity.service';
 })
 export class GoogleAuthButton implements AfterViewInit, OnDestroy {
   readonly credential = output<string>();
+  readonly activated = signal(false);
 
   private readonly locale = inject(LanguageService).locale;
   private readonly destroyRef = inject(DestroyRef);
@@ -48,6 +53,12 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
       .subscribe((credential) => this.credential.emit(credential));
 
     this.observeHostWidth();
+  }
+
+  /** Loads Google's script and replaces our button with Google's own. */
+  activate(): void {
+    this.error.set(null);
+    this.activated.set(true);
 
     void this.googleIdentity.initialize().then(
       () => {
@@ -57,7 +68,11 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
         this.googleInitialized = true;
         this.renderGoogleButton(this.locale());
       },
-      (error: unknown) => this.errorHandler.handleError(error),
+      (error: unknown) => {
+        this.activated.set(false);
+        this.error.set('auth.google.loadError');
+        this.errorHandler.handleError(error);
+      },
     );
   }
 
@@ -92,6 +107,9 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
     }
 
     const host = this.buttonHost().nativeElement;
+    if (host.clientWidth === 0) {
+      return; // not laid out yet: the resize observer renders it
+    }
     host.replaceChildren();
 
     try {

@@ -113,7 +113,6 @@ export class Login {
       next: (response) => this.completeAuthentication(response),
       error: (error) => {
         this.state = 'error';
-        console.log('Login error:', error);
         this.serverError.set(handleServerError(error, this.transloco));
       }
     });
@@ -136,16 +135,10 @@ export class Login {
   }
 
   private completeAuthentication(response: AuthResponse) {
-    console.log('Authentication response:', response);
-  
     if ((response as TwoFactorChallengeResponse).twoFactorRequired) {
-      console.log('Two-factor authentication required. Redirecting to 2FA page.');
-      console.log('Response: ', response);
-      this.navigation.goto(APP_ROUTES.twoFactorVerify, {
-        queryParams: {
-          [RETURN_URL_PARAM]: this.navigation.readReturnUrl(),
-          [REASON_PARAM]: REASONS.AUTH_REQUIRED,
-        }
+      // The server keeps the pending login in the session, so the URL only carries the destination.
+      void this.navigation.goto(APP_ROUTES.twoFactorVerify, {
+        [RETURN_URL_PARAM]: this.navigation.readReturnUrl(),
       });
       return;
     }

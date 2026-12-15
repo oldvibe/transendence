@@ -12,6 +12,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
+import { RETURN_URL_PARAM } from '@/core/utils/url.utils';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
 import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
@@ -128,14 +129,11 @@ export class Register {
         this.setFormBusy(false);
         this.state = 'error';
         this.serverError.set(handleServerError(error, this.transloco));
-        console.log('Unknown error:', this.serverError());
         }
     });
   }
 
   registerWithGoogle(idToken: string) {
-    console.log('Received Google ID token:', idToken);
-
     if (this.state === 'submitting' || this.state === 'loading') {
       return;
     }
@@ -150,7 +148,14 @@ export class Register {
     this.serverError.set(null);
     this.setFormBusy(true);
     this.authService.googleLogin({ idToken }).subscribe({
-      next: () => {
+      next: (response) => {
+        if ((response as TwoFactorChallengeResponse).twoFactorRequired) {
+          void this.navigation.goto(APP_ROUTES.twoFactorVerify, {
+            [RETURN_URL_PARAM]: this.navigation.readReturnUrl(),
+          });
+          return;
+        }
+
         this.state = 'loading';
         this.authService.getUser().subscribe({
           next: (user) => {
@@ -162,7 +167,6 @@ export class Register {
           error: (error: HttpErrorResponse) => {
             this.setFormBusy(false);
             this.state = 'error';
-            console.error('Error fetching user after Google login:', error);
             this.serverError.set(handleServerError(error, this.transloco));
           }
         });
@@ -170,7 +174,6 @@ export class Register {
         error: (error: HttpErrorResponse) => {
           this.setFormBusy(false);
           this.state = 'error';
-          console.error('Error during Google login:', error);
           this.serverError.set(handleServerError(error, this.transloco));
         }
     });

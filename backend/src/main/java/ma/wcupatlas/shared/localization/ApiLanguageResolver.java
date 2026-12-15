@@ -52,8 +52,17 @@ public class ApiLanguageResolver {
 
     /** Error handling must never mask the original error because {@code lang} is invalid. */
     public String resolveForMessage(HttpServletRequest request) {
+        String requestedLanguage;
         try {
-            return resolve(request.getParameter("lang"), request.getLocale());
+            requestedLanguage = request.getParameter("lang");
+        }
+        catch (IllegalStateException ex) {
+            // Reading a parameter also reads an uploaded file, which fails when it is too large.
+            // The controller meets the same failure and answers with the standard error.
+            requestedLanguage = null;
+        }
+        try {
+            return resolve(requestedLanguage, request.getLocale());
         }
         catch (BusinessException ex) {
             return DEFAULT_LANGUAGE;

@@ -34,7 +34,7 @@ describe('city detail', () => {
     expect(page.googleMapsUrl(page.locations()[1])).toBe(
       `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('34.1,-6.9')}`,
     );
-    expect(page.gallery().map((photo) => photo.src)).toEqual(['/assets/images/cities/rabat1.jpeg', '/assets/images/cities/rabat.jpg']);
+    expect(page.gallery().map((photo) => photo.src)).toEqual(['/assets/images/cities/rabat-hassan-tower.webp', '/assets/images/cities/rabat-kasbah-udayas.webp']);
   });
   it('exposes an error when the city cannot be loaded', () => {
     TestBed.configureTestingModule({ providers: [

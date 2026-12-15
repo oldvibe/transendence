@@ -150,7 +150,7 @@
                       <p class="am-body-sm m-0 text-pretty text-on-surface-variant">{{ entry.description }}</p>
                     }
                     @if (entry.address) {
-                      <p class="am-body-sm m-0 border-t border-outline-variant pt-3 text-on-surface-variant">{{ entry.address }}</p>
+                      <p class="am-body-sm m-0 border-t border-outline-variant pt-3 text-on-surface-variant"><bdi>{{ entry.address }}</bdi></p>
                     }
                   </div>
                 } @else {
@@ -195,6 +195,8 @@
                         <span class="am-mono-sm tabular-nums text-on-surface">
                           {{ entry.pricePerNight | number }} MAD / {{ t('catalogPage.perNight') }}
                         </span>
+                      } @else if (category() === 'hotels') {
+                        <span class="am-body-sm text-on-surface-variant">{{ t('catalogPage.priceUnavailable') }}</span>
                       }
                     </div>
                     <h2 class="am-title-md m-0 break-words">{{ entry.name }}</h2>
@@ -202,7 +204,7 @@
                       <p class="am-body-sm m-0 text-pretty text-on-surface-variant">{{ entry.description }}</p>
                     }
                     @if (entry.address && (category() === 'hotels' || category() === 'restaurants')) {
-                      <p class="am-body-sm m-0 text-on-surface-variant">{{ entry.address }}</p>
+                      <p class="am-body-sm m-0 text-on-surface-variant"><bdi>{{ entry.address }}</bdi></p>
                     }
 
                     <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-3">
@@ -213,6 +215,10 @@
                           }
                           @if (entry.ratingAvg != null) {
                             {{ entry.stars != null ? '·' : '' }} {{ t('catalogPage.rating') }} {{ entry.ratingAvg }}
+                          }
+                          @if (entry.distanceToStadiumKm != null) {
+                            {{ entry.stars != null || entry.ratingAvg != null ? '·' : '' }}
+                            {{ t('catalogPage.distanceToStadium', { distance: restaurantText(entry.distanceToStadiumKm) }) }}
                           }
                         </span>
                       } @else if (category() === 'restaurants') {
@@ -230,6 +236,12 @@
                           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">place</span>
                           {{ entry.address ?? t('catalogPage.addressUnknown') }}
                         </span>
+                      }
+                      @if (googleMapsUrl(entry.lat, entry.lon); as mapsUrl) {
+                        <a class="am-btn am-btn-secondary am-btn-sm self-start" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+                          {{ t('citiesPage.seeOnGoogleMaps') }}
+                        </a>
                       }
                     </div>
                   </div>

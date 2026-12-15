@@ -13,7 +13,8 @@ import { getFormErrorMessage } from '@/shared/validators/form.validators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { handleServerError } from '@/shared/errors/server-error-handler';
 
-const CODE_PATTERN = /^\d{6}$/;
+/** Six digits from the authenticator app, or a recovery code. */
+const CODE_PATTERN = /^\s*(\d{6}|[A-Za-z0-9-]{8,32})\s*$/;
 
 type state = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -58,7 +59,8 @@ export class TwoFactorVerify {
   
     this.setFormBusy(true);
     this.state = 'submitting';
-    const code = this.form.getRawValue().code;
+    this.serverError.set(null);
+    const code = this.form.getRawValue().code.trim();
     this.auth.verifyTwoFactorCode({ code }).subscribe({
       next: () => {
         this.auth.loadCurrentUser().subscribe({

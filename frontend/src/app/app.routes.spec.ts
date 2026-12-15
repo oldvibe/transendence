@@ -1,12 +1,12 @@
 import { routes } from './app.routes';
 import { Account } from './features/account/account';
 import { Catalog } from './features/catalog/catalog';
-import { Restaurants } from './features/restaurants/restaurants';
 
 describe('catalog routes', () => {
   it('opens the connected restaurant search and redirects the old link', async () => {
     const route = routes.find((entry) => entry.path === 'explore/restaurants');
-    expect(await route?.loadComponent?.()).toBe(Restaurants);
+    expect(await route?.loadComponent?.()).toBe(Catalog);
+    expect(route?.data?.['category']).toBe('restaurants');
     expect(routes.find((entry) => entry.path === 'restaurants')?.redirectTo).toBe(
       'explore/restaurants',
     );

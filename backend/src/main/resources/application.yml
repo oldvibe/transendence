@@ -22,6 +22,9 @@ spring:
     locations: classpath:db/migration
 server:
   port: ${SERVER_PORT:8080}
+  tomcat:
+    # Read the rest of a refused upload, so the browser gets the error and not a closed connection.
+    max-swallow-size: 20MB
   servlet:
     session:
       timeout: ${SESSION_TIMEOUT:30m}

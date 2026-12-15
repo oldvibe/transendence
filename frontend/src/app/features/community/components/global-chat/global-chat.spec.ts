@@ -1,3 +1,10 @@
+/**
+ * Unit tests for `GlobalChat`.
+ *
+ * Uses a fake STOMP WebSocket client (`FakeStompClient`) so tests can simulate
+ * connecting, receiving chat/presence frames, sending messages, and errors offline.
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Client } from '@stomp/stompjs';
 import { of, throwError } from 'rxjs';
@@ -309,5 +316,90 @@ describe('GlobalChat', () => {
     expect(chat.status()).toBe('connected');
     expect(chat.sendError()).toBe(false);
     expect(historyMock).toHaveBeenCalledWith(0);
+  });
+
+  it('shows + Friend only for other users, emits addFriend, and handles malformed frames', async () => {
+    const bobMsg = makeMessage('m-1', '2026-12-08T10:00:00Z', 'Hello');
+    const ownMsg: ChatMessage = {
+      id: 'm-2',
+      conversationId: 'conv-global',
+      senderId: 'user-1',
+      senderName: 'Me',
+      content: 'Hi back',
+      createdAt: '2026-12-08T10:01:00Z',
+    };
+    historyMock.mockReturnValue(
+      of({ content: [bobMsg, ownMsg], page: 0, size: 50, totalElements: 2, totalPages: 1 }),
+    );
+
+    const fixture = await render();
+    fixture.componentRef.setInput('currentUserId', 'user-1');
+    fixture.componentRef.setInput('avatarByUserId', { 'user-2': 'https://example.com/bob.png' });
+    fakeClient.triggerConnect();
+    fixture.detectChanges();
+
+    const addSpy = vi.fn();
+    fixture.componentInstance.addFriend.subscribe(addSpy);
+
+    const addButtons = fixture.nativeElement.querySelectorAll('.link-button') as NodeListOf<HTMLButtonElement>;
+    expect(addButtons.length).toBe(1);
+    addButtons[0].click();
+    expect(addSpy).toHaveBeenCalledWith('user-2');
+
+    expect(fixture.componentInstance.avatarFor('user-2')).toBe('https://example.com/bob.png');
+    expect(fixture.componentInstance.avatarFor('unknown')).toBeNull();
+    expect(fixture.componentInstance.initialFor(' bob')).toBe('B');
+    expect(fixture.componentInstance.formatTime('invalid-date')).toBe('');
+
+    // Malformed JSON frame on /topic/global-chat sets sendError.
+    const chatHandler = fakeClient.subscriptions.get('/topic/global-chat');
+    chatHandler?.({ body: '{not-json' });
+    expect(fixture.componentInstance.sendError()).toBe(true);
+  });
+
+  it('hides + Friend when the sender is already a friend or has a pending request', async () => {
+    const bobMsg = makeMessage('m-1', '2026-12-08T10:00:00Z', 'Hello');
+    const carolMsg: ChatMessage = {
+      id: 'm-2',
+      conversationId: 'conv-global',
+      senderId: 'user-3',
+      senderName: 'Carol',
+      content: 'Hey there',
+      createdAt: '2026-12-08T10:01:00Z',
+    };
+    const daveMsg: ChatMessage = {
+      id: 'm-3',
+      conversationId: 'conv-global',
+      senderId: 'user-4',
+      senderName: 'Dave',
+      content: 'Nice match',
+      createdAt: '2026-12-08T10:02:00Z',
+    };
+
+    historyMock.mockReturnValue(
+      of({
+        content: [bobMsg, carolMsg, daveMsg],
+        page: 0,
+        size: 50,
+        totalElements: 3,
+        totalPages: 1,
+      }),
+    );
+
+    const fixture = await render();
+    fixture.componentRef.setInput('currentUserId', 'user-1');
+    fixture.componentRef.setInput('relationByUserId', {
+      'user-2': 'FRIEND',
+      'user-3': 'SENT',
+    });
+    fakeClient.triggerConnect();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.canAddFriend('user-2')).toBe(false);
+    expect(fixture.componentInstance.canAddFriend('user-3')).toBe(false);
+    expect(fixture.componentInstance.canAddFriend('user-4')).toBe(true);
+
+    const addButtons = fixture.nativeElement.querySelectorAll('.link-button') as NodeListOf<HTMLButtonElement>;
+    expect(addButtons.length).toBe(1);
   });
 });

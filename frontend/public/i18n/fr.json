@@ -1,9 +1,20 @@
 {
   "language": "Français",
   "common": {
-    "loading": "Chargement...",
-    "retry": "Réessayer",
+    "loading": "Chargement…",
     "back": "Retour",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "confirm": "Confirmer",
+    "yes": "Oui",
+    "no": "Non",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "applyFilters": "Appliquer les filtres",
+    "clearFilters": "Effacer les filtres",
     "next": "Suivant",
     "previous": "Précédent"
   },
@@ -111,7 +122,8 @@
   },
   "home": {
     "hero": {
-      "visualAlt": "Un stade de football illuminé sous le ciel nocturne au Maroc",
+      "photoPlace": "Stade Prince Moulay Abdellah, Rabat",
+      "visualAlt": "Supporters dans les tribunes du stade Prince Moulay Abdellah à Rabat",
       "eyebrow": "Là où le monde rencontre le Maroc",
       "titleLine1": "Au-delà du jeu.",
       "description": "Découvrez les villes, vibrez au rythme de la passion et planifiez un voyage footballistique inoubliable.",
@@ -218,7 +230,7 @@
     "layout": {
       "accountAccess": "Accès au compte",
       "stadiumAside": "Stade AtlasMatch",
-      "stadiumAlt": "Projecteurs de stade illuminant un terrain de football",
+      "stadiumAlt": "Supporters dans les tribunes du stade Prince Moulay Abdellah à Rabat",
       "eyebrow": "Votre jour de match commence ici",
       "titleFirst": "Trouvez votre communauté.",
       "titleSecond": "Suivez le jeu.",
@@ -274,7 +286,6 @@
       "passwordRequired": "Le mot de passe est requis.",
       "passwordBlank": "Le mot de passe ne peut pas être vide."
     },
-  
     "google": {
       "eyebrow": "Se connecter avec Google",
       "divider": "Ou continuer avec",
@@ -416,7 +427,8 @@
       "uploadRefreshFailed": "L'image a été enregistrée, mais le profil n'a pas pu être actualisé.",
       "removeSuccess": "Photo de profil supprimée.",
       "removeFailed": "Impossible de supprimer la photo de profil.",
-      "removeRefreshFailed": "La photo a été supprimée, mais le profil n'a pas pu être actualisé."
+      "removeRefreshFailed": "La photo a été supprimée, mais le profil n'a pas pu être actualisé.",
+      "imageAlt": "Photo de profil"
     },
     "quickSettings": {
       "title": "Paramètres rapides",
@@ -689,6 +701,7 @@
       "errorDescription": "Le titre est requis et la date de fin doit être égale ou postérieure à la date de début.",
       "titleRequired": "Saisissez un titre de voyage.",
       "cityRequired": "Choisissez une ville hôte.",
+      "cityLocked": "La ville ne peut pas être modifiée. Créez un nouveau voyage pour une autre ville.",
       "startRequired": "Choisissez une date de début.",
       "endRequired": "Choisissez une date de fin.",
       "endBeforeStart": "La date de fin doit être égale ou postérieure à la date de début.",
@@ -830,7 +843,8 @@
       "minRating": "Note minimale",
       "cuisine": "Cuisine",
       "price": "Prix",
-      "rating": "Note"
+      "rating": "Note",
+      "capacity": "Capacité"
     },
     "entryTypes": {
       "HOTEL": "Hôtel",
@@ -872,7 +886,8 @@
     "pageIndicator": "Page {{current}} sur {{total}}",
     "perNight": "nuit",
     "rating": "Note",
-    "priceUnavailable": "Prix indisponible"
+    "priceUnavailable": "Prix indisponible",
+    "addressUnknown": "Adresse non disponible"
   },
   "matchCard": {
     "toBeDecided": "À déterminer",
@@ -951,7 +966,8 @@
     "notFoundLabel": "404 - Page introuvable",
     "home": "Retourner à l'accueil",
     "closeNotification": "Fermer la notification",
-    "loading": "Chargement"
+    "loading": "Chargement",
+    "serverError": "Une erreur est survenue de notre côté. Veuillez réessayer plus tard."
   },
   "notifications": {
     "welcome": "Bienvenue sur AtlasMatch, {{name}} !",
@@ -1085,6 +1101,7 @@
     "next": "Suivant",
     "createChannel": "Créer un groupe",
     "channelName": "Nom du groupe",
+    "channelNameTaken": "Un groupe porte déjà ce nom pour ce choix de ville. Choisissez un autre nom.",
     "description": "Description (facultative)",
     "cityOptional": "Ville (facultative)",
     "anyCity": "Toutes les villes",
@@ -1181,23 +1198,5 @@
   "changePassword": {
     "successMessage": "Mot de passe mis à jour avec succès",
     "unknownError": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard."
-  },
-  "common": {
-    "loading": "Chargement…",
-    "back": "Retour",
-    "close": "Fermer",
-    "cancel": "Annuler",
-    "save": "Enregistrer",
-    "edit": "Modifier",
-    "delete": "Supprimer",
-    "confirm": "Confirmer",
-    "yes": "Oui",
-    "no": "Non",
-    "search": "Rechercher",
-    "filter": "Filtrer",
-    "applyFilters": "Appliquer les filtres",
-    "clearFilters": "Effacer les filtres",
-    "next": "Suivant",
-    "previous": "Précédent"
   }
 }

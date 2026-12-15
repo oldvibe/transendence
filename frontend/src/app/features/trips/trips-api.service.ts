@@ -15,6 +15,7 @@ import {
   TripItemPayload,
   TripPayload,
   TripSummary,
+  TripUpdatePayload,
 } from './models/trip.model';
 
 const TRIPS_ENDPOINT = '/api/v1/trips';
@@ -47,8 +48,8 @@ export class TripsApi {
     return this.api.post<TripDetail>(TRIPS_ENDPOINT, payload);
   }
 
-  /** Updates a trip's title, city, or dates; the API rejects dates that would cut off saved items. */
-  update(tripId: string, payload: TripPayload): Observable<TripDetail> {
+  /** Updates a trip's title or dates; the API rejects dates that would cut off saved items. */
+  update(tripId: string, payload: TripUpdatePayload): Observable<TripDetail> {
     const safeTripId = encodeURIComponent(tripId);
     return this.api.patch<TripDetail>(`${TRIPS_ENDPOINT}/${safeTripId}`, payload);
   }
