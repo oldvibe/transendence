@@ -297,6 +297,23 @@ class AdminIntegrationTest {
             .andExpect(jsonPath("$.content").isArray());
     }
 
+    @Test
+    void userSearchTreatsWildcardsAsText() throws Exception {
+        User administrator = createUser(true);
+        User named = createUser(false);
+        named.setDisplayName("100%_fan\\");
+        users.saveAndFlush(named);
+        createUser(false);
+
+        for (String text : List.of("%", "_fan", "%_f", "\\")) {
+            mvc.perform(get("/api/v1/admin/users").param("q", text)
+                    .with(user(UserPrincipal.from(administrator))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(named.getId().toString()));
+        }
+    }
+
     private User createUser(boolean admin) {
         User user = new User();
         user.setEmail((admin ? "admin-" : "user-") + UUID.randomUUID() + "@example.com");

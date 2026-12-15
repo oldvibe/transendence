@@ -61,7 +61,7 @@
     "mobile": "Mobile navigation",
     "toggleMenu": "Toggle navigation menu",
     "changeLanguage": "Change language",
-    "logoAlt": "Imag e of a lion's head representing the AtlasMatch logo",
+    "logoAlt": "Image of a lion's head representing the AtlasMatch logo",
     "signUp": "Register",
     "signIn": "Login",
     "account": {
@@ -104,7 +104,7 @@
       "termsOfService": "Terms of Service"
     },
     "osmCredit": "Place data © OpenStreetMap contributors",
-    "logoAlt": "AtlaMatch Logo"
+    "logoAlt": "AtlasMatch Logo"
   },
   "legal": {
     "terms": {

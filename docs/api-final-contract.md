@@ -139,7 +139,7 @@ These come from the project doc and keep their URLs. Section 1 now applies to th
 | POST | `/api/v1/auth/2fa/verify` | CSRF token | body `{ code }`; uses pending session | `200 {}` and completes session login |
 | POST | `/api/v1/auth/logout` | CSRF token | no body | `204`, invalidates session |
 | GET | `/api/v1/users/me` | Session cookie | none | `200 User` |
-| PATCH | `/api/v1/users/me` | Session cookie + CSRF token | body with any of `displayName`, `email`, `image` | `200 User` |
+| PATCH | `/api/v1/users/me` | Session cookie + CSRF token | body `{ displayName }`, 3 to 120 characters without surrounding spaces. Email, password and photo have their own endpoints | `200 User` |
 | GET | `/api/v1/hotels` | No | `cityId`, `minPrice`, `maxPrice`, `minStars`, `minRating`, `maxDistanceKm`, `page`, `size`, `sort` | Page of Hotel |
 | GET | `/api/v1/hotels/{hotelId}` | No | none | HotelDetail |
 | GET | `/api/v1/restaurants` | No | `cityId`, `cuisine`, `priceRange`, `minRating`, `page`, `size`, `sort` | Page of Restaurant |

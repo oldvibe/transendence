@@ -29,6 +29,20 @@
     </div>
 
     <div class="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      @if (searchable()) {
+        <div class="flex flex-col">
+          <label for="catalog-search" class="am-field__label am-label-md">{{ t('restaurantsPage.searchLabel') }}</label>
+          <input
+            id="catalog-search"
+            type="search"
+            maxlength="120"
+            class="am-field__input"
+            [value]="searchText()"
+            [attr.placeholder]="t('restaurantsPage.searchPlaceholder')"
+            (input)="onSearchInput($event)" />
+        </div>
+      }
+
       <div class="flex flex-col">
         <label for="catalog-city" class="am-field__label am-label-md">{{ t('catalogPage.city') }}</label>
         <div class="am-field__control">

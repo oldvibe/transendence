@@ -27,11 +27,12 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     long countByRoles_NameAndEnabledTrue(String roleName);
 
+    /** {@code query} is a LIKE pattern part: escape user text with {@code LikePatterns} first. */
     @Query("""
         select user from User user
         where :query = ''
-           or lower(user.email) like lower(concat('%', :query, '%'))
-           or lower(user.displayName) like lower(concat('%', :query, '%'))
+           or lower(user.email) like lower(concat('%', :query, '%')) escape '\\'
+           or lower(user.displayName) like lower(concat('%', :query, '%')) escape '\\'
         """)
     Page<User> searchForAdmin(@Param("query") String query, Pageable pageable);
 }

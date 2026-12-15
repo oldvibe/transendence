@@ -63,6 +63,19 @@ class UserControllerTest {
             .andExpect(status().isBadRequest());
     }
 
+    /** Same minimum as registration, counted without the surrounding spaces that are not saved. */
+    @Test
+    @WithUserDetails("alice@example.com")
+    void patchMeRejectsDisplayNameThatIsTooShort() throws Exception {
+        for (String displayName : java.util.List.of("ab", " a ", "   ")) {
+            mockMvc.perform(patch("/api/v1/users/me")
+                    .contentType(APPLICATION_JSON)
+                    .content("{\"displayName\":\"" + displayName + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.displayName").exists());
+        }
+    }
+
     @Test
     @WithUserDetails("alice@example.com")
     void deleteMeReturnsNoContent() throws Exception {

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { ApiClient } from '@/core/api/client/api-client.service';
@@ -151,6 +151,41 @@ describe('Catalog', () => {
     const accepted = ['name', 'ratingAvg', 'distanceToStadiumKm'];
     expect(page.sortValues()).toContain(page.filters().sort);
     expect(page.sortValues().filter((sort) => !accepted.includes(sort.split(',')[0]))).toEqual([]);
+  });
+
+  it('searches restaurants by name through the URL', async () => {
+    api.get.mockReturnValue(of({ content: [], page: 0, size: 9, totalElements: 0, totalPages: 0 }));
+    const fixture = await render('restaurants', { search: ' fassia ' });
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    expect(api.get).toHaveBeenLastCalledWith(
+      `${API_CONFIG.BASE_URL}${API_CONFIG.RESTAURANTS}`,
+      expect.objectContaining({ search: 'fassia' }),
+    );
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type=search]');
+    expect(input.value).toBe('fassia');
+
+    vi.useFakeTimers();
+    try {
+      input.value = 'mounia ';
+      input.dispatchEvent(new Event('input'));
+      expect(navigate).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(300);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({
+      queryParams: { search: 'mounia', page: null },
+    }));
+  });
+
+  it('has no name search where the API does not offer one', async () => {
+    api.get.mockReturnValue(of({ content: [], page: 0, size: 9, totalElements: 0, totalPages: 0 }));
+    const fixture = await render('hotels', { search: 'riad' });
+
+    expect(fixture.nativeElement.querySelector('input[type=search]')).toBeNull();
+    expect(api.get.mock.lastCall?.[1]).not.toHaveProperty('search');
+    expect(fixture.componentInstance.hasFilters()).toBe(false);
   });
 
   it('shows an error when the catalog request fails', async () => {

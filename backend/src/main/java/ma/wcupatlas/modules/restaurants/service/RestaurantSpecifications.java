@@ -10,6 +10,7 @@ import ma.wcupatlas.modules.restaurants.dto.RestaurantQuery;
 import ma.wcupatlas.modules.restaurants.entity.Cuisine;
 import ma.wcupatlas.modules.restaurants.entity.PriceRange;
 import ma.wcupatlas.modules.restaurants.entity.Restaurant;
+import ma.wcupatlas.shared.persistence.LikePatterns;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
@@ -20,9 +21,6 @@ import org.springframework.data.jpa.domain.Specification;
  * pattern as {@link ma.wcupatlas.modules.hotels.service.HotelSpecifications}.
  */
 public final class RestaurantSpecifications {
-
-	/** Escape character declared on every LIKE predicate built here. */
-	private static final char LIKE_ESCAPE = '\\';
 
 	private RestaurantSpecifications() {
 	}
@@ -54,8 +52,8 @@ public final class RestaurantSpecifications {
 			if (search == null) {
 				return null;
 			}
-			String pattern = "%" + escapeLike(search.toLowerCase(Locale.ROOT)) + "%";
-			var original = cb.like(cb.lower(root.get("name")), pattern, LIKE_ESCAPE);
+			String pattern = "%" + LikePatterns.escape(search.toLowerCase(Locale.ROOT)) + "%";
+			var original = cb.like(cb.lower(root.get("name")), pattern, LikePatterns.ESCAPE);
 			if (CatalogLocalizationService.DEFAULT_LANGUAGE.equals(language)) {
 				return original;
 			}
@@ -65,14 +63,9 @@ public final class RestaurantSpecifications {
 					cb.equal(translation.get("resourceId"), root.get("id")),
 					cb.equal(translation.get("resourceType"), TranslatableResource.RESTAURANT),
 					cb.equal(translation.get("language"), language),
-					cb.like(cb.lower(translation.get("name")), pattern, LIKE_ESCAPE));
+					cb.like(cb.lower(translation.get("name")), pattern, LikePatterns.ESCAPE));
 			return cb.or(original, cb.exists(translated));
 		};
-	}
-
-	/** Escapes the LIKE escape character first, then the {@code %} and {@code _} wildcards. */
-	private static String escapeLike(String text) {
-		return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 	}
 
 	/** Only rows that were verified; see {@link ma.wcupatlas.modules.catalog.entity.CatalogItem}. */

@@ -1,9 +1,9 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, debounceTime, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { APP_ROUTES } from '@/app-routes';
 import { ApiClient, QueryParams } from '@/core/api/client/api-client.service';
 import { API_CONFIG } from '@/core/api/api.config';
@@ -85,6 +85,9 @@ const TYPE_VALUES: Record<Category, readonly string[]> = {
   restaurants: ['MOROCCAN', 'MEDITERRANEAN', 'SEAFOOD', 'INTERNATIONAL', 'FAST_FOOD', 'CAFE'],
 };
 
+/** Categories whose API endpoint can search by name. */
+const SEARCHABLE: readonly Category[] = ['restaurants'];
+
 const PLACE_ICONS: Record<string, string> = {
   ATTRACTION: 'photo_camera',
   FAN_ZONE: 'celebration',
@@ -143,6 +146,9 @@ export class Catalog {
 
   readonly typeValues = computed(() => TYPE_VALUES[this.category()]);
   readonly sortValues = computed(() => SORT_OPTIONS[this.category()]);
+  readonly searchable = computed(() => SEARCHABLE.includes(this.category()));
+  readonly searchText = signal('');
+  private readonly searchChanges = new Subject<string>();
 
   readonly filters = computed(() => {
     const params = this.queryParamMap();
@@ -156,14 +162,15 @@ export class Catalog {
     return {
       cityId: params.get('cityId') ?? '',
       type: TYPE_VALUES[category].includes(type) ? type : '',
+      search: this.searchable() ? (params.get('search') ?? '').trim() : '',
       sort: SORT_OPTIONS[category].includes(sortValue) ? sortValue : DEFAULT_SORT,
       page,
     };
   });
 
   readonly hasFilters = computed(() => {
-    const { cityId, type, sort } = this.filters();
-    return Boolean(cityId || type || sort !== DEFAULT_SORT);
+    const { cityId, type, search, sort } = this.filters();
+    return Boolean(cityId || type || search || sort !== DEFAULT_SORT);
   });
 
   private readonly request = computed(() => {
@@ -176,6 +183,9 @@ export class Catalog {
     }
     if (filters.type) {
       params[category === 'transport' ? 'mode' : category === 'restaurants' ? 'cuisine' : 'type'] = filters.type;
+    }
+    if (filters.search) {
+      params['search'] = filters.search;
     }
 
     return {
@@ -207,6 +217,30 @@ export class Catalog {
   /** Repeats the current request after an error. */
   readonly retry = () => this.retryCount.update((count) => count + 1);
 
+  /** Keeps the search box in sync with the URL, and searches 300 ms after the last keystroke. */
+  constructor() {
+    effect(() => {
+      const search = this.filters().search;
+      // The URL holds trimmed text: leave a space that is still being typed alone.
+      if (untracked(this.searchText).trim() !== search) {
+        this.searchText.set(search);
+      }
+    });
+
+    this.searchChanges
+      .pipe(debounceTime(300), takeUntilDestroyed())
+      .subscribe((value) => this.updateFilters({ search: value.trim() || null }));
+  }
+
+  /** Shows typed text immediately and queues it for the debounced search. */
+  onSearchInput(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLInputElement) {
+      this.searchText.set(target.value);
+      this.searchChanges.next(target.value);
+    }
+  }
+
   /** Keeps the selected city when switching category; type and sort are category-specific and dropped. */
   tabLinkParams(): Params {
     const cityId = this.filters().cityId;
@@ -227,7 +261,7 @@ export class Catalog {
   }
 
   clearFilters(): void {
-    this.updateFilters({ cityId: null, type: null, sort: null, page: null });
+    this.updateFilters({ cityId: null, type: null, search: null, sort: null, page: null });
   }
 
   goToPage(page: number): void {

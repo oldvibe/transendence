@@ -28,6 +28,7 @@ import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.ErrorCode;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.persistence.LikePatterns;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -69,7 +70,7 @@ public class AdminService {
 
     @Transactional(readOnly = true)
     public PageResponse<AdminUserDto> listUsers(String query, Pageable pageable) {
-        String normalized = query == null || query.isBlank() ? "" : query.trim();
+        String normalized = query == null || query.isBlank() ? "" : LikePatterns.escape(query.trim());
         return PageResponse.from(users.searchForAdmin(normalized, pageable).map(AdminUserDto::from));
     }
 

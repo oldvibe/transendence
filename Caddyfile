@@ -7,7 +7,8 @@ localhost, {$ATLAS_LAN_HOST:127.0.0.1} {
     tls internal
 
     # Images may only come from this site, and from Google for its sign-in and account photos.
-    header Content-Security-Policy "img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com"
+    # No other site may show this one in a frame (clickjacking).
+    header Content-Security-Policy "img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
     header X-Content-Type-Options nosniff
 
     @backend path /api/* /ws*

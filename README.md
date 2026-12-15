@@ -458,7 +458,7 @@ erDiagram
 | Account settings | Change email (password required), change password, delete account | Ossama (backend), Mohamed (frontend) |
 | Cities | List and detail pages with photo galleries | Yasyn (backend), Mohamed / Yasyn (frontend) |
 | Matches & teams | Schedule, match details, line-ups, goals, team squads | Yasyn (backend), Mohamed / Yasyn (frontend) |
-| Hotels, restaurants, transport, places | Per-city catalog with search, filters, sorting and pagination | Yasyn (backend), Yasyn / Mohamed (frontend) |
+| Hotels, restaurants, transport, places | Per-city catalog with filters, sorting and pagination, and a name search for restaurants | Yasyn (backend), Yasyn / Mohamed (frontend) |
 | Trip planner | Create trips, add notes or catalog items per day, reorder and move items between days | Yasyn (backend), Yahya / Yasyn (frontend) |
 | Community | City channels, discussions and replies | Yasyn |
 | Admin panel | Users, roles, enable/disable accounts, content moderation | Ossama (backend), Yahya (frontend) |

@@ -6,7 +6,7 @@ import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '@/core/auth/auth.service';
 import { User } from '@/core/auth/auth.models';
-import { getFormErrorMessage, notBlank, notWhitespace, readBackendError } from '@/shared/validators/form.validators';
+import { getFormErrorMessage, notBlank, notWhitespace, readBackendError, trimmedMinLength } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NotificationService } from '@/core/services/notification.service';
 import { NavigationService } from '@/core/services/navigation.service';
@@ -112,7 +112,7 @@ export class Account implements OnInit, OnDestroy {
   form = new FormGroup({
     displayName: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(3), notBlank, notWhitespace]
+      validators: [Validators.required, trimmedMinLength(3), notBlank, notWhitespace]
     })
   });
 

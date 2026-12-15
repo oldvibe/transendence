@@ -91,6 +91,13 @@ describe('account settings', () => {
     expect(setDirection).toHaveBeenCalledWith('rtl');
   });
 
+  it('counts the display name without the spaces that are not saved', () => {
+    page.form.controls.displayName.setValue(' a ');
+    expect(page.form.controls.displayName.hasError('minlength')).toBe(true);
+    page.form.controls.displayName.setValue(' abc ');
+    expect(page.form.controls.displayName.valid).toBe(true);
+  });
+
   it('uploads the selected image through AuthService and releases its preview', () => {
     const file = new File(['data'], 'photo.png', { type: 'image/png' });
     page.selectAvatar({ target: { files: [file] } } as unknown as Event);

@@ -117,8 +117,10 @@ authenticated session and returns `{}`. There is no refresh endpoint.
 ### Users — M2
 ```
 GET   /api/v1/users/me                                                → 200 UserDto
-PATCH /api/v1/users/me          { displayName?, email?, ... }          → 200 UserDto
-DELETE /api/v1/users/me                                               → 204
+PATCH /api/v1/users/me          { displayName }  (3–120, trimmed)      → 200 UserDto
+PATCH /api/v1/users/me/email    { email, currentPassword }            → 200 UserDto
+PATCH /api/v1/users/me/password { currentPassword, newPassword }      → 204 (other sessions end)
+DELETE /api/v1/users/me         { password }                          → 204
 ```
 
 `UserDto` contains `id`, `email`, `displayName`, nullable `image`,
