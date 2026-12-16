@@ -11,11 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.modules.catalog.entity.CatalogItem;
 
-/**
- * V2 table `restaurants`. Extends {@link CatalogItem}.
- * Enum name is {@link PriceRange} (matches API param `?priceRange=`) but the
- * DB column stays `price_level` per docs/database.md.
- */
+/** One row of {@code restaurants}; the shared columns are in {@link CatalogItem}. */
 @Getter
 @Setter
 @NoArgsConstructor

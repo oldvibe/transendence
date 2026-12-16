@@ -8,10 +8,14 @@ import ma.wcupatlas.modules.hotels.entity.HotelType;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
- * Hotel filter specifications — T5.2. Every filter is optional: null = no
- * predicate, so "no filters" returns the full paginated list. Bounds are
- * inclusive (min/max semantics agreed with M5). Same pattern as
- * {@link ma.wcupatlas.modules.matches.service.MatchSpecifications}.
+ * Builds the WHERE clause of the hotel list: one method per condition, joined
+ * with AND. A filter that was not sent returns null, which adds no condition.
+ *
+ * <p>Minimum and maximum values are included: a hotel at exactly 500 MAD
+ * matches {@code minPrice=500} and {@code maxPrice=500}.
+ *
+ * <p>In SQL, comparing with an unknown (null) value is never true. A hotel
+ * without a price is therefore left out as soon as a price filter is used.
  */
 public final class HotelSpecifications {
 

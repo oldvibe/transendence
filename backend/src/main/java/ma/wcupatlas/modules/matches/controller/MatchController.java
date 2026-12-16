@@ -2,7 +2,6 @@ package ma.wcupatlas.modules.matches.controller;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.UUID;
 import ma.wcupatlas.shared.localization.ApiLanguageResolver;
@@ -21,14 +20,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Matches endpoints — contract: docs/api-conventions.md "Cities & matches — M3".
- * GETs are public (no session required) — SecurityConfig whitelists GET /api/v1/matches/**.
+ * Match endpoints (docs/api-conventions.md). They are public: {@code SecurityConfig}
+ * allows GET on this path without signing in.
  */
 @RestController
 @RequestMapping("/api/v1/matches")
 public class MatchController {
-
-	private static final ZoneId MOROCCO_TIME = ZoneId.of("Africa/Casablanca");
 
 	private final MatchService matchService;
 	private final ApiLanguageResolver apiLanguageResolver;
@@ -53,8 +50,10 @@ public class MatchController {
 			@RequestParam(required = false) String lang) {
 		LocalDate fromDay = parseDate(dateFrom);
 		LocalDate toDay = parseDate(dateTo);
-		Instant from = fromDay == null ? null : startOfMoroccoDay(fromDay);
-		Instant toExclusive = toDay == null ? null : startOfMoroccoDay(toDay.plusDays(1));
+		// Visitors choose whole days in Morocco, but the database stores exact UTC times.
+		// "Before the start of the next day" keeps every match of the last day, also one at 23:59:59.
+		Instant from = fromDay == null ? null : CalendarDates.startOfDayInMorocco(fromDay);
+		Instant toExclusive = toDay == null ? null : CalendarDates.startOfDayInMorocco(toDay.plusDays(1));
 		return matchService.list(cityId, from, toExclusive,
 				WebPageables.of(page, size, sort, "kickoffAt", "matchCode"), apiLanguageResolver.resolve(lang));
 	}
@@ -84,10 +83,5 @@ public class MatchController {
 			// Not an ISO date: rejected below with the same message as an unsupported year.
 		}
 		throw new BusinessException(ErrorCode.INVALID_DATE, "Please enter a valid date in YYYY-MM-DD format.");
-	}
-
-	/** Midnight of {@code day} in Morocco time, so date filters follow the local match calendar. */
-	private static Instant startOfMoroccoDay(LocalDate day) {
-		return day.atStartOfDay(MOROCCO_TIME).toInstant();
 	}
 }

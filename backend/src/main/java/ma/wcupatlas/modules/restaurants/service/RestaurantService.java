@@ -39,9 +39,9 @@ public class RestaurantService {
 
 	/**
 	 * GET /api/v1/restaurants with the optional filters of {@link RestaurantQuery}.
-	 * Unknown cityId → 404 (not an empty page). Range and enum values were
-	 * validated when the query was built (→ 400). The name search also matches
-	 * the name translated into {@code language}.
+	 *
+	 * <p>An unknown city answers 404. An empty page would look like a city without
+	 * restaurants. The name search also finds names in the requested language.
 	 */
 	public PageResponse<RestaurantDto> list(RestaurantQuery query, Pageable pageable, String language) {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
@@ -49,6 +49,7 @@ public class RestaurantService {
 		}
 		Page<Restaurant> restaurants = restaurantRepository.findAll(
 				RestaurantSpecifications.of(query, language), WebPageables.withStableOrder(pageable));
+		// One query for the translations of the whole page, instead of one query per row.
 		List<UUID> restaurantIds = restaurants.getContent().stream().map(Restaurant::getId).toList();
 		Map<UUID, CatalogTranslation> restaurantTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.RESTAURANT, restaurantIds, language);
@@ -61,8 +62,8 @@ public class RestaurantService {
 	public RestaurantDetailDto get(UUID restaurantId, String language) {
 		Restaurant restaurant = restaurantRepository.findById(restaurantId)
 				.orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));
-		CatalogTranslation translation = catalogLocalizationService
-				.forResources(TranslatableResource.RESTAURANT, List.of(restaurantId), language).get(restaurantId);
+		CatalogTranslation translation = catalogLocalizationService.forResource(
+				TranslatableResource.RESTAURANT, restaurantId, language);
 		return RestaurantMapper.toDetailDto(restaurant, translation);
 	}
 }

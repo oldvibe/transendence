@@ -1,5 +1,10 @@
 package ma.wcupatlas.modules.restaurants.service;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.UUID;
@@ -14,18 +19,22 @@ import ma.wcupatlas.shared.persistence.LikePatterns;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
- * Restaurant filter specifications — T6.1. Every filter is optional: null = no
- * predicate, so "no filters" returns the full paginated list. minRating is
- * inclusive; cuisine and priceRange are exact enum matches; the name search
- * is a case-insensitive literal substring match. Same
- * pattern as {@link ma.wcupatlas.modules.hotels.service.HotelSpecifications}.
+ * Builds the WHERE clause of the restaurant list.
+ *
+ * <p>Each small method is one SQL condition, and {@link #of} joins them with
+ * AND. A method returns null when its filter was not sent, and Spring Data then
+ * leaves the condition out. Without this, every combination of filters would
+ * need its own repository method.
+ *
+ * <p>Values are sent as bound parameters and never pasted into the SQL text, so
+ * a filter cannot be used for SQL injection.
  */
 public final class RestaurantSpecifications {
 
 	private RestaurantSpecifications() {
 	}
 
-	/** English-only variant (name search ignores translations). */
+	/** Shorter version used by the tests: searches the English names only. */
 	public static Specification<Restaurant> of(RestaurantQuery q) {
 		return of(q, CatalogLocalizationService.DEFAULT_LANGUAGE);
 	}
@@ -42,10 +51,11 @@ public final class RestaurantSpecifications {
 	}
 
 	/**
-	 * Case-insensitive substring match on the English name, or (for fr/ar) on
-	 * the restaurant's translated name through an EXISTS subquery. LIKE
-	 * wildcards typed by the user ({@code %}, {@code _}, {@code \}) are escaped
-	 * so they match literally.
+	 * The name contains the search text, in upper or lower case. French and
+	 * Arabic visitors can search with the translated name or the English one.
+	 *
+	 * <p>In SQL, {@code %} and {@code _} mean "any text" and "any character".
+	 * They are escaped, so a visitor who types them searches for that character.
 	 */
 	private static Specification<Restaurant> nameContains(String search, String language) {
 		return (root, query, cb) -> {
@@ -53,19 +63,35 @@ public final class RestaurantSpecifications {
 				return null;
 			}
 			String pattern = "%" + LikePatterns.escape(search.toLowerCase(Locale.ROOT)) + "%";
-			var original = cb.like(cb.lower(root.get("name")), pattern, LikePatterns.ESCAPE);
+			Predicate englishNameMatches = cb.like(cb.lower(root.get("name")), pattern, LikePatterns.ESCAPE);
 			if (CatalogLocalizationService.DEFAULT_LANGUAGE.equals(language)) {
-				return original;
+				return englishNameMatches;
 			}
-			var translated = query.subquery(UUID.class);
-			var translation = translated.from(CatalogTranslation.class);
-			translated.select(translation.get("resourceId")).where(
-					cb.equal(translation.get("resourceId"), root.get("id")),
-					cb.equal(translation.get("resourceType"), TranslatableResource.RESTAURANT),
-					cb.equal(translation.get("language"), language),
-					cb.like(cb.lower(translation.get("name")), pattern, LikePatterns.ESCAPE));
-			return cb.or(original, cb.exists(translated));
+			Predicate translatedNameMatches = translatedNameMatches(root, query, cb, pattern, language);
+			return cb.or(englishNameMatches, translatedNameMatches);
 		};
+	}
+
+	/**
+	 * True when the restaurant has a translation whose name matches:
+	 * <pre>
+	 * EXISTS (SELECT t.resource_id FROM catalog_translations t
+	 *         WHERE t.resource_id = restaurant.id AND t.resource_type = 'RESTAURANT'
+	 *           AND t.language = :language AND lower(t.name) LIKE :pattern)
+	 * </pre>
+	 * EXISTS and not a JOIN, because translations are linked by type and id, not
+	 * by a JPA relationship, and EXISTS never returns the same restaurant twice.
+	 */
+	private static Predicate translatedNameMatches(Root<Restaurant> restaurant, CriteriaQuery<?> query,
+			CriteriaBuilder cb, String pattern, String language) {
+		Subquery<UUID> subquery = query.subquery(UUID.class);
+		Root<CatalogTranslation> translation = subquery.from(CatalogTranslation.class);
+		subquery.select(translation.get("resourceId")).where(
+				cb.equal(translation.get("resourceId"), restaurant.get("id")),
+				cb.equal(translation.get("resourceType"), TranslatableResource.RESTAURANT),
+				cb.equal(translation.get("language"), language),
+				cb.like(cb.lower(translation.get("name")), pattern, LikePatterns.ESCAPE));
+		return cb.exists(subquery);
 	}
 
 	/** Only rows that were verified; see {@link ma.wcupatlas.modules.catalog.entity.CatalogItem}. */

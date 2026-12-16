@@ -1,9 +1,12 @@
 package ma.wcupatlas.modules.restaurants.entity;
 
 /**
- * Frozen contract — price levels (V2 `restaurants.price_level` CHECK whitelist).
- * Enum name matches the API filter param `?priceRange=`; the DB column stays
- * `price_level` per database.md. Never rename or remove a value; add-only.
+ * Price levels of a restaurant, also used by the filter {@code ?priceRange=}. The
+ * column is called {@code price_level}.
+ *
+ * <p>The database stores the name of each value and refuses any other text (a
+ * CHECK constraint). Add values if needed, with a migration, but never rename or
+ * remove one: existing rows and the API use these names.
  */
 public enum PriceRange {
 	BUDGET,

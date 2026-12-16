@@ -1,9 +1,9 @@
 package ma.wcupatlas.modules.cities.service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
 import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
 import ma.wcupatlas.modules.catalog.localization.TranslatableResource;
@@ -41,7 +41,7 @@ public class CityService {
 	}
 
 	/**
-	 * GET /api/v1/cities — one page of cities in the frozen PageResponse shape.
+	 * GET /api/v1/cities — one page of cities.
 	 * Translations and match counts are loaded with one batch query each.
 	 */
 	public PageResponse<CityDto> list(Pageable pageable, String language) {
@@ -59,10 +59,9 @@ public class CityService {
 	public CityDetailDto get(UUID cityId, String language) {
 		City city = cityRepository.findById(cityId)
 				.orElseThrow(() -> new ResourceNotFoundException("City", cityId));
-		List<UUID> cityIds = List.of(cityId);
-		CatalogTranslation translation = catalogLocalizationService
-				.forResources(TranslatableResource.CITY, cityIds, language).get(cityId);
-		long matchCount = matchCounts(cityIds).getOrDefault(cityId, 0L);
+		CatalogTranslation translation = catalogLocalizationService.forResource(
+				TranslatableResource.CITY, cityId, language);
+		long matchCount = matchCounts(List.of(cityId)).getOrDefault(cityId, 0L);
 		return CityMapper.toDetailDto(city, translation, matchCount);
 	}
 
@@ -71,8 +70,10 @@ public class CityService {
 		if (cityIds.isEmpty()) {
 			return Map.of();
 		}
-		return matchRepository.countByCityIdIn(cityIds).stream()
-				.collect(Collectors.toMap(MatchRepository.CityMatchCount::getCityId,
-						MatchRepository.CityMatchCount::getMatchCount));
+		Map<UUID, Long> matchCounts = new HashMap<>();
+		for (MatchRepository.CityMatchCount count : matchRepository.countByCityIdIn(cityIds)) {
+			matchCounts.put(count.getCityId(), count.getMatchCount());
+		}
+		return matchCounts;
 	}
 }

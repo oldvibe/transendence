@@ -11,11 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.modules.catalog.entity.CatalogItem;
 
-/**
- * V2 table `places`. Extends {@link CatalogItem}.
- * `type` whitelist: ATTRACTION | FAN_ZONE | EVENT | STATION (frozen contract,
- * API filter `?type=`). Filtered by (city_id, type) composite index in V2.
- */
+/** One row of {@code places}; the shared columns are in {@link CatalogItem}. */
 @Getter
 @Setter
 @NoArgsConstructor

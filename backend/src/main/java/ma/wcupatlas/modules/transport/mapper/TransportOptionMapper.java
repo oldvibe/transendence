@@ -5,9 +5,9 @@ import ma.wcupatlas.modules.transport.entity.TransportOption;
 import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
 
 /**
- * TransportOption entity → DTO (T6.2). Runs inside the service transaction:
- * city is a LAZY ManyToOne (rule 3), flattened to its id. mode goes over
- * the wire as its STRING name (TRAM/BUS/TRAIN/TAXI/WALKING).
+ * Transport option entity → DTO. The service calls it inside its transaction, because the
+ * city is loaded lazily. The entity itself is never sent to the client, so a
+ * change in the database does not change the API by accident.
  */
 public final class TransportOptionMapper {
 
@@ -17,7 +17,8 @@ public final class TransportOptionMapper {
 	/** List item with translated name and description; {@code translation} may be null. */
 	public static TransportOptionDto toDto(TransportOption option, CatalogTranslation translation) {
 		return new TransportOptionDto(option.getId(), option.getCity().getId(), option.getMode().name(),
-				CatalogTranslation.nameOr(translation, option.getName()), CatalogTranslation.descriptionOr(translation, option.getDescription()), option.getPrice(),
+				CatalogTranslation.nameOr(translation, option.getName()),
+				CatalogTranslation.descriptionOr(translation, option.getDescription()), option.getPrice(),
 				option.getLatitude(), option.getLongitude());
 	}
 }

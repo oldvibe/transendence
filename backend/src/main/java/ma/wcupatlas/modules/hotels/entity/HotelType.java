@@ -1,8 +1,11 @@
 package ma.wcupatlas.modules.hotels.entity;
 
 /**
- * Frozen contract — hotel/accommodation types (V2 `hotels.type` CHECK whitelist).
- * Values per database.md V2 table spec. Never rename or remove a value; add-only.
+ * Kinds of accommodation, also used by the filter {@code ?type=}.
+ *
+ * <p>The database stores the name of each value and refuses any other text (a
+ * CHECK constraint). Add values if needed, with a migration, but never rename or
+ * remove one: existing rows and the API use these names.
  */
 public enum HotelType {
 	HOTEL,

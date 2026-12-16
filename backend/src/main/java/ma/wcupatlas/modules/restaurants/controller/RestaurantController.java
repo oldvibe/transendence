@@ -17,18 +17,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Restaurants endpoints — contract: docs/api-conventions.md "Catalog — M3".
- * Public GETs — SecurityConfig whitelists GET /api/v1/restaurants/**.
- *
- * Sort whitelist uses the public camelCase keys ({@code name}, {@code ratingAvg},
- * {@code distanceToStadiumKm}) translated to entity properties — unknown key →
- * 400 VALIDATION_ERROR.
+ * Restaurant endpoints (docs/api-conventions.md). They are public: {@code SecurityConfig}
+ * allows GET on this path without signing in.
  */
 @RestController
 @RequestMapping("/api/v1/restaurants")
 public class RestaurantController {
 
-	/** api-conventions.md sort whitelist → entity properties (T6.1). */
+	/**
+	 * Sort keys a client may use (in lower case) → entity property. Any other key
+	 * answers 400, so nobody can sort by a field that we did not choose to expose.
+	 */
 	private static final Map<String, String> SORT_ALIASES = Map.of(
 			"name", "name",
 			"ratingavg", "ratingAvg",

@@ -12,9 +12,8 @@ import lombok.Setter;
 import ma.wcupatlas.modules.catalog.entity.CatalogItem;
 
 /**
- * V2 table `transport`. Extends {@link CatalogItem} —
- * name = human label ("Tram T1 → Stadium"), from_area/to_area give the route.
- * List-only endpoint (no detail) per the frozen contract.
+ * One row of {@code transport}; the shared columns are in {@link CatalogItem}.
+ * The name is the text that visitors see, for example "Tram T1 → Stadium".
  */
 @Getter
 @Setter

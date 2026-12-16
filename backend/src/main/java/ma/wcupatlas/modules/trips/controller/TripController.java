@@ -51,7 +51,7 @@ public class TripController {
         return tripService.create(principal.userId(), request, languageResolver.resolve(lang));
     }
 
-    /** GET /api/v1/trips?cityId=&page=&size= → page of the user's trip summaries (unsorted). */
+    /** GET /api/v1/trips?cityId=&page=&size= → page of the user's trip summaries, oldest first. */
     @GetMapping
     public PageResponse<TripDtos.Summary> listTrips(
         @AuthenticationPrincipal UserPrincipal principal,

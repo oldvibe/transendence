@@ -21,8 +21,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Transport list service — T6.2. List-only (no detail endpoint); results are
- * paginated and sorted as requested, with names in the requested language.
+ * Read-only list of transport options, with names in the requested language.
+ * There is no detail page: the list already contains everything we show.
  */
 @Service
 @Transactional(readOnly = true)
@@ -40,9 +40,10 @@ public class TransportOptionService {
 	}
 
 	/**
-	 * GET /api/v1/transport?cityId=&mode= → 200 PageResponse&lt;TransportOptionDto&gt;.
-	 * Both filters optional; unknown cityId → 404 (not an empty list); unknown
-	 * mode → 400 via {@link TransportQuery.ModeParam#toEnum}.
+	 * GET /api/v1/transport with the optional filters of {@link TransportQuery}.
+	 *
+	 * <p>An unknown city answers 404, because an empty page would look like a city
+	 * without transport. An unknown mode answers 400.
 	 */
 	public PageResponse<TransportOptionDto> list(TransportQuery query, Pageable pageable, String language) {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
@@ -50,9 +51,11 @@ public class TransportOptionService {
 		}
 		Page<TransportOption> options = transportOptionRepository.findAll(TransportSpecifications.of(query),
 				WebPageables.withStableOrder(pageable));
+		// One query for the translations of the whole page, instead of one query per row.
 		List<UUID> optionIds = options.getContent().stream().map(TransportOption::getId).toList();
 		Map<UUID, CatalogTranslation> optionTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.TRANSPORT, optionIds, language);
-		return PageResponse.from(options.map(option -> TransportOptionMapper.toDto(option, optionTranslations.get(option.getId()))));
+		return PageResponse.from(options.map(option -> TransportOptionMapper.toDto(option,
+				optionTranslations.get(option.getId()))));
 	}
 }

@@ -16,16 +16,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Places endpoints — contract: docs/api-conventions.md "Catalog — M3":
- * GET /api/v1/places?cityId=&type=ATTRACTION|FAN_ZONE|EVENT|STATION and
- * GET /api/v1/places/{placeId}.
- * Public GETs — SecurityConfig whitelists GET /api/v1/places/**.
+ * Place endpoints (docs/api-conventions.md). They are public: {@code SecurityConfig}
+ * allows GET on this path without signing in.
  */
 @RestController
 @RequestMapping("/api/v1/places")
 public class PlaceController {
 
-	/** Allowed sort keys (lower-cased public key → entity property). */
+	/**
+	 * Sort keys a client may use (in lower case) → entity property. Any other key
+	 * answers 400, so nobody can sort by a field that we did not choose to expose.
+	 */
 	private static final Map<String, String> SORT_ALIASES = Map.of("name", "name");
 
 	private final PlaceService placeService;
