@@ -41,6 +41,7 @@ export const FORM_ERROR_MESSAGE_KEYS = {
       notBlank: 'auth.shared.errors.passwordBlank'
     },
     terms: {
+      required: 'auth.shared.errors.termsAccepted',
       requiredTrue: 'auth.shared.errors.termsAccepted'
     }
   },
@@ -96,7 +97,7 @@ export function translateFormErrorMessages(
 }
 
 /** Text for each code of the backend's `ErrorCode` that the auth and account forms can receive. */
-const SERVER_ERROR_MESSAGE_CODES: Record<string, string> = {
+export const SERVER_ERROR_MESSAGE_CODES: Record<string, string> = {
   'MISSING_FIELDS': 'auth.errors.missingField',
   'INVALID_EMAIL': 'auth.errors.invalidEmail',
   'PASSWORD_TOO_SHORT': 'auth.errors.passwordTooShort',

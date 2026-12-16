@@ -19,7 +19,6 @@
             [placeholder]="'you@example.com'"
             [errorMessages]="emailErrorMessages"
             formControlName="email"
-            (blur)="updateFieldErrors()"
             autocomplete="email"
         />
 
@@ -30,7 +29,6 @@
             [passwordToggle]="true"
             [errorMessages]="passwordErrorMessages"
             formControlName="password"
-            (blur)="updateFieldErrors()"
             autocomplete="current-password"
         />
 

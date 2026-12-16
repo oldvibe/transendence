@@ -10,7 +10,9 @@ import { AuthService } from '@/core/auth/auth.service';
 import { NotificationService } from '@/core/services/notification.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { notBlank, readBackendError } from '@/shared/validators/form.validators';
-import { translateServerErrorMessage } from '@/shared/forms/form-error-messages';
+
+import { translateServerErrorMessage, SERVER_ERROR_MESSAGE_CODES  } from '@/shared/forms/form-error-messages';
+
 
 type SettingsView = 'overview' | 'setup' | 'recovery' | 'disable';
 type Operation = 'setup' | 'enable' | 'disable' | null;
@@ -318,9 +320,7 @@ export class TwoFactorSettingsComponent implements OnDestroy {
   private handleError(error: HttpErrorResponse): void {
     const backendError = readBackendError(error);
     const errorCode = backendError?.code?.toUpperCase() ?? '';
-    this.errorMessage.set(
-      translateServerErrorMessage(errorCode || 'UNKNOWN_ERROR', this.transloco)
-    );
+    this.errorMessage.set(SERVER_ERROR_MESSAGE_CODES[errorCode] || SERVER_ERROR_MESSAGE_CODES['auth.errors.twoFactorInvalidCode']);
 
     if (error.status === 423 || error.status === 429 || errorCode.includes('LOCKED')) {
       this.startLockout();

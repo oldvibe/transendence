@@ -64,8 +64,7 @@ export class LegalDocument {
       map((content): LegalDocumentState =>
         content.trim() ? { status: 'loaded', content } : { status: 'empty' }
       ),
-      catchError((error: unknown) => {
-        console.error(`Failed to load legal document: ${url}`, error);
+      catchError((_: unknown) => {
         return of<LegalDocumentState>({ status: 'error' });
       }),
       startWith<LegalDocumentState>({ status: 'loading' })

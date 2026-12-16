@@ -392,8 +392,6 @@
       "serverError": "Une erreur inattendue s’est produite sur le serveur. Veuillez réessayer plus tard.",
       "unknownError": "Une erreur inattendue s’est produite. Veuillez réessayer plus tard.",
       "missingFields": "Veuillez remplir tous les champs obligatoires.",
-      "towFactorLocked": "Trop de tentatives de vérification en deux étapes. Veuillez patienter avant de réessayer.",
-      "towFactorInvalidCode": "Le code de vérification ou de récupération est invalide.",
       "emailAlreadyRegistered": "Cette adresse e-mail est déjà enregistrée.",
       "accountDisabled": "Ce compte a été désactivé. Contactez un administrateur.",
       "adminSelfLockout": "Vous ne pouvez pas désactiver, supprimer ou rétrograder votre propre compte administrateur.",

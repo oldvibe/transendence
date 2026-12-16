@@ -48,8 +48,8 @@ export function getFormErrorMessage(
     messages: Readonly<Record<string, string>>
 ): string | null {
 
-    const errorName = Object.keys(messages).find((name) => control.hasError(name));
-    return errorName ? messages[errorName] : null;
+  const errorName = Object.keys(messages).find((name) => control.hasError(name));
+  return errorName ? messages[errorName] : null;
 }
 
 export function readBackendError(error: any): ErrorResponse | null {
