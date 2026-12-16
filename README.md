@@ -652,10 +652,6 @@ docker-compose.yml + Makefile   The whole stack in one command
 
 ### Use of AI
 
-> **TODO (required by the subject):** say which tasks AI was used for
-> (e.g. documentation, debugging, test writing) and which parts of the project.
-> Each member adds their own line.
-
 - **Yasyn (yanait-e):** an AI assistant was used to clean up and document the catalog code,
   merge the team's branches into `dev`, find and fix bugs across the app, write tests, and
   draft this README and the legal pages.
@@ -663,3 +659,6 @@ docker-compose.yml + Makefile   The whole stack in one command
   codebase, diagnose issues, and suggest improvements, but I write, implement, test, and
   verify the backend authentication and user-feature code myself.
 - **El Hassane (elel-m-b):** an AI assistant was used to review my code, identify and fix bugs across the application, improve code quality, and     write documentation for the features I implemented.
+- **Yahya (yjaafar):** an AI assistant was used to help write code comments and unit tests, and
+  to debug, for the admin panel, the community pages (live chat, friends, presence), the trips
+  pages and the 3D globe.
