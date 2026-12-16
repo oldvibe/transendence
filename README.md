@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by yanait-e, elel-m-b, oessmiri, yjaafar, `TODO: login of Mohamed`.*
+*This project has been created as part of the 42 curriculum by yanait-e, mouahman, elel-m-b, oessmiri, yjaafar.*
 
 # AtlasMatch — World Cup 2030 Travel & Community Platform
 
@@ -25,17 +25,13 @@ Key features:
 
 ## Team information
 
-> **TODO (required by the evaluation):** give each person their **42 role**
-> (Product Owner, Project Manager, Tech Lead, Developer) and their intra login.
-> The "Area" column below comes from the Git history; confirm it.
-
-| Member | Login | Role (PO / PM / Tech Lead / Dev) | Area |
+| Member | Login | Role | Responsibilities |
 |---|---|---|---|
-| Mohamed Ouahmane | `TODO` | `TODO` | Frontend foundation: layout, navbar/footer, shared component library, auth pages, account settings, cities & matches pages |
-| Yasyn Nait Edderhm | `yanait-e` | Product Owner (PO) | Backend catalog (cities, matches, teams, hotels, restaurants, transport, places), trips, community, catalog/trips frontend integration |
-| El Hassane El M'barki | `elel-m-b` | `TODO` | Infrastructure: Docker Compose, Makefile, CI, database setup, HTTPS (Caddy), WebSocket chat backend, friends API |
-| Ossama Essmiri | `oessmiri` | `TODO` | Backend auth & users: registration/login, sessions, Google sign-in, 2FA, account management, admin & moderation API |
-| Yahya Jaafar (N0ViP) | `yjaafar` | `TODO` | Frontend: admin panel, community (live chat, friends, profiles, presence), trips pages |
+| Mohamed Ouahmane | `mouahman` | Tech Lead, Developer | Frontend foundation: layout, navbar/footer, shared component library, auth pages, account settings, cities & matches pages |
+| Yasyn Nait Edderhm | `yanait-e` | Product Owner (PO), Developer | Backend catalog (cities, matches, hotels, restaurants, transport, places), trips, community, catalog/trips frontend integration |
+| El Hassane El M'barki | `elel-m-b` | Project Manager (PM), Developer | Infrastructure: Docker Compose, Makefile, CI, database setup, HTTPS (Caddy), WebSocket chat backend, friends API |
+| Ossama Essmiri | `oessmiri` | Developer | Backend auth & users: registration/login, sessions, Google sign-in, 2FA, account management, admin & moderation API |
+| Yahya Jaafar (N0ViP) | `yjaafar` | Developer | Frontend: admin panel, community (live chat, friends, profiles, presence), trips pages, 3D globe |
 
 ---
 
@@ -52,18 +48,16 @@ Key features:
 - **Automatic checks:** GitHub Actions builds the project, runs the tests and starts the full
   stack on each code push and pull request.
 
-> **TODO:** add who reviewed the pull requests.
-
 ---
 
 ## Technical stack
 
 | Layer | Technology | Why we chose it |
 |---|---|---|
-| Frontend | **Angular 21** (standalone components, signals), TypeScript | Full framework with routing, forms, HTTP client and DI built in, which suits a large app split across several developers. `TODO: add your own reasons` |
+| Frontend | **Angular 21** (standalone components, signals), TypeScript | Full framework with routing, forms, HTTP client and DI built in, which suits a large app split across several developers. |
 | Styling | **Tailwind CSS 4** + our own component library (`frontend/src/app/shared/components`) | Utility classes keep the styling consistent and responsive without separate CSS files per page. |
 | i18n | **Transloco** (en / fr / ar) | Runtime language switching, lazy-loaded translation files, RTL support. |
-| Backend | **Java 17, Spring Boot 4** (Web, Security, Data JPA, Validation, WebSocket/STOMP) | Mature, strongly typed, with built-in security (password hashing, CSRF, sessions). `TODO: add your own reasons` |
+| Backend | **Java 17, Spring Boot 4** (Web, Security, Data JPA, Validation, WebSocket/STOMP) | Mature, strongly typed, with built-in security (password hashing, CSRF, sessions). |
 | Auth | **Server-side sessions** (HTTP-only cookie) + CSRF token, **BCrypt** password hashing, Google Identity Services, TOTP 2FA | Sessions can be revoked instantly (logout, disabled account), unlike stateless JWTs. |
 | Database | **PostgreSQL 17** with **Flyway** migrations | Relational data with many foreign keys (cities → hotels/matches/…, users → trips/messages). Flyway versions the schema so every machine gets the same database. |
 | ORM | **Hibernate / Spring Data JPA** (`ddl-auto: validate`) | Type-safe repositories and query specifications for filtering and pagination. |
@@ -448,8 +442,6 @@ erDiagram
 
 ## Features list
 
-> **TODO:** confirm who did what. This table is inferred from the Git history.
-
 | Feature | Description | Implemented by |
 |---|---|---|
 | Registration / login | Email + password, validated on frontend and backend, BCrypt hashing, session cookie + CSRF | Ossama (backend), Mohamed (frontend) |
@@ -457,17 +449,18 @@ erDiagram
 | Two-factor authentication | TOTP setup with QR code, recovery codes, lockout after failed attempts | Ossama (backend), Mohamed (frontend) |
 | Account settings | Change email (password required), change password, delete account | Ossama (backend), Mohamed (frontend) |
 | Cities | List and detail pages with photo galleries | Yasyn (backend), Mohamed / Yasyn (frontend) |
-| Matches & teams | Schedule, match details, line-ups, goals, team squads | Yasyn (backend), Mohamed / Yasyn (frontend) |
+| Matches | Schedule, match details, line-ups, goals | Yasyn (backend), Mohamed / Yasyn (frontend) |
 | Hotels, restaurants, transport, places | Per-city catalog with filters, sorting and pagination, and a name search for restaurants | Yasyn (backend), Yasyn / Mohamed (frontend) |
 | Trip planner | Create trips, add notes or catalog items per day, reorder and move items between days | Yasyn (backend), Yahya / Yasyn (frontend) |
-| Community | City channels, discussions and replies | Yasyn |
+| Community | City channels, discussions and replies, next to the live chat and friends | El Hassane (chat, friends), Yasyn (channels, discussions) |
 | Admin panel | Users, roles, enable/disable accounts, content moderation | Ossama (backend), Yahya (frontend) |
-| Image upload | Profile photo (JPEG or PNG, 5 MiB), checked on both sides, replaced or removed by its owner | Yasyn (from the Git history) |
+| Image upload | Profile photo (JPEG or PNG, 5 MiB), checked on both sides, replaced or removed by its owner | Yasyn (backend), Mohamed (frontend) |
 | Live chat & presence | WebSocket/STOMP global chat with saved history, reconnection and online status | El Hassane (backend), Yahya (frontend) |
 | Friends & profiles | Send, accept or reject requests, remove friends, view profiles | El Hassane (backend), Yahya (frontend) |
 | i18n & RTL | English, French, Arabic; RTL layout for Arabic; localized API content | Mohamed (frontend), Yasyn (backend catalog) |
+| 3D globe | Interactive globe of the 48 nations on the home page, with search and filters | Yahya, Yasyn (translations) |
 | Themes | Light / dark mode | Mohamed |
-| Legal pages | Privacy Policy and Terms of Service in three languages, linked from the footer | Mohamed (page). **TODO:** the whole team reads and approves the text |
+| Legal pages | Privacy Policy and Terms of Service in three languages, linked from the footer | Mohamed (page), Yasyn (text) |
 | Infrastructure | Docker Compose, Makefile, CI, Flyway, HTTPS with Caddy | El Hassane |
 
 ---
@@ -507,12 +500,19 @@ and the app only accepts profile photos.
 
 ## Individual contributions
 
-> **TODO:** each member writes 3–5 lines in their own words: what they built,
-> the challenges they hit and how they solved them. The evaluator will ask each of you.
-
-- **Mohamed Ouahmane:** `TODO`
+- **Mohamed Ouahmane (mouahman):**
+  - **Built:** the frontend foundation: routing, layout, navbar and footer, color palette,
+    themes and the shared component library. Also the registration, login, Google sign-in and
+    two-factor pages, the account settings, the city and match pages, and the language and
+    right-to-left support.
+  - **Challenge, sessions:** the frontend first stored login tokens in the browser. It was
+    moved to server sessions, with interceptors and guards that react when a session ends.
+  - **Challenge, languages:** city data stayed in the old language after a language change.
+    The pages now load it again when the language changes.
+  - **Challenge, dropdowns and dialogs:** the custom backdrop did not size correctly on medium
+    screens. They now use the Angular CDK overlay, which handles position, scroll and dismissal.
 - **Yasyn Nait Edderhm (yanait-e):**
-  - **Built:** the backend catalog (cities, matches, teams and squads, hotels, restaurants,
+  - **Built:** the backend catalog (cities, matches, hotels, restaurants,
     transport, places): its database schema, demo data, filters, sorting, pagination and
     English / French / Arabic content. Also the trip planner and the community channels and
     discussions (API and first frontend integration), profile photo upload, and the tests of
@@ -539,7 +539,12 @@ and the app only accepts profile photos.
     compare access as a regular user and an admin.
   - **Challenge:** keep accounts with 2FA protected during login; a session-bound
     challenge prevents access to protected routes until the user verifies a code.
-- **Yahya Jaafar (yjaafar):** `TODO`
+- **Yahya Jaafar (yjaafar):**
+  - **Built:** the admin panel (user list, search, roles, status and deletion) in three
+    languages, the live global chat, the friends and presence panels, the 3D globe of the home
+    page, and lazy loading of the pages.
+  - **Challenge, admin requests:** changes sent by the admin panel need a CSRF token. The admin
+    service now requests one before each update or deletion.
 
 ---
 
