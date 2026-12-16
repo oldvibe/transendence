@@ -1,8 +1,8 @@
 import { AuthService } from '@/core/auth/auth.service';
-import {  RegisterRequest, ErrorResponse, TwoFactorChallengeResponse } from '@/core/auth/auth.models';
-import { getFormErrorMessage, notBlank, trimmedMinLength } from '@/shared/validators/form.validators';
+import {  RegisterRequest, TwoFactorChallengeResponse } from '@/core/auth/auth.models';
+import { notBlank, trimmedMinLength } from '@/shared/validators/form.validators';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, inject, Component, signal } from '@angular/core';
+import { ChangeDetectorRef, inject, Component, signal, linkedSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -18,6 +18,7 @@ import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/fo
 import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { handleServerError } from '@/shared/errors/server-error-handler';
+import { LanguageService } from '@/core/services/language.service';
 
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
@@ -36,14 +37,19 @@ export class Register {
   private readonly navigation = inject(NavigationService);
   private readonly transloco = inject(TranslocoService);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly language = inject(LanguageService);
   readonly loginUrl = this.navigation.to(APP_ROUTES.login);
+  
 
   emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.email);
   usernameErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.username);
   passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.password);
   termsErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.terms);
 
-  readonly serverError = signal<string| null>(null);
+  readonly serverError = linkedSignal<string, string | null>({
+    source: this.language.locale,
+    computation: () => null
+  });
 
   form = new FormGroup({
     displayName: new FormControl('', {

@@ -93,6 +93,19 @@ describe('account forms', () => {
     expect(auth.currentUser()).toBeNull();
   });
 
+  it.each([
+    ['the code is refused', 400, { code: 'INVALID_TWO_FACTOR_CODE' }, 'auth.errors.twoFactorInvalidCode'],
+    ['the error code is unknown', 500, { code: 'SOMETHING_NEW' }, 'auth.errors.unknownError'],
+    ['the proxy answers without a JSON body', 502, 'Bad Gateway', 'auth.errors.unknownError'],
+  ])('shows an error on the two-factor settings when %s', (_case, status, body, message) => {
+    const fixture = open(TwoFactorSettingsComponent);
+    fixture.componentInstance.startSetup();
+    expectCall('POST', API_CONFIG.AUTH.TWO_FACTOR_SETUP).flush(body, { status, statusText: 'Error' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role=alert]')?.textContent).toContain(message);
+  });
+
   it('turns two-factor off with the code alone for a Google-only account', () => {
     const fixture = open(TwoFactorSettingsComponent, { ...user, hasPassword: false, twoFactorEnabled: true });
     fixture.componentInstance.openDisable();
