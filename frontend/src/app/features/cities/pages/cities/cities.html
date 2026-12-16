@@ -22,30 +22,6 @@
             <app-city-card [city]="city" />
           }
         </div>
-        @if (hasCities() && loadState() !== 'loading') {
-          <div class="flex gap-2">
-            @if (currentPage() > 0) {
-              <button
-                class="am-btn am-btn-outline"
-                (click)="currentPage.update(p => p - 1)"
-                [disabled]="loadState() === 'loading'">
-                {{ t('common.previous') }}
-              </button>
-            } @else {
-              <button class="am-btn am-btn-outline" disabled>{{ t('common.previous') }}</button>
-            }
-            @if (currentPage() < 3) {
-              <button
-                class="am-btn am-btn-outline"
-                (click)="currentPage.update(p => p + 1)"
-                [disabled]="loadState() === 'loading'">
-                {{ t('common.next') }}
-              </button>
-            } @else {
-              <button class="am-btn am-btn-outline" disabled>{{ t('common.next') }}</button>
-            }
-          </div>
-        }
       } @else {
         <app-empty-message
           icon="location_city"
