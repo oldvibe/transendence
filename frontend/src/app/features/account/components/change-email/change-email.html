@@ -36,15 +36,15 @@
     <button
       class="am-btn am-btn-primary am-btn-md flex-1 whitespace-normal [overflow-wrap:anywhere]"
       type="submit"
-      [disabled]="form.invalid || state === 'submitting'"
-      [attr.aria-busy]="state === 'submitting'"
+      [disabled]="form.invalid || state() === 'submitting'"
+      [attr.aria-busy]="state() === 'submitting'"
       >
       {{ t('account.changeEmail.change') }}
     </button>
     <button
       class="am-btn am-btn-secondary am-btn-md flex-1 whitespace-normal [overflow-wrap:anywhere]"
       type="button"
-      [disabled]="state === 'submitting'"
+      [disabled]="state() === 'submitting'"
       (click)="cancel.emit()"
     >
       {{ t('account.changeEmail.cancel') }}

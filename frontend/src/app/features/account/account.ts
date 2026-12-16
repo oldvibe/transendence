@@ -102,8 +102,7 @@ export class Account implements OnInit, OnDestroy {
 
   readonly sectionDescriptionKey = computed(() => SECTION_DESCRIPTIONS[this.section()]);
 
-  private _state: AccountState = 'idle';
-  get state(): AccountState { return this._state; }
+  readonly state = signal<AccountState>('idle');
 
   serverError = signal<string | null>(null);
   displayNameErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.account.displayName);
@@ -280,17 +279,17 @@ export class Account implements OnInit, OnDestroy {
   }
 
   updateAccount() {
-    if (this._state === 'submitting') {
+    if (this.state() === 'submitting') {
       return;
     }
 
-    this._state = 'submitting';
+    this.state.set('submitting');
     this.clearFeedback();
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
-      this._state = 'error';
+      this.state.set('error');
       return;
     }
 
@@ -302,7 +301,7 @@ export class Account implements OnInit, OnDestroy {
       next: () => {
         this.auth.loadCurrentUser().subscribe({
           next: () => {
-            this._state = 'success';
+            this.state.set('success');
             this.form.markAsPristine();
             this.notification.success(this.transloco.translate('account.updated'));
             this.form.enable({ emitEvent: false });
@@ -315,7 +314,7 @@ export class Account implements OnInit, OnDestroy {
   }
 
   private handleError(error: HttpErrorResponse) {
-    this._state = 'error';
+    this.state.set('error');
     this.form.enable({ emitEvent: false });
     this.serverError.set(handleServerError(error, this.transloco));
   }

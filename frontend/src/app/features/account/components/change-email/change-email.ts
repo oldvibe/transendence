@@ -32,11 +32,8 @@ export class ChangeEmailForm {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly notification = inject(NotificationService);
   readonly cancel = output<void>();
-  private _state: ChangeEmailFormState = 'idle';
 
-  get state(): ChangeEmailFormState {
-    return this._state;
-  }
+  readonly state = signal<ChangeEmailFormState>('idle');
 
   serverError = signal<string | null>(null);
   emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.changeEmail.email);
@@ -82,13 +79,13 @@ export class ChangeEmailForm {
   }
 
   changeEmail() {
-    this._state = 'submitting';
+    this.state.set('submitting');
     this.clearFeedback();
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
-      this._state = 'error';
+      this.state.set('error');
       return;
     }
     this.form.disable({ emitEvent: false });
@@ -100,7 +97,7 @@ export class ChangeEmailForm {
     this.auth.changeEmail(request)
     .subscribe({
       next: () => {
-        this._state = 'success';
+        this.state.set('success');
         this.form.enable({ emitEvent: false });
         this.notification.success(this.transloco.translate('changeEmail.successMessage'));
         // The email was saved: if this reload fails, the page only keeps showing the old one.
@@ -108,7 +105,7 @@ export class ChangeEmailForm {
         this.cancel.emit();
       },
       error: (err: HttpErrorResponse) => {
-        this._state = 'error';
+        this.state.set('error');
         const error = readBackendError(err);
         if (error) {
           this.serverError.set(translateServerErrorMessage(error.code, this.transloco));

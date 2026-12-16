@@ -34,14 +34,10 @@ export class DeleteAccountForm {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly navigation = inject(NavigationService);
 
-  private _state: DeleteAccountFormState = 'idle';
+
+  readonly state = signal<DeleteAccountFormState>('idle');
   serverError = signal<string | null>(null);
 
-  get state(): DeleteAccountFormState {
-    return this._state;
-  }
-
-  /** A Google-only account has no password to confirm with. */
   readonly hasPassword = this.auth.currentUser()?.hasPassword ?? true;
   readonly cancel = output<void>();
   passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.deleteAccount.password);
@@ -85,13 +81,13 @@ export class DeleteAccountForm {
   }
 
   deleteAccount() {
-    this._state = 'submitting';
+    this.state.set('submitting');
     this.clearFeedback();
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
-      this._state = 'error';
+      this.state.set('error');
       return;
     }
 
@@ -103,13 +99,13 @@ export class DeleteAccountForm {
 
     this.auth.deleteUser(request).subscribe({
       next: () => {
-        this._state = 'success';
+        this.state.set('success');
         this.auth.setCurrentUser(null);
         this.navigation.goHome();
         this.notification.success(this.transloco.translate('auth.deleteAccount.successMessage'));
       },
       error: (error: HttpErrorResponse) => {
-        this._state = 'error';
+        this.state.set('error');
         const code = readBackendError(error)?.code ?? 'UNKNOWN_ERROR';
         this.serverError.set(translateServerErrorMessage(code, this.transloco));
         this.form.enable({ emitEvent: false });

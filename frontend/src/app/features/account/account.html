@@ -81,9 +81,9 @@
               <button
                 class="am-btn am-btn-primary am-btn-md"
                 type="submit"
-                [disabled]="form.invalid || !hasChanges() || state === 'submitting'"
-                [attr.aria-busy]="state === 'submitting'">
-                @if (state === 'submitting') {
+                [disabled]="form.invalid || !hasChanges() || state() === 'submitting'"
+                [attr.aria-busy]="state() === 'submitting'">
+                @if (state() === 'submitting') {
                   <span class="am-btn-spinner" aria-hidden="true"></span>
                   <span>{{ t('account.updating') }}</span>
                 } @else {
