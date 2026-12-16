@@ -2,18 +2,19 @@
  * Create / Edit Trip form page component (`/trips/new` and `/trips/:tripId/edit`).
  *
  * Uses one shared Reactive Form (`FormGroup`) for both modes:
- * - When `:tripId` is absent -> Create mode (starts blank, sends `POST /api/v1/trips`).
+ * - When `:tripId` is absent -> Create mode (proposes today and the 7 next days, sends `POST /api/v1/trips`).
  * - When `:tripId` is present -> Edit mode (loads the existing trip, sends `PATCH /api/v1/trips/:id`).
  */
 
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { APP_ROUTES } from '@/app-routes';
 import { CitiesService } from '@/features/cities/cities.service';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
+import { latestTripEnd, todayInMorocco } from '../../trip-dates';
 import { TripsApi } from '../../trips-api.service';
 
 /** Union of all form field names so helper methods stay type-safe. */
@@ -79,10 +80,15 @@ export class TripForm {
   /** True if the backend returned an error on save. */
   readonly serverError = signal(false);
 
+  /** Dates of the trip being edited. The date rules only apply to dates that change. */
+  private readonly savedDates = signal<{ startDate: string; endDate: string } | null>(null);
+
   /** Runs when the component is created: in edit mode, locks the city and loads the saved trip. */
   constructor() {
     if (this.isEdit()) {
       this.form.controls.cityId.disable();
+    } else {
+      this.proposeDates();
     }
     this.loadTrip();
   }
@@ -92,10 +98,49 @@ export class TripForm {
     this.loadTrip();
   };
 
-  /** Returns true when both dates are filled in and the end date is earlier than the start date. */
-  rangeInvalid(): boolean {
+  /** Earliest start date the calendar offers: today, or the saved date of a trip that has already started. */
+  minStart(): string {
+    const today = todayInMorocco();
+    const saved = this.savedDates()?.startDate;
+    return saved && saved < today ? saved : today;
+  }
+
+  /** Last end date the calendar offers for the chosen start date. */
+  maxEnd(): string | null {
+    return latestTripEnd(this.form.controls.startDate.value);
+  }
+
+  /** Returns true when a new start date is before today. */
+  startInPast(): boolean {
+    const start = this.form.controls.startDate.value;
+    return Boolean(start) && start !== this.savedDates()?.startDate && start < todayInMorocco();
+  }
+
+  /** Returns the translation key of the problem between the two dates, or `null` when they are valid. */
+  rangeError(): string | null {
     const { startDate, endDate } = this.form.getRawValue();
-    return Boolean(startDate && endDate && endDate < startDate);
+    const saved = this.savedDates();
+    if (!startDate || !endDate || (startDate === saved?.startDate && endDate === saved.endDate)) {
+      return null;
+    }
+    if (endDate < startDate) {
+      return 'tripsPage.form.endBeforeStart';
+    }
+    const latestEnd = this.maxEnd();
+    return latestEnd && endDate > latestEnd ? 'tripsPage.form.tooLong' : null;
+  }
+
+  /** Returns true when the dates break one of the trip rules. */
+  datesInvalid(): boolean {
+    return this.startInPast() || this.rangeError() !== null;
+  }
+
+  /** Returns the ID of the active message for the Start Date input (for screen-reader `aria-describedby`). */
+  startDateDescribedBy(): string | null {
+    if (this.showError('startDate')) {
+      return 'trip-start-error';
+    }
+    return this.startInPast() ? 'trip-start-past-error' : null;
   }
 
   /**
@@ -107,15 +152,12 @@ export class TripForm {
     return control.invalid && (control.touched || this.submitted());
   }
 
-  /** Returns the ID of the active error message for the End Date input (for screen-reader `aria-describedby`). */
-  endDateDescribedBy(): string | null {
+  /** Returns the ID of the active message for the End Date input (for screen-reader `aria-describedby`). */
+  endDateDescribedBy(): string {
     if (this.showError('endDate')) {
       return 'trip-end-error';
     }
-    if (this.rangeInvalid()) {
-      return 'trip-range-error';
-    }
-    return null;
+    return this.rangeError() ? 'trip-range-error' : 'trip-end-hint';
   }
 
   /** Validates the form, sends `POST` (create) or `PATCH` (edit), and navigates to the trip's page. */
@@ -123,7 +165,7 @@ export class TripForm {
     this.submitted.set(true);
     this.serverError.set(false);
 
-    if (this.form.invalid || this.rangeInvalid()) {
+    if (this.form.invalid || this.datesInvalid()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -145,6 +187,18 @@ export class TripForm {
     });
   }
 
+  /** Starts a new trip today, and moves the end date when it no longer fits the chosen start date. */
+  private proposeDates(): void {
+    const { startDate, endDate } = this.form.controls;
+    startDate.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      const latestEnd = this.maxEnd();
+      if (latestEnd && !this.startInPast() && (!endDate.value || this.rangeError())) {
+        endDate.setValue(latestEnd);
+      }
+    });
+    startDate.setValue(todayInMorocco());
+  }
+
   /** Loads an existing trip into the form when in edit mode; exits early when creating a new trip. */
   private loadTrip(): void {
     const tripId = this.tripId();
@@ -163,6 +217,7 @@ export class TripForm {
           startDate: trip.startDate,
           endDate: trip.endDate,
         });
+        this.savedDates.set({ startDate: trip.startDate, endDate: trip.endDate });
         this.loading.set(false);
       },
       error: () => {

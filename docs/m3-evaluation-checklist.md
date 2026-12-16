@@ -4,7 +4,7 @@ This records the state of the backend work; it does not claim official module
 points. The subject PDF and a working frontend demonstration are still needed
 to establish which modules satisfy the evaluation criteria.
 
-- [x] Limit trip dates to 366 inclusive days to bound the generated day list.
+- [x] Limit trips to an end date 7 days after the start, starting today or later.
 - [x] Add service tests for trip ownership, invalid dates and NOTE references.
 - [x] Test trip item cross-city checks, ordering and concurrent updates against PostgreSQL.
 - [x] Test unauthenticated access, trip ownership and wrong-city hotel over HTTP with PostgreSQL.

@@ -212,7 +212,9 @@ null `refId`; every other type must reference an existing resource in the
 trip's city. The detail has every day in the inclusive date range, ordered
 items and resolved card display data. Moving dates or positions renumbers that
 day; changing a trip range that would exclude an item is rejected with 400.
-Trips can span at most 366 calendar days, inclusive.
+A trip ends at most 7 days after its start (`TRIP_TOO_LONG`) and starts today
+or later in Morocco's time zone (`TRIP_START_IN_PAST`). A PATCH only checks these
+rules for dates that change.
 
 ### Community and chat — phase 4
 

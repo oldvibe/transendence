@@ -105,6 +105,7 @@ The optional cityId filter on the list serves the "Add to trip" picker, which on
 Errors use the standard error shape. Proposed cases:
 
 - End date before start date: VALIDATION_ERROR with a field error.
+- An end date more than 7 days after the start date: TRIP_TOO_LONG. A new start date before today: TRIP_START_IN_PAST.
 - Item date outside the trip's date range: VALIDATION_ERROR.
 - Item reference does not exist, or belongs to another city: a specific error code, not a generic 400.
 - Trip or item not found, or owned by someone else: 404.
