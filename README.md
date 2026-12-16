@@ -13,7 +13,7 @@ Key features:
 
 - Browse the 6 host cities, 12 sample matches (FIFA has not published the 2030 schedule) and,
   per city, real hotels, restaurants, transport options and places, each with a Google Maps link.
-- Build a personal trip itinerary day by day, mixing free notes and catalog items.
+- Build a personal trip itinerary of up to one week, day by day, mixing free notes and catalog items.
 - Discuss with other fans in community channels, chat live in the global chat, add friends and see who is online.
 - Accounts with email/password or Google sign-in, optional two-factor authentication,
   account settings (change email/password, delete account).
