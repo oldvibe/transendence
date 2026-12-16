@@ -53,11 +53,13 @@ export class TwoFactorVerify {
   verify(): void {
     if (this.form.invalid) {
       this.state.set('error');
+      this.state.set('error');
       this.form.markAllAsTouched();
       return;
     }
   
     this.setFormBusy(true);
+    this.state.set('submitting');
     this.state.set('submitting');
     this.serverError.set(null);
     const code = this.form.getRawValue().code.trim();
@@ -66,10 +68,12 @@ export class TwoFactorVerify {
         this.auth.loadCurrentUser().subscribe({
           next: () => {
             this.state.set('success');
+            this.state.set('success');
             this.clearFeedback();
             this.navigation.continueAfterAuth();
           },
           error: (error) => {
+            this.state.set('error');
             this.state.set('error');
             this.serverError.set(handleServerError(error, this.transloco));
             this.clearFeedback();
@@ -77,6 +81,7 @@ export class TwoFactorVerify {
         });
       },
       error: (error: HttpErrorResponse) => {
+        this.state.set('error');
         this.state.set('error');
         this.serverError.set(handleServerError(error, this.transloco));
         this.clearFeedback();

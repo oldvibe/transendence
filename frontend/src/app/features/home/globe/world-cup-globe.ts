@@ -14,14 +14,18 @@ import {
   OnDestroy,
   ViewChild,
   computed,
+  inject,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   Confederation,
   WORLD_CUP_2030_COUNTRIES,
   WorldCup2030Country,
   buildCountrySearchUrl,
 } from './globe-countries.data';
+import { countryNamer } from './globe-country-names';
 import {
   GlobeCameraState,
   PickedCountry,
@@ -37,12 +41,10 @@ type FilterTab = 'ALL' | 'HOSTS' | Confederation;
 export interface FocusedCountrySelection {
   /** ISO numeric country ID. */
   readonly id: string;
-  /** Country display name. */
+  /** English country name; the template shows it in the active language. */
   readonly name: string;
   /** World Cup 2030 data if this is one of the 48 nations, otherwise `null`. */
   readonly worldCupCountry: WorldCup2030Country | null;
-  /** Subtitle (host city, tournament role, or "World Atlas"). */
-  readonly subtitle: string;
 }
 
 // --- Camera defaults, rotation speeds, and zoom limits ---
@@ -68,6 +70,11 @@ function clampPitch(pitch: number): number {
   return Math.max(-maxTilt, Math.min(maxTilt, pitch));
 }
 
+/** Lowercases text and removes accents, so "etats" finds "États-Unis". */
+function searchable(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
 /** Clamps zoom factor within `[MIN_GLOBE_ZOOM, MAX_GLOBE_ZOOM]`. */
 function clampZoom(value: number): number {
   return Math.max(MIN_GLOBE_ZOOM, Math.min(MAX_GLOBE_ZOOM, value));
@@ -75,11 +82,18 @@ function clampZoom(value: number): number {
 
 @Component({
   selector: 'app-world-cup-globe',
-  imports: [],
+  imports: [TranslocoPipe],
   templateUrl: './world-cup-globe.html',
   styleUrl: './world-cup-globe.scss',
 })
 export class WorldCupGlobe implements AfterViewInit, OnDestroy {
+  private readonly transloco = inject(TranslocoService);
+  private readonly lang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
+  /** Names a country in the active language. */
+  readonly countryName = computed(() => countryNamer(this.lang()));
+
   // --- DOM element references for the stage container and stacked canvases ---
   @ViewChild('stageEl', { static: true }) private readonly stageRef!: ElementRef<HTMLElement>;
   @ViewChild('webglCanvas', { static: true }) private readonly webglRef!: ElementRef<HTMLCanvasElement>;
@@ -90,10 +104,10 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
   readonly allNations = WORLD_CUP_2030_COUNTRIES;
   /** Subset of the 6 host nations (Morocco, Spain, Portugal, Uruguay, Argentina, Paraguay). */
   readonly hostNations = WORLD_CUP_2030_COUNTRIES.filter((c) => c.role !== 'qualifier');
-  /** Filter tab definitions rendered above the nations strip. */
-  readonly filterTabs: ReadonlyArray<{ id: FilterTab; label: string }> = [
-    { id: 'ALL', label: 'All (48)' },
-    { id: 'HOSTS', label: 'Hosts (6)' },
+  /** Filter tabs above the nations strip. Confederation codes are the same in every language. */
+  readonly filterTabs: ReadonlyArray<{ id: FilterTab; label: string; count?: number }> = [
+    { id: 'ALL', label: 'home.globe.filterAll', count: this.allNations.length },
+    { id: 'HOSTS', label: 'home.globe.filterHosts', count: this.hostNations.length },
     { id: 'CAF', label: 'CAF' },
     { id: 'UEFA', label: 'UEFA' },
     { id: 'CONMEBOL', label: 'CONMEBOL' },
@@ -127,7 +141,8 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
   /** Nations matching both `activeFilter()` and `searchQuery()`. */
   readonly filteredNations = computed(() => {
     const tab = this.activeFilter();
-    const query = this.searchQuery().trim().toLowerCase();
+    const query = searchable(this.searchQuery().trim());
+    const countryName = this.countryName();
 
     return this.allNations.filter((nation) => {
       if (tab === 'HOSTS' && nation.role === 'qualifier') {
@@ -140,6 +155,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
         return true;
       }
       return (
+        searchable(countryName(nation)).includes(query) ||
         nation.name.toLowerCase().includes(query) ||
         nation.code.toLowerCase().includes(query) ||
         nation.confederation.toLowerCase().includes(query)
@@ -357,7 +373,6 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
       id: picked.id,
       name: picked.name,
       worldCupCountry: null,
-      subtitle: 'World Atlas',
     });
     this.flyTarget = {
       yaw: (picked.centerCoords[0] * Math.PI) / 180,
@@ -383,25 +398,12 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
     this.searchQuery.set(target?.value ?? '');
   }
 
-  /** Returns a human-readable tournament role label for tooltips and focused cards. */
-  roleLabel(country: WorldCup2030Country): string {
-    switch (country.role) {
-      case 'co-host':
-        return '2030 Co-Host';
-      case 'centenary-host':
-        return 'Centenary Host';
-      default:
-        return '2030 Demo Qualifier';
-    }
-  }
-
   /** Converts a `WorldCup2030Country` into the `FocusedCountrySelection` shape used by the corner card. */
   private selectionFromWorldCup(country: WorldCup2030Country): FocusedCountrySelection {
     return {
       id: country.id,
       name: country.name,
       worldCupCountry: country,
-      subtitle: country.hostCity ? country.hostCity : `${this.roleLabel(country)} · ${country.confederation}`,
     };
   }
 

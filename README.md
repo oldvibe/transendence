@@ -1,6 +1,6 @@
-# AtlasMatch — World Cup 2030 Travel & Community Platform
+*This project has been created as part of the 42 curriculum by yanait-e, elel-m-b, oessmiri, yjaafar, `TODO: login of Mohamed`.*
 
-*This project has been created as part of the 42 curriculum by yanait-e, `TODO: login2`, `TODO: login3`, `TODO: login4`, `TODO: login5`.*
+# AtlasMatch — World Cup 2030 Travel & Community Platform
 
 ## Description
 
@@ -558,7 +558,7 @@ Java, Maven, Node.js and PostgreSQL are **not** needed on the host: everything r
 ```bash
 git clone <repo-url> atlasmatch
 cd atlasmatch
-cp .env.example .env   # optional: every value has a working default
+cp .env.example .env   # optional: `make` creates the missing secrets
 make
 ```
 
@@ -587,7 +587,8 @@ may require a separately configured authorized origin.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `atlas` | Database credentials (also used by the backend) |
+| `POSTGRES_DB` / `POSTGRES_USER` | `atlas` | Database name and user (also used by the backend) |
+| `POSTGRES_PASSWORD` | *(created by `make`)* | Database password. Each `make` gives it to the database user, so it can be changed here |
 | `HTTPS_PORT` | `4200` | Host port of the app (HTTPS, through Caddy) |
 | `ATLAS_LAN_HOST` | `127.0.0.1` | Server LAN IP for access from another device on the same network |
 | `HTTP_PORT` | `8081` | Host HTTP port; only redirects to HTTPS |

@@ -121,6 +121,51 @@
     "loadError": "Ce document n'a pas pu être chargé. Veuillez réessayer plus tard."
   },
   "home": {
+    "globe": {
+      "stageLabel": "Globe terrestre 3D interactif des nations participant à la Coupe du monde 2030",
+      "badge": "COUPE DU MONDE 2030 · 48 NATIONS",
+      "hostsLabel": "Pays hôtes 2030",
+      "flyTo": "Aller vers : {{ name }}",
+      "flag": "Drapeau : {{ name }}",
+      "worldAtlas": "Atlas mondial",
+      "clickToFocus": "Cliquez pour centrer : {{ name }}",
+      "pause": "Pause",
+      "spin": "Rotation",
+      "pauseTitle": "Arrêter la rotation",
+      "spinTitle": "Reprendre la rotation",
+      "arcs": "Arcs",
+      "arcsTitle": "Afficher ou masquer les arcs de vol",
+      "zoomControls": "Commandes de zoom du globe",
+      "zoomIn": "Zoomer",
+      "zoomOut": "Dézoomer",
+      "reset": "Maroc 2030",
+      "resetTitle": "Centrer sur Maroc 2030",
+      "explore": "Explorer",
+      "searchOnGoogle": "Rechercher {{ name }} sur Google dans un nouvel onglet",
+      "dragHint": "Glissez pour tourner · Faites défiler pour zoomer",
+      "clickHint": "Cliquez sur un pays pour le centrer, puis sur Explorer dans le coin",
+      "filterLabel": "Filtrer les nations 2030 par confédération",
+      "filterAll": "Toutes ({{ count }})",
+      "filterHosts": "Hôtes ({{ count }})",
+      "searchPlaceholder": "Trouver une nation...",
+      "searchLabel": "Trouver une nation 2030",
+      "nationsLabel": "Pays de la Coupe du monde 2030",
+      "rotateTo": "Tourner le globe vers : {{ name }}",
+      "noMatch": "Aucune nation 2030 ne correspond à « {{ query }} ».",
+      "roles": {
+        "co-host": "Co-hôte 2030",
+        "centenary-host": "Hôte du centenaire",
+        "qualifier": "Qualifié 2030 (démo)"
+      },
+      "hostCities": {
+        "MAR": "Casablanca · Rabat",
+        "ESP": "Madrid · Barcelone",
+        "POR": "Lisbonne · Porto",
+        "URU": "Montevideo 1930–2030",
+        "ARG": "Buenos Aires",
+        "PAR": "Asunción"
+      }
+    },
     "hero": {
       "photoPlace": "Stade Prince Moulay Abdellah, Rabat",
       "visualAlt": "Supporters dans les tribunes du stade Prince Moulay Abdellah à Rabat",

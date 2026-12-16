@@ -75,7 +75,7 @@ Copy [`.env.example`](../.env.example) to `.env` and adjust. **Never commit `.en
 | `SPRING_PROFILES_ACTIVE` | `dev` | Active Spring profile. `dev` = local defaults + env overrides. |
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/atlas` | JDBC URL. `localhost` when the API runs on the host; `db` when the API runs inside Compose. |
 | `SPRING_DATASOURCE_USERNAME` | `atlas` | Must match `POSTGRES_USER` in `docker-compose.yml`. |
-| `SPRING_DATASOURCE_PASSWORD` | `atlas` | Must match `POSTGRES_PASSWORD` in `docker-compose.yml`. |
+| `SPRING_DATASOURCE_PASSWORD` | *(none)* | `POSTGRES_PASSWORD` from `.env`. Set it yourself when you run the API outside Compose. |
 | `APP_CORS_ORIGIN` | `http://localhost:4200` | Allowed frontend origin. |
 | `SESSION_COOKIE_SECURE` | `false` in dev, `true` in prod | Set `true` when serving over HTTPS. |
 
@@ -247,7 +247,7 @@ docker compose up -d db
 | `ERROR: null value in column "id" ... violates not-null constraint` | A seed `INSERT` omits required (NOT NULL) columns | Supply the missing columns (e.g. deterministic UUIDs), or give the column a `DEFAULT`. |
 | `Flyway validate failed: checksum mismatch` | A migration that was already applied was edited | Dev: reset (§8) or `flyway repair`. Correct fix: revert the edit and add a **new** migration. |
 | `Connection refused` / `could not connect to server` | PostgreSQL not up yet, wrong host, or wrong port | `docker compose ps` (must be healthy); wait for the healthcheck. Use `localhost` on the host, `db` inside Compose. |
-| `FATAL: password authentication failed for user "atlas"` | App credentials ≠ `POSTGRES_*` in `docker-compose.yml` | Make `SPRING_DATASOURCE_USERNAME/PASSWORD` match. |
+| `FATAL: password authentication failed for user "atlas"` | App credentials ≠ the ones in the database volume | Start with `make`: it gives the database user the password from `.env`. Outside Compose, set `SPRING_DATASOURCE_PASSWORD` to that value. |
 | `container name "/atlas-db" is already in use` | A stale container from a previous run | `docker compose down && docker rm -f atlas-db`, then `docker compose up -d db`. |
 | `port is already allocated` / `5432 in use` | Another PostgreSQL (local or container) uses 5432 | Stop it, or change the host port mapping (`"5433:5432"`) and update the JDBC URL. |
 | Backend starts but schema looks empty | Connected to a different database/volume than expected | Check `SPRING_DATASOURCE_URL` and that `docker compose up -d db` used the `atlasmatch` project volume. |

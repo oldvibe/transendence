@@ -118,15 +118,15 @@
                             <div class="mt-3 grid gap-3 sm:grid-cols-3">
                               <label class="flex flex-col gap-1">
                                 <span class="am-label-sm text-on-surface-variant">{{ t('tripsPage.item.date') }}</span>
-                                <input #editDate type="date" class="am-field__input" [value]="item.date" [attr.min]="currentTrip.startDate" [attr.max]="currentTrip.endDate" />
+                                <input #editDate name="item-date" type="date" class="am-field__input" [value]="item.date" [attr.min]="currentTrip.startDate" [attr.max]="currentTrip.endDate" />
                               </label>
                               <label class="flex flex-col gap-1">
                                 <span class="am-label-sm text-on-surface-variant">{{ t('tripsPage.item.time') }}</span>
-                                <input #editTime type="time" class="am-field__input" [value]="item.time ?? ''" />
+                                <input #editTime name="item-time" type="time" class="am-field__input" [value]="item.time ?? ''" />
                               </label>
                               <label class="flex flex-col gap-1">
                                 <span class="am-label-sm text-on-surface-variant">{{ t('tripsPage.item.note') }}</span>
-                                <input #editNote type="text" maxlength="4000" class="am-field__input" [value]="item.note ?? ''" />
+                                <input #editNote name="item-note" type="text" maxlength="4000" class="am-field__input" [value]="item.note ?? ''" />
                               </label>
                             </div>
                             <button

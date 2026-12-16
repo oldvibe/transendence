@@ -15,7 +15,7 @@ export type NationRole = 'co-host' | 'centenary-host' | 'qualifier';
 export interface WorldCup2030Country {
   /** ISO 3166-1 numeric code matching Natural Earth 110m geometry id. */
   readonly id: string;
-  /** Display name (also used for browser image search on click). */
+  /** English name. Other languages come from `globe-country-names.ts`. */
   readonly name: string;
   /** Short 3-letter FIFA/broadcast code. */
   readonly code: string;
@@ -29,8 +29,6 @@ export interface WorldCup2030Country {
   readonly coords: readonly [number, number];
   /** Primary flag stripe colors used as an instant fallback before SVG texture upload completes. */
   readonly palette: readonly [string, string, string];
-  /** Optional host city label for 2030 host nations. */
-  readonly hostCity?: string;
 }
 
 /** Master list of all 48 World Cup 2030 participating nations grouped by host role and confederation. */
@@ -45,7 +43,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     role: 'co-host',
     coords: [-7.58, 33.57],
     palette: ['#c1272d', '#006233', '#c1272d'],
-    hostCity: 'Casablanca · Rabat',
   },
   {
     id: '724',
@@ -56,7 +53,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     role: 'co-host',
     coords: [-3.7, 40.42],
     palette: ['#aa151b', '#f1bf00', '#aa151b'],
-    hostCity: 'Madrid · Barcelona',
   },
   {
     id: '620',
@@ -67,7 +63,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     role: 'co-host',
     coords: [-9.14, 38.72],
     palette: ['#006600', '#ff0000', '#ffcc00'],
-    hostCity: 'Lisbon · Porto',
   },
   {
     id: '858',
@@ -78,7 +73,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     role: 'centenary-host',
     coords: [-56.16, -34.9],
     palette: ['#ffffff', '#0038a8', '#fcd116'],
-    hostCity: 'Montevideo 1930–2030',
   },
   {
     id: '032',
@@ -89,7 +83,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     role: 'centenary-host',
     coords: [-58.38, -34.6],
     palette: ['#74acdf', '#ffffff', '#74acdf'],
-    hostCity: 'Buenos Aires',
   },
   {
     id: '600',
@@ -100,7 +93,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     role: 'centenary-host',
     coords: [-57.58, -25.26],
     palette: ['#d52b1e', '#ffffff', '#0038a8'],
-    hostCity: 'Asunción',
   },
 
   // === UEFA (14 additional nations = 16 total) ===

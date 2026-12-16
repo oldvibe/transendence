@@ -20,7 +20,7 @@
     (pointerleave)="onPointerLeave()"
     (wheel)="onWheel($event)"
     role="region"
-    aria-label="Interactive 3D Earth showing 2030 World Cup participating nations"
+    [attr.aria-label]="'home.globe.stageLabel' | transloco"
   >
     <!-- Ambient stadium nebula backdrop -->
     <div class="globe-nebula" aria-hidden="true"></div>
@@ -36,19 +36,19 @@
     <div class="globe-hud-top" (pointerdown)="$event.stopPropagation()">
       <div class="globe-badge">
         <span class="globe-pulse-dot" aria-hidden="true"></span>
-        <span>WORLD CUP 2030 · 48 NATIONS</span>
+        <span>{{ 'home.globe.badge' | transloco }}</span>
       </div>
 
-      <div class="host-chips" aria-label="2030 Host Nations">
+      <div class="host-chips" [attr.aria-label]="'home.globe.hostsLabel' | transloco">
         @for (host of hostNations; track host.id) {
           <button
             type="button"
             class="host-chip"
             [class.is-active]="focusedSelection()?.id === host.id"
             (click)="focusCountry(host)"
-            [title]="'Fly to ' + host.name"
+            [title]="'home.globe.flyTo' | transloco: { name: countryName()(host) }"
           >
-            <img [src]="'assets/flags/svg/' + host.flagFile" [alt]="host.name + ' flag'" class="chip-flag" />
+            <img [src]="'assets/flags/svg/' + host.flagFile" [alt]="'home.globe.flag' | transloco: { name: countryName()(host) }" class="chip-flag" />
             <span>{{ host.code }}</span>
           </button>
         }
@@ -65,24 +65,24 @@
       >
         <div class="tooltip-header">
           @if (hovered.worldCupCountry; as wc) {
-            <img [src]="'assets/flags/svg/' + wc.flagFile" [alt]="wc.name + ' flag'" class="tooltip-flag" />
+            <img [src]="'assets/flags/svg/' + wc.flagFile" [alt]="'home.globe.flag' | transloco: { name: countryName()(wc) }" class="tooltip-flag" />
             <div class="tooltip-titles">
-              <strong>{{ wc.name }}</strong>
+              <strong>{{ countryName()(wc) }}</strong>
               <span class="tooltip-role" [class.is-host]="wc.role !== 'qualifier'">
-                {{ roleLabel(wc) }} · {{ wc.confederation }}
+                {{ 'home.globe.roles.' + wc.role | transloco }} · {{ wc.confederation }}
               </span>
             </div>
           } @else {
             <span class="material-symbols-outlined tooltip-globe-icon" aria-hidden="true">public</span>
             <div class="tooltip-titles">
-              <strong>{{ hovered.name }}</strong>
-              <span class="tooltip-role">World Atlas</span>
+              <strong>{{ countryName()(hovered) }}</strong>
+              <span class="tooltip-role">{{ 'home.globe.worldAtlas' | transloco }}</span>
             </div>
           }
         </div>
         <div class="tooltip-cta">
           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">center_focus_strong</span>
-          <span>Click to focus on {{ hovered.name }}</span>
+          <span>{{ 'home.globe.clickToFocus' | transloco: { name: countryName()(hovered) } }}</span>
         </div>
       </div>
     }
@@ -96,12 +96,12 @@
           class="control-btn"
           (click)="toggleSpin()"
           [attr.aria-pressed]="!isSpinning()"
-          [title]="isSpinning() ? 'Pause rotation' : 'Resume rotation'"
+          [title]="(isSpinning() ? 'home.globe.pauseTitle' : 'home.globe.spinTitle') | transloco"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
             {{ isSpinning() ? 'pause' : 'play_arrow' }}
           </span>
-          <span class="hidden sm:inline">{{ isSpinning() ? 'Pause' : 'Spin' }}</span>
+          <span class="hidden sm:inline">{{ (isSpinning() ? 'home.globe.pause' : 'home.globe.spin') | transloco }}</span>
         </button>
 
         <button
@@ -109,39 +109,39 @@
           class="control-btn"
           (click)="toggleArcs()"
           [attr.aria-pressed]="showArcs()"
-          title="Toggle host flight arcs"
+          [title]="'home.globe.arcsTitle' | transloco"
         >
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flight_takeoff</span>
-          <span class="hidden sm:inline">Arcs</span>
+          <span class="hidden sm:inline">{{ 'home.globe.arcs' | transloco }}</span>
         </button>
 
-        <div class="zoom-group" role="group" aria-label="Globe zoom controls">
+        <div class="zoom-group" role="group" [attr.aria-label]="'home.globe.zoomControls' | transloco">
           <button
             type="button"
             class="control-btn zoom-btn"
             (click)="zoomOut()"
             [disabled]="zoom() <= 0.75"
-            title="Zoom out"
-            aria-label="Zoom out"
+            [title]="'home.globe.zoomOut' | transloco"
+            [attr.aria-label]="'home.globe.zoomOut' | transloco"
           >
             <span class="material-symbols-outlined text-[17px]" aria-hidden="true">remove</span>
           </button>
-          <span class="zoom-readout" aria-live="polite">{{ zoom().toFixed(1) }}×</span>
+          <span class="zoom-readout" dir="ltr" aria-live="polite">{{ zoom().toFixed(1) }}×</span>
           <button
             type="button"
             class="control-btn zoom-btn"
             (click)="zoomIn()"
             [disabled]="zoom() >= 2.8"
-            title="Zoom in"
-            aria-label="Zoom in"
+            [title]="'home.globe.zoomIn' | transloco"
+            [attr.aria-label]="'home.globe.zoomIn' | transloco"
           >
             <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
           </button>
         </div>
 
-        <button type="button" class="control-btn" (click)="resetView()" title="Center on Morocco 2030">
+        <button type="button" class="control-btn" (click)="resetView()" [title]="'home.globe.resetTitle' | transloco">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
-          <span class="hidden sm:inline">Morocco 2030</span>
+          <span class="hidden sm:inline">{{ 'home.globe.reset' | transloco }}</span>
         </button>
       </div>
 
@@ -150,20 +150,30 @@
         <button
           type="button"
           class="focused-card"
-          (click)="openCountrySearch(focused.name, $event)"
-          [title]="'Search ' + focused.name + ' on Google in a new browser tab'"
+          (click)="openCountrySearch(countryName()(focused), $event)"
+          [title]="'home.globe.searchOnGoogle' | transloco: { name: countryName()(focused) }"
         >
           @if (focused.worldCupCountry; as wc) {
-            <img [src]="'assets/flags/svg/' + wc.flagFile" [alt]="wc.name + ' flag'" class="focused-flag" />
+            <img [src]="'assets/flags/svg/' + wc.flagFile" [alt]="'home.globe.flag' | transloco: { name: countryName()(wc) }" class="focused-flag" />
           } @else {
             <span class="material-symbols-outlined focused-globe-icon" aria-hidden="true">public</span>
           }
           <div class="focused-meta">
-            <span class="focused-name">{{ focused.name }}</span>
-            <span class="focused-sub">{{ focused.subtitle }}</span>
+            <span class="focused-name">{{ countryName()(focused) }}</span>
+            <span class="focused-sub">
+              @if (focused.worldCupCountry; as wc) {
+                @if (wc.role === 'qualifier') {
+                  {{ 'home.globe.roles.qualifier' | transloco }} · {{ wc.confederation }}
+                } @else {
+                  {{ 'home.globe.hostCities.' + wc.code | transloco }}
+                }
+              } @else {
+                {{ 'home.globe.worldAtlas' | transloco }}
+              }
+            </span>
           </div>
           <span class="focused-open">
-            <span>Explore</span>
+            <span>{{ 'home.globe.explore' | transloco }}</span>
             <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
           </span>
         </button>
@@ -175,12 +185,12 @@
   <div class="globe-hint-bar">
     <span class="hint-item">
       <span class="material-symbols-outlined text-[16px]" aria-hidden="true">360</span>
-      Drag to rotate · Scroll to zoom
+      {{ 'home.globe.dragHint' | transloco }}
     </span>
     <span class="hint-sep" aria-hidden="true">·</span>
     <span class="hint-item">
       <span class="material-symbols-outlined text-[16px]" aria-hidden="true">touch_app</span>
-      Click a country to focus, then use Explore in the corner
+      {{ 'home.globe.clickHint' | transloco }}
     </span>
   </div>
 
@@ -188,7 +198,7 @@
   <div class="nations-dock">
     <!-- Toolbar: Confederation filter tabs + country search input -->
     <div class="dock-toolbar">
-      <div class="dock-tabs" role="tablist" aria-label="Filter 2030 nations by confederation">
+      <div class="dock-tabs" role="tablist" [attr.aria-label]="'home.globe.filterLabel' | transloco">
         @for (tab of filterTabs; track tab.id) {
           <button
             type="button"
@@ -198,7 +208,7 @@
             [attr.aria-selected]="activeFilter() === tab.id"
             (click)="setFilter(tab.id)"
           >
-            {{ tab.label }}
+            {{ tab.count ? (tab.label | transloco: { count: tab.count }) : tab.label }}
           </button>
         }
       </div>
@@ -207,16 +217,17 @@
         <span class="material-symbols-outlined text-[16px] text-warm-ivory/60" aria-hidden="true">search</span>
         <input
           type="search"
+          name="nation-search"
           [value]="searchQuery()"
           (input)="onSearchInput($event)"
-          placeholder="Find a 2030 nation..."
-          aria-label="Find a 2030 nation"
+          [placeholder]="'home.globe.searchPlaceholder' | transloco"
+          [attr.aria-label]="'home.globe.searchLabel' | transloco"
         />
       </label>
     </div>
 
     <!-- Scrollable list of matching nations (click name to rotate globe, or icon to search) -->
-    <div class="nations-strip" role="list" aria-label="2030 World Cup countries">
+    <div class="nations-strip" role="list" [attr.aria-label]="'home.globe.nationsLabel' | transloco">
       @for (nation of filteredNations(); track nation.id) {
         <div
           role="listitem"
@@ -228,23 +239,23 @@
             type="button"
             class="nation-focus-btn"
             (click)="focusCountry(nation)"
-            [title]="'Rotate globe to ' + nation.name"
+            [title]="'home.globe.rotateTo' | transloco: { name: countryName()(nation) }"
           >
-            <img [src]="'assets/flags/svg/' + nation.flagFile" [alt]="nation.name + ' flag'" class="nation-flag" />
-            <span class="nation-name">{{ nation.name }}</span>
+            <img [src]="'assets/flags/svg/' + nation.flagFile" [alt]="'home.globe.flag' | transloco: { name: countryName()(nation) }" class="nation-flag" />
+            <span class="nation-name">{{ countryName()(nation) }}</span>
           </button>
           <button
             type="button"
             class="nation-images-btn"
-            (click)="openCountrySearch(nation.name, $event)"
-            [attr.aria-label]="'Search ' + nation.name + ' in new tab'"
-            [title]="'Search ' + nation.name + ' on Google'"
+            (click)="openCountrySearch(countryName()(nation), $event)"
+            [attr.aria-label]="'home.globe.searchOnGoogle' | transloco: { name: countryName()(nation) }"
+            [title]="'home.globe.searchOnGoogle' | transloco: { name: countryName()(nation) }"
           >
             <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
           </button>
         </div>
       } @empty {
-        <p class="dock-empty">No 2030 nation matches "{{ searchQuery() }}".</p>
+        <p class="dock-empty">{{ 'home.globe.noMatch' | transloco: { query: searchQuery() } }}</p>
       }
     </div>
   </div>
