@@ -652,13 +652,25 @@ docker-compose.yml + Makefile   The whole stack in one command
 
 ### Use of AI
 
+- **Mohamed (mouahman):**: AI tools were used as a support for design thinking and technical reasoning, not as a replacement for development work.
+  AI was consulted to clarify concepts, compare alternatives and challenge design decisions, particularly in the areas of authentication,
+  API contracts, user interface design, internationalization and frontend architecture.
+  Some written material, such as technical documents and task descriptions, was drafted with AI assistance and then reviewed and adjusted.
+  All suggestions were evaluated critically, adapted to the needs of the project and tested before being integrated.
+  Final decisions were made by the developer, and responsibility for the resulting work is fully assumed.
+
 - **Yasyn (yanait-e):** an AI assistant was used to clean up and document the catalog code,
   merge the team's branches into `dev`, find and fix bugs across the app, write tests, and
   draft this README and the legal pages.
+
 - **Ossama (oessmiri):** I use AI as an assistant to review and understand the existing
   codebase, diagnose issues, and suggest improvements, but I write, implement, test, and
   verify the backend authentication and user-feature code myself.
-- **El Hassane (elel-m-b):** an AI assistant was used to review my code, identify and fix bugs across the application, improve code quality, and     write documentation for the features I implemented.
+  
+- **El Hassane (elel-m-b):** an AI assistant was used to review my code,
+  identify and fix bugs across the application, improve code quality,
+  and write documentation for the features I implemented.
+
 - **Yahya (yjaafar):** an AI assistant was used to help write code comments and unit tests, and
   to debug, for the admin panel, the community pages (live chat, friends, presence), the trips
   pages and the 3D globe.
