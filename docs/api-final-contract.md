@@ -49,8 +49,6 @@ All routes are public and accept the optional `lang` parameter.
 | GET | `/api/v1/cities/{cityId}/matches` | `page`, `size` | Page of Match |
 | GET | `/api/v1/matches` | `cityId`, `dateFrom`, `dateTo`, `page`, `size`, `sort` = `kickoffAt` or `matchCode` | Page of Match |
 | GET | `/api/v1/matches/{matchId}` |  | MatchDetails |
-| GET | `/api/v1/teams/{teamId}` | `lang` | Team |
-| GET | `/api/v1/teams/{teamId}/squad` |  | Squad |
 
 ## 3. Models
 
@@ -97,14 +95,12 @@ Everything in City, plus `description` (translated string or null).
 
 The catalog detail slice is implemented. Team and match lists remain compact.
 
-- Full **Team**: official name, nickname, and a `GET` endpoint for it.
 - **Player**: name, jersey number, position, team, and statistics. Position codes: `FORWARD`, `MIDFIELDER`, `DEFENDER`, `GOALKEEPER`.
-- **Squad**: players and manager. The captain is stored only in the match lineup, not on the squad.
 - **Goal**: scorer, scoring team, assist (nullable), minute, added time (nullable, always present), and type. Type codes: `NORMAL`, `PENALTY`, `OWN_GOAL`, `FREE_KICK`.
 - **Lineup**: team, players and captain for one match.
 - **MatchDetails**: the Match plus its goals and lineups, returned by the match detail endpoint.
 
-Team lists must never embed squads, so list responses stay small.
+Teams have no endpoint of their own. Match lists never embed squads, so list responses stay small.
 
 ## 5. Decisions taken
 
@@ -491,20 +487,6 @@ export interface Player {
   position: PlayerPosition;
   teamId: string;
   stats: PlayerStats;
-}
-
-export interface Team {
-  id: string;
-  name: string;              // translated common name
-  officialName: string;      // translated
-  nickname: string | null;
-  countryCode: string;       // FIFA three-letter code
-}
-
-export interface Squad {      // its own endpoint, never embedded in a team list
-  teamId: string;
-  manager: string;
-  players: Player[];
 }
 
 export interface Goal {

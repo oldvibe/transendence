@@ -83,11 +83,6 @@ public class CatalogTranslation extends AuditableEntity {
         return translation == null ? fallback : valueOr(translation.stadiumName, fallback);
     }
 
-    /** Translated official name (teams only), or {@code fallback}; {@code translation} may be null. */
-    public static String officialNameOr(CatalogTranslation translation, String fallback) {
-        return translation == null ? fallback : valueOr(translation.officialName, fallback);
-    }
-
     /** Shared fallback rule: a null or blank translation never hides the English value. */
     private static String valueOr(String translated, String fallback) {
         return translated == null || translated.isBlank() ? fallback : translated;

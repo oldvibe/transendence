@@ -133,8 +133,6 @@ GET  /api/v1/cities/{cityId}                                          → 200 Ci
 GET  /api/v1/cities/{cityId}/matches    ?page=&size=                  → 200 Page<MatchDto>
 GET  /api/v1/matches                    ?cityId=&dateFrom=&dateTo=&page=&size= → 200 Page<MatchDto>
 GET  /api/v1/matches/{matchId}                                        → 200 MatchDetailsDto
-GET  /api/v1/teams/{teamId}                                           → 200 TeamDto
-GET  /api/v1/teams/{teamId}/squad                                     → 200 SquadDto
 ```
 
 #### Match data model
@@ -149,9 +147,8 @@ GET  /api/v1/teams/{teamId}/squad                                     → 200 Sq
 - `GET /matches/{matchId}` returns `MatchDetailsDto`: `{ match, goals,
   lineups }`. Goal and lineup arrays are empty until match data is published;
   every nullable `assistId` and `addedTime` is present as `null`.
-- `GET /teams/{teamId}` returns full team metadata, while
-  `GET /teams/{teamId}/squad` returns the manager and players. Teams and match
-  lists never embed a squad.
+- Teams have no endpoint of their own: the match detail carries their squads.
+  Match lists never embed a squad.
 - A city has one canonical stadium, which is the source for match location and
   hotel/restaurant stadium distances.
 - `dateFrom` and `dateTo` are inclusive `yyyy-MM-dd` calendar dates interpreted
