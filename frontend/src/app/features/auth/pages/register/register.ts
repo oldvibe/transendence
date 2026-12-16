@@ -22,10 +22,10 @@ import { handleServerError } from '@/shared/errors/server-error-handler';
 type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 
 @Component({
-    selector: 'app-register',
-    imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule, TextFieldComponent, GoogleAuthButton, ErrorMessage],
-    templateUrl: './register.html',
-    styleUrl: './register.scss',
+  selector: 'app-register',
+  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, MatIconModule, TextFieldComponent, GoogleAuthButton, ErrorMessage],
+  templateUrl: './register.html',
+  styleUrl: './register.scss',
 })
 
 export class Register {
@@ -43,13 +43,7 @@ export class Register {
   passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.password);
   termsErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.terms);
 
-  serverError = signal<string| null>(null);
-
-  fieldErrors = {
-    username: null as string | null,
-    email: null as string | null,
-    password: null as string | null
-  };
+  readonly serverError = signal<string| null>(null);
 
   form = new FormGroup({
     displayName: new FormControl('', {
@@ -81,37 +75,18 @@ export class Register {
     this.usernameErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.username);
     this.passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.password);
     this.termsErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.register.terms);
-
-    if (this.form.controls.displayName.invalid && this.fieldErrors.username !== null) {
-      this.fieldErrors.username = getFormErrorMessage(this.form.controls.displayName, this.usernameErrorMessages);
-    }
-    if (this.form.controls.email.invalid && this.fieldErrors.email !== null) {
-      this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
-    }
-    if (this.form.controls.password.invalid && this.fieldErrors.password !== null) {
-      this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
-    }
     this.changeDetector.markForCheck();
   }
 
-  updateFieldErrors() {
-    this.fieldErrors.username = getFormErrorMessage(this.form.controls.displayName, this.usernameErrorMessages);
-    this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
-    this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
-  }
-
-  clearServerFeedback(field: 'username' | 'email' | 'password') {
+  clearServerFeedback() {
     this.serverError.set(null);
-    this.fieldErrors[field] = null;
   }
 
   register() {
     this.state.set('submitting');
     this.serverError.set(null);
-    this.clearServerFieldErrors();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.updateFieldErrors();
       this.state.set('error');
       return;
     }
@@ -134,6 +109,7 @@ export class Register {
   }
 
   registerWithGoogle(idToken: string) {
+
     if (this.state() === 'submitting' || this.state() === 'loading') {
       return;
     }
@@ -187,9 +163,4 @@ export class Register {
     }
   }
 
-  private clearServerFieldErrors() {
-    this.fieldErrors.username = null;
-    this.fieldErrors.email = null;
-    this.fieldErrors.password = null;
-  }
 }

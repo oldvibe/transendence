@@ -37,9 +37,11 @@ export class TextFieldComponent implements ControlValueAccessor {
   readonly trailingIcon = input<string | null>(null);
   readonly passwordToggle = input<boolean>(false);
   readonly revealed = signal(false);
+
   readonly resolvedType = computed(() =>
     this.passwordToggle() && this.type() === 'password' && this.revealed() ? 'text' : this.type()
   );
+
   readonly blur = output<void>();
   readonly inputId = computed(() => this.id() ?? this.uid);
 
@@ -119,5 +121,4 @@ export class TextFieldComponent implements ControlValueAccessor {
       }
       return null;
     }
-
 }

@@ -1,6 +1,6 @@
 import { AuthService } from '@/core/auth/auth.service';
 import { AuthResponse, LoginRequest, TwoFactorChallengeResponse } from '@/core/auth/auth.models';
-import { getFormErrorMessage, notBlank, readBackendError } from '@/shared/validators/form.validators';
+import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -52,12 +52,8 @@ export class Login {
       validators: [Validators.required, notBlank]
     })
   });
-  fieldErrors = {
-    email: null as string | null,
-    password: null as string | null
-  };
-  serverError = signal<string | null>(null);
 
+  readonly serverError = signal<string | null>(null);
   constructor() {
     this.transloco.langChanges$
       .pipe(takeUntilDestroyed())
@@ -67,13 +63,6 @@ export class Login {
   private refreshTranslatedFieldErrors() {
     this.emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
     this.passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
-
-    if (this.form.controls.email.invalid && this.fieldErrors.email !== null) {
-      this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
-    }
-    if (this.form.controls.password.invalid && this.fieldErrors.password !== null) {
-      this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
-    }
     this.changeDetector.markForCheck();
   }
 
@@ -94,16 +83,10 @@ export class Login {
     this.navigation.removeQureryParam(REASON_PARAM);
   }
 
-  updateFieldErrors() {
-    this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
-    this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
-  }
-
   login() {
     this.state.set('submitting');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.updateFieldErrors();
       this.state.set('error');
       return;
     }

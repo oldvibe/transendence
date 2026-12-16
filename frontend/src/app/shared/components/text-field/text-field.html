@@ -78,7 +78,8 @@
       (change)="onCheckboxChange($any($event.target).checked)"
       (blur)="onBlur()"
     />
-    <ng-content></ng-content>
+    <ng-content>
+    </ng-content>
   </div>
   @if (isInvalid()) {
     <span class="am-field__error am-body-sm" [id]="errorId()">

@@ -402,7 +402,6 @@
       "twoFactorLocked": "Too many 2FA attempts. Please wait before trying again.",
       "twoFactorInvalidCode": "2FA verification or recovery code is invalid.",
       "towFactorLocked": "Too many 2FA attempts. Please wait before trying again.",
-      "towFactorInvalidCode": "2FA verification or recovery code is invalid.",
       "googleNotConfigured": "Google sign-in is not configured.",
       "googleLoginInvalid": "Invalid Google Sign-In identity token.",
       "emailAlreadyRegistered": "Email already registered.",
