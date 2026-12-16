@@ -29,7 +29,7 @@ type LoginState = 'idle' | 'submitting' | 'success' | 'error';
 })
 export class Login {
 
-  state: LoginState = 'idle';
+  readonly state = signal<LoginState>('idle');
 
   private readonly authService = inject(AuthService);
   private readonly navigation = inject(NavigationService);
@@ -100,36 +100,45 @@ export class Login {
   }
 
   login() {
-    this.state = 'submitting';
+    this.state.set('submitting');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
-      this.state = 'error';
+      this.state.set('error');
       return;
     }
-
+    this.setFormBusy(true);
     const request = this.form.getRawValue() as LoginRequest;
     this.authService.login(request).subscribe({
       next: (response) => this.completeAuthentication(response),
       error: (error) => {
-        this.state = 'error';
+        this.state.set('error');
         this.serverError.set(handleServerError(error, this.transloco));
+      },
+      complete: () => {
+        this.state.set('idle');
+        this.setFormBusy(false);
+        console.log('sweet');
       }
     });
   }
 
   googleLogin(idToken: string) {
-    if (this.state === 'submitting') {
+    if (this.state() === 'submitting') {
       return;
     }
 
-    this.state = 'submitting';
+    this.state.set('submitting');
     this.serverError.set(null);
+    this.setFormBusy(true);
     this.authService.googleLogin({ idToken }).subscribe({
       next: (response) => this.completeAuthentication(response),
       error: (error) => {
-        this.state = 'error';
+        this.state.set('error');
         this.serverError.set(handleServerError(error, this.transloco));
+      },
+      complete: () => {
+        this.setFormBusy(false);
       }
     });
   }
@@ -148,12 +157,23 @@ export class Login {
         this.authService.setCurrentUser(user);
         void this.navigation.goto(this.navigation.readReturnUrl());
         this.notificationService.success(this.transloco.translate('notifications.welcomeBack', { name: user.displayName }));
-        this.state = 'success';
+        this.state.set('success');
       },
       error: (error) => {
-        this.state = 'error';
+        this.state.set('error');
         this.serverError.set(handleServerError(error, this.transloco));
+      },
+      complete: () => {
+        this.setFormBusy(false);
       }
     });
+  }
+
+  setFormBusy(isBusy: boolean): void {
+    if (isBusy) {
+      this.form.disable({ emitEvent: false });
+    } else {
+      this.form.enable({ emitEvent: false });
+    }
   }
 }

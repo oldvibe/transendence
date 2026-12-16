@@ -104,12 +104,10 @@ export class AuthService {
   }
 
   login(request: LoginRequest): Observable<AuthResponse> {
-    this.cancelInFlightRequests();
     return this.http.post<AuthResponse>(AUTH_ENDPOINTS.LOGIN, request);
   }
 
   googleLogin(request: GoogleLoginRequest): Observable<AuthResponse> {
-    this.cancelInFlightRequests();
     return this.http.post<AuthResponse>(AUTH_ENDPOINTS.GOOGLE, request);
   }
 
@@ -201,9 +199,7 @@ export class AuthService {
   }
 
   clearSession(logoutReason: LogoutReason | null = null) {
-    this.cancelInFlightRequests();
     this.setCurrentUser(null);
-    // Last, because setCurrentUser resets the reason.
     this.setAuthState('unauthenticated', logoutReason);
   }
 
@@ -222,9 +218,4 @@ export class AuthService {
     }
     this.startupLoad();
   }
-
-  private cancelInFlightRequests(): void {
-    
-  }
-   
 }

@@ -37,10 +37,10 @@
         <button
             class="am-btn am-btn-primary am-btn-md am-btn-block mt-1"
             type="submit"
-            [disabled]="form.invalid || state === 'submitting'"
-            [attr.aria-busy]="state === 'submitting'"
+            [disabled]="form.invalid || state() === 'submitting'"
+            [attr.aria-busy]="state() === 'submitting'"
         >
-            @if (state === 'submitting') {
+            @if (state() === 'submitting') {
                 <span class="am-btn-spinner" aria-hidden="true"></span>
                 <span class="sr-only">{{ t('auth.login.submit') }}</span>
             } @else {
