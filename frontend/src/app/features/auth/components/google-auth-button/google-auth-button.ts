@@ -57,7 +57,10 @@ export class GoogleAuthButton implements AfterViewInit, OnDestroy {
         this.googleInitialized = true;
         this.renderGoogleButton(this.locale());
       },
-      (error: unknown) => this.errorHandler.handleError(error),
+      (error: unknown) => {
+        this.error.set('auth.google.loadError');
+        this.errorHandler.handleError(error);
+      },
     );
   }
 

@@ -2,7 +2,7 @@
   *transloco="let t"
   class="w-full flex flex-col items-center justify-center gap-2">
   @if (error(); as msg) {
-    <p class="am-body-sm text-error">{{ t(msg) }}</p>
+    <p class="am-body-sm text-error" role="alert">{{ t(msg) }}</p>
   }
   <div
   #googleButtonHost
