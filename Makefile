@@ -3,10 +3,13 @@ COMPOSE ?= docker compose
 -include .env
 export
 
-# Two-factor authentication needs a key, so the first start creates one in .env.
+# No secret is stored in the repository: the first start creates them in .env.
 ifneq ($(filter up backend frontend,$(or $(MAKECMDGOALS),up)),)
+ifeq ($(strip $(POSTGRES_PASSWORD)),)
+POSTGRES_PASSWORD := $(shell sh scripts/ensure-secret.sh POSTGRES_PASSWORD)
+endif
 ifeq ($(strip $(APP_2FA_ENCRYPTION_KEY)),)
-APP_2FA_ENCRYPTION_KEY := $(shell sh scripts/ensure-2fa-key.sh)
+APP_2FA_ENCRYPTION_KEY := $(shell sh scripts/ensure-secret.sh APP_2FA_ENCRYPTION_KEY)
 endif
 endif
 
@@ -20,7 +23,7 @@ BACKEND_URL := http://localhost:$(HTTP_PORT)
 
 .DEFAULT_GOAL := up
 
-.PHONY: help frontend backend up down clean logs ps
+.PHONY: help frontend backend up down clean logs ps db
 
 help:
 	@echo ""
@@ -37,7 +40,12 @@ help:
 	@echo "  make help       Show this help"
 	@echo ""
 
-frontend:
+# Starts PostgreSQL first, so its password matches .env before the API connects.
+db:
+	@$(COMPOSE) up -d db
+	@sh scripts/sync-db-password.sh "$(COMPOSE)"
+
+frontend: db
 	@echo ""
 	@echo "Starting AtlasMatch frontend..."
 	@$(COMPOSE) up -d --build web caddy
@@ -45,7 +53,7 @@ frontend:
 	@echo "Frontend: $(FRONTEND_URL)"
 	@echo ""
 
-backend:
+backend: db
 	@echo ""
 	@echo "Starting AtlasMatch backend..."
 	@$(COMPOSE) up -d --build db api caddy
@@ -55,7 +63,7 @@ backend:
 	@echo "Database: localhost:$(POSTGRES_PORT)"
 	@echo ""
 
-up:
+up: db
 	@echo ""
 	@echo "Starting AtlasMatch..."
 	@$(COMPOSE) up -d --build
