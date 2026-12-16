@@ -1,8 +1,8 @@
 import { AuthService } from '@/core/auth/auth.service';
 import { AuthResponse, LoginRequest, TwoFactorChallengeResponse } from '@/core/auth/auth.models';
-import { getFormErrorMessage, notBlank } from '@/shared/validators/form.validators';
+import { notBlank } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal, linkedSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -12,12 +12,12 @@ import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { REASONS, RETURN_URL_PARAM, REASON_PARAM } from '@/core/utils/url.utils';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
 import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
 import { ErrorMessage } from '@/shared/components/error-message/error-message';
 import { LOGOUT_REASONS_KEYS } from '@/core/auth/auth.utils';
 import { handleServerError } from '@/shared/errors/server-error-handler';
-
+import { LanguageService } from '@/core/services/language.service';
 
 type LoginState = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -35,6 +35,7 @@ export class Login {
   private readonly navigation = inject(NavigationService);
   private readonly route = inject(ActivatedRoute);
   private readonly notificationService = inject(NotificationService);
+  private readonly language = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
 
   readonly registerUrl = this.navigation.to(APP_ROUTES.register);
@@ -53,7 +54,10 @@ export class Login {
     })
   });
 
-  readonly serverError = signal<string | null>(null);
+  readonly serverError = linkedSignal<string, string | null>({
+    source: this.language.locale,
+    computation: () => null
+  });
   constructor() {
     this.transloco.langChanges$
       .pipe(takeUntilDestroyed())
@@ -122,7 +126,6 @@ export class Login {
 
   private completeAuthentication(response: AuthResponse) {
     if ((response as TwoFactorChallengeResponse).twoFactorRequired) {
-      // The server keeps the pending login in the session, so the URL only carries the destination.
       void this.navigation.goto(APP_ROUTES.twoFactorVerify, {
         [RETURN_URL_PARAM]: this.navigation.readReturnUrl(),
       });
