@@ -76,8 +76,8 @@ describe('trip form', () => {
   });
 
   describe('date rules', () => {
-    // 23:30 UTC on 9 June is already 10 June in Morocco.
-    beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date('2030-06-09T23:30:00Z') }));
+    // Noon: the date is the same whichever offset the installed time zone data gives Morocco.
+    beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date('2030-06-10T12:00:00Z') }));
     afterEach(() => vi.useRealTimers());
 
     const fill = (startDate: string, endDate: string) => ({ title: 'Rabat', cityId: 'city-1', startDate, endDate });
