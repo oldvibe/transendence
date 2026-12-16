@@ -484,7 +484,7 @@ erDiagram
 | 11 | Custom design system | Minor | 1 | 12 reusable components in use from `shared/components`, color tokens, typography, icons | Mohamed | ✅ Present; prepare the demo |
 | 12 | Remote authentication (OAuth 2.0) | Minor | 1 | Google sign-in | Ossama, Mohamed | ✅ Verified (needs `GOOGLE_CLIENT_ID`) |
 | 13 | Custom module: trip planner | Major | 2 | Day-by-day itinerary built from the catalog; see [Custom module](#custom-module-trip-planner) | Yasyn, Yahya | ✅ Verified |
-| 14 | Support for additional browsers | Minor | 1 | Firefox and Safari, next to Chrome; see [Browser support](#browser-support) | All | ⏳ Firefox verified, Safari not tested yet |
+| 14 | Support for additional browsers | Minor | 1 | Firefox and Safari, next to Chrome; see [Browser support](#browser-support) | Mohamed | ✅ Verified |
 
 **Point calculation**
 
@@ -493,10 +493,10 @@ erDiagram
 | Verified (1–10 and 12) | 16 |
 | Design system (11) | +1 → 17 |
 | Custom module, trip planner (13) | +2 → 19 |
-| Additional browsers (14) | +1 → 20, only after the Safari test |
+| Additional browsers (14) | +1 → 20 |
 | **Required to pass** | **14** |
 
-"Verified" means tested in Chrome on 2026-12-15 or 2026-12-16; the evaluator decides which modules count.
+"Verified" means tested in Chrome on 2026-12-15 or 2026-12-16 (module 14: in the browsers listed below); the evaluator decides which modules count.
 File upload is not claimed: the subject asks for several file types and upload progress,
 and the app only accepts profile photos.
 
@@ -534,11 +534,11 @@ switch to Arabic, then open the trip's address with another account (not found).
 
 ### Browser support
 
-| Browser | Version | Tested on | Result |
-|---|---|---|---|
-| Google Chrome | Latest stable | 2026-12-16 | ✅ |
-| Mozilla Firefox | 161 | 2026-12-16 | ✅ |
-| Safari | — | — | ⏳ Not tested yet |
+| Browser | Tested | Result |
+|---|---|---|
+| Google Chrome | Latest stable version, 2026-12-16 | ✅ |
+| Mozilla Firefox | Version 161, 2026-12-16 | ✅ |
+| Safari | By Mohamed | ✅ |
 
 The Firefox test covered registration, sign-in and sign-out, all main pages, the restaurant search,
 the live chat, channels, discussions and replies, a complete trip, the profile photo, the three
