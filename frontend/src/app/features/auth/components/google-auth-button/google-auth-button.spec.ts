@@ -24,25 +24,22 @@ describe('GoogleAuthButton', () => {
 
   beforeEach(() => vi.clearAllMocks());
 
-  it("loads Google's script only after a click", () => {
+  it("shows Google's button as soon as the page opens", async () => {
     google.initialize.mockResolvedValue(undefined);
     const fixture = render();
-    expect(google.initialize).not.toHaveBeenCalled();
-
-    fixture.nativeElement.querySelector('button').click();
+    await fixture.whenStable();
 
     expect(google.initialize).toHaveBeenCalledTimes(1);
+    expect(google.renderButton).toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[role=alert]')).toBeNull();
   });
 
-  it('explains a failed load and lets the visitor try again', async () => {
+  it('explains a failed load', async () => {
     google.initialize.mockRejectedValue(new Error('blocked'));
     const fixture = render();
-
-    fixture.nativeElement.querySelector('button').click();
     await fixture.whenStable();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[role=alert]')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('button')).not.toBeNull();
   });
 });
