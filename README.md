@@ -659,3 +659,6 @@ docker-compose.yml + Makefile   The whole stack in one command
 - **Yasyn (yanait-e):** an AI assistant was used to clean up and document the catalog code,
   merge the team's branches into `dev`, find and fix bugs across the app, write tests, and
   draft this README and the legal pages.
+- **Ossama (oessmiri):** I use AI as an assistant to review and understand the existing
+  codebase, diagnose issues, and suggest improvements, but I write, implement, test, and
+  verify the backend authentication and user-feature code myself.
