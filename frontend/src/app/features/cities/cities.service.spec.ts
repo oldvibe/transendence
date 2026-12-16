@@ -62,13 +62,11 @@ describe('CitiesService', () => {
   });
 
   it('falls back to an empty list when loading fails', async () => {
-    const error = new Error('request failed');
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    api.get.mockReturnValue(throwError(() => error));
+    api.get.mockReturnValue(throwError(() => new Error('request failed')));
 
     const service = TestBed.inject(CitiesService);
 
-    await vi.waitFor(() => expect(console.error).toHaveBeenCalledWith('Error fetching cities:', error));
+    await vi.waitFor(() => expect(service.loadState()).toBe('error'));
     expect(service.cities()).toEqual([]);
   });
 

@@ -91,6 +91,7 @@ describe('Login button after the server answers', () => {
       answers[attempt].error(new HttpErrorResponse({ status: 401, error: { code: 'INVALID_CREDENTIALS' } }));
       await fixture.whenStable();
       expect(button().disabled, `attempt ${attempt + 1}`).toBe(false);
+      expect(fixture.componentInstance.form.enabled, 'the fields can be edited again').toBe(true);
     }
   });
 

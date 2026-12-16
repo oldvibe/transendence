@@ -112,13 +112,9 @@ export class Login {
     this.authService.login(request).subscribe({
       next: (response) => this.completeAuthentication(response),
       error: (error) => {
+        this.setFormBusy(false);
         this.state.set('error');
         this.serverError.set(handleServerError(error, this.transloco));
-      },
-      complete: () => {
-        this.state.set('idle');
-        this.setFormBusy(false);
-        console.log('sweet');
       }
     });
   }
@@ -134,11 +130,9 @@ export class Login {
     this.authService.googleLogin({ idToken }).subscribe({
       next: (response) => this.completeAuthentication(response),
       error: (error) => {
+        this.setFormBusy(false);
         this.state.set('error');
         this.serverError.set(handleServerError(error, this.transloco));
-      },
-      complete: () => {
-        this.setFormBusy(false);
       }
     });
   }
@@ -160,16 +154,14 @@ export class Login {
         this.state.set('success');
       },
       error: (error) => {
+        this.setFormBusy(false);
         this.state.set('error');
         this.serverError.set(handleServerError(error, this.transloco));
-      },
-      complete: () => {
-        this.setFormBusy(false);
       }
     });
   }
 
-  setFormBusy(isBusy: boolean): void {
+  private setFormBusy(isBusy: boolean): void {
     if (isBusy) {
       this.form.disable({ emitEvent: false });
     } else {

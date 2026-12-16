@@ -29,7 +29,6 @@ type RegisterState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
 })
 
 export class Register {
-
   readonly state = signal<RegisterState>('idle');
 
   private readonly authService = inject(AuthService);
@@ -108,13 +107,11 @@ export class Register {
 
   register() {
     this.state.set('submitting');
-    this.state.set('submitting');
     this.serverError.set(null);
     this.clearServerFieldErrors();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
-      this.state.set('error');
       this.state.set('error');
       return;
     }
@@ -124,7 +121,6 @@ export class Register {
     this.authService.register(request).subscribe({
       next: () => {
         this.state.set('success');
-        this.state.set('success');
         this.setFormBusy(false);
         this.navigation.goToLoginWithEmail(this.form.controls.email.value);
         this.notificationService.success(this.transloco.translate('notifications.registrationSuccess'));
@@ -132,14 +128,12 @@ export class Register {
       error: (error: HttpErrorResponse) => {
         this.setFormBusy(false);
         this.state.set('error');
-        this.state.set('error');
         this.serverError.set(handleServerError(error, this.transloco));
         }
     });
   }
 
   registerWithGoogle(idToken: string) {
-    if (this.state() === 'submitting' || this.state() === 'loading') {
     if (this.state() === 'submitting' || this.state() === 'loading') {
       return;
     }
@@ -150,7 +144,6 @@ export class Register {
       return;
     }
 
-    this.state.set('submitting');
     this.state.set('submitting');
     this.serverError.set(null);
     this.setFormBusy(true);
@@ -164,11 +157,9 @@ export class Register {
         }
 
         this.state.set('loading');
-        this.state.set('loading');
         this.authService.getUser().subscribe({
           next: (user) => {
             this.authService.setCurrentUser(user);
-            this.state.set('success');
             this.state.set('success');
             this.notificationService.success(this.transloco.translate('notifications.welcome', { name: user.displayName }));
             void this.navigation.goto(this.navigation.readReturnUrl());
@@ -176,14 +167,12 @@ export class Register {
           error: (error: HttpErrorResponse) => {
             this.setFormBusy(false);
             this.state.set('error');
-            this.state.set('error');
             this.serverError.set(handleServerError(error, this.transloco));
           }
         });
         },
         error: (error: HttpErrorResponse) => {
           this.setFormBusy(false);
-          this.state.set('error');
           this.state.set('error');
           this.serverError.set(handleServerError(error, this.transloco));
         }
