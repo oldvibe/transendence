@@ -1,6 +1,6 @@
-# AtlasMatch — World Cup 2030 Travel & Community Platform
+*This project has been created as part of the 42 curriculum by yanait-e, elel-m-b, oessmiri, yjaafar, `TODO: login of Mohamed`.*
 
-*This project has been created as part of the 42 curriculum by yanait-e, `TODO: login2`, `TODO: login3`, `TODO: login4`, `TODO: login5`.*
+# AtlasMatch — World Cup 2030 Travel & Community Platform
 
 ## Description
 
