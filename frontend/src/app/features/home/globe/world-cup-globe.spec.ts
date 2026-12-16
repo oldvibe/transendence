@@ -75,6 +75,21 @@ describe('WorldCupGlobe', () => {
     expect(picked?.worldCupCountry?.code).toBe('MAR');
   });
 
+  it('includes Western Sahara within Morocco on the globe atlas', () => {
+    const atlas = buildIndexedAtlas();
+    expect(atlas.some((c) => c.country.id === '732')).toBe(false);
+
+    for (const [lon, lat] of [
+      [-13.15, 27.1],
+      [-15.8, 23.7],
+    ]) {
+      const picked = pickCountryAtLonLat(lon, lat, atlas);
+      expect(picked?.id).toBe('504');
+      expect(picked?.name).toBe('Morocco');
+      expect(picked?.worldCupCountry?.code).toBe('MAR');
+    }
+  });
+
   it('filters 2030 nations by confederation and search query', () => {
     const component = createGlobe().componentInstance;
 
