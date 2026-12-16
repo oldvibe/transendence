@@ -662,3 +662,4 @@ docker-compose.yml + Makefile   The whole stack in one command
 - **Ossama (oessmiri):** I use AI as an assistant to review and understand the existing
   codebase, diagnose issues, and suggest improvements, but I write, implement, test, and
   verify the backend authentication and user-feature code myself.
+- **El Hassane (elel-m-b):** an AI assistant was used to review my code, identify and fix bugs across the application, improve code quality, and     write documentation for the features I implemented.
