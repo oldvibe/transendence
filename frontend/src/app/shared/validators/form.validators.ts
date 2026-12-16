@@ -11,6 +11,14 @@ export const notBlank: ValidatorFn = (control: AbstractControl): ValidationError
     return null;
 };
 
+/** Check the length of the text that remains after surrounding spaces are removed. */
+export const trimmedMinLength = (minimum: number): ValidatorFn => (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+    if (typeof value !== 'string' || value.trim().length === 0) return null;
+    const actualLength = value.trim().length;
+    return actualLength < minimum ? { minlength: { requiredLength: minimum, actualLength } } : null;
+};
+
 export const oneWord: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
 

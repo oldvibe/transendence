@@ -8,7 +8,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import ma.wcupatlas.modules.PostgresProperties;
-import ma.wcupatlas.modules.auth.service.JwtService;
+import ma.wcupatlas.modules.SessionTestSupport;
 import ma.wcupatlas.modules.chat.presence.OnlineUserService;
 import ma.wcupatlas.modules.chat.presence.PresenceEvent;
 import ma.wcupatlas.modules.chat.presence.PresenceStatus;
@@ -30,14 +30,14 @@ import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
 import org.springframework.web.socket.WebSocketHttpHeaders;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
  * End-to-end presence of the global chat over real STOMP sessions:
  * connecting broadcasts ONLINE to every other connected user, closing the
  * session broadcasts OFFLINE, and reconnecting broadcasts ONLINE again.
  *
- * <p>Clients authenticate exactly like the chat clients do, with an access
- * token in the STOMP CONNECT frame, and observe the updates on
+ * <p>Clients authenticate through an HTTP session cookie and observe the updates on
  * {@link OnlineUserService#PRESENCE_TOPIC}.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -46,15 +46,16 @@ import org.springframework.web.socket.messaging.WebSocketStompClient;
 class GlobalChatPresenceIntegrationTest {
 
     private static final long TIMEOUT_SECONDS = 10;
+    private static final String PASSWORD = "StrongPass123!";
 
     @LocalServerPort
     private int port;
 
     @Autowired
-    private JwtService jwtService;
+    private UserRepository users;
 
     @Autowired
-    private UserRepository users;
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     private OnlineUserService onlineUsers;
@@ -83,16 +84,16 @@ class GlobalChatPresenceIntegrationTest {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
         User carol = createUser("Carol");
-        aliceSession = connect(jwtService.generateAccessToken(alice));
-        carolSession = connect(jwtService.generateAccessToken(carol));
+        aliceSession = connect(sessionCookie(alice));
+        carolSession = connect(sessionCookie(carol));
 
         BlockingQueue<PresenceEvent> receivedByAlice = subscribe(aliceSession);
         BlockingQueue<PresenceEvent> receivedByCarol = subscribe(carolSession);
         awaitPresenceSubscription(receivedByAlice);
         awaitPresenceSubscription(receivedByCarol);
-        assertThat(onlineUsers.isOnline(alice.getId())).isTrue();
+        assertThat(isOnline(alice.getId())).isTrue();
 
-        bobSession = connect(jwtService.generateAccessToken(bob));
+        bobSession = connect(sessionCookie(bob));
 
         PresenceEvent forAlice = await(receivedByAlice, bob.getId());
         PresenceEvent forCarol = await(receivedByCarol, bob.getId());
@@ -100,16 +101,16 @@ class GlobalChatPresenceIntegrationTest {
         assertThat(forAlice.status()).isEqualTo(PresenceStatus.ONLINE);
         assertThat(forAlice.displayName()).isEqualTo("Bob");
         assertThat(forCarol).as("every subscriber receives the same update").isEqualTo(forAlice);
-        assertThat(onlineUsers.isOnline(bob.getId())).isTrue();
+        assertThat(isOnline(bob.getId())).isTrue();
     }
 
     @Test
     void disconnectingUserIsBroadcastAsOffline() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
-        aliceSession = connect(jwtService.generateAccessToken(alice));
+        aliceSession = connect(sessionCookie(alice));
         BlockingQueue<PresenceEvent> receivedByAlice = subscribe(aliceSession);
-        bobSession = connect(jwtService.generateAccessToken(bob));
+        bobSession = connect(sessionCookie(bob));
         await(receivedByAlice, bob.getId());
 
         bobSession.disconnect();
@@ -118,16 +119,16 @@ class GlobalChatPresenceIntegrationTest {
         PresenceEvent forAlice = await(receivedByAlice, bob.getId());
         assertThat(forAlice.status()).isEqualTo(PresenceStatus.OFFLINE);
         assertThat(forAlice.displayName()).isEqualTo("Bob");
-        assertThat(onlineUsers.isOnline(bob.getId())).isFalse();
+        assertThat(isOnline(bob.getId())).isFalse();
     }
 
     @Test
     void reconnectingUserIsBroadcastAsOnlineAgain() throws Exception {
         User alice = createUser("Alice");
         User bob = createUser("Bob");
-        aliceSession = connect(jwtService.generateAccessToken(alice));
+        aliceSession = connect(sessionCookie(alice));
         BlockingQueue<PresenceEvent> receivedByAlice = subscribe(aliceSession);
-        bobSession = connect(jwtService.generateAccessToken(bob));
+        bobSession = connect(sessionCookie(bob));
         assertThat(await(receivedByAlice, bob.getId()).status())
             .isEqualTo(PresenceStatus.ONLINE);
 
@@ -136,26 +137,35 @@ class GlobalChatPresenceIntegrationTest {
         assertThat(await(receivedByAlice, bob.getId()).status())
             .isEqualTo(PresenceStatus.OFFLINE);
 
-        bobSession = connect(jwtService.generateAccessToken(bob));
+        bobSession = connect(sessionCookie(bob));
 
         PresenceEvent forAlice = await(receivedByAlice, bob.getId());
         assertThat(forAlice.status()).isEqualTo(PresenceStatus.ONLINE);
-        assertThat(onlineUsers.isOnline(bob.getId())).isTrue();
+        assertThat(isOnline(bob.getId())).isTrue();
+    }
+
+    private boolean isOnline(UUID userId) {
+        return onlineUsers.onlineUsers().stream()
+            .anyMatch(event -> event.userId().equals(userId));
     }
 
     private User createUser(String displayName) {
         User user = new User();
         user.setEmail(displayName.toLowerCase() + "-" + UUID.randomUUID() + "@example.com");
         user.setDisplayName(displayName);
-        user.setPasswordHash("unused");
+        user.setPasswordHash(passwordEncoder.encode(PASSWORD));
         return users.saveAndFlush(user);
     }
 
-    private StompSession connect(String accessToken) throws Exception {
-        StompHeaders connectHeaders = new StompHeaders();
-        connectHeaders.add("Authorization", "Bearer " + accessToken);
+    private String sessionCookie(User user) throws Exception {
+        return SessionTestSupport.loginCookie(port, user.getEmail(), PASSWORD);
+    }
+
+    private StompSession connect(String sessionCookie) throws Exception {
+        WebSocketHttpHeaders headers = new WebSocketHttpHeaders();
+        headers.add(org.springframework.http.HttpHeaders.COOKIE, sessionCookie);
         return client.connectAsync("ws://localhost:" + port + "/ws",
-                new WebSocketHttpHeaders(), connectHeaders,
+                headers, new StompHeaders(),
                 new StompSessionHandlerAdapter() {
                 })
             .get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
@@ -186,7 +196,7 @@ class GlobalChatPresenceIntegrationTest {
     private void awaitPresenceSubscription(BlockingQueue<PresenceEvent> received) throws Exception {
         for (int attempt = 0; attempt < 20; attempt++) {
             User warmUp = createUser("Warm-up");
-            StompSession warmUpSession = connect(jwtService.generateAccessToken(warmUp));
+            StompSession warmUpSession = connect(sessionCookie(warmUp));
             PresenceEvent event = received.poll(500, TimeUnit.MILLISECONDS);
             disconnect(warmUpSession);
             if (event != null && event.status() == PresenceStatus.ONLINE) {

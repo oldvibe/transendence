@@ -1,3 +1,4 @@
-<div *transloco="let t">
+<div *transloco="let t" class="flex min-h-screen flex-col items-center justify-center gap-4 bg-[var(--atlas-bg)] text-[var(--atlas-text)]">
     <h1>{{ t('errors.forbidden') }}</h1>
+    <a [routerLink]="homeUrl">{{ t('errors.home') }}</a>
 </div>

@@ -1,6 +1,6 @@
 :host {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-index-dialogue);
   display: block;
+  width: min(32rem, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 1.5rem);
+  overflow: auto;
 }

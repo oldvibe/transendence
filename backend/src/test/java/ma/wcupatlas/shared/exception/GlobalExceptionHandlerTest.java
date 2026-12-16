@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
 import ma.wcupatlas.shared.localization.ApiLanguageResolver;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.core.MethodParameter;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -66,6 +68,26 @@ class GlobalExceptionHandlerTest {
 				.andExpect(jsonPath("$.path").value("/test/validate"))
 				.andExpect(jsonPath("$.fieldErrors.name").value("Name is required."))
 				.andExpect(jsonPath("$.timestamp").isNotEmpty());
+	}
+
+	@Test
+	void duplicateRowIs409() {
+		ResponseEntity<ApiError> response = handler.handleDataIntegrity(
+				new DataIntegrityViolationException("insert", new SQLException("duplicate key", "23505")),
+				new MockHttpServletRequest("POST", "/test/duplicate"));
+
+		assertThat(response.getStatusCode().value()).isEqualTo(409);
+		assertThat(response.getBody().code()).isEqualTo(ErrorCode.CONFLICT);
+	}
+
+	/** A missing parent row or value is a bug on our side, not a conflict the user can resolve. */
+	@Test
+	void otherIntegrityViolationsStay500() {
+		ResponseEntity<ApiError> response = handler.handleDataIntegrity(
+				new DataIntegrityViolationException("insert", new SQLException("foreign key", "23503")),
+				new MockHttpServletRequest("POST", "/test/foreign-key"));
+
+		assertThat(response.getStatusCode().value()).isEqualTo(500);
 	}
 
 	@Test

@@ -1,22 +1,66 @@
-<div class="flex w-full justify-center p-4 box-border" role="status" aria-live="polite">
-    <div class="flex w-fit max-w-[calc(100%-2rem)] items-center gap-3.5 rounded-xl border border-[color-mix(in_srgb,var(--border)_75%,var(--text)_25%)] bg-[var(--surface)] p-[clamp(1rem,3vw,1.5rem)] text-start text-[var(--text)] box-border max-[30rem]:flex-wrap max-[30rem]:justify-center">
-        <span class="shrink-0 text-[color-mix(in_srgb,var(--atlas-brand-red)_70%,var(--text)_30%)]" aria-hidden="true">
-            <svg class="block size-6 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 24 24" focusable="false">
-                <path d="M12 3 2.8 20h18.4L12 3Zm0 5.2v5.5m0 3.1h.01" />
-            </svg>
-        </span>
-        <div class="min-w-0 text-balance">
-            <h2 class="m-0 text-[clamp(1rem,2.5vw,1.125rem)] leading-[1.3] [overflow-wrap:anywhere]">{{ errorMessageTitle() | transloco }}</h2>
-            <p class="m-0 mt-1 text-[clamp(0.875rem,2vw,1rem)] leading-6 text-[var(--text-muted)] [overflow-wrap:anywhere]">{{ errorMessageDescription() | transloco }}</p>
-        </div>
-        @if (retry()) {
-            <button
-                type="button"
-                class="shrink-0 whitespace-nowrap rounded-md border-0 bg-[var(--primary)] px-3.5 py-2.5 text-[var(--primary-on)] transition-colors hover:bg-[color-mix(in_srgb,var(--primary)_88%,var(--text)_12%)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] focus-visible:outline-offset-2"
-                (click)="onRetry()"
-            >
-                {{ 'errorMessage.retry' | transloco }}
-            </button>
-        }
+<div
+  *transloco="let t"
+  class="box-border w-full border border-[var(--am-error)]/20 bg-[var(--am-error-container)]/70 text-[var(--am-on-error-container)]"
+  [ngClass]="{
+    'flex': true,
+    'flex-col': !inline(),
+    'flex-row': inline(),
+    'items-center': !inline(),
+    'items-start': inline(),
+    'gap-4': !inline(),
+    'gap-3': inline(),
+    'max-w-[40rem]': !inline(),
+    'max-w-none': inline(),
+    'mx-auto': !inline(),
+    'p-[clamp(1.5rem,4vw,2.5rem)]': !inline(),
+    'px-4': inline(),
+    'py-3.5': inline(),
+    'rounded-[var(--am-radius-md)]': !inline(),
+    'rounded-[var(--am-radius-sm)]': inline(),
+    'text-center': !inline(),
+    'text-start': inline()
+  }"
+  role="alert"
+  aria-live="polite"
+>
+    <span
+      class="material-symbols-outlined leading-none"
+      [ngClass]="{
+        'text-[40px]': !inline(),
+        'text-[20px]': inline(),
+        'mt-px': inline()
+      }"
+      aria-hidden="true"
+    >error</span>
+    <div>
+      @if (errorMessageTitle()) {
+        <h2 class="am-headline-sm m-0 [overflow-wrap:anywhere]">{{ errorMessageTitle() }}</h2>
+      }
+      @if (errorMessageDescription()) {
+        <p
+          class="[overflow-wrap:anywhere]"
+          [class.am-body-sm]="inline()"
+          [class.am-body-md]="!inline()"
+          [ngClass]="{
+            'mx-0': true,
+            'mb-0': true,
+            'mt-0': inline(),
+            'mt-1.5': !inline(),
+            'max-w-[36rem]': !inline(),
+            'max-w-none': inline()
+          }"
+        >{{ errorMessageDescription() }}</p>
+      }
     </div>
+    @if (retry()) {
+      <button
+        type="button"
+        class="am-btn am-btn-primary"
+        [ngClass]="{ 'self-center': true, 'ms-auto': inline() }"
+        (click)="onRetry()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+        {{ t('errorMessage.retry') }}
+      </button>
+    }
 </div>

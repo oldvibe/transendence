@@ -7,7 +7,7 @@
 ## Shared rules
 
 - Base path: `/api/v1`.
-- Public catalog reads require no token.
+- Public catalog reads require no session.
 - Lists return `PageResponse<T>` and accept `page` (default `0`) and `size`
   (default `20`, maximum `100`).
 - `lang=en|fr|ar` overrides `Accept-Language`; English is the fallback.
@@ -22,11 +22,62 @@
 
 ```ts
 export interface RegisterResponse { id: string; email: string; displayName: string; }
-export interface TokenResponse { accessToken: string; refreshToken: string; expiresIn: number; }
+export interface LoginResponse { twoFactorRequired?: true; }
 export type UserRole = 'USER' | 'ADMIN';
 export interface User {
   id: string; email: string; displayName: string; image: string | null;
   anonymous: boolean; roles: UserRole[];
+}
+```
+
+Login no longer returns application tokens. Send browser requests with
+`credentials: 'include'` (or Axios `withCredentials: true`). Before the first
+unsafe request, call `GET /api/v1/auth/csrf` with credentials; the server sets
+`XSRF-TOKEN` and returns `{ token }`. Send that value as `X-XSRF-TOKEN` on every
+`POST`, `PUT`, `PATCH`, and `DELETE`. After login, use the session cookie for
+protected routes such as `/api/v1/users/me`; logout is a bodyless
+`POST /api/v1/auth/logout` and invalidates the session.
+
+The backend has been migrated, but this handoff does not imply a frontend code
+change. Existing frontend token storage/interceptors must be migrated before
+they can use the new auth flow.
+
+## Admin
+
+Every `/api/v1/admin/**` endpoint requires an authenticated session with the
+`ADMIN` role. Send credentials on requests. Mutating requests also require the
+`X-XSRF-TOKEN` header obtained from `/api/v1/auth/csrf`. Anonymous requests
+receive `401`; authenticated non-admin users receive `403`.
+
+| Method | URL | Query/body | Response |
+| --- | --- | --- | --- |
+| GET | `/api/v1/admin/users` | `q`, `page`, `size`, `sort=createdAt|email|displayName|enabled|id[,asc|desc]` | `PageResponse<AdminUser>` |
+| GET | `/api/v1/admin/users/{userId}` | — | `AdminUser` |
+| PATCH | `/api/v1/admin/users/{userId}/status` | `{"enabled": boolean}` | `AdminUser` |
+| PATCH | `/api/v1/admin/users/{userId}/roles` | `{"roles": ["USER"|"ADMIN"]}` | `AdminUser` |
+| DELETE | `/api/v1/admin/users/{userId}` | — | `204 No Content` |
+| GET | `/api/v1/admin/moderation` | required `type`, optional `hidden`, `page`, `size`, `sort=createdAt|id[,asc|desc]` | `PageResponse<ModerationItem>` |
+| PATCH | `/api/v1/admin/moderation/{type}/{contentId}` | `{"hidden": boolean}` | `204 No Content` |
+
+`q` searches user email and display name. Page size defaults to `20` and is
+capped at `100`. Moderation `type` is one of `TRIP`, `CHAT_MESSAGE`,
+`DISCUSSION`, or `DISCUSSION_REPLY`. Hiding is reversible; hidden content is
+excluded from regular user-facing lists. An administrator cannot disable,
+demote, or delete themself, nor remove the last enabled administrator. Those
+conflicts return `409` (`ADMIN_SELF_LOCKOUT` or `LAST_ADMIN_REQUIRED`).
+
+```ts
+export interface AdminUser {
+  id: string; email: string; displayName: string; image: string | null;
+  anonymous: boolean; enabled: boolean; twoFactorEnabled: boolean;
+  hasPassword: boolean; googleLinked: boolean; roles: UserRole[];
+  createdAt: string;
+}
+
+export type ModerationType = 'TRIP' | 'CHAT_MESSAGE' | 'DISCUSSION' | 'DISCUSSION_REPLY';
+export interface ModerationItem {
+  id: string; type: ModerationType; title: string | null; content: string;
+  authorId: string; authorName: string; createdAt: string; hiddenAt: string | null;
 }
 ```
 
@@ -49,8 +100,6 @@ export interface PageResponse<T> {
 | GET | `/api/v1/cities/{cityId}/matches` | `page`, `size`, `lang` | `PageResponse<Match>` |
 | GET | `/api/v1/matches` | `cityId`, inclusive Morocco-calendar `dateFrom`, `dateTo` (`yyyy-MM-dd`), `page`, `size`, `sort=kickoffAt|matchCode[,asc|desc]`, `lang` | `PageResponse<Match>` |
 | GET | `/api/v1/matches/{matchId}` | `lang` | `MatchDetails` |
-| GET | `/api/v1/teams/{teamId}` | `lang` | `Team` |
-| GET | `/api/v1/teams/{teamId}/squad` | — | `Squad` |
 
 ```ts
 export interface City {
@@ -90,8 +139,6 @@ export type PlayerPosition = 'FORWARD' | 'MIDFIELDER' | 'DEFENDER' | 'GOALKEEPER
 export type GoalType = 'NORMAL' | 'PENALTY' | 'OWN_GOAL' | 'FREE_KICK';
 export interface PlayerStats { goals: number; assists: number; yellowCards: number; redCards: number; starts: number; minutesPlayed: number; }
 export interface Player { id: string; name: string; jerseyNumber: number; position: PlayerPosition; teamId: string; stats: PlayerStats; }
-export interface Team { id: string; name: string; officialName: string; nickname: string | null; countryCode: string; }
-export interface Squad { teamId: string; manager: string; players: Player[]; }
 export interface Goal { scorerId: string; scoringTeamId: string; assistId: string | null; minute: number; addedTime: number | null; type: GoalType; }
 export interface MatchLineup { teamId: string; playerIds: string[]; captainId: string; }
 export interface MatchDetails { match: Match; goals: Goal[]; lineups: MatchLineup[]; }

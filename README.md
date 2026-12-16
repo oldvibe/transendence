@@ -1,298 +1,676 @@
+*This project has been created as part of the 42 curriculum by yanait-e, mouahman, elel-m-b, oessmiri, yjaafar.*
+
 # AtlasMatch — World Cup 2030 Travel & Community Platform
 
-Choose a match or city → discover the city → plan your trip → connect with other fans.
+## Description
 
-## Stack
+AtlasMatch is a full-stack web application for fans travelling to Morocco for the
+**FIFA World Cup 2030**:
 
-| Layer    | Tech                                                         |
-|----------|--------------------------------------------------------------|
-| Backend  | Java 17, Spring Boot 4.1.1, Spring Security (JWT), JPA, WebSocket |
-| Frontend | Angular (standalone), TypeScript, Tailwdind CSS, spartan/ui   |
-| Database | PostgreSQL 17 with Flyway migrations                          |
+> **Choose a match or city → discover the city → plan your trip → connect with other fans.**
+
+Key features:
+
+- Browse the 6 host cities, 12 sample matches (FIFA has not published the 2030 schedule) and,
+  per city, real hotels, restaurants, transport options and places, each with a Google Maps link.
+- Build a personal trip itinerary day by day, mixing free notes and catalog items.
+- Discuss with other fans in community channels, chat live in the global chat, add friends and see who is online.
+- Accounts with email/password or Google sign-in, optional two-factor authentication,
+  account settings (change email/password, delete account).
+- Admin panel: user management, roles, account status and content moderation.
+- Full interface in **English, French and Arabic** (with right-to-left layout for Arabic),
+  light and dark themes.
+
+---
+
+## Team information
+
+| Member | Login | Role | Responsibilities |
+|---|---|---|---|
+| Mohamed Ouahmane | `mouahman` | Tech Lead, Developer | Frontend foundation: layout, navbar/footer, shared component library, auth pages, account settings, cities & matches pages |
+| Yasyn Nait Edderhm | `yanait-e` | Product Owner (PO), Developer | Backend catalog (cities, matches, hotels, restaurants, transport, places), trips, community, catalog/trips frontend integration |
+| El Hassane El M'barki | `elel-m-b` | Project Manager (PM), Developer | Infrastructure: Docker Compose, Makefile, CI, database setup, HTTPS (Caddy), WebSocket chat backend, friends API |
+| Ossama Essmiri | `oessmiri` | Developer | Backend auth & users: registration/login, sessions, Google sign-in, 2FA, account management, admin & moderation API |
+| Yahya Jaafar (N0ViP) | `yjaafar` | Developer | Frontend: admin panel, community (live chat, friends, profiles, presence), trips pages, 3D globe |
+
+---
+
+## Project management
+
+- **Tasks:** tracked with **GitHub Issues**.
+- **Communication:** **Discord**.
+- **Meetings:** the team met once a week.
+- **Split of the work:** each member owns one area (catalog, authentication, infrastructure,
+  frontend foundation, frontend features), described in [`docs/team/`](docs/team/00-conventions.md).
+- **Branches:** work happens on separate branches (`backend_auth`, `websocket`,
+  `frontend-main`, …) that are brought together in `dev`, many of them through pull requests.
+- **Commits:** most follow Conventional Commits (`feat(auth): …`, `fix: …`).
+- **Automatic checks:** GitHub Actions builds the project, runs the tests and starts the full
+  stack on each code push and pull request.
+
+---
+
+## Technical stack
+
+| Layer | Technology | Why we chose it |
+|---|---|---|
+| Frontend | **Angular 21** (standalone components, signals), TypeScript | Full framework with routing, forms, HTTP client and DI built in, which suits a large app split across several developers. |
+| Styling | **Tailwind CSS 4** + our own component library (`frontend/src/app/shared/components`) | Utility classes keep the styling consistent and responsive without separate CSS files per page. |
+| i18n | **Transloco** (en / fr / ar) | Runtime language switching, lazy-loaded translation files, RTL support. |
+| Backend | **Java 17, Spring Boot 4** (Web, Security, Data JPA, Validation, WebSocket/STOMP) | Mature, strongly typed, with built-in security (password hashing, CSRF, sessions). |
+| Auth | **Server-side sessions** (HTTP-only cookie) + CSRF token, **BCrypt** password hashing, Google Identity Services, TOTP 2FA | Sessions can be revoked instantly (logout, disabled account), unlike stateless JWTs. |
+| Database | **PostgreSQL 17** with **Flyway** migrations | Relational data with many foreign keys (cities → hotels/matches/…, users → trips/messages). Flyway versions the schema so every machine gets the same database. |
+| ORM | **Hibernate / Spring Data JPA** (`ddl-auto: validate`) | Type-safe repositories and query specifications for filtering and pagination. |
+| DevOps | **Docker Compose + Make** | The whole stack starts with one command (`make`). |
+| HTTPS | **Caddy 2** reverse proxy | Automatic TLS (`tls internal`) in front of the API, WebSocket and frontend, with almost no configuration. |
+
+---
+
+## Database schema
 
 
-## Running the project (Getting Started)
+### Global Database ER Diagram
 
-### 1. Prerequisites
+```mermaid
+erDiagram
+    roles {
+        uuid id PK
+        varchar name UK
+    }
 
-* **Docker Desktop** (Windows/macOS) or **Docker Engine + Compose v2** (Linux).
-* **GNU Make**
-  * Linux / macOS: already installed (`make --version`).
-  * Windows: use **WSL2** (recommended), or Git Bash with `choco install make`.
-    Without Make, you can run the equivalent `docker compose …` commands listed in
-    `make help`.
-* **Git**.
+    users {
+        uuid id PK
+        varchar email UK
+        varchar password_hash
+        varchar display_name
+        varchar image
+        boolean is_anonymous
+        boolean is_enabled
+        varchar google_id UK
+        boolean two_factor_enabled
+        text two_factor_secret
+        integer two_factor_failed_attempts
+        timestamptz two_factor_locked_until
+        timestamptz created_at
+        timestamptz updated_at
+    }
 
-You do **not** need Java, Maven, Node.js or PostgreSQL installed — the backend and
-the frontend both run inside containers. The database is created automatically.
+    user_roles {
+        uuid user_id PK, FK
+        uuid role_id PK, FK
+    }
 
-### 2. Clone
+    user_2fa_recovery_codes {
+        uuid id PK
+        uuid user_id FK
+        varchar code_hash
+    }
+
+    terms_acceptances {
+        uuid id PK
+        uuid user_id FK
+        varchar terms_version
+        timestamptz accepted_at
+        varchar ip_address
+    }
+
+    uploaded_images {
+        uuid id PK
+        varchar content_type
+        bytea content
+        varchar owner_type
+        uuid owner_id
+        uuid user_id FK
+        timestamptz created_at
+    }
+
+    friends {
+        uuid id PK
+        uuid requester_id FK
+        uuid addressee_id FK
+        text status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    cities {
+        uuid id PK
+        varchar name
+        varchar slug UK
+        varchar stadium_name
+        integer stadium_capacity
+        numeric lat
+        numeric lon
+        numeric stadium_lat
+        numeric stadium_lon
+        text stadium_status
+        text description
+        varchar image_url
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    teams {
+        uuid id PK
+        varchar name
+        varchar official_name
+        varchar nickname
+        varchar manager
+        varchar country_code UK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    matches {
+        uuid id PK
+        uuid city_id FK
+        varchar match_code UK
+        varchar home_team
+        varchar away_team
+        uuid home_team_id FK
+        uuid away_team_id FK
+        timestamptz kickoff_at
+        text stage
+        varchar group_code
+        text status
+        integer home_score
+        integer away_score
+        boolean demo
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    players {
+        uuid id PK
+        uuid team_id FK
+        varchar name
+        integer jersey_number
+        text position
+        integer goals
+        integer assists
+        integer yellow_cards
+        integer red_cards
+        integer starts
+        integer minutes_played
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    match_goals {
+        uuid id PK
+        uuid match_id FK
+        uuid scorer_id FK
+        uuid scoring_team_id FK
+        uuid assist_id FK
+        integer minute
+        integer added_time
+        text type
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    match_lineups {
+        uuid id PK
+        uuid match_id FK
+        uuid team_id FK
+        uuid captain_id FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    match_lineup_players {
+        uuid lineup_id PK, FK
+        uuid player_id PK, FK
+    }
+
+    hotels {
+        uuid id PK
+        uuid city_id FK
+        varchar name
+        text description
+        varchar image_url
+        numeric latitude
+        numeric longitude
+        text type
+        integer stars
+        numeric price_per_night
+        numeric rating_avg
+        numeric distance_km
+        numeric distance_to_transport_km
+        integer rating_count
+        varchar address
+        boolean listed
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    restaurants {
+        uuid id PK
+        uuid city_id FK
+        varchar name
+        text description
+        varchar image_url
+        numeric latitude
+        numeric longitude
+        text cuisine
+        text price_level
+        numeric rating_avg
+        numeric distance_km
+        integer rating_count
+        varchar address
+        boolean listed
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    transport {
+        uuid id PK
+        uuid city_id FK
+        varchar name
+        text description
+        varchar image_url
+        numeric latitude
+        numeric longitude
+        text mode
+        varchar line_name
+        varchar from_area
+        varchar to_area
+        numeric price
+        integer duration_min
+        boolean listed
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    places {
+        uuid id PK
+        uuid city_id FK
+        varchar name
+        text description
+        varchar image_url
+        numeric latitude
+        numeric longitude
+        text type
+        varchar address
+        timestamptz starts_at
+        timestamptz ends_at
+        boolean listed
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    catalog_translations {
+        uuid id PK
+        text resource_type
+        uuid resource_id
+        varchar language
+        text name
+        text description
+        text stadium_name
+        text cuisine
+        text line_name
+        text from_area
+        text to_area
+        text official_name
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    trips {
+        uuid id PK
+        uuid owner_id FK
+        uuid city_id FK
+        varchar title
+        date start_date
+        date end_date
+        timestamptz deleted_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    trip_items {
+        uuid id PK
+        uuid trip_id FK
+        text item_type
+        uuid ref_id
+        date item_date
+        time item_time
+        integer position
+        text note
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    community_channels {
+        uuid id PK
+        varchar name
+        varchar description
+        uuid city_id FK
+        uuid created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    community_members {
+        uuid channel_id PK, FK
+        uuid user_id PK, FK
+        timestamptz created_at
+    }
+
+    discussions {
+        uuid id PK
+        uuid channel_id FK
+        uuid author_id FK
+        varchar title
+        text body
+        timestamptz deleted_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    discussion_replies {
+        uuid id PK
+        uuid discussion_id FK
+        uuid author_id FK
+        text body
+        timestamptz deleted_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    conversations {
+        uuid id PK
+        text type
+        varchar title
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    chat_messages {
+        uuid id PK
+        uuid conversation_id FK
+        uuid sender_id FK
+        text content
+        timestamptz deleted_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    roles ||--o{ user_roles : "assigned to"
+    users ||--o{ user_roles : "has"
+    users ||--o{ user_2fa_recovery_codes : "owns"
+    users ||--o{ terms_acceptances : "accepts"
+    users ||--o{ uploaded_images : "uploads"
+    users ||--o{ friends : "requester"
+    users ||--o{ friends : "addressee"
+
+    cities ||--o{ matches : "hosts"
+    teams ||--o{ matches : "home team"
+    teams ||--o{ matches : "away team"
+    teams ||--o{ players : "has"
+    matches ||--o{ match_goals : "has"
+    players ||--o{ match_goals : "scorer"
+    players ||--o{ match_goals : "assist"
+    teams ||--o{ match_goals : "scoring team"
+    matches ||--o{ match_lineups : "has"
+    teams ||--o{ match_lineups : "fields"
+    players ||--o{ match_lineups : "captain"
+    match_lineups ||--o{ match_lineup_players : "contains"
+    players ||--o{ match_lineup_players : "plays in"
+
+    cities ||--o{ hotels : "has"
+    cities ||--o{ restaurants : "has"
+    cities ||--o{ transport : "has"
+    cities ||--o{ places : "has"
+    cities ||--o{ trips : "destination"
+    cities ||--o{ community_channels : "scopes"
+
+    users ||--o{ trips : "owns"
+    trips ||--o{ trip_items : "contains"
+
+    users ||--o{ community_channels : "creates"
+    community_channels ||--o{ community_members : "has"
+    users ||--o{ community_members : "joins"
+    community_channels ||--o{ discussions : "has"
+    users ||--o{ discussions : "authors"
+    discussions ||--o{ discussion_replies : "has"
+    users ||--o{ discussion_replies : "authors"
+
+    conversations ||--o{ chat_messages : "has"
+    users ||--o{ chat_messages : "sends"
+```
+
+## Features list
+
+| Feature | Description | Implemented by |
+|---|---|---|
+| Registration / login | Email + password, validated on frontend and backend, BCrypt hashing, session cookie + CSRF | Ossama (backend), Mohamed (frontend) |
+| Google sign-in | Google Identity Services ID token verified by the backend | Ossama (backend), Mohamed (frontend) |
+| Two-factor authentication | TOTP setup with QR code, recovery codes, lockout after failed attempts | Ossama (backend), Mohamed (frontend) |
+| Account settings | Change email (password required), change password, delete account | Ossama (backend), Mohamed (frontend) |
+| Cities | List and detail pages with photo galleries | Yasyn (backend), Mohamed / Yasyn (frontend) |
+| Matches | Schedule, match details, line-ups, goals | Yasyn (backend), Mohamed / Yasyn (frontend) |
+| Hotels, restaurants, transport, places | Per-city catalog with filters, sorting and pagination, and a name search for restaurants | Yasyn (backend), Yasyn / Mohamed (frontend) |
+| Trip planner | Create trips, add notes or catalog items per day, reorder and move items between days | Yasyn (backend), Yahya / Yasyn (frontend) |
+| Community | City channels, discussions and replies, next to the live chat and friends | El Hassane (chat, friends), Yasyn (channels, discussions) |
+| Admin panel | Users, roles, enable/disable accounts, content moderation | Ossama (backend), Yahya (frontend) |
+| Image upload | Profile photo (JPEG or PNG, 5 MiB), checked on both sides, replaced or removed by its owner | Yasyn (backend), Mohamed (frontend) |
+| Live chat & presence | WebSocket/STOMP global chat with saved history, reconnection and online status | El Hassane (backend), Yahya (frontend) |
+| Friends & profiles | Send, accept or reject requests, remove friends, view profiles | El Hassane (backend), Yahya (frontend) |
+| i18n & RTL | English, French, Arabic; RTL layout for Arabic; localized API content | Mohamed (frontend), Yasyn (backend catalog) |
+| 3D globe | Interactive globe of the 48 nations on the home page, with search and filters | Yahya, Yasyn (translations) |
+| Themes | Light / dark mode | Mohamed |
+| Legal pages | Privacy Policy and Terms of Service in three languages, linked from the footer | Mohamed (page), Yasyn (text) |
+| Infrastructure | Docker Compose, Makefile, CI, Flyway, HTTPS with Caddy | El Hassane |
+
+---
+
+## Modules
+
+> Names and points follow the module list of the subject. Only modules that work in the demo count.
+
+| # | Module | Type | Pts | Justification | Members | Status |
+|---|---|---|---|---|---|---|
+| 1 | Use a framework for both frontend and backend | Major | 2 | Angular 21 + Spring Boot 4 | All | ✅ Verified |
+| 2 | Real-time features (WebSockets) | Major | 2 | STOMP global chat and presence, broadcast to every client, automatic reconnection | El Hassane, Yahya | ✅ Verified |
+| 3 | User interaction (chat, profile, friends) | Major | 2 | Global chat, profile view, friend requests and friends list | El Hassane, Yahya | ✅ Verified |
+| 4 | Standard user management | Major | 2 | Editable profile, avatar with a default, friends with online status, profile page | Ossama, Mohamed, Yahya | ✅ Verified |
+| 5 | Advanced permissions system | Major | 2 | USER / ADMIN roles, admin panel (view, change role, disable, delete), moderation | Ossama, Yahya | ✅ Verified |
+| 6 | Use an ORM | Minor | 1 | Hibernate / Spring Data JPA, Flyway-managed schema | Yasyn, Ossama | ✅ Verified |
+| 7 | Support for multiple languages | Minor | 1 | Full en / fr / ar translations, language switcher, translated catalog | Mohamed, Yasyn | ✅ Verified |
+| 8 | Right-to-left language support | Minor | 1 | Arabic mirrors the whole layout | Mohamed | ✅ Verified |
+| 9 | Advanced search (filters, sorting, pagination) | Minor | 1 | Catalog pages backed by JPA Specifications; the URL keeps the search | Yasyn | ✅ Verified |
+| 10 | Two-factor authentication | Minor | 1 | TOTP, recovery codes, lockout | Ossama, Mohamed | ✅ Verified (needs `APP_2FA_ENCRYPTION_KEY`) |
+| 11 | Custom design system | Minor | 1 | 12 reusable components in use from `shared/components`, color tokens, typography, icons | Mohamed | ✅ Present; prepare the demo |
+| 12 | Remote authentication (OAuth 2.0) | Minor | 1 | Google sign-in | Ossama, Mohamed | ✅ Verified (needs `GOOGLE_CLIENT_ID`) |
+
+**Point calculation**
+
+| | Points |
+|---|---|
+| Verified (1–10 and 12) | 16 |
+| Design system (11) | +1 → 17 |
+| **Required to pass** | **14** |
+
+"Verified" means tested in Chrome on 2026-12-15; the evaluator decides which modules count.
+File upload is not claimed: the subject asks for several file types and upload progress,
+and the app only accepts profile photos.
+
+---
+
+## Individual contributions
+
+- **Mohamed Ouahmane (mouahman):**
+  - **Built:** the frontend foundation: routing, layout, navbar and footer, color palette,
+    themes and the shared component library. Also the registration, login, Google sign-in and
+    two-factor pages, the account settings, the city and match pages, and the language and
+    right-to-left support.
+  - **Challenge, sessions:** the frontend first stored login tokens in the browser. It was
+    moved to server sessions, with interceptors and guards that react when a session ends.
+  - **Challenge, languages:** city data stayed in the old language after a language change.
+    The pages now load it again when the language changes.
+  - **Challenge, dropdowns and dialogs:** the custom backdrop did not size correctly on medium
+    screens. They now use the Angular CDK overlay, which handles position, scroll and dismissal.
+- **Yasyn Nait Edderhm (yanait-e):**
+  - **Built:** the backend catalog (cities, matches, hotels, restaurants,
+    transport, places): its database schema, demo data, filters, sorting, pagination and
+    English / French / Arabic content. Also the trip planner and the community channels and
+    discussions (API and first frontend integration), profile photo upload, and the tests of
+    these modules on a real PostgreSQL database (Testcontainers).
+  - **Challenge, search:** `%` and `_` typed by a user acted as SQL wildcards, and a French or
+    Arabic name was not found. The search now escapes these characters and looks in both the
+    original and the translated name.
+  - **Challenge, trip order:** moving an item to another day could leave a gap in the order of
+    the items. The new position is now computed before the date changes, so each day stays
+    numbered without holes.
+  - **Challenge, merging branches:** several branches added Flyway migrations with the same
+    version number. They were renumbered into one sequence, and a test runs all of them on an
+    empty database.
+- **El Hassane El M'barki (elel-m-b):**
+  - **Built:** the backend Global Chat using Spring WebSocket and STOMP, allowing authenticated users to exchange real-time messages. Implemented message persistence in PostgreSQL, real-time message broadcasting, and a REST API for retrieving chat history. Also contributed to the Friend System for managing friendships between users.
+  - **Challenge, WebSocket authentication:** WebSocket connections needed to use the application's session-based authentication. The existing HTTP session is used to identify and authenticate users during the STOMP connection.
+  - **Challenge, message persistence:** messages needed to remain available after users disconnect. Messages are stored in PostgreSQL and can be retrieved later through the chat history REST API.
+  - **Challenge, friend management:** prevent invalid friendship operations and unauthorized access. The authenticated user's identity is obtained from the security context rather than trusting a user ID provided by the client.
+- **Ossama Essmiri (oessmiri):**
+  - **Built:** backend authentication with Google sign-in, optional TOTP two-factor
+    authentication (including recovery codes), and `USER` / `ADMIN` permissions for
+    protected features and admin user management.
+  - **Demo:** sign in with Google, enable 2FA and complete the login challenge, then
+    compare access as a regular user and an admin.
+  - **Challenge:** keep accounts with 2FA protected during login; a session-bound
+    challenge prevents access to protected routes until the user verifies a code.
+- **Yahya Jaafar (yjaafar):**
+  - **Built:** the admin panel (user list, search, roles, status and deletion) in three
+    languages, the live global chat, the friends and presence panels, the 3D globe of the home
+    page, and lazy loading of the pages.
+  - **Challenge, admin requests:** changes sent by the admin panel need a CSRF token. The admin
+    service now requests one before each update or deletion.
+
+---
+
+## Instructions
+
+### Prerequisites
+
+- **Docker Engine + Compose v2** (or Docker Desktop)
+- **GNU Make**
+- **Git**
+
+Java, Maven, Node.js and PostgreSQL are **not** needed on the host: everything runs in containers.
+
+### Run
 
 ```bash
 git clone <repo-url> atlasmatch
 cd atlasmatch
-```
-
-### 3. Run
-
-```bash
+cp .env.example .env   # optional: `make` creates the missing secrets
 make
 ```
 
-That is the entire setup. `make` is the same as `make up`. The first run takes a few
-minutes (it builds the backend and frontend images); later runs start in seconds.
+Then open **https://localhost:4200**.
 
-Open **http://localhost:4200**.
+`make` builds and starts PostgreSQL, the backend (Flyway applies all migrations and seeds
+the catalog data), the frontend, and **Caddy**, the HTTPS reverse proxy. The backend and
+frontend need up to a minute after `make` returns. Browsers only reach the app through
+Caddy, so pages, `/api` and the WebSocket `/ws` are encrypted. PostgreSQL is also published
+on the host for database tools; the backend and frontend are not.
 
-No `.env` file is required: every setting has a working development default. If you
-want to override a port or credential, copy the template first — see
-[Environment variables](#environment-variables).
+Caddy signs its certificate with its own local CA (`tls internal`), so the browser
+shows a warning on the first visit: accept it once to continue.
 
-### What `make` does automatically
+To access the app from another device on the same network, set `ATLAS_LAN_HOST`
+in `.env` to the server's LAN IP address, then run `make up`. Open
+`https://<LAN-IP>:4200` on the other device (use your configured `HTTPS_PORT`
+if different). The device must be able to reach the host on that port and must
+trust Caddy's local CA or accept its certificate warning. This is a local-network
+address; it does not make the app available on the public internet. Google sign-in
+may require a separately configured authorized origin.
 
-| Step | What happens |
-|------|--------------|
-| 1 | Checks the host ports are free and fails fast with the exact fix if not. |
-| 2 | Starts **PostgreSQL 17** on a persistent named volume (`atlas_pgdata`) — while the two images build in the background. |
-| 3 | Builds the backend image (`backend/Dockerfile`: Maven build → JRE 17 runtime; dependencies cached across builds). |
-| 4 | Builds the frontend image (`frontend/Dockerfile`: Node 22 + `npm ci`). |
-| 5 | Creates the **`atlas` database and `atlas` user** on first start — no `psql`, no manual `CREATE DATABASE`. |
-| 6 | Waits for the PostgreSQL **healthcheck** (`pg_isready`) to pass. |
-| 7 | Starts **Spring Boot**, which runs **Flyway V1 → V2 → V3** automatically, then validates the schema with Hibernate (`ddl-auto: validate`). |
-| 8 | Flyway **loads the seed data** (2 roles, 6 host cities, 12 matches, hotels, restaurants, transport lines, places) — idempotently. |
-| 9 | Starts the **Angular dev server** on port 4200, proxying `/api` and `/ws` to the backend container. |
-| 10 | Waits for the backend container to be healthy and prints the URLs. |
+### Configuration (`.env`)
 
-The startup order is enforced by Docker Compose health conditions, not by timing:
-
-```text
-make
- └── db  (PostgreSQL) ──► healthcheck: pg_isready ──► healthy
-      └── api (Spring Boot) ──► Flyway V1, V2, V3 ──► JPA validate ──► healthy
-           └── web (Angular dev server) ──► http://localhost:4200
-```
-
-### URLs
-
-| What | URL | Notes |
-|------|-----|-------|
-| Frontend | http://localhost:4200 | Angular dev server, live reload |
-| Backend API | http://localhost:8080 | base path `/api` once the modules land |
-| Swagger UI | http://localhost:8080/swagger-ui.html | OpenAPI document and interactive API reference |
-| Health check | http://localhost:8080/actuator/health | `make verify` checks it automatically |
-| PostgreSQL | `localhost:5432` | database `atlas`, user `atlas`, password `atlas` |
-
-### Makefile commands
-
-| Command | What it does |
-|---------|--------------|
-| `make` | Start the complete project (default target, same as `make up`). |
-| `make up` | Start PostgreSQL, backend and frontend in the background. |
-| `make down` | Stop the project. **Keeps** the database volume. |
-| `make logs` | Follow all service logs (`make logs SERVICE=api` for one service). |
-| `make status` | Containers + PostgreSQL health + the Flyway history table. |
-| `make verify` | Full acceptance check: containers, migrations, tables, seed data, health endpoint. |
-| `make db-reset` | Delete the database volume, recreate it, and re-run Flyway from V1. |
-| `make clean` | Remove the containers, network and images built from this repo (sources and data are kept). |
-| `make restart` | Restart the running containers. |
-| `make build` | Rebuild the backend/frontend images without starting them. |
-| `make help` | List every command and the effective ports. |
-| `make ps` | `docker compose ps` — containers and their health. |
-
-### Stopping the project
-
-```bash
-make down
-```
-
-The database is preserved in the `atlasmatch_atlas_pgdata` volume, so `make` brings
-the same data back. (`Ctrl+C` is not needed — everything runs detached.)
-
-### Resetting the database
-
-```bash
-make db-reset
-```
-
-This runs `docker compose down -v` (deletes the volume and all data), starts the stack
-again, and lets Flyway rebuild the schema and seed data from `V1`. Use it whenever the
-schema is in a bad state, after changing a migration, or to reproduce a clean install.
-
-### Verifying that the database and infrastructure are ready
-
-```bash
-make verify
-```
-
-Expected output — every migration `success = t`, all 9 tables, and the seeded row counts:
-
-```text
-Flyway
- version |      description        | success
----------+-------------------------+---------
- 1       | create core schema      | t
- 2       | create catalog schema   | t
- 3       | seed demo data          | t
-
-Seed data
-   roles 2 · cities 6 · matches 12 · hotels 30 · restaurants 30 · transport 18 · places 24
-```
-
-To inspect the database directly (credentials and database name live in the container,
-so nothing has to be configured locally):
-
-```bash
-docker exec -it atlas-db psql -U atlas -d atlas \
-  -c "SELECT version, description, success FROM flyway_schema_history ORDER BY installed_rank;"
-
-docker exec -it atlas-db psql -U atlas -d atlas -c "\dt"
-docker exec -it atlas-db psql -U atlas -d atlas -c "SELECT name, slug FROM cities ORDER BY name;"
-```
-
-`make status` is the quicker version of the first command.
-
-### Environment variables
-
-Running `make` needs **no** configuration. Copy `.env.example` to `.env` only to
-override a default:
-
-```bash
-cp .env.example .env
-```
-
-`docker compose` and the Makefile both read `.env` from the project root. Keep the
-format `KEY=value` (no quotes, no inline comments). `.env` is git-ignored — never
-commit it.
+`.env` is git-ignored; `.env.example` is the template.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `POSTGRES_DB` | `atlas` | Database name, created automatically. |
-| `POSTGRES_USER` | `atlas` | Database user. |
-| `POSTGRES_PASSWORD` | `atlas` | Development password — change it for anything shared. |
-| `POSTGRES_PORT` | `5432` | Host port mapped to PostgreSQL (change if 5432 is taken). |
-| `API_PORT` | `8080` | Host port of the backend. |
-| `WEB_PORT` | `4200` | Host port of the frontend. |
-| `SPRING_PROFILES_ACTIVE` | `dev` | Active Spring profile. |
-| `APP_JWT_SECRET` | `change-me-…` | JWT signing key; ≥256 bits in any real environment. |
-| `APP_CORS_ORIGIN` | `http://localhost:4200` | Browser origin allowed to call the API. |
+| `POSTGRES_DB` / `POSTGRES_USER` | `atlas` | Database name and user (also used by the backend) |
+| `POSTGRES_PASSWORD` | *(created by `make`)* | Database password. Each `make` gives it to the database user, so it can be changed here |
+| `HTTPS_PORT` | `4200` | Host port of the app (HTTPS, through Caddy) |
+| `ATLAS_LAN_HOST` | `127.0.0.1` | Server LAN IP for access from another device on the same network |
+| `HTTP_PORT` | `8081` | Host HTTP port; only redirects to HTTPS |
+| `POSTGRES_PORT` | `5431` | Port of PostgreSQL on this machine only (for psql / DBeaver) |
+| `SPRING_PROFILES_ACTIVE` | `dev` | Spring profile |
+| `SESSION_COOKIE_SECURE` / `SESSION_COOKIE_SAME_SITE` / `SESSION_TIMEOUT` | `true` / `lax` / `30m` | Session cookie settings |
+| `APP_CORS_ORIGIN` | `https://localhost:4200` | Origin allowed to call the API and open the WebSocket |
+| `APP_2FA_ENCRYPTION_KEY` | *(created by `make`)* | Encrypts the 2FA secrets. Keep it: without it, saved 2FA stops working. Without `make`, set it to the output of `openssl rand -base64 32` |
+| `GOOGLE_CLIENT_ID` | *(empty)* | **Required for Google sign-in** |
+| `APP_ADMIN_EMAIL` / `APP_ADMIN_PASSWORD` | *(empty)* | Seeds the first admin account on startup |
 
-The backend's `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` are derived from the
-`POSTGRES_*` values above by `docker-compose.yml`, so the API and the database can never
-disagree. They only need to be set manually when you run the backend outside Docker
-(commented out at the bottom of `.env.example`).
+### URLs
 
-> Changing `POSTGRES_*` after the volume exists has no effect — PostgreSQL only applies
-> them when it initialises an empty data directory. Run `make db-reset` afterwards.
+| What | URL |
+|---|---|
+| Frontend | https://localhost:4200 |
+| Backend API | https://localhost:4200/api/v1 |
+| WebSocket | wss://localhost:4200/ws |
 
-### Troubleshooting
+### Make commands
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| `make: command not found` | GNU Make is not installed | Linux/macOS: install `make`. Windows: use WSL2 or `choco install make`, or run the `docker compose` commands from `make help`. |
-| `Cannot connect to the Docker daemon` | Docker Desktop is not running | Start Docker Desktop and re-run `make`. |
-| `port is already allocated` / `5432 in use` | Another PostgreSQL (or another project) owns the port | Set `POSTGRES_PORT=5433` (or `API_PORT` / `WEB_PORT`) in `.env`, then `make`. |
-| `make` hangs at “waiting for db” | PostgreSQL failed to start, usually a corrupted volume | `make logs SERVICE=db`, then `make db-reset`. |
-| Flyway fails on startup and the API restarts in a loop | A migration failed; the whole migration transaction rolled back | `make logs SERVICE=api`, fix the SQL, then `make db-reset`. |
-| `FATAL: password authentication failed for user "atlas"` | `.env` credentials no longer match the initialised volume | `make db-reset` (a fresh volume applies the new credentials). |
-| `container name "/atlas-db" is already in use` | A stale container from a previous checkout | `make clean && make`. |
-| Backend up but `/actuator/health` not reachable yet | Spring Boot is still migrating/starting | Wait for the container to report healthy (`make ps`), then retry. |
-| Frontend container keeps restarting | `npm ci` failed while building, or the port is taken | `make logs SERVICE=web`, then `make build`. |
+| Command | What it does |
+|---|---|
+| `make` / `make up` | Build and start the whole stack |
+| `make down` | Stop (keeps the database volume) |
+| `make logs [SERVICE=api]` | Follow logs |
+| `make ps` | Show the running containers |
+| `make backend` / `make frontend` | Start only that part of the stack |
+| `make clean` | **Deletes the database volume**, the containers and the images |
+| `make help` | List all commands |
 
-Full infrastructure reference: [`docs/DATABASE-INFRASTRUCTURE.md`](docs/DATABASE-INFRASTRUCTURE.md).
+Troubleshooting and infrastructure details: [docs/DATABASE-INFRASTRUCTURE.md](docs/DATABASE-INFRASTRUCTURE.md).
 
-### Known gaps
+---
 
-The read-only catalog is complete: Flyway V1–V3 create and seed the data model,
-all catalog `GET /api/v1/...` endpoints are public, and Swagger UI is published
-at `/swagger-ui.html`.
+## Project structure
 
-The next application milestones remain owned by their respective teams:
-
-* Auth and users: registration, login, refresh/logout, JWT filter, profile
-  endpoints, and standard JSON 401/403 responses.
-* Frontend: routing, API services, auth state, feature pages, and user-facing
-  loading/empty/error states.
-* CORS and WebSocket/chat production wiring. Local development uses the Angular
-  proxy; direct browser calls need the pending CORS configuration.
-
-### Optional: running the backend or frontend on the host
-
-Hot reload is faster when the tools run on your machine (Java 17+ / Node 22+ required);
-everything talks to the same database because port 5432 is published.
-
-```bash
-make up                      # starts PostgreSQL + backend + frontend in Docker
-cd backend && ./mvnw spring-boot:run        # backend on the host instead (dev profile)
-cd frontend && npm install && npm start      # frontend on the host instead
+```text
+backend/    Spring Boot modular monolith: modules/<feature>/{controller,service,repository,entity,dto,mapper}
+frontend/   Angular app: core/ (auth, guards, interceptors, layout), shared/ (components), features/ (pages)
+docs/       Architecture, API conventions, database, UML, per-member docs
+docker-compose.yml + Makefile   The whole stack in one command
 ```
 
 ---
 
-## Structure
+## Resources
 
-- `backend/`  modular monolith: `modules/<feature>/{controller,service,repository,entity,dto,mapper}`
-- `frontend/`  `core/` (auth, interceptors, guards, layout), `shared/` (dumb components), `features/` (lazy pages)
-- `docs/`       project contracts, architecture, database, UML, per-member docs
-- `docker-compose.yml` + `Makefile` — the whole development stack in one command
+- Angular — https://angular.dev
+- Spring Boot — https://docs.spring.io/spring-boot/
+- Spring Security — https://docs.spring.io/spring-security/reference/
+- Flyway — https://documentation.red-gate.com/flyway
+- PostgreSQL — https://www.postgresql.org/docs/
+- Tailwind CSS — https://tailwindcss.com/docs
+- Transloco — https://jsverse.gitbook.io/transloco
 
-## Team & ownership (canonical)
+### Use of AI
 
-This table is the **single source of truth** for who owns what. If any other doc,
-diagram, or old file disagrees, this table and [`docs/team/`](docs/team/00-conventions.md) win.
+- **Mohamed (mouahman):**: AI tools were used as a support for design thinking and technical reasoning, not as a replacement for development work.
+  AI was consulted to clarify concepts, compare alternatives and challenge design decisions, particularly in the areas of authentication,
+  API contracts, user interface design, internationalization and frontend architecture.
+  Some written material, such as technical documents and task descriptions, was drafted with AI assistance and then reviewed and adjusted.
+  All suggestions were evaluated critically, adapted to the needs of the project and tested before being integrated.
+  Final decisions were made by the developer, and responsibility for the resulting work is fully assumed.
 
-| # | Owner               | Scope                                                        |
-|---|---------------------|--------------------------------------------------------------|
-| 1 | Backend lead        | root/config, security, CI, Docker, database                   |
-| 2 | Backend auth        | auth, user, JWT, roles                                        |
-| 3 | Backend catalog     | cities, matches, hotels, restaurants, transport, places       |
-| 4 | Frontend foundation | core/, routing, interceptors, guards, layout                  |
-| 5 | Frontend features   | shared/ components, cities and matches pages                  |
+- **Yasyn (yanait-e):** an AI assistant was used to clean up and document the catalog code,
+  merge the team's branches into `dev`, find and fix bugs across the app, write tests, and
+  draft this README and the legal pages.
 
-Per-member docs: [01-backend-lead](docs/team/01-backend-lead.md) ·
-[02-backend-auth](docs/team/02-backend-auth.md) ·
-[03-backend-catalog](docs/team/03-backend-catalog.md) ·
-[04-frontend-foundation](docs/team/04-frontend-foundation.md) ·
-[05-frontend-features](docs/team/05-frontend-features.md)
+- **Ossama (oessmiri):** I use AI as an assistant to review and understand the existing
+  codebase, diagnose issues, and suggest improvements, but I write, implement, test, and
+  verify the backend authentication and user-feature code myself.
+  
+- **El Hassane (elel-m-b):** an AI assistant was used to review my code,
+  identify and fix bugs across the application, improve code quality,
+  and write documentation for the features I implemented.
 
-### Ownership boundaries (where people usually get confused)
-
-- **JWT:** M1 owns the security filter chain and the hook point where the JWT filter is
-  registered; **M2 owns the JWT service + filter itself**, plus everything in
-  `modules/auth/` and `modules/user/`.
-- **Database:** M3 owns catalog migrations (V2, V3); **every migration is co-reviewed by
-  M1** (Flyway coordinator). Nobody else creates migration files.
-- **Infrastructure:** M1 owns `docker-compose.yml`, the root `Makefile`, `.env.example`
-  and the Dockerfiles. Everybody uses them via `make` — don't add machine-specific
-  setup steps, and don't commit a `.env`.
-- **Frontend:** M4 owns everything in `frontend/src/app/core/` (auth state, interceptor,
-  guards, layout, proxy). M5 owns `shared/` components and the `features/cities/` +
-  `features/matches/` pages.
-- **Later phases** (trips, community, chat, map, AI): ownership is assigned
-  before the phase starts — see the roadmap in [`docs/project.md`](docs/project.md).
-  Don't start them on your own.
-
-## Docs
-
-| Doc | What's inside |
-|---|---|
-| [docs/README.md](docs/README.md) | Docs index — where to find everything |
-| [docs/project.md](docs/project.md) | Full contracts: API shapes, DB rules, roadmap, DoD |
-| [docs/architecture.md](docs/architecture.md) | Module boundaries, dependency rules, deployment |
-| [docs/api-conventions.md](docs/api-conventions.md) | Endpoint catalog, error/pagination shapes |
-| [docs/database.md](docs/database.md) | ERD notes, migration rules, seed strategy |
-| [docs/DATABASE-INFRASTRUCTURE.md](docs/DATABASE-INFRASTRUCTURE.md) | Docker/PostgreSQL/Flyway wiring, config, verification, reset, troubleshooting |
-| [docs/uml/](docs/uml/README.md) | PlantUML diagrams (class, use case, sequence, deployment) |
-| [docs/team/00-conventions.md](docs/team/00-conventions.md) | Team rules — read this first |
-
-## Rules
-
-- Flyway owns the schema (`ddl-auto: validate`). Never edit the DB by hand.
-- The user module owns `User` and `Role`. The auth module owns only login, JWT and
-  RefreshToken.
-- Business entities live in community. The chat module is only a WebSocket adapter.
-- Controllers return DTOs, never JPA entities.
-- Git: GitHub Flow — `main` protected, `feature/…` branches, Conventional Commits
-  ([CONTRIBUTING.md](CONTRIBUTING.md)).
-- Never run `setup-structure.sh` on a populated repository — it is the original
-  one-shot scaffold and truncates the Flyway migrations. It now refuses to run unless
-  the migrations are empty.
+- **Yahya (yjaafar):** an AI assistant was used to help write code comments and unit tests, and
+  to debug, for the admin panel, the community pages (live chat, friends, presence), the trips
+  pages and the 3D globe.

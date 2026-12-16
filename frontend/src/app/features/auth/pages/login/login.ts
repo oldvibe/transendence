@@ -1,8 +1,9 @@
 import { AuthService } from '@/core/auth/auth.service';
-import { AuthResponse, isTokenResponse, LoginRequest } from '@/core/auth/auth.models';
+import { AuthResponse, LoginRequest, TwoFactorChallengeResponse } from '@/core/auth/auth.models';
 import { getFormErrorMessage, notBlank, readBackendError } from '@/shared/validators/form.validators';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { TranslocoService } from '@jsverse/transloco';
@@ -11,21 +12,24 @@ import { NavigationService } from '@/core/services/navigation.service';
 import { APP_ROUTES } from '@/app-routes';
 import { REASONS, RETURN_URL_PARAM, REASON_PARAM } from '@/core/utils/url.utils';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
-import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages } from '@/shared/forms/form-error-messages';
+import { FORM_ERROR_MESSAGE_KEYS, translateFormErrorMessages, translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 import { GoogleAuthButton } from '../../components/google-auth-button/google-auth-button';
+import { ErrorMessage } from '@/shared/components/error-message/error-message';
+import { LOGOUT_REASONS_KEYS } from '@/core/auth/auth.utils';
+import { handleServerError } from '@/shared/errors/server-error-handler';
 
 
-type LoginState = 'idle' | 'submitting' | 'loading' | 'success' | 'error';
+type LoginState = 'idle' | 'submitting' | 'success' | 'error';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, TextFieldComponent, GoogleAuthButton],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, TextFieldComponent, GoogleAuthButton, ErrorMessage],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
 export class Login {
 
-  state: LoginState = 'idle';
+  readonly state = signal<LoginState>('idle');
 
   private readonly authService = inject(AuthService);
   private readonly navigation = inject(NavigationService);
@@ -34,8 +38,9 @@ export class Login {
   private readonly transloco = inject(TranslocoService);
 
   readonly registerUrl = this.navigation.to(APP_ROUTES.register);
-  readonly emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
-  readonly passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
+  passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
   
   form = new FormGroup({
     email: new FormControl('', {
@@ -47,31 +52,44 @@ export class Login {
       validators: [Validators.required, notBlank]
     })
   });
-
   fieldErrors = {
     email: null as string | null,
     password: null as string | null
   };
+  serverError = signal<string | null>(null);
 
-  serverError = signal<{ code: string; message: string } | null>(null);
+  constructor() {
+    this.transloco.langChanges$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.refreshTranslatedFieldErrors());
+  }
+
+  private refreshTranslatedFieldErrors() {
+    this.emailErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.email);
+    this.passwordErrorMessages = translateFormErrorMessages(this.transloco, FORM_ERROR_MESSAGE_KEYS.login.password);
+
+    if (this.form.controls.email.invalid && this.fieldErrors.email !== null) {
+      this.fieldErrors.email = getFormErrorMessage(this.form.controls.email, this.emailErrorMessages);
+    }
+    if (this.form.controls.password.invalid && this.fieldErrors.password !== null) {
+      this.fieldErrors.password = getFormErrorMessage(this.form.controls.password, this.passwordErrorMessages);
+    }
+    this.changeDetector.markForCheck();
+  }
+
   ngOnInit() {
     const email = history['state']?.email;
     const reason = this.route.snapshot.queryParamMap.get(REASON_PARAM);
     const logoutReason = this.authService.readLogoutReason();
     const returnUrl = this.route.snapshot.queryParamMap.get(RETURN_URL_PARAM);
-    console.log(returnUrl, reason);
-    console.log(history['state']);
-    console.log('Login page initialized with email:', email, 'logoutReason:', logoutReason, 'returnUrl:', returnUrl);
     if (typeof email === 'string') {
       this.form.controls.email.setValue(email);
     }
-    // session expired or refresh failed
+
     if (logoutReason && returnUrl && reason === REASONS.AUTH_REQUIRED) {
-      this.notificationService.info(logoutReason);
+      this.notificationService.info(this.transloco.translate(LOGOUT_REASONS_KEYS[logoutReason]));
     } else if (returnUrl && reason === REASONS.AUTH_REQUIRED) {
-      // user was redirected to login page by auth guard
-      this.notificationService.info(this.transloco.translate('notifications.authRequired'));
-      // remove the returnUrl from the query params to avoid showing the message again on page refresh
+      this.notificationService.info(this.transloco.translate(LOGOUT_REASONS_KEYS['AUTH_REQUIRED']));
     }
     this.navigation.removeQureryParam(REASON_PARAM);
   }
@@ -82,60 +100,48 @@ export class Login {
   }
 
   login() {
-    this.state = 'submitting';
-
+    this.state.set('submitting');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.updateFieldErrors();
-      this.state = 'error';
+      this.state.set('error');
       return;
     }
-
+    this.setFormBusy(true);
     const request = this.form.getRawValue() as LoginRequest;
     this.authService.login(request).subscribe({
       next: (response) => this.completeAuthentication(response),
       error: (error) => {
-        this.state = 'error';
-        const backendError = readBackendError(error);
-        if (backendError?.code == 'VALIDATION_ERROR' && backendError.fieldErrors) {
-          this.updateServerFieldErrors(backendError.fieldErrors);
-          return;
-		    }
-        if (backendError?.code == 'UNAUTHORIZED') {
-          this.serverError.set({ code: backendError.code, message: backendError.message || this.transloco.translate('notifications.invalidCredentials') });
-          return;
-        }
-
-        this.serverError.set({ code: backendError?.code || 'UNKNOWN_ERROR', message: backendError?.message || this.transloco.translate('notifications.unknownError') });
+        this.setFormBusy(false);
+        this.state.set('error');
+        this.serverError.set(handleServerError(error, this.transloco));
       }
     });
   }
 
   googleLogin(idToken: string) {
-    if (this.state === 'submitting' || this.state === 'loading') {
+    if (this.state() === 'submitting') {
       return;
     }
-    this.state = 'submitting';
+
+    this.state.set('submitting');
     this.serverError.set(null);
+    this.setFormBusy(true);
     this.authService.googleLogin({ idToken }).subscribe({
       next: (response) => this.completeAuthentication(response),
       error: (error) => {
-        this.state = 'error';
-        const backendError = readBackendError(error);
-        this.serverError.set({
-          code: backendError?.code || 'UNKNOWN_ERROR',
-          message: backendError?.message || this.transloco.translate('auth.google.signInError'),
-        });
+        this.setFormBusy(false);
+        this.state.set('error');
+        this.serverError.set(handleServerError(error, this.transloco));
       }
     });
   }
 
   private completeAuthentication(response: AuthResponse) {
-    if (!isTokenResponse(response)) {
-      this.state = 'error';
-      this.serverError.set({
-        code: 'TWO_FACTOR_REQUIRED',
-        message: this.transloco.translate('auth.google.twoFactorPending'),
+    if ((response as TwoFactorChallengeResponse).twoFactorRequired) {
+      // The server keeps the pending login in the session, so the URL only carries the destination.
+      void this.navigation.goto(APP_ROUTES.twoFactorVerify, {
+        [RETURN_URL_PARAM]: this.navigation.readReturnUrl(),
       });
       return;
     }
@@ -145,26 +151,21 @@ export class Login {
         this.authService.setCurrentUser(user);
         void this.navigation.goto(this.navigation.readReturnUrl());
         this.notificationService.success(this.transloco.translate('notifications.welcomeBack', { name: user.displayName }));
-        this.state = 'success';
+        this.state.set('success');
       },
       error: (error) => {
-        this.state = 'error';
-        const backendError = readBackendError(error);
-        this.serverError.set({
-          code: backendError?.code || 'UNKNOWN_ERROR',
-          message: backendError?.message || this.transloco.translate('notifications.unknownError'),
-        });
+        this.setFormBusy(false);
+        this.state.set('error');
+        this.serverError.set(handleServerError(error, this.transloco));
       }
     });
   }
 
-  private updateServerFieldErrors(fieldErrors: Record<string, string>) {
-    for (const field in fieldErrors) {
-      if (field === 'email') {
-        this.fieldErrors.email = fieldErrors[field];
-      } else if (field === 'password') {
-        this.fieldErrors.password = fieldErrors[field];
-      }
+  private setFormBusy(isBusy: boolean): void {
+    if (isBusy) {
+      this.form.disable({ emitEvent: false });
+    } else {
+      this.form.enable({ emitEvent: false });
     }
   }
 }

@@ -14,25 +14,19 @@ public final class CityMapper {
 	private CityMapper() {
 	}
 
+	/** List item: English values with translated name/stadium when {@code translation} has them. */
 	public static CityDto toDto(City city, CatalogTranslation translation, long matchCount) {
-		return new CityDto(city.getId(), name(translation, city.getName()), city.getSlug(), stadiumName(translation, city.getStadiumName()),
+		return new CityDto(city.getId(), CatalogTranslation.nameOr(translation, city.getName()), city.getSlug(),
+				CatalogTranslation.stadiumNameOr(translation, city.getStadiumName()),
 				city.getStadiumCapacity(), matchCount, city.getLat(), city.getLon(), city.getImageUrl());
 	}
 
+	/** Detail view: the list fields plus the (translated) long description. */
 	public static CityDetailDto toDetailDto(City city, CatalogTranslation translation, long matchCount) {
-		return new CityDetailDto(city.getId(), name(translation, city.getName()), city.getSlug(), stadiumName(translation, city.getStadiumName()),
-				city.getStadiumCapacity(), matchCount, city.getLat(), city.getLon(), city.getImageUrl(), description(translation, city.getDescription()));
-	}
-
-	private static String name(CatalogTranslation translation, String fallback) {
-		return translation == null ? fallback : translation.nameOr(fallback);
-	}
-
-	private static String stadiumName(CatalogTranslation translation, String fallback) {
-		return translation == null ? fallback : translation.stadiumNameOr(fallback);
-	}
-
-	private static String description(CatalogTranslation translation, String fallback) {
-		return translation == null ? fallback : translation.descriptionOr(fallback);
+		return new CityDetailDto(city.getId(), CatalogTranslation.nameOr(translation, city.getName()), city.getSlug(),
+				CatalogTranslation.stadiumNameOr(translation, city.getStadiumName()),
+				city.getStadiumCapacity(), matchCount, city.getLat(), city.getLon(), city.getImageUrl(),
+				CatalogTranslation.descriptionOr(translation, city.getDescription()),
+				city.getStadiumLat(), city.getStadiumLon(), city.getStadiumStatus());
 	}
 }

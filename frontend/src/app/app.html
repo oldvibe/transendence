@@ -1,9 +1,7 @@
 <div [dir]="language.dir()" class="flex min-h-screen flex-col">
   <app-navbar />
-  <app-navigation-bar />
   <app-splash />
-  <app-banner />
-  <main class="w-full flex-1 bg-[var(--atlas-bg)] items-center justify-center">
+  <main class="w-full flex-1 bg-background text-on-surface">
     <app-toast-container />
     <router-outlet />
   </main>

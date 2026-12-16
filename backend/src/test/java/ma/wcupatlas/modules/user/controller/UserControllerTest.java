@@ -27,6 +27,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.web.servlet.MockMvc;
+import ma.wcupatlas.modules.user.dto.DeleteUser;
 
 @WebMvcTest(UserController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -55,22 +56,46 @@ class UserControllerTest {
 
     @Test
     @WithUserDetails("alice@example.com")
-    void patchMeRejectsInvalidEmail() throws Exception {
+    void patchMeRejectsDisplayNameThatIsTooLong() throws Exception {
         mockMvc.perform(patch("/api/v1/users/me")
                 .contentType(APPLICATION_JSON)
-            .content("{\"email\":\"not-an-email\"}"))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value("INVALID_EMAIL"))
-            .andExpect(jsonPath("$.fieldErrors.email").exists());
+                .content("{\"displayName\":\"" + "a".repeat(121) + "\"}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    /** Same minimum as registration, counted without the surrounding spaces that are not saved. */
+    @Test
+    @WithUserDetails("alice@example.com")
+    void patchMeRejectsDisplayNameThatIsTooShort() throws Exception {
+        for (String displayName : java.util.List.of("ab", " a ", "   ")) {
+            mockMvc.perform(patch("/api/v1/users/me")
+                    .contentType(APPLICATION_JSON)
+                    .content("{\"displayName\":\"" + displayName + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.displayName").exists());
+        }
     }
 
     @Test
     @WithUserDetails("alice@example.com")
     void deleteMeReturnsNoContent() throws Exception {
-        mockMvc.perform(delete("/api/v1/users/me"))
+        mockMvc.perform(delete("/api/v1/users/me")
+                .contentType(APPLICATION_JSON)
+                .content("{\"password\":\"password\"}"))
             .andExpect(status().isNoContent());
 
-        verify(userService).deleteCurrentUser(USER_ID);
+        verify(userService).deleteCurrentUser(USER_ID, new DeleteUser("password"));
+    }
+
+    @Test
+    @WithUserDetails("alice@example.com")
+    void deleteMeWithNoPasswordDeletesGoogleUser() throws Exception {
+        mockMvc.perform(delete("/api/v1/users/me")
+                .contentType(APPLICATION_JSON)
+                .content("{\"password\":null}"))
+            .andExpect(status().isNoContent());
+
+        verify(userService).deleteCurrentUser(USER_ID, new DeleteUser(null));
     }
 
     @TestConfiguration

@@ -47,7 +47,7 @@ describe('CitiesService', () => {
     const service = TestBed.inject(CitiesService);
 
     await vi.waitFor(() => expect(service.cities()).toEqual([city]));
-    expect(api.get).toHaveBeenCalledWith('/api/v1/cities', { page: 0, size: 10 });
+    expect(api.get).toHaveBeenCalledWith('/api/v1/cities', { page: 0, size: 6 });
   });
 
   it('reloads cities when the language changes', async () => {
@@ -62,18 +62,34 @@ describe('CitiesService', () => {
   });
 
   it('falls back to an empty list when loading fails', async () => {
-    const error = new Error('request failed');
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    api.get.mockReturnValue(throwError(() => error));
+    api.get.mockReturnValue(throwError(() => new Error('request failed')));
 
     const service = TestBed.inject(CitiesService);
 
-    await vi.waitFor(() => expect(console.error).toHaveBeenCalledWith('Error fetching cities:', error));
+    await vi.waitFor(() => expect(service.loadState()).toBe('error'));
     expect(service.cities()).toEqual([]);
   });
 
+  it('requests the best-rated hotels and restaurants of a city', () => {
+    api.get.mockReturnValue(of({ content: [] }));
+    const service = TestBed.inject(CitiesService);
+
+    service.getHotels('rabat');
+    service.getRestaurants('rabat');
+
+    const params = { cityId: 'rabat', size: 3, sort: 'distanceToStadiumKm,asc' };
+    expect(api.get).toHaveBeenCalledWith('/api/v1/hotels', params);
+    expect(api.get).toHaveBeenCalledWith('/api/v1/restaurants', params);
+  });
+
   it('requests city details with an encoded id', async () => {
-    const detail: CityDetail = { ...city, description: 'Capital city' };
+    const detail: CityDetail = {
+      ...city,
+      description: 'Capital city',
+      stadiumLat: 33.96,
+      stadiumLon: -6.89,
+      stadiumStatus: 'OPERATIONAL',
+    };
     api.get.mockReturnValue(of(detail));
     const service = TestBed.inject(CitiesService);
 

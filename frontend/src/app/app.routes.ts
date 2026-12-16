@@ -1,158 +1,212 @@
 import { Routes } from '@angular/router';
-import { Home } from './features/home/pages/home/home';
-import { Login } from './features/auth/pages/login/login';
-import { Register } from './features/auth/pages/register/register';
-import { Cities } from './features/cities/pages/cities/cities';
-import { CityDetail } from './features/cities/pages/city-detail/city-detail';
-import { Trips } from './features/trips/pages/trips/trips';
-import { Community } from './features/community/pages/community/community';
-import { AuthLayout } from './core/layout/auth-layout/auth-layout';
-import { NotFound } from  './errors/pages/not-found/not-found';
-import { Restaurants } from './features/restaurants/restaurants';
+import type { Account } from './features/account/account';
 import { authGuard } from './core/guards/auth.guard';
-// import { guestGuard } from './core/guards/guest.guard';
-import { SessionCheck } from './features/auth/pages/session-check/session-check';
-import { Account } from './features/account/account';
-import { ROUTE_PATTERNS } from './app-routes';
-import { Matches } from './features/matches/pages/matches/matches';
-import { MatchDetail } from './features/matches/pages/match-detail/match-detail';
-import { Admin } from './features/admin/pages/admin/admin';
-import { Catalog } from './features/catalog/catalog';
-import { Forbidden } from './errors/pages/forbidden/forbidden';
-import { LegalDocument } from './features/legal/legal-document/legal-document';
 import { roleGuard } from './core/guards/role.guard';
-import { inject } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { ROUTE_PATTERNS } from './app-routes';
 
-const translatedTitle = (key: string) => () =>
-  inject(TranslocoService).selectTranslate(key);
+const loadCatalog = () => import('./features/catalog/catalog').then((m) => m.Catalog);
+const loadTripForm = () => import('./features/trips/pages/trip-form/trip-form').then((m) => m.TripForm);
+const loadAccount = () => import('./features/account/account').then((m) => m.Account);
+const loadLegalDocument = () =>
+  import('./features/legal/legal-document/legal-document').then((m) => m.LegalDocument);
 
 export const routes: Routes = [
   {
     path: ROUTE_PATTERNS.home,
-    component: Home,
-    title: translatedTitle('titles.home'),
+    loadComponent: () => import('./features/home/pages/home/home').then((m) => m.Home),
+    title: 'titles.home',
   },
   {
     path: ROUTE_PATTERNS.matches,
-    component: Matches,
-    title: translatedTitle('titles.matches'),
-    // canActivate: [authGuard],
+    loadComponent: () => import('./features/matches/pages/matches/matches').then((m) => m.Matches),
+    title: 'titles.matches',
   },
   {
     path: ROUTE_PATTERNS.matchDetail,
-    component: MatchDetail,
-    title: translatedTitle('titles.matches'),
+    loadComponent: () =>
+      import('./features/matches/pages/match-detail/match-detail').then((m) => m.MatchDetail),
   },
   {
     path: ROUTE_PATTERNS.cityDetail,
-    component: CityDetail,
-    title: translatedTitle('titles.city'),
+    loadComponent: () =>
+      import('./features/cities/pages/city-detail/city-detail').then((m) => m.CityDetail),
+    title: 'titles.cities',
   },
   {
     path: ROUTE_PATTERNS.cities,
-    component: Cities,
-    title: translatedTitle('titles.cities'),
-    // canActivate: [authGuard],
+    loadComponent: () => import('./features/cities/pages/cities/cities').then((m) => m.Cities),
+    title: 'titles.cities',
   },
-  { path: 'catalog', component: Catalog, title: 'AtlasMatch | Catalog' },
+  { path: 'catalog', loadComponent: loadCatalog, title: 'titles.catalog' },
   { path: 'restaurants', redirectTo: ROUTE_PATTERNS.restaurants, pathMatch: 'full' },
   {
     path: ROUTE_PATTERNS.trips,
-    component: Trips,
-    title: 'AtlasMatch | Trips',
+    loadComponent: () => import('./features/trips/pages/trips/trips').then((m) => m.Trips),
+    title: 'titles.trips',
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripsNew,
+    loadComponent: loadTripForm,
+    title: 'titles.createTrip',
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripDetail,
+    loadComponent: () =>
+      import('./features/trips/pages/trip-detail/trip-detail').then((m) => m.TripDetail),
+    title: 'titles.trips',
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripEdit,
+    loadComponent: loadTripForm,
+    data: { mode: 'edit' },
+    title: 'titles.editTrip',
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.tripItemNew,
+    loadComponent: () =>
+      import('./features/trips/pages/trip-item-form/trip-item-form').then((m) => m.TripItemForm),
+    title: 'titles.createTripItem',
     canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.community,
-    component: Community,
-    title: translatedTitle('titles.community'),
+    loadComponent: () =>
+      import('./features/community/pages/community/community').then((m) => m.Community),
+    title: 'titles.community',
+    canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.places,
-    component: Catalog,
+    loadComponent: loadCatalog,
     data: { category: 'places' },
-    title: translatedTitle('titles.places'),
-    // canActivate: [authGuard],
+    title: 'titles.places',
   },
   {
     path: ROUTE_PATTERNS.hotels,
-    component: Catalog,
+    loadComponent: loadCatalog,
     data: { category: 'hotels' },
-    title: translatedTitle('nav.links.hotels'),
+    title: 'titles.hotels',
   },
   {
     path: ROUTE_PATTERNS.restaurants,
-    component: Restaurants,
-    title: translatedTitle('nav.links.restaurants'),
+    loadComponent: loadCatalog,
+    data: { category: 'restaurants' },
+    title: 'titles.restaurants',
   },
   {
     path: ROUTE_PATTERNS.transport,
-    component: Catalog,
+    loadComponent: loadCatalog,
     data: { category: 'transport' },
-    title: translatedTitle('nav.links.transport'),
+    title: 'titles.transport',
   },
   {
     path: ROUTE_PATTERNS.account,
-    component: Account,
-    title: translatedTitle('titles.account'),
+    pathMatch: 'full',
+    redirectTo: ROUTE_PATTERNS.accountProfile,
+  },
+  {
+    path: ROUTE_PATTERNS.accountProfile,
+    loadComponent: loadAccount,
+    data: { section: 'profile' },
+    title: 'titles.account',
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.accountPhoto,
+    loadComponent: loadAccount,
+    data: { section: 'photo' },
+    title: 'titles.account',
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.accountPreferences,
+    loadComponent: loadAccount,
+    data: { section: 'preferences' },
+    title: 'titles.account',
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.accountSecurity,
+    loadComponent: loadAccount,
+    data: { section: 'security' },
+    title: 'titles.account',
+    canDeactivate: [(component: Account) => component.canDeactivate()],
+    canActivate: [authGuard],
+  },
+  {
+    path: ROUTE_PATTERNS.accountDelete,
+    loadComponent: loadAccount,
+    data: { section: 'delete' },
+    title: 'titles.account',
     canDeactivate: [(component: Account) => component.canDeactivate()],
     canActivate: [authGuard],
   },
   {
     path: ROUTE_PATTERNS.legalTerms,
-    component: LegalDocument,
-    title: translatedTitle('titles.legalTerms'),
+    loadComponent: loadLegalDocument,
+    title: 'titles.legalTerms',
     data: { legalDocument: 'terms' },
   },
   {
     path: ROUTE_PATTERNS.legalPrivacy,
-    component: LegalDocument,
-    title: translatedTitle('titles.legalPrivacy'),
+    loadComponent: loadLegalDocument,
+    title: 'titles.legalPrivacy',
     data: { legalDocument: 'privacy' },
   },
   {
     path: ROUTE_PATTERNS.admin,
-    component: Admin,
-    title: translatedTitle('titles.admin'),
+    loadComponent: () => import('./features/admin/pages/admin/admin').then((m) => m.Admin),
+    title: 'titles.admin',
     data: { roles: ['ADMIN'] },
     canActivate: [authGuard, roleGuard],
   },
   {
-    path: ROUTE_PATTERNS.login,
-    component: AuthLayout,
+    path: '',
+    loadComponent: () =>
+      import('./core/layout/auth-layout/auth-layout').then((m) => m.AuthLayout),
     children: [
       {
-        path: '',
-        component: Login,
-        title: translatedTitle('titles.login'),
+        path: ROUTE_PATTERNS.login,
+        loadComponent: () => import('./features/auth/pages/login/login').then((m) => m.Login),
+        title: 'titles.login',
       },
-    ],
-  },
-  {
-    path: ROUTE_PATTERNS.register,
-    component: AuthLayout,
-    children: [
       {
-        path: '',
-        component: Register,
-        title: translatedTitle('titles.register'),
+        path: ROUTE_PATTERNS.register,
+        loadComponent: () =>
+          import('./features/auth/pages/register/register').then((m) => m.Register),
+        title: 'titles.register',
+      },
+      {
+        path: ROUTE_PATTERNS.twoFactorVerify,
+        loadComponent: () =>
+          import('./features/auth/pages/2fa-verify/two-factor-verify').then(
+            (m) => m.TwoFactorVerify,
+          ),
+        title: 'titles.twoFactorVerify',
       },
     ],
   },
   {
     path: ROUTE_PATTERNS.sessionCheck,
-    component: SessionCheck,
-    title: translatedTitle('titles.sessionCheck'),
+    loadComponent: () =>
+      import('./features/auth/pages/session-check/session-check').then((m) => m.SessionCheck),
+    title: 'titles.sessionCheck',
   },
   {
     path: ROUTE_PATTERNS.forbidden,
-    component: Forbidden,
-    title: translatedTitle('titles.forbidden'),
+    loadComponent: () => import('./errors/pages/forbidden/forbidden').then((m) => m.Forbidden),
+    title: 'titles.forbidden',
   },
   {
     path: '**',
-    component: NotFound,
-    title: translatedTitle('titles.notFound'),
-  }
+    loadComponent: () => import('./errors/pages/not-found/not-found').then((m) => m.NotFound),
+    title: 'titles.notFound',
+  },
 ];

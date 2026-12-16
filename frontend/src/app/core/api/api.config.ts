@@ -1,29 +1,31 @@
 
-
 const BASE_URL = '/api/v1';
 
 const withoutQueryOrFragment = (endpoint: string): string => endpoint.split(/[?#]/, 1)[0];
 
 const relativeApiPath = (endpoint: string): string => {
-    const path = withoutQueryOrFragment(endpoint);
-    return path.startsWith(BASE_URL) ? path.slice(BASE_URL.length) || '/' : path;
+  const path = withoutQueryOrFragment(endpoint);
+  return path.startsWith(BASE_URL) ? path.slice(BASE_URL.length) || '/' : path;
 };
 
 export const API_CONFIG = {
     BASE_URL: BASE_URL,
     AUTH: {
+        CSRF: '/auth/csrf' as const,
         REGISTER: '/auth/register' as const,
         LOGIN: '/auth/login' as const,
         GOOGLE: '/auth/google' as const,
+        LOGOUT: '/auth/logout' as const,
         TWO_FACTOR_SETUP: '/auth/2fa/setup' as const,
         TWO_FACTOR_ENABLE: '/auth/2fa/enable' as const,
         TWO_FACTOR_DISABLE: '/auth/2fa/disable' as const,
         TWO_FACTOR_VERIFY: '/auth/2fa/verify' as const,
-        LOGOUT: '/auth/logout' as const,
-        REFRESH: '/auth/refresh' as const,
     } as const,
     USERS: {
-        ME: '/users/me',
+      ME: '/users/me',
+      AVATAR: '/users/me/avatar',
+      CHANGE_EMAIL: '/users/me/email',
+      CHANGE_PASSWORD: '/users/me/password',
     } as const,
     CITIES: '/cities' as const,
     MATCHES: '/matches' as const,
@@ -71,7 +73,6 @@ API_CONFIG.PUBLIC = [
     API_CONFIG.AUTH.REGISTER,
     API_CONFIG.AUTH.LOGIN,
     API_CONFIG.AUTH.GOOGLE,
-    API_CONFIG.AUTH.REFRESH,
     API_CONFIG.AUTH.TWO_FACTOR_VERIFY,
     API_CONFIG.CITIES,
     API_CONFIG.MATCHES,
@@ -79,5 +80,4 @@ API_CONFIG.PUBLIC = [
     API_CONFIG.RESTAURANTS,
     API_CONFIG.TRANSPORT,
     API_CONFIG.PLACES,
-    API_CONFIG.COMMUNITY,
 ];

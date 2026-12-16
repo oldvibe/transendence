@@ -1,6 +1,6 @@
 package ma.wcupatlas.modules.places.service;
 
-import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
@@ -10,9 +10,11 @@ import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.places.dto.PlaceDetailDto;
 import ma.wcupatlas.modules.places.dto.PlaceDto;
 import ma.wcupatlas.modules.places.dto.PlaceQuery;
+import ma.wcupatlas.modules.places.entity.Place;
 import ma.wcupatlas.modules.places.mapper.PlaceMapper;
 import ma.wcupatlas.modules.places.repository.PlaceRepository;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
+import ma.wcupatlas.shared.pagination.WebPageables;
 import ma.wcupatlas.shared.dto.PageResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,8 +22,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Place service — T6.3. List is unpaginated per the frozen contract; detail
- * 404s via the shared handler.
+ * Place service — T6.3. Paginated list and detail (404 via the shared
+ * handler), with names/descriptions in the requested language.
  */
 @Service
 @Transactional(readOnly = true)
@@ -47,18 +49,20 @@ public class PlaceService {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
-		Page<ma.wcupatlas.modules.places.entity.Place> places = placeRepository
-				.findAll(PlaceSpecifications.of(query), pageable);
+		Page<Place> places = placeRepository.findAll(PlaceSpecifications.of(query),
+				WebPageables.withStableOrder(pageable));
+		List<UUID> placeIds = places.getContent().stream().map(Place::getId).toList();
 		Map<UUID, CatalogTranslation> placeTranslations = catalogLocalizationService.forResources(
-				TranslatableResource.PLACE, places.getContent().stream().map(ma.wcupatlas.modules.places.entity.Place::getId).toList(), language);
+				TranslatableResource.PLACE, placeIds, language);
 		return PageResponse.from(places.map(place -> PlaceMapper.toDto(place, placeTranslations.get(place.getId()))));
 	}
 
-	/** GET /api/v1/places/{placeId} — unknown id → 404 via shared handler. */
+	/** GET /api/v1/places/{placeId} — unknown id → 404 via the shared handler. */
 	public PlaceDetailDto get(UUID placeId, String language) {
-		return placeRepository.findById(placeId)
-				.map(place -> PlaceMapper.toDetailDto(place,
-						catalogLocalizationService.forResources(TranslatableResource.PLACE, Collections.singletonList(place.getId()), language).get(place.getId())))
+		Place place = placeRepository.findById(placeId)
 				.orElseThrow(() -> new ResourceNotFoundException("Place", placeId));
+		CatalogTranslation translation = catalogLocalizationService
+				.forResources(TranslatableResource.PLACE, List.of(placeId), language).get(placeId);
+		return PlaceMapper.toDetailDto(place, translation);
 	}
 }

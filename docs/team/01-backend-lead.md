@@ -7,8 +7,8 @@
 
 | Area | Paths |
 |---|---|
-| App wiring | `backend/src/main/java/ma/wcupatlas/config/` (Security, CORS, WebSocket, OpenAPI, Jackson) |
-| Shared kernel | `backend/…/shared/` — `AuditableEntity`, `PageResponse`, exceptions, `GlobalExceptionHandler`, JWT filter **hook point** in the security chain (the filter itself belongs to M2) |
+| App wiring | `backend/src/main/java/ma/wcupatlas/config/` (Security, CORS, WebSocket, Jackson) |
+| Shared kernel | `backend/…/shared/` — `AuditableEntity`, `PageResponse`, exceptions, `GlobalExceptionHandler` |
 | Build & config | `backend/pom.xml`, `application.yml`, `application-dev.yml` |
 | DevOps | `docker-compose.yml`, `.env.example`, `.github/workflows/ci.yml` |
 | Database | Flyway coordination, `V1__create_core_schema.sql` (users, roles, user_roles, cities, matches) |
@@ -17,14 +17,14 @@
 
 - [ ] Backend boots with PostgreSQL via `docker compose up -d db`
 - [ ] Flyway V1 applied; `ddl-auto: validate` passes
-- [ ] Security wiring with public routes open (`GET` catalog endpoints, Swagger, `/actuator/health`)
+- [ ] Security wiring with public routes open (`GET` catalog endpoints)
 - [ ] Error shape (`GlobalExceptionHandler`) + pagination shape (`PageResponse`) match the contract
 - [ ] CI green: build + tests on every PR; `main` protected
 - [ ] `.env.example` up to date
 
 ## What others depend on you for
 
-- **M2** owns and plugs the JWT filter into the security chain you configure — keep the hook point obvious and documented. You own the chain, not the filter.
+- **M2** owns the authentication controller and service; the security chain uses Spring Security sessions and restores the SecurityContext from the HttpSession.
 - **M3** coordinates every migration with you — you approve V2/V3 numbering and review migration PRs.
 - **M4/M5** rely on the error and pagination shapes; changing them is a contract change — announce first.
 

@@ -19,10 +19,21 @@ public class ApiLanguageResolver {
     public static final String DEFAULT_LANGUAGE = "en";
     private static final Set<String> SUPPORTED = Set.of(DEFAULT_LANGUAGE, "fr", "ar");
 
+    /**
+     * Language for the current request: {@code requestedLanguage} when sent,
+     * otherwise the Accept-Language header, otherwise English.
+     */
     public String resolve(String requestedLanguage) {
         return resolve(requestedLanguage, LocaleContextHolder.getLocale());
     }
 
+    /**
+     * Resolves to {@code en}, {@code fr} or {@code ar}; regional tags use their base
+     * language ({@code fr-MA} → {@code fr}). An unsupported header falls back to English.
+     *
+     * @param requestedLanguage the {@code lang} parameter, or null when it was not sent
+     * @throws BusinessException 400 INVALID_LANGUAGE for a blank or unsupported {@code lang}
+     */
     public String resolve(String requestedLanguage, Locale headerLocale) {
         if (requestedLanguage != null) {
             if (requestedLanguage.isBlank()) {
@@ -41,8 +52,17 @@ public class ApiLanguageResolver {
 
     /** Error handling must never mask the original error because {@code lang} is invalid. */
     public String resolveForMessage(HttpServletRequest request) {
+        String requestedLanguage;
         try {
-            return resolve(request.getParameter("lang"), request.getLocale());
+            requestedLanguage = request.getParameter("lang");
+        }
+        catch (IllegalStateException ex) {
+            // Reading a parameter also reads an uploaded file, which fails when it is too large.
+            // The controller meets the same failure and answers with the standard error.
+            requestedLanguage = null;
+        }
+        try {
+            return resolve(requestedLanguage, request.getLocale());
         }
         catch (BusinessException ex) {
             return DEFAULT_LANGUAGE;

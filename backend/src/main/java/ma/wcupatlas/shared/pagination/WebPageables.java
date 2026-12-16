@@ -1,5 +1,7 @@
 package ma.wcupatlas.shared.pagination;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import ma.wcupatlas.shared.exception.BusinessException;
@@ -45,13 +47,16 @@ public final class WebPageables {
 	 * @throws UnknownSortFieldException when a non-blank sort field is not whitelisted
 	 */
 	public static Pageable of(int page, int size, String sort, String... allowedSorts) {
-		validatePage(page);
 		int clampedSize = clampSize(size);
+		validatePage(page, clampedSize);
 		Sort springSort = toSort(sort, allowedSorts);
 		return PageRequest.of(page, clampedSize, springSort);
 	}
 
-	/** Contract sort whitelist — unknown field → 400, never silently ignored. */
+	/**
+	 * Parses {@code field[,asc|desc]} against a whitelist of property names
+	 * (case-insensitive). Blank → unsorted; unknown field → 400, never silently ignored.
+	 */
 	private static Sort toSort(String sort, String... allowedSorts) {
 		if (sort == null || sort.isBlank()) {
 			return Sort.unsorted();
@@ -67,18 +72,22 @@ public final class WebPageables {
 	}
 
 	/**
-	 * Variant for endpoints whose frozen contract sort keys differ from entity
-	 * property names (api-conventions.md whitelists {@code price},
-	 * {@code rating_avg}, {@code distance_km} — snake_case; entities use
-	 * camelCase). Keys = contract names, values = entity properties the DTO
-	 * mapping actually reflects; unknown key → 400.
+	 * Variant for endpoints whose public sort keys differ from entity property
+	 * names (e.g. {@code distanceToStadiumKm} → {@code distanceKm}).
+	 *
+	 * @param allowedSorts lower-cased public key → entity property; a key that
+	 *                     is not listed → 400
 	 */
 	public static Pageable ofAliased(int page, int size, String sort, Map<String, String> allowedSorts) {
-		validatePage(page);
 		int clampedSize = clampSize(size);
+		validatePage(page, clampedSize);
 		return PageRequest.of(page, clampedSize, toAliasedSort(sort, allowedSorts));
 	}
 
+	/**
+	 * Parses {@code key[,asc|desc]} where the key is looked up lower-cased in
+	 * {@code allowed} (public key → entity property). Blank → unsorted; unknown key → 400.
+	 */
 	private static Sort toAliasedSort(String sort, Map<String, String> allowed) {
 		if (sort == null || sort.isBlank()) {
 			return Sort.unsorted();
@@ -91,16 +100,50 @@ public final class WebPageables {
 		return Sort.by(parseDirection(parts), property);
 	}
 
-	private static void validatePage(int page) {
+	/**
+	 * Makes paging deterministic: without a unique last sort key, PostgreSQL may
+	 * return rows with equal values in a different order for each page, so a
+	 * row can be repeated or skipped.
+	 *
+	 * <p>Adds {@code id} as the last key. An unsorted request falls back to
+	 * creation order. Missing values (e.g. a hotel without stars) always come
+	 * last, also for {@code desc}, where PostgreSQL would put them first.
+	 *
+	 * @param pageable page request for an entity that extends {@code AuditableEntity}
+	 */
+	public static Pageable withStableOrder(Pageable pageable) {
+		Sort requested = pageable.getSortOr(Sort.by("createdAt"));
+		List<Sort.Order> orders = new ArrayList<>();
+		for (Sort.Order order : requested) {
+			orders.add(order.nullsLast());
+		}
+		orders.add(Sort.Order.asc("id"));
+		return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(orders));
+	}
+
+	/**
+	 * Rejects negative pages, and pages so high that the row offset no longer
+	 * fits the {@code int} Spring Data needs, with a 400 INVALID_PAGE.
+	 */
+	private static void validatePage(int page, int size) {
 		if (page < 0) {
 			throw new BusinessException(ErrorCode.INVALID_PAGE, "Page number must be zero or higher.");
 		}
+		if ((long) page * size > Integer.MAX_VALUE) {
+			throw new BusinessException(ErrorCode.INVALID_PAGE, "Page number is too high.");
+		}
 	}
 
+	/** Clamps the requested size into {@code [MIN_SIZE, MAX_SIZE]} instead of rejecting it. */
 	private static int clampSize(int size) {
-		return Math.min(Math.max(size, 1), MAX_SIZE);
+		return Math.min(Math.max(size, MIN_SIZE), MAX_SIZE);
 	}
 
+	/**
+	 * Reads the optional direction part of a split sort value: missing → ASC,
+	 * {@code asc}/{@code desc} (any case) → that direction, anything else or
+	 * extra commas → 400 INVALID_SORT.
+	 */
 	private static Sort.Direction parseDirection(String[] parts) {
 		if (parts.length == 1) {
 			return Sort.Direction.ASC;

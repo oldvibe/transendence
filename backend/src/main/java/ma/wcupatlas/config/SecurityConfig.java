@@ -3,14 +3,14 @@ package ma.wcupatlas.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.OffsetDateTime;
+import java.util.Locale;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import ma.wcupatlas.modules.auth.security.CustomUserDetailsService;
-import ma.wcupatlas.modules.auth.security.JwtAuthenticationFilter;
-import ma.wcupatlas.modules.auth.service.JwtService;
+import ma.wcupatlas.modules.auth.security.EnabledAccountSessionFilter;
 import ma.wcupatlas.modules.user.repository.UserRepository;
-import ma.wcupatlas.shared.exception.ApiError;
-import ma.wcupatlas.shared.exception.ErrorCode;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.server.servlet.CookieSameSiteSupplier;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
@@ -23,20 +23,22 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 /**
- * Stateless security for the catalog, account API, CORS preflight, API docs
- * and health. Catalog reads are intentionally public; all writes outside the
- * auth entry points remain protected.
+ * Session security for the catalog, account API, CORS preflight and health.
+ * Catalog reads are intentionally public; all writes outside the auth
+ * entry points remain protected.
  */
 @Configuration
 @EnableWebSecurity
@@ -48,25 +50,13 @@ public class SecurityConfig {
 			"/api/v1/media/**",
 			"/api/v1/cities", "/api/v1/cities/**",
 			"/api/v1/matches", "/api/v1/matches/**",
-			"/api/v1/teams", "/api/v1/teams/**",
 			"/api/v1/hotels", "/api/v1/hotels/**",
 			"/api/v1/restaurants", "/api/v1/restaurants/**",
 			"/api/v1/transport", "/api/v1/transport/**",
 			"/api/v1/places", "/api/v1/places/**"
 	};
 
-	private static final String[] PUBLIC_DOCS = {
-			"/swagger-ui.html",
-			"/swagger-ui/**",
-			"/v3/api-docs",
-			"/v3/api-docs/**",
-			"/v3/api-docs.yaml"
-	};
-
-	private static final String[] PUBLIC_OPS = {
-			"/actuator/health",
-			"/actuator/health/**"
-	};
+	
 
 	/** STOMP handshake endpoint registered by WebSocketConfig. */
 	private static final String[] PUBLIC_WEBSOCKET = {
@@ -74,61 +64,97 @@ public class SecurityConfig {
 	};
 
 	private final ObjectProvider<CustomUserDetailsService> customUserDetailsServiceProvider;
-	private final ObjectProvider<JwtService> jwtServiceProvider;
-	private final ObjectProvider<UserRepository> userRepositoryProvider;
 	private final MessageSource messageSource;
+	private final boolean sessionCookieSecure;
+	private final String cookieSameSite;
 	private final ObjectMapper objectMapper = new ObjectMapper();
 
 	public SecurityConfig(ObjectProvider<CustomUserDetailsService> customUserDetailsServiceProvider,
-			ObjectProvider<JwtService> jwtServiceProvider,
-			ObjectProvider<UserRepository> userRepositoryProvider,
-			MessageSource messageSource) {
+			MessageSource messageSource,
+			@Value("${server.servlet.session.cookie.secure:false}") boolean sessionCookieSecure,
+			@Value("${server.servlet.session.cookie.same-site:lax}") String cookieSameSite) {
 		this.customUserDetailsServiceProvider = customUserDetailsServiceProvider;
-		this.jwtServiceProvider = jwtServiceProvider;
-		this.userRepositoryProvider = userRepositoryProvider;
 		this.messageSource = messageSource;
+		this.sessionCookieSecure = sessionCookieSecure;
+		this.cookieSameSite = cookieSameSite;
 	}
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	CookieCsrfTokenRepository csrfTokenRepository() {
+		CookieCsrfTokenRepository csrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+		csrfTokenRepository.setHeaderName("X-XSRF-TOKEN");
+		csrfTokenRepository.setCookieCustomizer(cookie -> cookie
+				.path("/")
+				.sameSite(cookieSameSite)
+				.secure(sessionCookieSecure));
+		return csrfTokenRepository;
+	}
+
+	@Bean
+	CookieSameSiteSupplier sessionCookieSameSiteSupplier() {
+		CookieSameSiteSupplier supplier = switch (cookieSameSite.toLowerCase(Locale.ROOT)) {
+			case "lax" -> CookieSameSiteSupplier.ofLax();
+			case "strict" -> CookieSameSiteSupplier.ofStrict();
+			case "none" -> CookieSameSiteSupplier.ofNone();
+			default -> throw new IllegalArgumentException("Session cookie SameSite must be lax, strict, or none");
+		};
+		return supplier.whenHasName("JSESSIONID");
+	}
+
+	@Bean
+	SecurityFilterChain securityFilterChain(
+			HttpSecurity http,
+			CookieCsrfTokenRepository csrfTokenRepository,
+			UserRepository userRepository)
+			throws Exception {
 		http
-			.csrf(csrf -> csrf.disable())
-			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.cors(Customizer.withDefaults())
+			.csrf(csrf -> csrf
+				.csrfTokenRepository(csrfTokenRepository)
+				.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
+				.addObjectPostProcessor(new ObjectPostProcessor<CsrfFilter>() {
+					@Override
+					public <O extends CsrfFilter> O postProcess(O filter) {
+						filter.setAccessDeniedHandler((request, response, exception) ->
+							writeSecurityError(request, response, HttpStatus.FORBIDDEN,
+								"FORBIDDEN", "error.forbidden"));
+						return filter;
+					}
+				}))
+			.sessionManagement(session -> session
+				.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+				// No invalidSessionStrategy: it would answer 401 on public pages too. An expired
+				// session is simply anonymous, and protected routes still reply AUTH_REQUIRED.
+				.sessionFixation(fixation -> fixation.changeSessionId()))
 			.exceptionHandling(ex -> ex
 				.authenticationEntryPoint((request, response, authException) -> {
-					boolean invalidToken = Boolean.TRUE.equals(
-						request.getAttribute(JwtAuthenticationFilter.INVALID_TOKEN_ATTRIBUTE));
 					writeSecurityError(
 						request,
 						response,
 						HttpStatus.UNAUTHORIZED,
-						invalidToken ? "INVALID_TOKEN" : "AUTH_REQUIRED",
-						invalidToken ? "error.auth.invalidAccessToken" : "error.auth.required");
+						"AUTH_REQUIRED",
+						"error.auth.required");
 				})
 				.accessDeniedHandler((request, response, accessDeniedException) ->
 					writeSecurityError(request, response, HttpStatus.FORBIDDEN, "FORBIDDEN", "error.forbidden")))
 			.authorizeHttpRequests(authorize -> authorize
 				.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 				.requestMatchers(HttpMethod.GET, PUBLIC_GET_CATALOG).permitAll()
-				.requestMatchers(PUBLIC_DOCS).permitAll()
-				.requestMatchers(PUBLIC_OPS).permitAll()
 				.requestMatchers(PUBLIC_WEBSOCKET).permitAll()
-				.requestMatchers("/api/admin/**").hasRole("ADMIN")
+				.requestMatchers("/api/admin/**", "/api/v1/admin/**").hasRole("ADMIN")
 				.requestMatchers(HttpMethod.POST,
 					"/api/v1/auth/register",
 					"/api/v1/auth/login",
-					"/api/v1/auth/refresh",
 					"/api/v1/auth/logout",
 					"/api/v1/auth/google",
 					"/api/v1/auth/2fa/verify").permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
 				.anyRequest().authenticated());
 
+		http.addFilterAfter(new EnabledAccountSessionFilter(userRepository),
+				org.springframework.security.web.context.SecurityContextHolderFilter.class);
 		customUserDetailsServiceProvider.ifAvailable(customUserDetailsService ->
 				http.authenticationProvider(authenticationProvider(customUserDetailsService)));
-		jwtServiceProvider.ifAvailable(jwtService ->
-				userRepositoryProvider.ifAvailable(userRepository ->
-						http.addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository),
-								UsernamePasswordAuthenticationFilter.class)));
 		return http.build();
 	}
 

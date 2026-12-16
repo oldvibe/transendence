@@ -32,7 +32,7 @@
   } @else if (!statusReady()) {
     <button
       type="button"
-      class="btn secondary self-start rounded-[5px] p-3"
+      class="am-btn am-btn-secondary self-start"
       (click)="refreshStatus()"
     >
       {{ t('account.accountSecurity.twoFactor.retry') }}
@@ -59,7 +59,7 @@
       <div class="flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
-          class="btn secondary inline-flex items-center gap-2 rounded-[5px] p-3"
+          class="am-btn am-btn-secondary gap-2"
           [disabled]="copyCooldown()"
           (click)="copyRecoveryCodes()"
         >
@@ -78,7 +78,7 @@
         </button>
         <button
           type="button"
-          class="btn secondary rounded-[5px] p-3"
+          class="am-btn am-btn-secondary"
           (click)="downloadRecoveryCodes()"
         >
           {{ t('account.accountSecurity.twoFactor.downloadRecovery') }}
@@ -86,7 +86,7 @@
       </div>
       <button
         type="button"
-        class="btn primary w-full rounded-[5px] p-3"
+        class="am-btn am-btn-primary w-full"
         (click)="acknowledgeRecoveryCodes()"
       >
         {{ t('account.accountSecurity.twoFactor.saved') }}
@@ -130,7 +130,7 @@
           <code class="block break-all rounded-md border border-[var(--atlas-text)]/20 p-3">{{ setup.secret }}</code>
           <button
             type="button"
-            class="btn secondary inline-flex items-center gap-2 rounded-[5px] p-3"
+            class="am-btn am-btn-secondary gap-2"
             [disabled]="copyCooldown()"
             (click)="copySecret()"
           >
@@ -150,35 +150,24 @@
         </div>
 
         <form [formGroup]="enableForm" (ngSubmit)="enableTwoFactor()" class="space-y-4">
-          <div class="space-y-2">
-            <label for="enable-2fa-code" class="block text-sm font-bold text-[var(--atlas-text)]">
-              {{ t('account.accountSecurity.twoFactor.code') }}
-            </label>
-            <input
-              id="enable-2fa-code"
-              class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
-              type="text"
-              inputmode="numeric"
-              autocomplete="one-time-code"
-              maxlength="6"
-              pattern="[0-9]{6}"
-              [attr.aria-invalid]="enableForm.controls.code.invalid && enableForm.controls.code.touched"
-              aria-describedby="enable-2fa-code-hint"
-              formControlName="code"
-            />
-            <p id="enable-2fa-code-hint" class="text-sm text-[var(--atlas-muted)]">
-              {{ t('account.accountSecurity.twoFactor.codeHint') }}
-            </p>
-            @if (enableForm.controls.code.touched && enableForm.controls.code.invalid) {
-              <p class="text-sm text-[var(--atlas-error)]" role="alert">
-                {{ t('account.accountSecurity.twoFactor.invalidCode') }}
-              </p>
-            }
-          </div>
+          <app-text-field
+            [label]="t('account.accountSecurity.twoFactor.code')"
+            [id]="'enable-2fa-code'"
+            [inputMode]="'numeric'"
+            [autocomplete]="'one-time-code'"
+            [maxLength]="6"
+            [pattern]="'[0-9]{6}'"
+            [hint]="t('account.accountSecurity.twoFactor.codeHint')"
+            [errorMessages]="{
+              required: t('account.accountSecurity.twoFactor.invalidCode'),
+              pattern: t('account.accountSecurity.twoFactor.invalidCode')
+            }"
+            formControlName="code"
+          />
           <div class="flex flex-col gap-3 sm:flex-row">
             <button
               type="submit"
-              class="btn primary flex-1 rounded-[5px] p-3"
+              class="am-btn am-btn-primary flex-1"
               [disabled]="enableForm.invalid || operation() !== null || lockoutSeconds() > 0"
               [attr.aria-busy]="operation() === 'enable'"
             >
@@ -188,7 +177,7 @@
             </button>
             <button
               type="button"
-              class="btn secondary flex-1 rounded-[5px] p-3"
+              class="am-btn am-btn-secondary flex-1"
               [disabled]="operation() !== null"
               (click)="cancelSetup()"
             >
@@ -210,46 +199,37 @@
       <p class="text-sm text-[var(--atlas-error)]">
         {{ t('account.accountSecurity.twoFactor.disableConsequences') }}
       </p>
-      <p class="text-sm text-[var(--atlas-muted)]">
-        {{ t('account.accountSecurity.twoFactor.passwordOnly') }}
-        {{ t('account.accountSecurity.twoFactor.googleOnlyUnavailable') }}
-      </p>
+      @if (hasPassword()) {
+        <p class="text-sm text-[var(--atlas-muted)]">
+          {{ t('account.accountSecurity.twoFactor.passwordOnly') }}
+        </p>
+      }
 
       <form [formGroup]="disableForm" (ngSubmit)="disableTwoFactor()" class="space-y-4">
-        <app-text-field
-          [label]="t('account.accountSecurity.twoFactor.password')"
-          [type]="'password'"
-          [id]="'disable-2fa-password'"
-          [placeholder]="t('account.accountSecurity.twoFactor.passwordPlaceholder')"
-          [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
-          autocomplete="current-password"
-          formControlName="currentPassword"
-        />
-        <div class="space-y-2">
-          <label for="disable-2fa-code" class="block text-sm font-bold text-[var(--atlas-text)]">
-            {{ t('account.accountSecurity.twoFactor.code') }}
-          </label>
-          <input
-            id="disable-2fa-code"
-            class="w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]"
-            type="text"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
-            pattern="[0-9]{6}"
-            [attr.aria-invalid]="disableForm.controls.code.invalid && disableForm.controls.code.touched"
-            aria-describedby="disable-2fa-code-hint"
-            formControlName="code"
+        @if (hasPassword()) {
+          <app-text-field
+            [label]="t('account.accountSecurity.twoFactor.password')"
+            [type]="'password'"
+            [id]="'disable-2fa-password'"
+            [placeholder]="t('account.accountSecurity.twoFactor.passwordPlaceholder')"
+            autocomplete="current-password"
+            formControlName="currentPassword"
           />
-          <p id="disable-2fa-code-hint" class="text-sm text-[var(--atlas-muted)]">
-            {{ t('account.accountSecurity.twoFactor.codeHint') }}
-          </p>
-          @if (disableForm.controls.code.touched && disableForm.controls.code.invalid) {
-            <p class="text-sm text-[var(--atlas-error)]" role="alert">
-              {{ t('account.accountSecurity.twoFactor.invalidCode') }}
-            </p>
-          }
-        </div>
+        }
+        <app-text-field
+          [label]="t('account.accountSecurity.twoFactor.code')"
+          [id]="'disable-2fa-code'"
+          [inputMode]="'numeric'"
+          [autocomplete]="'one-time-code'"
+          [maxLength]="6"
+          [pattern]="'[0-9]{6}'"
+          [hint]="t('account.accountSecurity.twoFactor.codeHint')"
+          [errorMessages]="{
+            required: t('account.accountSecurity.twoFactor.invalidCode'),
+            pattern: t('account.accountSecurity.twoFactor.invalidCode')
+          }"
+          formControlName="code"
+        />
         <div>
           <label for="confirm-disable-2fa" class="flex items-start gap-3 text-sm text-[var(--atlas-text)]">
             <input
@@ -264,7 +244,7 @@
         <div class="flex flex-col gap-3 sm:flex-row">
           <button
             type="submit"
-            class="btn danger flex-1 rounded-[5px] p-3"
+            class="am-btn am-btn-danger flex-1"
             [disabled]="disableForm.invalid || operation() !== null || lockoutSeconds() > 0"
             [attr.aria-busy]="operation() === 'disable'"
           >
@@ -274,7 +254,7 @@
           </button>
           <button
             type="button"
-            class="btn secondary flex-1 rounded-[5px] p-3"
+            class="am-btn am-btn-secondary flex-1"
             [disabled]="operation() !== null"
             (click)="cancelDisable()"
           >
@@ -290,7 +270,7 @@
       </p>
       <button
         type="button"
-        class="btn danger w-full rounded-[5px] p-3 sm:w-auto"
+        class="am-btn am-btn-danger w-full sm:w-auto"
         (click)="openDisable()"
       >
         {{ t('account.accountSecurity.twoFactor.disable') }}
@@ -308,7 +288,7 @@
       </div>
       <button
         type="button"
-        class="btn secondary w-full rounded-[5px] p-3 sm:w-auto"
+        class="am-btn am-btn-secondary w-full sm:w-auto"
         [disabled]="operation() !== null || lockoutSeconds() > 0"
         (click)="startSetup()"
       >

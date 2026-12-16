@@ -1,50 +1,35 @@
-<footer *transloco="let t" class="border-t border-[var(--border)] bg-[var(--surface)]/30 text-[var(--text)]">
-	<div class="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 sm:px-6 md:grid-cols-[1fr_auto] md:items-center lg:px-8">
-		<div>
-			<a
-				class="group flex shrink-0 items-center gap-2.5 rounded-md outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)]"
-				[routerLink]="homeUrl"
-				[attr.aria-label]="t('footer.homeAria')"
-			>      
-				<span
-					translate="no"
-					dir="ltr"
-					class="font-['Audiowide'] text-base tracking-wide text-[var(--atlas-brand-green)] sm:text-lg">
-					Atlas<span class="text-[var(--atlas-brand-red)]">Match</span>
-				</span>
-			</a>
-			<p class="mt-2 max-w-md text-sm text-[var(--text-muted)]">
-				{{ t('footer.description') }}
-			</p>
-		</div>
+<footer *transloco="let t" class="border-t border-outline-variant bg-surface-container-low">
+  <div class="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-8 px-6 py-12 lg:px-12 md:grid-cols-4">
+    <div class="flex flex-col gap-3">
+      <a
+        class="inline-flex shrink-0 items-center gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        [routerLink]="homeUrl"
+        [attr.aria-label]="t('footer.homeAria')"
+      >
+        <span
+  class="ltr text-brand-green font-space-grotesk text-[24px] font-bold tracking-tight"
+  translate="no"
+>Atlas<span class="text-brand-red">Match</span></span>
+      </a>
+    </div>
 
-		<nav class="flex flex-col gap-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-3 md:justify-end" []="Footer navigation">
-			@for (link of links; track link.url) {
-						
-				@if (link.url.startsWith('http')) {
-					<a
-						class="'w-fit rounded-sm text-[var(--text-muted)] outline-none transition-colors hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]'"
-						[href]="link.url"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-					{{ t(link.key) }}
-					</a>
-				} @else {
-					<a
-						class="'w-fit rounded-sm text-[var(--text-muted)] outline-none transition-colors hover:text-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]'"
-						[routerLink]="link.url"
-					>
-					{{ t(link.key) }}
-					</a>
-				}
-			}
-		</nav>
-	</div>
 
-	<div class="border-t border-[var(--border)] px-4 py-4 sm:px-6 lg:px-8">
-		<p class="mx-auto w-full max-w-7xl text-xs text-[var(--text-muted)]">
-			&copy; {{ copyrightYear }} {{ copyrightHolder }}. {{ t('footer.copyright') }}
-		</p>
-	</div>
+    <nav class="flex flex-col gap-2.5" [attr.aria-label]="t('footer.legal')">
+      <span class="am-label-sm text-on-surface-variant">{{ t('footer.legal') }}</span>
+      @for (link of legalLinks; track link.key) {
+        <a
+          class="am-body-sm w-fit text-on-surface transition-colors hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          [routerLink]="link.url"
+        >{{ t(link.key) }}</a>
+      }
+  
+    </nav>
+  </div>
+
+  <div class="border-t border-outline-variant">
+    <p class="am-body-sm mx-auto w-full max-w-[1440px] px-6 py-6 text-on-surface-variant lg:px-12">
+      &copy; {{ copyrightYear }} {{ copyrightHolder }}. {{ t('footer.copyright') }}
+      <a class="underline underline-offset-4" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{{ t('footer.osmCredit') }}</a>
+    </p>
+  </div>
 </footer>

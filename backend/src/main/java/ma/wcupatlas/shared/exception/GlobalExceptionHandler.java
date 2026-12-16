@@ -2,6 +2,7 @@ package ma.wcupatlas.shared.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import ma.wcupatlas.shared.localization.ApiLanguageResolver;
@@ -9,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.context.MessageSourceResolvable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,6 +21,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -49,6 +52,12 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 public class GlobalExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+	/** PostgreSQL SQLSTATE for a duplicate value in a unique index. */
+	private static final String UNIQUE_VIOLATION = "23505";
+
+	/** PostgreSQL SQLSTATE for text it cannot store, such as a NUL character. */
+	private static final String INVALID_TEXT = "22021";
+
 	private final MessageSource messageSource;
 	private final ApiLanguageResolver apiLanguageResolver;
 
@@ -77,13 +86,8 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(UnauthorizedException.class)
 	public ResponseEntity<ApiError> handleUnauthorized(UnauthorizedException ex, HttpServletRequest request) {
-		return build(ex.getCode(), ex.getMessage(), request, null);
-	}
-
-	@ExceptionHandler(InvalidTokenException.class)
-	public ResponseEntity<ApiError> handleInvalidToken(InvalidTokenException ex, HttpServletRequest request) {
-		return build(ex.getCode(), messageSource.getMessage("error.auth.invalidToken", null,
-				ex.getMessage(), java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request))), request, null);
+		return build(ex.getCode(), ex.resolveMessage(messageSource,
+			java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request))), request, null);
 	}
 
 	@ExceptionHandler(ForbiddenException.class)
@@ -147,6 +151,16 @@ public class GlobalExceptionHandler {
 				localized("error.invalid-value", request, ex.getName()), request, fieldErrors);
 	}
 
+	/** A blank path id (e.g. {@code /cities/%20}) is an invalid value, not a server error. */
+	@ExceptionHandler(MissingPathVariableException.class)
+	public ResponseEntity<ApiError> handleMissingPathVariable(MissingPathVariableException ex,
+			HttpServletRequest request) {
+		Map<String, String> fieldErrors = new LinkedHashMap<>();
+		fieldErrors.put(ex.getVariableName(), "Please enter a valid value.");
+		return build(ErrorCode.VALIDATION_ERROR,
+				localized("error.invalid-value", request, ex.getVariableName()), request, fieldErrors);
+	}
+
 	@ExceptionHandler(MissingServletRequestParameterException.class)
 	public ResponseEntity<ApiError> handleMissingParameter(MissingServletRequestParameterException ex,
 			HttpServletRequest request) {
@@ -192,6 +206,18 @@ public class GlobalExceptionHandler {
 			HttpServletRequest request) {
 		return build(ErrorCode.UNSUPPORTED_MEDIA_TYPE,
 				"Please choose a supported file type.", request, null);
+	}
+
+	/** Two simultaneous requests can both pass an "already exists" check; the unique index stops the second. */
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+		if (ex.getMostSpecificCause() instanceof SQLException sql && UNIQUE_VIOLATION.equals(sql.getSQLState())) {
+			return build(ErrorCode.CONFLICT, localized("error.conflict.duplicate", request), request, null);
+		}
+		if (ex.getMostSpecificCause() instanceof SQLException sql && INVALID_TEXT.equals(sql.getSQLState())) {
+			return build(ErrorCode.VALIDATION_ERROR, "Please enter a valid value.", request, null);
+		}
+		return handleUnexpected(ex, request);
 	}
 
 	/** Last resort: never leak exception details or stack traces to clients. */

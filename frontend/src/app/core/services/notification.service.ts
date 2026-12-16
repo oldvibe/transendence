@@ -41,7 +41,7 @@ export class NotificationService {
         this.show('error', message);
     }
 
-    warning(message: string) {
+    warn(message: string) {
         this.show('warning', message);
     }
 

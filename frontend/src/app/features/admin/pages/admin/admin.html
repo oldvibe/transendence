@@ -1,3 +1,375 @@
-<main *transloco="let t" class="mx-auto max-w-3xl px-4 py-10">
-  <h1 class="text-3xl font-bold">{{ t('admin.hello') }}</h1>
+<!--
+  Admin Dashboard template.
+  Sections from top to bottom:
+  1. Page header with item count badge and Refresh button.
+  2. Tab switcher between "Users" and "Moderation".
+  3. Error alert banner (shown only if an API request fails).
+  4. Tab toolbar (search bar for Users, type/visibility filters for Moderation).
+  5. Main content table (loading skeletons, Users table, or Moderation table) + Pagination.
+  6. Bottom detail panel for a selected user (Profile or Details view).
+-->
+<main *transloco="let t" class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 lg:px-8">
+  <!-- Page Header -->
+  <header class="flex flex-wrap items-end justify-between gap-4 border-b border-outline-variant pb-6">
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block h-0.5 w-6 bg-primary" aria-hidden="true"></span>
+        <span class="am-label-sm uppercase text-primary">{{ copy().eyebrow }}</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <h1 class="am-headline-lg m-0">{{ t('admin.hello') }}</h1>
+        @if (!loading()) {
+          <app-badge>{{ headerCountLabel() }}</app-badge>
+        }
+      </div>
+      <p class="am-body-sm m-0 text-on-surface-variant">{{ copy().subtitle }}</p>
+    </div>
+
+    <button type="button" class="am-btn am-btn-secondary am-btn-md" (click)="refresh()" [disabled]="loading()">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+      {{ copy().refresh }}
+    </button>
+  </header>
+
+  <!-- Tab Navigation (Users vs Moderation) -->
+  <nav class="flex gap-2 border-b border-outline-variant pb-3" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="activeTab() === 'users'"
+      class="am-btn am-btn-sm"
+      [class.am-btn-primary]="activeTab() === 'users'"
+      [class.am-btn-secondary]="activeTab() !== 'users'"
+      (click)="switchTab('users')">
+      {{ copy().tabs.users }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="activeTab() === 'moderation'"
+      class="am-btn am-btn-sm"
+      [class.am-btn-primary]="activeTab() === 'moderation'"
+      [class.am-btn-secondary]="activeTab() !== 'moderation'"
+      (click)="switchTab('moderation')">
+      {{ copy().tabs.moderation }}
+    </button>
+  </nav>
+
+  <!-- Error Banner (shown when loading or updating fails) -->
+  @if (error(); as errorMessage) {
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-error bg-error-container p-4" role="alert">
+      <div class="flex items-center gap-2.5 text-on-error-container">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">error</span>
+        <span class="am-body-sm">{{ errorMessage }}</span>
+      </div>
+      <button type="button" class="am-btn am-btn-secondary am-btn-sm" (click)="refresh()">{{ copy().retry }}</button>
+    </div>
+  }
+
+  <!-- Tab Toolbar: search form for Users, dropdown & filter buttons for Moderation -->
+  @if (activeTab() === 'users') {
+    <form
+      class="flex flex-wrap items-center gap-3"
+      (submit)="$event.preventDefault(); applySearch(searchInput.value)">
+      <label class="flex w-full max-w-sm flex-col gap-1">
+        <span class="sr-only">{{ copy().searchLabel }}</span>
+        <input
+          #searchInput
+          type="search"
+          name="user-search"
+          class="am-field__input"
+          [placeholder]="copy().searchPlaceholder"
+          [value]="search()" />
+      </label>
+      <button type="submit" class="am-btn am-btn-primary am-btn-sm" [disabled]="loading()">
+        {{ copy().searchButton }}
+      </button>
+      @if (search()) {
+        <button
+          type="button"
+          class="am-btn am-btn-secondary am-btn-sm"
+          [disabled]="loading()"
+          (click)="searchInput.value = ''; clearSearch()">
+          {{ copy().clearButton }}
+        </button>
+      }
+    </form>
+  } @else {
+    <div class="flex flex-wrap items-center gap-4">
+      <label class="flex items-center gap-2">
+        <span class="am-label-sm text-on-surface-variant">{{ copy().moderation.typeLabel }}</span>
+        <select
+          class="am-field__input"
+          [value]="moderationType()"
+          (change)="setModerationType($any($event.target).value)">
+          @for (type of moderationTypes; track type) {
+            <option [value]="type">{{ copy().moderation.types[type] }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="flex items-center gap-2" role="group" [attr.aria-label]="copy().moderation.filterLabel">
+        @for (filter of moderationFilters; track filter) {
+          <button
+            type="button"
+            class="am-btn am-btn-sm"
+            [class.am-btn-primary]="moderationFilter() === filter"
+            [class.am-btn-secondary]="moderationFilter() !== filter"
+            (click)="setModerationFilter(filter)">
+            {{ copy().moderation.filters[filter] }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Main Table Section (loading skeletons, Users list, or Moderation list) -->
+  <section aria-live="polite" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <div class="flex flex-col gap-3" role="status">
+        <span class="sr-only">
+          {{ activeTab() === 'users' ? copy().loadingUsers : copy().moderation.loading }}
+        </span>
+        @for (skeleton of skeletons; track $index) {
+          <div class="h-14 animate-pulse rounded-xl border border-outline-variant bg-surface-container-lowest motion-reduce:animate-none"></div>
+        }
+      </div>
+    } @else if (activeTab() === 'users') {
+      @if (users().length === 0) {
+        <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-8 text-center">
+          <p class="am-body-md m-0 text-on-surface-variant">
+            {{ search() ? copy().emptySearch(search()) : copy().emptyDefault }}
+          </p>
+        </div>
+      } @else {
+        <div class="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest">
+          <table class="w-full border-collapse text-start">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low">
+                <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">{{ copy().table.user }}</th>
+                <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">{{ copy().table.email }}</th>
+                <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">{{ copy().table.roles }}</th>
+                <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">{{ copy().table.status }}</th>
+                <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">{{ copy().table.actions }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of users(); track user.id) {
+                <tr class="border-b border-outline-variant last:border-b-0">
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-3">
+                      @if (user.image) {
+                        <img [src]="user.image" [alt]="user.displayName || user.email" class="size-8 rounded-full object-cover" />
+                      } @else {
+                        <span class="inline-flex size-8 items-center justify-center rounded-full bg-surface-container-high am-label-sm text-on-surface">
+                          {{ userInitial(user) }}
+                        </span>
+                      }
+                      <div class="flex items-center gap-2">
+                        <span class="am-label-md text-on-surface">{{ user.displayName || '—' }}</span>
+                        @if (isSelf(user)) {
+                          <app-badge variant="neutral">{{ copy().youBadge }}</app-badge>
+                        }
+                      </div>
+                    </div>
+                  </td>
+
+                  <td class="px-4 py-3 am-body-sm text-on-surface-variant">{{ user.email }}</td>
+
+                  <td class="px-4 py-3">
+                    <div class="flex flex-wrap gap-1.5">
+                      @for (role of user.roles; track role) {
+                        <app-badge [variant]="role === 'ADMIN' ? 'brand' : 'neutral'">{{ role }}</app-badge>
+                      }
+                    </div>
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <app-badge [variant]="isEnabled(user) ? 'success' : 'warning'">
+                      {{ isEnabled(user) ? copy().status.active : copy().status.disabled }}
+                    </app-badge>
+                  </td>
+
+                  <td class="px-4 py-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" class="am-btn am-btn-secondary am-btn-sm" (click)="viewUser(user)">
+                        {{ copy().actions.viewUser }}
+                      </button>
+                      <button type="button" class="am-btn am-btn-secondary am-btn-sm" (click)="viewProfile(user)">
+                        {{ copy().actions.viewProfile }}
+                      </button>
+                      <button
+                        type="button"
+                        class="am-btn am-btn-secondary am-btn-sm"
+                        (click)="toggleAdminRole(user)"
+                        [disabled]="isSelf(user) || busyId() === user.id">
+                        {{ isAdmin(user) ? copy().actions.revokeAdmin : copy().actions.grantAdmin }}
+                      </button>
+                      <button
+                        type="button"
+                        class="am-btn am-btn-secondary am-btn-sm"
+                        (click)="toggleStatus(user)"
+                        [disabled]="isSelf(user) || busyId() === user.id">
+                        {{ statusButtonLabel(user) }}
+                      </button>
+                      <button
+                        type="button"
+                        class="am-btn am-btn-danger am-btn-sm"
+                        (click)="deleteUser(user)"
+                        [disabled]="isSelf(user) || busyId() === user.id">
+                        {{ busyId() === user.id ? copy().actions.deleting : copy().actions.deleteUser }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      @if (moderationItems().length === 0) {
+        <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-8 text-center">
+          <p class="am-body-md m-0 text-on-surface-variant">{{ copy().moderation.empty }}</p>
+        </div>
+      } @else {
+        <div class="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest">
+          <table class="w-full border-collapse text-start">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low">
+                <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">{{ copy().moderation.table.content }}</th>
+                <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">{{ copy().moderation.table.author }}</th>
+                <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">{{ copy().moderation.table.status }}</th>
+                <th class="px-4 py-3 am-label-sm uppercase text-on-surface-variant">{{ copy().moderation.table.actions }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of moderationItems(); track item.id) {
+                <tr class="border-b border-outline-variant last:border-b-0">
+                  <td class="px-4 py-3">
+                    <p class="am-label-md m-0 text-on-surface">{{ item.title || copy().moderation.untitled }}</p>
+                    <p class="am-body-sm m-0 mt-1 line-clamp-2 text-on-surface-variant">{{ item.content }}</p>
+                  </td>
+                  <td class="px-4 py-3 am-body-sm text-on-surface-variant">{{ item.authorName }}</td>
+                  <td class="px-4 py-3">
+                    <app-badge [variant]="item.hiddenAt ? 'warning' : 'success'">
+                      {{ item.hiddenAt ? copy().moderation.status.hidden : copy().moderation.status.visible }}
+                    </app-badge>
+                  </td>
+                  <td class="px-4 py-3">
+                    <button
+                      type="button"
+                      class="am-btn am-btn-secondary am-btn-sm"
+                      [disabled]="busyId() === item.id"
+                      (click)="toggleModerationHidden(item)">
+                      {{ moderationButtonLabel(item) }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    @if (!loading() && totalPages() > 1) {
+      <nav class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4" [attr.aria-label]="copy().pagination.ariaLabel">
+        <span class="am-mono-sm tabular-nums text-on-surface-variant">
+          {{ copy().pagination.pageOf(page() + 1, totalPages()) }}
+        </span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="am-btn am-btn-secondary am-btn-sm"
+            [disabled]="page() <= 0 || loading()"
+            (click)="goToPage(page() - 1)">
+            {{ copy().pagination.previous }}
+          </button>
+          <button
+            type="button"
+            class="am-btn am-btn-secondary am-btn-sm"
+            [disabled]="page() >= totalPages() - 1 || loading()"
+            (click)="goToPage(page() + 1)">
+            {{ copy().pagination.next }}
+          </button>
+        </div>
+      </nav>
+    }
+  </section>
+
+  <!-- Selected User Panel (Profile view or full Account Details view) -->
+  @if (selectedUser(); as user) {
+    <section class="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6" aria-live="polite">
+      <div class="flex items-center justify-between gap-4 border-b border-outline-variant pb-4">
+        <h2 class="am-title-md m-0">
+          {{ panelMode() === 'profile' ? copy().panel.userProfile : copy().panel.userDetails }}
+        </h2>
+        <button type="button" class="am-btn am-btn-secondary am-btn-sm" (click)="closePanel()">
+          {{ copy().panel.close }}
+        </button>
+      </div>
+
+      @if (panelMode() === 'profile') {
+        <div class="flex flex-wrap items-center gap-4">
+          @if (user.image) {
+            <img [src]="user.image" [alt]="user.displayName || user.email" class="size-16 rounded-full object-cover" />
+          } @else {
+            <div class="flex size-16 items-center justify-center rounded-full bg-surface-container-high am-headline-sm text-on-surface">
+              {{ userInitial(user) }}
+            </div>
+          }
+          <div class="flex flex-col gap-1">
+            <p class="am-title-md m-0">{{ user.displayName || copy().panel.noDisplayName }}</p>
+            <p class="am-body-sm m-0 text-on-surface-variant">{{ user.email }}</p>
+            <div class="mt-1 flex flex-wrap gap-1.5">
+              @for (role of user.roles; track role) {
+                <app-badge [variant]="role === 'ADMIN' ? 'brand' : 'neutral'">{{ role }}</app-badge>
+              }
+              <app-badge [variant]="isEnabled(user) ? 'success' : 'warning'">
+                {{ isEnabled(user) ? copy().status.active : copy().status.disabled }}
+              </app-badge>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <dl class="m-0 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">{{ copy().panel.id }}</dt>
+            <dd class="am-mono-sm m-0 break-all">{{ user.id }}</dd>
+          </div>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">{{ copy().panel.displayName }}</dt>
+            <dd class="am-body-sm m-0">{{ user.displayName || '—' }}</dd>
+          </div>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">{{ copy().panel.email }}</dt>
+            <dd class="am-body-sm m-0 break-all">{{ user.email }}</dd>
+          </div>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">{{ copy().panel.roles }}</dt>
+            <dd class="am-body-sm m-0">{{ user.roles.join(', ') }}</dd>
+          </div>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">{{ copy().panel.status }}</dt>
+            <dd class="am-body-sm m-0">{{ isEnabled(user) ? copy().status.active : copy().status.disabled }}</dd>
+          </div>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">{{ copy().panel.twoFactorEnabled }}</dt>
+            <dd class="am-body-sm m-0">{{ user.twoFactorEnabled ? copy().panel.yes : copy().panel.no }}</dd>
+          </div>
+          <div class="flex flex-col gap-1">
+            <dt class="am-label-sm uppercase text-on-surface-variant">{{ copy().panel.anonymous }}</dt>
+            <dd class="am-body-sm m-0">{{ user.anonymous ? copy().panel.yes : copy().panel.no }}</dd>
+          </div>
+          @if (user.createdAt) {
+            <div class="flex flex-col gap-1">
+              <dt class="am-label-sm uppercase text-on-surface-variant">{{ copy().panel.createdAt }}</dt>
+              <dd class="am-body-sm m-0">{{ user.createdAt | date: 'medium' }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </section>
+  }
 </main>

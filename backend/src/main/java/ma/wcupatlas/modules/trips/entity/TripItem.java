@@ -8,7 +8,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.shared.entity.AuditableEntity;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
+/** One entry on a trip day; {@code refId} points to the catalog row and is null for a NOTE. */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -18,6 +21,7 @@ public class TripItem extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "trip_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Trip trip;
 
     @Enumerated(EnumType.STRING)

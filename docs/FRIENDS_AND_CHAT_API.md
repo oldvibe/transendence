@@ -12,7 +12,7 @@ Everything below is taken from the current backend code:
 | Chat WebSocket | `modules/chat/controller/ChatWebSocketController.java` |
 | Presence | `modules/chat/presence/OnlineUserService.java`, `PresenceEventListener.java`, `PresenceEvent.java` |
 | WebSocket config | `config/WebSocketConfig.java` |
-| STOMP authentication | `modules/auth/security/JwtStompAuthenticationInterceptor.java` |
+| STOMP authentication | `modules/auth/security/SessionStompAuthenticationInterceptor.java` |
 | Security rules | `config/SecurityConfig.java` |
 | Errors | `shared/exception/GlobalExceptionHandler.java`, `ApiError.java`, `ErrorCode.java` |
 | Pagination | `shared/dto/PageResponse.java`, `shared/pagination/WebPageables.java` |
@@ -38,27 +38,25 @@ In production, use the same origin and `wss://<host>/ws` for WebSocket.
 
 ### Authentication (REST)
 
-Every friend and chat REST endpoint requires a **valid access token**:
+Every friend and chat REST endpoint requires an authenticated **HTTP session**. Browser
+requests include credentials; unsafe methods also send the CSRF token:
 
 ```
-Authorization: Bearer <accessToken>
+Cookie: JSESSIONID=<session>
+X-XSRF-TOKEN: <csrf-token>
 ```
 
-The existing `auth.interceptor.ts` already adds this header for `/api` requests.
-Missing, expired, or invalid tokens produce `401`:
+Missing or expired sessions produce `401`:
 
 ```json
 {
   "timestamp": "2026-12-08T14:31:07.921Z",
   "status": 401,
-  "code": "UNAUTHORIZED",
-  "message": "Authentication required",
+  "code": "AUTH_REQUIRED",
+  "message": "Please sign in to continue.",
   "path": "/api/friends"
 }
 ```
-
-An invalid or expired token uses `"code": "INVALID_TOKEN"` and
-`"message": "Invalid or expired access token"` instead.
 
 ### Error shape
 
@@ -94,8 +92,7 @@ Status codes used by this API:
 | `code` | HTTP status | Meaning |
 | --- | --- | --- |
 | `VALIDATION_ERROR` | 400 | Bad input / domain rule violation |
-| `UNAUTHORIZED` | 401 | No token |
-| `INVALID_TOKEN` | 401 | Expired/invalid token |
+| `AUTH_REQUIRED` | 401 | No authenticated session |
 | `FORBIDDEN` | 403 | Access denied |
 | `NOT_FOUND` | 404 | Unknown user, request, or friendship |
 | `CONFLICT` | 409 | Duplicate request / already friends |
@@ -123,7 +120,7 @@ type PresenceStatus = 'ONLINE' | 'OFFLINE';
 - A user cannot send a request to themselves, and a pair of users has at most one row.
 - A rejected request can be sent again; doing so reuses the existing row and resets it to
   `PENDING` in the direction of the new sender.
-- The acting user is always taken from the JWT. No user id is ever sent in a body.
+- The acting user is always taken from the session Principal. No user id is ever sent in a body.
 
 ### Endpoint summary
 
@@ -156,7 +153,7 @@ POST /api/friends/requests/{userId}
   "requester": {
     "id": "6d5e4f3a-2b1c-4d0e-8f9a-0b1c2d3e4f5a",
     "displayName": "Alice",
-    "image": "https://cdn.example.com/avatars/alice.png",
+    "image": "/api/v1/media/uploads/3f0c…",
     "anonymous": false
   },
   "addressee": {
@@ -182,7 +179,7 @@ POST /api/friends/requests/{userId}
 | 404 | `NOT_FOUND` | User does not exist | `User not found: <userId>` |
 | 409 | `CONFLICT` | Already friends | `userId: already a friend` |
 | 409 | `CONFLICT` | A pending request already exists (either direction) | `userId: a friend request already exists` |
-| 401 | `UNAUTHORIZED` / `INVALID_TOKEN` | Missing/invalid token | — |
+| 401 | `AUTH_REQUIRED` | Missing/expired session | — |
 
 ### 2.2 List received requests
 
@@ -263,7 +260,7 @@ request can accept it.
 | --- | --- | --- |
 | 404 | Request does not exist **or** is addressed to someone else | `FriendRequest not found: <requestId>` |
 | 400 | Request is not `PENDING` | `requestId: only a pending request can be accepted` |
-| 401 | Missing/invalid token | — |
+| 401 | Missing/expired session | — |
 
 ### 2.5 Reject a request
 
@@ -301,7 +298,7 @@ POST /api/friends/requests/{requestId}/reject
 | --- | --- | --- |
 | 404 | Request does not exist **or** is addressed to someone else | `FriendRequest not found: <requestId>` |
 | 400 | Request is not `PENDING` | `requestId: only a pending request can be rejected` |
-| 401 | Missing/invalid token | — |
+| 401 | Missing/expired session | — |
 
 ### 2.6 List my friends
 
@@ -318,7 +315,7 @@ Newest accepted friendship first.
   {
     "id": "6d5e4f3a-2b1c-4d0e-8f9a-0b1c2d3e4f5a",
     "displayName": "Alice",
-    "image": "https://cdn.example.com/avatars/alice.png",
+    "image": "/api/v1/media/uploads/3f0c…",
     "anonymous": false,
     "createdAt": "2026-12-01T09:15:44.001Z"
   },
@@ -351,7 +348,7 @@ DELETE /api/friends/{userId}
 | --- | --- | --- |
 | 404 | Not an accepted friendship / unknown user | `Friend not found: <userId>` |
 | 400 | `userId` is not a UUID | `Invalid request` + `fieldErrors` |
-| 401 | Missing/invalid token | — |
+| 401 | Missing/expired session | — |
 
 ### 2.8 Friend endpoint status-code recap
 
@@ -359,7 +356,7 @@ DELETE /api/friends/{userId}
 - `200` — list returned, request accepted, request rejected
 - `204` — friend removed
 - `400` — invalid UUID, self-request, acting on a non-pending request
-- `401` — missing/invalid access token
+- `401` — missing/expired session
 - `404` — unknown user, unknown request, request addressed to someone else, friendship not found
 - `409` — already friends, or a pending request already exists
 
@@ -378,7 +375,7 @@ The global chat has **two channels**:
 
 ```
 GET /api/v1/chat/global/messages?page=0&size=20
-Authorization: Bearer <accessToken>
+Cookie: JSESSIONID=<session>
 ```
 
 | Query param | Required | Default | Notes |
@@ -426,7 +423,7 @@ Empty history → `content: []`, `totalElements: 0`, `totalPages: 0`.
 | --- | --- | --- |
 | 400 | `page < 0` | `page: must be >= 0` |
 | 400 | `page`/`size` not a number | `Invalid request` + `fieldErrors` |
-| 401 | Missing/invalid token | — |
+| 401 | Missing/expired session | — |
 
 `conversationId` is always the same value for the global chat. The frontend normally does
 not need it; it is included for completeness.
@@ -441,21 +438,20 @@ not need it; it is included for completeness.
 | Broker prefixes | `/topic`, `/queue` |
 | Allowed origins | `APP_CORS_ORIGIN` (default `http://localhost:4200`) |
 
-The HTTP handshake itself is public, but the **STOMP `CONNECT` frame must carry the access
-token**:
+The HTTP handshake is public to Spring Security, but the browser automatically includes its
+session cookie. The backend associates the session Principal with the WebSocket connection;
+the STOMP `CONNECT` frame does not carry credentials:
 
 ```
 CONNECT
 accept-version:1.2
 heart-beat:0,0
-Authorization:Bearer <accessToken>
 
 ^@
 ```
 
-The token must be an **access** token. Refresh tokens, expired tokens, and malformed tokens
-reject the `CONNECT` frame, and the connection fails/closes. Once accepted, the user is
-bound to that STOMP session; the client does not send the token again.
+After the handshake, the authenticated user is bound to the STOMP session. An unauthenticated
+handshake cannot use protected chat destinations.
 
 ### 3.3 STOMP destinations
 
@@ -513,13 +509,9 @@ loaded again through the REST history endpoint.
 
 ```ts
 import { Client } from '@stomp/stompjs';
-import { TokenStorage } from '../core/services/token-storage.service';
 
 const client = new Client({
   brokerURL: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
-  connectHeaders: {
-    Authorization: `Bearer ${tokenStorage.getAccessToken()}`,
-  },
   reconnectDelay: 5000,
   heartbeatIncoming: 0,
   heartbeatOutgoing: 0,
@@ -536,7 +528,7 @@ client.onConnect = () => {
 };
 
 client.onStompError = (frame) => {
-  // CONNECT rejected (bad/expired token) or a server-side STOMP error
+  // Server-side STOMP error
   console.error(frame.headers['message'], frame.body);
 };
 
@@ -544,8 +536,7 @@ client.activate(); // connect
 // client.deactivate(); // disconnect
 ```
 
-Because the token is only read when connecting, reconnect with a **fresh** access token
-after a token refresh.
+The WebSocket handshake reuses the authenticated HTTP session cookie.
 
 ### 3.7 Disconnect and reconnection behavior
 
@@ -553,18 +544,16 @@ after a token refresh.
   client's subscription. Other clients are not affected.
 - Messages sent while a client is disconnected are **not queued** for it. On reconnect,
   fetch missed messages with the REST history endpoint.
-- Reconnecting requires a new STOMP `CONNECT` with a valid access token, then re-subscribing
-  to `/topic/global-chat` and `/topic/global-presence`. Subscriptions do not survive a
-  connection.
-- The token is validated only on `CONNECT`; an open session is not re-validated when the
-  token expires.
+- Reconnecting requires a new WebSocket handshake using the current HTTP session, then
+  re-subscribing to `/topic/global-chat` and `/topic/global-presence`. Subscriptions do not
+  survive a connection.
 - The broker is an in-memory simple broker: no durable subscriptions.
 
 ---
 
 ## 4. Online / offline presence
 
-Presence **is implemented**, but only over WebSocket — there is no REST endpoint for it.
+Changes are broadcast over WebSocket; a REST endpoint returns who is online now (section 4.6).
 
 ### 4.1 How it works
 
@@ -582,7 +571,7 @@ Presence **is implemented**, but only over WebSocket — there is no REST endpoi
 | --- | --- |
 | Server → client (`SUBSCRIBE`) | `/topic/global-presence` |
 
-There is no client → server presence destination and no presence request message.
+There is no client → server presence destination.
 
 ### 4.3 Presence event payload
 
@@ -627,19 +616,20 @@ Fields:
   **not** receive its own `ONLINE` event; other subscribers will.
 - **Disconnect:** when the WebSocket session closes, `OFFLINE` is broadcast only if that was
   the user's last open session.
-- **Reconnect:** connecting again broadcasts `ONLINE` again. Because the user receives no
-  presence snapshot, the frontend should keep its own `userId → ONLINE/OFFLINE` map and
-  update it from events.
+- **Reconnect:** connecting again broadcasts `ONLINE` again. The frontend keeps a
+  `userId → ONLINE/OFFLINE` map: it fills it from section 4.6 and updates it from events.
 - **Server restart:** presence resets to empty. Sessions that were open are lost; there is no
   `OFFLINE` broadcast for them, and clients that reconnect emit `ONLINE` again.
 
-### 4.6 Important limitation
+### 4.6 REST — who is online now
 
-There is **no initial presence snapshot and no "list online users" REST endpoint**. A client
-only learns about presence changes that happen after it subscribes. If you need the current
-online set when the chat screen opens, the backend currently provides no way to fetch it:
-treat users as unknown/offline until an `ONLINE` event arrives, or render presence only from
-live events.
+```
+GET /api/v1/chat/global/online
+```
+
+Requires a session. Returns `200` with a list of presence events (section 4.3), one per
+online user, each with status `ONLINE`. Subscribe to `/topic/global-presence` first, then
+call this endpoint, so that no change is missed between the two.
 
 ---
 
@@ -650,7 +640,7 @@ The following are **not** exposed by the current backend and must not be assumed
 - REST endpoints for conversations or direct/private messages. `ConversationService` and
   `MessageService` exist internally, but no controller exposes them.
 - Sending chat messages over REST.
-- A REST endpoint returning online users, or any presence history/snapshot.
+- Any presence history (only the current online users are available, section 4.6).
 - Real-time notifications for friend requests, accepts, or removals (the friend system is
   REST-only; poll or refresh manually).
 - A user search / "find user by name" endpoint. Friend requests require a `userId` that the
@@ -673,15 +663,17 @@ POST   /api/friends/requests/{requestId}/reject  200  FriendRequestResponse
 GET    /api/friends                              200  FriendResponse[]
 DELETE /api/friends/{userId}                     204  -
 GET    /api/v1/chat/global/messages?page=&size=  200  PageResponse<ChatMessageResponse>
+GET    /api/v1/chat/global/online                200  PresenceEvent[]
 ```
 
-All require `Authorization: Bearer <accessToken>`.
+All use the authenticated Principal from the HTTP session; the browser sends the session
+cookie with the WebSocket handshake. Do not send an Authorization header in STOMP CONNECT.
 
 ### WebSocket
 
 ```
 Handshake:  ws(s)://<host>/ws          (native WebSocket, no SockJS)
-CONNECT:    Authorization: Bearer <accessToken>
+CONNECT:    (no auth header; session Principal comes from the HTTP handshake)
 SEND:       /app/chat/global           { "content": "..." }
 SUBSCRIBE:  /topic/global-chat         ChatMessageResponse
 SUBSCRIBE:  /topic/global-presence     PresenceEvent

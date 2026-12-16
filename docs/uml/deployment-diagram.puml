@@ -8,7 +8,7 @@ node "Developer machine — now (local dev)" {
     artifact "Angular dev server\nproxy /api,/ws → :8080"
   }
   artifact "backend\n:8080 (profile dev)" as API {
-    artifact "Spring Boot 3.4\nFlyway · Swagger /swagger-ui.html"
+    artifact "Spring Boot 3.4\nFlyway"
   }
   node "Docker Desktop" {
     node "atlas-db\nPostgreSQL 17 :5432" as DB

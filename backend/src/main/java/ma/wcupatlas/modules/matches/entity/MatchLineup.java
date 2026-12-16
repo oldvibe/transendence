@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
+/** Players and captain one team fielded in a match (at most one lineup per team and match). */
 @Getter
 @Setter
 @NoArgsConstructor

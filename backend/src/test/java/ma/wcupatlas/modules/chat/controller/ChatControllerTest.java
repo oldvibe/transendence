@@ -11,6 +11,9 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 import ma.wcupatlas.modules.chat.dto.ChatMessageResponse;
+import ma.wcupatlas.modules.chat.presence.OnlineUserService;
+import ma.wcupatlas.modules.chat.presence.PresenceEvent;
+import ma.wcupatlas.modules.chat.presence.PresenceStatus;
 import ma.wcupatlas.modules.chat.service.ChatService;
 import ma.wcupatlas.shared.dto.PageResponse;
 import ma.wcupatlas.shared.localization.ApiLanguageResolver;
@@ -34,6 +37,9 @@ class ChatControllerTest {
 
     @MockitoBean
     private ChatService chatService;
+
+    @MockitoBean
+    private OnlineUserService onlineUsers;
 
     @Test
     void globalHistoryReturnsThePaginationShape() throws Exception {
@@ -81,6 +87,18 @@ class ChatControllerTest {
         verify(chatService).history(pageable.capture());
         org.assertj.core.api.Assertions.assertThat(pageable.getValue().getPageNumber()).isEqualTo(2);
         org.assertj.core.api.Assertions.assertThat(pageable.getValue().getPageSize()).isEqualTo(100);
+    }
+
+    @Test
+    void globalOnlineListsConnectedUsers() throws Exception {
+        UUID aliceId = UUID.randomUUID();
+        when(onlineUsers.onlineUsers())
+            .thenReturn(List.of(new PresenceEvent(aliceId, "Alice", PresenceStatus.ONLINE)));
+
+        mockMvc.perform(get("/api/v1/chat/global/online"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].userId").value(aliceId.toString()))
+            .andExpect(jsonPath("$[0].status").value("ONLINE"));
     }
 
     @Test

@@ -14,16 +14,6 @@ import lombok.Setter;
 import ma.wcupatlas.modules.user.entity.User;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
-/**
- * A friendship request between two users. The row is directed:
- * {@code requester} sent the friend request and {@code addressee} received it,
- * so pending requests can be listed per recipient. A row is only a friendship
- * once its status is {@link FriendStatus#ACCEPTED}; accepted friendships are
- * valid in both directions.
- *
- * <p>A user cannot befriend themselves and a pair of users has at most one
- * friendship row; both rules are enforced by the database.
- */
 @Getter
 @Setter
 @NoArgsConstructor

@@ -17,7 +17,7 @@ export class ApiClient {
     private readonly http = inject(HttpClient);
     private readonly language = inject(LanguageService);    
     private readonly headers = computed(() => new HttpHeaders({
-        'Accept-Language': this.formatLanguageHeader(this.language.locale())
+      'Accept-Language': this.formatLanguageHeader(this.language.locale())
     }));
 
     private formatLanguageHeader(locale: string): string {
@@ -44,14 +44,18 @@ export class ApiClient {
     }
 
     get<T>(endpoint: string, params?: QueryParams): Observable<T> {
-        return this.http.get<T>(this.buildUrl(endpoint, params), { headers: this.headers() });
+      return this.http.get<T>(this.buildUrl(endpoint, params), { headers: this.headers() });
     }
 
     post<T>(endpoint: string, body: any, params?: QueryParams): Observable<T> {
-        return this.http.post<T>(this.buildUrl(endpoint, params), body, { headers: this.headers() });
+      return this.http.post<T>(this.buildUrl(endpoint, params), body, { headers: this.headers() });
     }
 
     patch<T>(endpoint: string, body: any, params?: QueryParams): Observable<T> {
-        return this.http.patch<T>(this.buildUrl(endpoint, params), body, { headers: this.headers() });
+      return this.http.patch<T>(this.buildUrl(endpoint, params), body, { headers: this.headers() });
+    }
+
+    delete<T>(endpoint: string, params?: QueryParams): Observable<T> {
+      return this.http.delete<T>(this.buildUrl(endpoint, params), { headers: this.headers() });
     }
 }

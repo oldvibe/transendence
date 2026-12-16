@@ -3,13 +3,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { interval, Subscription } from 'rxjs';
 import QRCode from 'qrcode-generator';
 import { AuthService } from '@/core/auth/auth.service';
 import { NotificationService } from '@/core/services/notification.service';
 import { TextFieldComponent } from '@/shared/components/text-field/text-field';
 import { notBlank, readBackendError } from '@/shared/validators/form.validators';
+import { translateServerErrorMessage } from '@/shared/forms/form-error-messages';
 
 type SettingsView = 'overview' | 'setup' | 'recovery' | 'disable';
 type Operation = 'setup' | 'enable' | 'disable' | null;
@@ -23,6 +24,7 @@ type Operation = 'setup' | 'enable' | 'disable' | null;
 export class TwoFactorSettingsComponent implements OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly notification = inject(NotificationService);
+  private readonly transloco = inject(TranslocoService);
   private lockoutTimer: Subscription | null = null;
   private copyCooldownTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -38,6 +40,8 @@ export class TwoFactorSettingsComponent implements OnDestroy {
   readonly lockoutSeconds = signal(0);
   readonly copyFeedback = signal<string | null>(null);
   readonly copyCooldown = signal(false);
+  /** An account that only signs in with Google has no password to confirm with. */
+  readonly hasPassword = computed(() => this.auth.currentUser()?.hasPassword ?? true);
   readonly twoFactorEnabled = computed(() => this.auth.currentUser()?.twoFactorEnabled === true);
 
   readonly enableForm = new FormGroup({
@@ -80,7 +84,7 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     this.disableForm.reset();
   }
 
-  refreshStatus(successMessage?: string): void {
+  refreshStatus(successMessageKey?: string): void {
     if (this.statusLoading()) {
       return;
     }
@@ -91,8 +95,8 @@ export class TwoFactorSettingsComponent implements OnDestroy {
       next: () => {
         this.statusLoading.set(false);
         this.statusReady.set(true);
-        if (successMessage) {
-          this.notification.success(successMessage);
+        if (successMessageKey) {
+          this.notification.success(this.transloco.translate(successMessageKey));
         }
       },
       error: (error: HttpErrorResponse) => {
@@ -112,7 +116,6 @@ export class TwoFactorSettingsComponent implements OnDestroy {
       return;
     }
 
-    console.log('Starting 2FA setup');
     this.errorMessage.set(null);
     this.copyFeedback.set(null);
     this.clearSetup();
@@ -137,7 +140,6 @@ export class TwoFactorSettingsComponent implements OnDestroy {
         this.view.set('overview');
         this.clearSetup();
         this.handleError(error);
-        console.error('Error starting 2FA setup:', error);
       }
     });
   }
@@ -160,7 +162,8 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     this.operation.set('enable');
     this.errorMessage.set(null);
     this.copyFeedback.set(null);
-    this.auth.enableTwoFactor(this.enableForm.getRawValue()).subscribe({
+    const request = this.enableForm.getRawValue();
+    this.auth.enableTwoFactor(request).subscribe({
       next: (response) => {
         this.operation.set(null);
         this.enableForm.reset();
@@ -201,6 +204,12 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     this.errorMessage.set(null);
     this.copyFeedback.set(null);
     this.disableForm.reset();
+    const password = this.disableForm.controls.currentPassword;
+    if (this.hasPassword()) {
+      password.enable();
+    } else {
+      password.disable();
+    }
     this.view.set('disable');
   }
 
@@ -310,7 +319,7 @@ export class TwoFactorSettingsComponent implements OnDestroy {
     const backendError = readBackendError(error);
     const errorCode = backendError?.code?.toUpperCase() ?? '';
     this.errorMessage.set(
-      backendError?.message || 'account.accountSecurity.twoFactor.error'
+      translateServerErrorMessage(errorCode || 'UNKNOWN_ERROR', this.transloco)
     );
 
     if (error.status === 423 || error.status === 429 || errorCode.includes('LOCKED')) {

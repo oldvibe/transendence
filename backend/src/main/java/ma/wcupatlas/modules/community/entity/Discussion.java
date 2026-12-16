@@ -1,6 +1,7 @@
 package ma.wcupatlas.modules.community.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 import lombok.*;
 import ma.wcupatlas.modules.user.entity.User;
 import ma.wcupatlas.shared.entity.AuditableEntity;
@@ -25,4 +26,7 @@ public class Discussion extends AuditableEntity {
 
     @Column(nullable = false, columnDefinition = "text")
     private String body;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
 }

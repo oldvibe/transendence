@@ -63,7 +63,7 @@ class RestaurantControllerTest {
 	void listReturnsFrozenPaginationShape() throws Exception {
 		City casablanca = TestData.withId(TestData.city("Casablanca", "casablanca"), UUID.randomUUID());
 		Restaurant tanjia = TestData.restaurant(casablanca, "Tanjia House", "Moroccan", PriceRange.MODERATE, "4.40", "1.20");
-		when(restaurantRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(restaurantRepository.findAll(anyRestaurantSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(tanjia), PageRequest.of(0, 20), 1));
 
 		mockMvc.perform(get("/api/v1/restaurants"))
@@ -79,7 +79,7 @@ class RestaurantControllerTest {
 
 	@Test
 	void cuisineAndMinRatingAreAccepted() throws Exception {
-		when(restaurantRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(restaurantRepository.findAll(anyRestaurantSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 
 		mockMvc.perform(get("/api/v1/restaurants").param("cuisine", "moroccan").param("minRating", "4"))
@@ -116,13 +116,13 @@ class RestaurantControllerTest {
 
 	@Test
 	void whitelistedSortPassesThroughAliased() throws Exception {
-		when(restaurantRepository.findAll(any(Specification.class), any(Pageable.class)))
+		when(restaurantRepository.findAll(anyRestaurantSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 
 		mockMvc.perform(get("/api/v1/restaurants?sort=ratingAvg,desc")).andExpect(status().isOk());
 
 		ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-		verify(restaurantRepository).findAll(any(Specification.class), pageable.capture());
+		verify(restaurantRepository).findAll(anyRestaurantSpecification(), pageable.capture());
 		assertThat(pageable.getValue().getSort().getOrderFor("ratingAvg").isDescending()).isTrue();
 	}
 
@@ -158,5 +158,9 @@ class RestaurantControllerTest {
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.code").value("NOT_FOUND"))
 				.andExpect(jsonPath("$.path").value("/api/v1/restaurants/" + unknownId));
+	}
+
+	private static Specification<Restaurant> anyRestaurantSpecification() {
+		return any();
 	}
 }

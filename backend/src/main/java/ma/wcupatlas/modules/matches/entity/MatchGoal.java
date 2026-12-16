@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
+/** One goal of a match: scorer, team credited with it, optional assist and the minute it was scored. */
 @Getter
 @Setter
 @NoArgsConstructor

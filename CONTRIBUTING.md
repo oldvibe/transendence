@@ -1,22 +1,23 @@
 # Contributing
 
-## Branches (GitHub Flow)
+## Branches
 
-- `main` — stable, **protected**. All PRs target it directly; there is no `develop`.
+- `main` — stable version. It only receives `dev`, once `dev` is tested.
+- `dev` — integration branch. All feature PRs target it.
 - `feature/<area>-<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>` — one branch per feature.
-- Keep branches small and short-lived; rebase on `main` before opening the PR.
+- Keep branches small and short-lived; update them from `dev` before opening the PR.
 
 ## Commits
 
 Conventional Commits:
 
-    feat(auth): add refresh token endpoint
+    feat(auth): add two-factor sign-in
     fix(catalog): correct distance filter rounding
     docs(api): document pagination shape
 
 ## Pull requests
 
-- Target `main`, 1 approving review + green CI required.
+- Target `dev`, 1 approving review + green CI required.
 - Small and focused — ideally one module or one page.
 - API/filter/DTO changes are announced in the team channel **before** merging (frozen contract — see [docs/api-conventions.md](docs/api-conventions.md)).
 - Every Flyway migration PR is co-reviewed by M1 (Flyway coordinator), whatever module it belongs to.

@@ -7,6 +7,7 @@ import ma.wcupatlas.modules.community.entity.*;
 import ma.wcupatlas.modules.community.repository.*;
 import ma.wcupatlas.modules.user.repository.UserRepository;
 import ma.wcupatlas.shared.dto.PageResponse;
+import ma.wcupatlas.shared.pagination.WebPageables;
 import ma.wcupatlas.shared.exception.*;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -59,10 +60,11 @@ public class CommunityService {
         return channel(c, user);
     }
 
+    /** Lists every channel, oldest first. */
     @Transactional(readOnly = true)
     public PageResponse<CommunityDtos.Channel> list(UUID user, Pageable p) {
         return PageResponse.from(
-            channels.findAll(p).map(c -> channel(c, user))
+            channels.findAll(WebPageables.withStableOrder(p)).map(c -> channel(c, user))
         );
     }
 
@@ -94,6 +96,7 @@ public class CommunityService {
         return discussion(discussions.save(d));
     }
 
+    /** Lists the visible discussions of a channel in the requested order. */
     @Transactional(readOnly = true)
     public PageResponse<CommunityDtos.Discussion> listDiscussions(
         UUID user,
@@ -102,20 +105,22 @@ public class CommunityService {
     ) {
         requireJoined(user, channel);
         return PageResponse.from(
-            discussions.findByChannelId(channel, p).map(this::discussion)
+            discussions
+                .findByChannelIdAndDeletedAtIsNull(channel, WebPageables.withStableOrder(p))
+                .map(this::discussion)
         );
     }
 
     @Transactional(readOnly = true)
     public CommunityDtos.DiscussionDetail getDiscussion(UUID user, UUID id) {
         Discussion d = discussions
-            .findById(id)
+            .findByIdAndDeletedAtIsNull(id)
             .orElseThrow(() -> new ResourceNotFoundException("Discussion", id));
         requireJoined(user, d.getChannel().getId());
         return new CommunityDtos.DiscussionDetail(
             discussion(d),
             replies
-                .findByDiscussionIdOrderByCreatedAtAsc(id)
+                .findByDiscussionIdAndDeletedAtIsNullOrderByCreatedAtAsc(id)
                 .stream()
                 .map(this::reply)
                 .toList()
@@ -128,7 +133,7 @@ public class CommunityService {
         CommunityDtos.CreateReply r
     ) {
         Discussion d = discussions
-            .findById(discussion)
+            .findByIdAndDeletedAtIsNull(discussion)
             .orElseThrow(() ->
                 new ResourceNotFoundException("Discussion", discussion)
             );
@@ -160,7 +165,7 @@ public class CommunityService {
             c.getDescription(),
             c.getCity() == null ? null : c.getCity().getId(),
             c.getCity() == null ? null : c.getCity().getName(),
-            c.getCreatedBy().getId(),
+            c.getCreatedBy() == null ? null : c.getCreatedBy().getId(),
             c.getCreatedAt(),
             members.existsByIdChannelIdAndIdUserId(c.getId(), user)
         );

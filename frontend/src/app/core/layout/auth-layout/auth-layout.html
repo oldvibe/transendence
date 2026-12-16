@@ -1,19 +1,18 @@
-
 <main
 	*transloco="let t"
-	class="grid min-h-[calc(100vh-4rem)] grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)] bg-[var(--atlas-bg)] text-[var(--atlas-text)] max-md:block"
+	class="grid min-h-[calc(100vh-5rem)] grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)] bg-surface text-on-surface max-md:block"
 >
 	<section
-		class="flex items-center justify-center bg-[var(--atlas-bg)] px-[clamp(1.5rem,6vw,6rem)] py-12 max-md:min-h-[calc(100vh-4rem)] max-md:px-6 max-md:py-8"
+		class="flex items-center justify-center bg-surface px-[clamp(1.5rem,6vw,6rem)] py-12 max-md:min-h-[calc(100vh-5rem)] max-md:px-6 max-md:py-8"
 		[attr.aria-label]="t('auth.layout.accountAccess')"
 	>
 		<div class="w-full max-w-md">
 			<a
-				class="mb-12 inline-block font-['Audiowide'] text-2xl tracking-[0.02em] text-[var(--atlas-brand-green)] no-underline max-md:mb-10"
+				class="mb-12 inline-block font-['Audiowide'] text-2xl tracking-[0.02em] text-brand-green no-underline max-md:mb-10"
 				[routerLink]="homeUrl"
 				[attr.aria-label]="t('nav.homeAria')"
 			>
-				Atlas<span class="text-[var(--atlas-brand-red)]">Match</span>
+				Atlas<span class="text-brand-red">Match</span>
 			</a>
 
 			<div class="w-full">
@@ -26,25 +25,33 @@
 	</section>
 
 	<aside
-		class="relative min-h-[34rem] overflow-hidden bg-[var(--atlas-accent)] max-md:hidden"
+		class="relative min-h-[34rem] bg-surface p-4 max-md:hidden"
 		[attr.aria-label]="t('auth.layout.stadiumAside')"
 	>
-		<img
-			class="block h-full min-h-[34rem] w-full object-cover"
-			src="/assets/images/hero/stadium-molay-abdellah.jpg"
-			[attr.alt]="t('auth.layout.stadiumAlt')"
-		/>
-		<div class="absolute inset-0 bg-gradient-to-b from-[rgba(4,5,17,0.08)] to-[rgba(4,5,17,0.88)]"></div>
-		<div class="absolute inset-x-[clamp(1.5rem,5vw,5rem)] bottom-[clamp(2rem,8vw,7rem)] z-10 text-white">
-			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-[var(--primary)]">
-				{{ t('auth.layout.eyebrow') }}
-			</p>
-			<h1 class="m-0 font-[var(--atlas-display-font)] text-[clamp(2.5rem,4vw,4.5rem)] leading-[0.95]">
-				{{ t('auth.layout.titleFirst') }}<br />{{ t('auth.layout.titleSecond') }}
-			</h1>
-			<p class="mt-5 max-w-sm text-base leading-[1.6] text-white/80">
-				{{ t('auth.layout.description') }}
-			</p>
+		<div class="relative flex h-full min-h-[34rem] flex-col justify-end overflow-hidden rounded-xl bg-stadium-midnight">
+			<img
+				class="absolute inset-0 h-full w-full object-cover"
+				[src]="stadiumPhoto.src"
+				[attr.alt]="t('auth.layout.stadiumAlt')"
+			/>
+			<div class="absolute inset-0 bg-gradient-to-b from-[rgba(4,5,17,0.08)] to-[rgba(4,5,17,0.88)]" aria-hidden="true"></div>
+			<div class="relative z-10 px-[clamp(1.5rem,3vw,3rem)] pb-[clamp(2rem,4vw,3.5rem)] pt-8 text-white">
+				<p class="am-label-sm mb-3 uppercase tracking-[0.14em] text-primary">
+					{{ t('auth.layout.eyebrow') }}
+				</p>
+				<h1 class="font-display m-0 text-[clamp(2.5rem,4vw,4.5rem)] font-bold leading-[0.95]">
+					{{ t('auth.layout.titleFirst') }}<br />{{ t('auth.layout.titleSecond') }}
+				</h1>
+				<p class="am-body-md mt-5 max-w-sm text-white/80">
+					{{ t('auth.layout.description') }}
+				</p>
+				<a
+					class="am-body-sm mt-4 inline-block text-white/80 underline"
+					[href]="stadiumPhoto.credit.sourceUrl"
+					target="_blank"
+					rel="noopener noreferrer"
+				>{{ t('citiesPage.photoCredit', { author: stadiumPhoto.credit.author, license: stadiumPhoto.credit.license }) }}</a>
+			</div>
 		</div>
 	</aside>
 </main>

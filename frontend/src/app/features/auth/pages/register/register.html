@@ -1,116 +1,104 @@
-<div *transloco="let t" class="space-y-8">
-  <header class="space-y-2">
-    <p class="text-sm font-bold uppercase tracking-[0.14em] text-[var(--atlas-accent)]">{{ t('auth.register.eyebrow') }}</p>
-    <h2 class="font-[var(--atlas-display-font)] text-4xl leading-none text-[var(--atlas-text)]">{{ t('auth.register.title') }}</h2>
-    <p class="text-sm leading-6 text-[var(--atlas-muted)]">{{ t('auth.register.description') }}</p>
+<div *transloco="let t" class="flex flex-col gap-8">
+  <header class="flex flex-col gap-3">
+    <p class="am-label-sm m-0 uppercase text-primary">{{ t('auth.register.eyebrow') }}</p>
+    <h2 class="am-headline-lg m-0 text-balance">{{ t('auth.register.title') }}</h2>
+    <p class="am-body-lg m-0 text-pretty text-on-surface-variant">{{ t('auth.register.description') }}</p>
   </header>
 
-    @if (serverError()) {
-      <p class="text-sm text-[var(--atlas-error)]" role="alert">{{ t(serverError()?.message || 'auth.errors.unknown') }}</p>
-    }
-    
-    <form class="space-y-5" [formGroup]="form" (ngSubmit)="register()">
-        <app-text-field
-          class="space-y-2"
-          [label]="t('auth.fields.email')"
-          [type]="'email'"
-          [id]="'email'"
-          [placeholder]="'you@example.com'"
-          [errorMessages]="emailErrorMessages"
-          [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
-          autocomplete="email"
-          formControlName="email"
-          (input)="clearServerFeedback('email')"
-          (blur)="updateFieldErrors()"
-        />
-        <app-text-field
-          class="space-y-2"
-          [label]="t('auth.fields.username')"
-          [id]="'username'"
-          [placeholder]="t('auth.fields.usernamePlaceholder')"
-          [errorMessages]="usernameErrorMessages"
-          [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
-          autocomplete="username"
-          formControlName="displayName"
-          (input)="clearServerFeedback('username')"
-          (blur)="updateFieldErrors()"
-        />
-        <app-text-field
-          class="space-y-2"
-          [label]="t('auth.fields.password')"
-          [type]="'password'"
-          [id]="'password'"
-          [placeholder]="t('auth.fields.passwordRegisterPlaceholder')"
-          [errorMessages]="passwordErrorMessages"
-          [className]="'w-full rounded-md border border-[var(--border)] bg-[var(--atlas-input-bg)] px-4 py-3 text-[var(--atlas-text)] outline-none transition focus:border-[var(--atlas-input-border)]'"
-          autocomplete="new-password"
-          formControlName="password"
-          (input)="clearServerFeedback('password')"
-          (blur)="updateFieldErrors()"
-        />
-        <label class="flex items-start gap-3 text-sm leading-6 text-[var(--atlas-muted)]">
-          <app-text-field
-            class="contents"
-            [label]="''"
-            [type]="'checkbox'"
-            [id]="'termsAccepted'"
-            [errorMessages]="termsErrorMessages"
-            [className]="'mt-1 size-4 shrink-0 input-border-[var(--primary)]'"
-            formControlName="termsAccepted"
-            (change)="clearServerFeedback('termsAccepted')"
-            (blur)="updateFieldErrors()"
-          >
-            <span>
-              {{ t('auth.register.agreePrefix') }}
-              <a
-                class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current"
-                routerLink="/legal/terms"
-              >
-                {{ t('auth.register.terms') }}
-              </a>
-                {{ t('auth.register.and') }}
-              <a class="font-bold text-[var(--atlas-primary)] underline decoration-transparent underline-offset-4 transition hover:decoration-current"
-                routerLink="/legal/privacy">{{ t('auth.register.privacy') }}
-              </a>
-            </span>
-          </app-text-field>
-        </label>
-        
-        <button
-            class="btn w-full rounded-md px-4 py-3 transition hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:translate-y-0"
-            type="submit"
-            [disabled]="form.invalid || state === 'submitting' || state === 'loading'"
-            [attr.aria-busy]="state === 'submitting'"
-            [attr.aria-label]="state === 'submitting' ? 'Creating account' : null"
-        >
-            @if (state === 'submitting') {
-                <span class="inline-flex items-center justify-center" aria-hidden="true">
-                    <mat-icon class="!m-0 !size-5 animate-spin !text-[20px] !leading-5">sync</mat-icon>
-                </span>
-            } @else {
-                {{ t('auth.register.submit') }}
-            }
-        </button>
-    </form>
+  @if (serverError(); as error) {
+    <app-error-message
+      [inline]="true"
+      [errorMessageDescription]="error"
+    />
+  }
 
-    @if (!form.controls.termsAccepted.value) {
-        <p class="text-center text-sm text-[var(--atlas-muted)]">
-            {{ t('auth.register.acceptTermsForGoogle') }}
-        </p>
-    }
-
-    <app-google-auth-button
-        class="w-full"
-        (credential)="registerWithGoogle($event)"
+  <form class="flex flex-col gap-5" [formGroup]="form" (ngSubmit)="register()">
+    <app-text-field
+      [label]="t('auth.fields.email')"
+      [type]="'email'"
+      [id]="'email'"
+      [placeholder]="'you@example.com'"
+      [errorMessages]="emailErrorMessages"
+      autocomplete="email"
+      formControlName="email"
+      (input)="clearServerFeedback('email')"
+      (blur)="updateFieldErrors()"
     />
 
-    <div class="space-y-3 border-t border-[var(--border)] pt-5 text-center">
-        <p class="text-sm text-[var(--atlas-muted)]">{{ t('auth.register.hasAccount') }}</p>
-        <a
-            class="btn secondary inline-flex w-full items-center justify-center rounded-md px-4 py-3 text-sm no-underline transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--atlas-accent)] focus-visible:ring-offset-2"
-            [routerLink]="loginUrl"
-        >
-          {{ t('auth.register.signIn') }}
-        </a>
+    <app-text-field
+      [label]="t('auth.fields.username')"
+      [id]="'username'"
+      [placeholder]="t('auth.fields.usernamePlaceholder')"
+      [hint]="t('auth.fields.usernameHint')"
+      [errorMessages]="usernameErrorMessages"
+      autocomplete="username"
+      formControlName="displayName"
+      (input)="clearServerFeedback('username')"
+      (blur)="updateFieldErrors()"
+    />
+
+    <app-text-field
+      [label]="t('auth.fields.password')"
+      [type]="'password'"
+      [id]="'password'"
+      [placeholder]="t('auth.fields.passwordRegisterPlaceholder')"
+      [passwordToggle]="true"
+      [hint]="t('auth.fields.passwordHint')"
+      [errorMessages]="passwordErrorMessages"
+      autocomplete="new-password"
+      formControlName="password"
+      (input)="clearServerFeedback('password')"
+      (blur)="updateFieldErrors()"
+    />
+
+    <app-text-field
+      class="flex items-start justify-center"
+      [label]="t('auth.register.terms')"
+      [type]="'checkbox'"
+      [id]="'termsAccepted'"
+      [errorMessages]="termsErrorMessages"
+      formControlName="termsAccepted"
+    >
+      <label for="termsAccepted" class="pt-0 am-check min-w-0 flex-1">
+        <span class="min-w-0 break-words">{{ t('auth.register.termsAck') }}
+          <a class="font-semibold text-primary underline decoration-current/40 underline-offset-2 transition-colors hover:decoration-current" routerLink="/legal/terms">{{ t('auth.register.terms') }}</a>{{ t('auth.register.and') }}<a class="font-semibold text-primary underline decoration-current/40 underline-offset-2 transition-colors hover:decoration-current" routerLink="/legal/privacy">{{ t('auth.register.privacy') }}</a>{{ t('auth.register.agreementEnd') }}</span>
+      </label>
+    </app-text-field>
+
+    <button
+      class="am-btn am-btn-primary am-btn-md am-btn-block mt-1"
+      type="submit"
+      [disabled]="form.invalid || state() === 'submitting' || state() === 'loading'"
+      [attr.aria-busy]="state() === 'submitting'"
+      [attr.aria-label]="state() === 'submitting' ? t('auth.register.submit') : null"
+    >
+      @if (state() === 'submitting') {
+        <span class="am-btn-spinner" aria-hidden="true"></span>
+        <span class="sr-only">{{ t('auth.register.submit') }}</span>
+      } @else {
+        {{ t('auth.register.submit') }}
+      }
+    </button>
+
+    <div class="flex items-center py-1" aria-hidden="true">
+      <span class="h-px flex-1 bg-outline-variant"></span>
+      <span class="am-body-sm px-3 text-on-surface-variant">{{ t('auth.shared.or') }}</span>
+      <span class="h-px flex-1 bg-outline-variant"></span>
     </div>
+
+    <app-google-auth-button
+      class="w-full"
+      (credential)="registerWithGoogle($event)"
+    />
+  </form>
+
+  <div class="flex flex-col gap-3 border-t border-outline-variant pt-5 text-center">
+    <p class="am-body-md m-0 text-on-surface-variant">{{ t('auth.register.hasAccount') }}</p>
+    <a
+      class="am-btn am-btn-secondary am-btn-md am-btn-block"
+      [routerLink]="loginUrl"
+    >
+      {{ t('auth.register.signIn') }}
+    </a>
+  </div>
 </div>

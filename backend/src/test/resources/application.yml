@@ -1,17 +1,27 @@
 # Shared test config — most DB-backed tests use Hibernate-created schemas
-# (create-drop). AuthFlowIntegrationTest is also run separately with Flyway on
-# and ddl-auto: validate to verify the real migration chain. Testcontainers
-# injects the datasource URL and credentials per context.
+# (create-drop). FreshMigrationTest runs the real Flyway migration chain on an
+# empty PostgreSQL schema. Testcontainers injects the datasource URL and
+# credentials per context.
 spring:
   messages:
     basename: messages,i18n/messages
+  # Upload limits copied from the main application.yml, which this file replaces in tests.
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 6MB
   flyway:
     enabled: false
   jpa:
     hibernate:
       ddl-auto: create-drop
+server:
+  tomcat:
+    max-swallow-size: 20MB
+  servlet:
+    session:
+      cookie:
+        secure: false
 app:
   terms:
     current-version: v1.0
-  jwt:
-    secret: test-signing-secret-with-at-least-256-bits

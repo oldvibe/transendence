@@ -1,0 +1,177 @@
+<!--
+  Trip Detail page template.
+  Switches between 4 states: loading skeletons, notFound, error (with retry), and success.
+  In the success state, shows the trip summary header and the day-by-day itinerary timeline.
+-->
+<main *transloco="let t" class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
+  <!-- Back link to the Trips list -->
+  <a class="inline-flex items-center gap-2 am-label-md self-start text-primary no-underline hover:underline" [routerLink]="tripsUrl">
+    <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">arrow_back</span>
+    {{ t('tripsPage.backToTrips') }}
+  </a>
+
+  <!-- Main view switcher based on loading / notFound / error / success -->
+  @switch (state().status) {
+    @case ('loading') {
+      <div role="status" aria-busy="true">
+        <span class="sr-only">{{ t('errors.loading') }}</span>
+        <div class="flex flex-col gap-6">
+          <div class="h-48 animate-pulse rounded-xl bg-surface-container-high motion-reduce:animate-none"></div>
+          <div class="h-24 animate-pulse rounded-xl bg-surface-container-high motion-reduce:animate-none"></div>
+          <div class="h-24 animate-pulse rounded-xl bg-surface-container-high motion-reduce:animate-none"></div>
+        </div>
+      </div>
+    }
+    @case ('notFound') {
+      <div class="flex flex-col items-center gap-6 py-10">
+        <app-empty-message icon="search_off" title="tripsPage.notFoundTitle" description="tripsPage.notFoundDescription" />
+        <a class="am-btn am-btn-secondary am-btn-md no-underline" [routerLink]="tripsUrl">{{ t('tripsPage.backToTrips') }}</a>
+      </div>
+    }
+    @case ('error') {
+      <div class="flex flex-col gap-6">
+        <app-error-message
+          [errorMessageTitle]="t('tripsPage.detailErrorTitle')"
+          [errorMessageDescription]="t('tripsPage.detailErrorDescription')"
+          [retry]="true"
+          [retryFn]="retry" />
+        <a class="am-btn am-btn-secondary am-btn-md self-start no-underline" [routerLink]="tripsUrl">{{ t('tripsPage.backToTrips') }}</a>
+      </div>
+    }
+    @case ('success') {
+      @if (trip(); as currentTrip) {
+        <!-- Trip Header Card (dates, city, title, Edit / Delete / Add Item buttons) -->
+        <section class="flex flex-wrap items-start justify-between gap-6 rounded-xl border border-outline-variant bg-surface-container-low p-7 sm:p-8">
+          <div class="flex max-w-2xl flex-col gap-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="am-mono-sm tabular-nums text-primary">{{ dateRange(currentTrip) }}</span>
+              <span class="am-label-sm rounded-full bg-surface-container-lowest px-2.5 py-0.5 text-on-surface-variant">
+                {{ currentTrip.cityName }}
+              </span>
+            </div>
+            <h1 class="am-headline-lg m-0 break-words">{{ currentTrip.title }}</h1>
+            <p class="am-body-lg m-0 text-on-surface-variant">
+              {{ t('tripsPage.itemCount', { count: itemCount() }) }}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a class="am-btn am-btn-secondary am-btn-md no-underline" [routerLink]="editUrl(currentTrip.id)">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+              {{ t('tripsPage.edit') }}
+            </a>
+            <button type="button" class="am-btn am-btn-secondary am-btn-md text-error" (click)="deleteTrip(currentTrip)">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+              {{ t('tripsPage.delete') }}
+            </button>
+            <a class="am-btn am-btn-primary am-btn-md no-underline" [routerLink]="addItemUrl(currentTrip.id)">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              {{ t('tripsPage.addItem') }}
+            </a>
+          </div>
+        </section>
+
+        <!-- Day-by-Day Itinerary Timeline -->
+        <section class="flex flex-col gap-4" [attr.aria-label]="t('tripsPage.savedItinerary')">
+          <h2 class="am-headline-sm m-0">{{ t('tripsPage.savedItinerary') }}</h2>
+
+          @if (itemCount() === 0) {
+            <app-empty-message icon="event_note" title="tripsPage.noItemsTitle" description="tripsPage.noItemsDescription">
+              <a class="am-btn am-btn-primary am-btn-md no-underline" [routerLink]="addItemUrl(currentTrip.id)">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                {{ t('tripsPage.addFirstItem') }}
+              </a>
+            </app-empty-message>
+          } @else {
+            @for (day of currentTrip.days; track day.date) {
+              <div class="flex flex-col gap-3">
+                <h3 class="am-title-md m-0 border-b border-outline-variant pb-2">{{ dayLabel(day.date) }}</h3>
+
+                @if (day.items.length === 0) {
+                  <p class="m-0 rounded-lg border border-dashed border-outline-variant p-4 am-body-sm text-on-surface-variant">
+                    {{ t('tripsPage.emptyDay') }}
+                  </p>
+                } @else {
+                  @for (item of day.items; track item.id; let first = $first; let last = $last) {
+                    <article class="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-5">
+                      <div class="flex min-w-0 items-start gap-4">
+                        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-md bg-surface-container-low text-secondary" aria-hidden="true">
+                          <span class="material-symbols-outlined text-[22px]">{{ icon(item.type) }}</span>
+                        </span>
+                        <div class="flex min-w-0 flex-col gap-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="am-mono-sm tabular-nums text-primary">{{ itemDate(item) }}</span>
+                            <span class="am-label-sm uppercase text-on-surface-variant">
+                              {{ t('tripsPage.item.types.' + item.type) }}
+                            </span>
+                          </div>
+                          <h4 class="am-title-md m-0 break-words">{{ item.title }}</h4>
+                          @if (item.subtitle) {
+                            <p class="am-body-sm m-0 text-on-surface-variant">{{ item.subtitle }}</p>
+                          }
+                          @if (item.note) {
+                            <p class="am-body-sm m-0 text-pretty text-on-surface-variant">{{ item.note }}</p>
+                          }
+
+                          <details class="mt-1">
+                            <summary class="am-label-md cursor-pointer text-primary">{{ t('tripsPage.editItem') }}</summary>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-3">
+                              <label class="flex flex-col gap-1">
+                                <span class="am-label-sm text-on-surface-variant">{{ t('tripsPage.item.date') }}</span>
+                                <input #editDate name="item-date" type="date" class="am-field__input" [value]="item.date" [attr.min]="currentTrip.startDate" [attr.max]="currentTrip.endDate" />
+                              </label>
+                              <label class="flex flex-col gap-1">
+                                <span class="am-label-sm text-on-surface-variant">{{ t('tripsPage.item.time') }}</span>
+                                <input #editTime name="item-time" type="time" class="am-field__input" [value]="item.time ?? ''" />
+                              </label>
+                              <label class="flex flex-col gap-1">
+                                <span class="am-label-sm text-on-surface-variant">{{ t('tripsPage.item.note') }}</span>
+                                <input #editNote name="item-note" type="text" maxlength="4000" class="am-field__input" [value]="item.note ?? ''" />
+                              </label>
+                            </div>
+                            <button
+                              type="button"
+                              class="am-btn am-btn-secondary am-btn-sm mt-3"
+                              (click)="saveItem(currentTrip.id, item, editDate.value, editTime.value, editNote.value)">
+                              {{ t('tripsPage.form.save') }}
+                            </button>
+                          </details>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center gap-1">
+                        <button
+                          type="button"
+                          class="inline-flex size-9 items-center justify-center rounded-md border border-outline-variant text-on-surface-variant"
+                          [attr.aria-label]="t('tripsPage.moveUp')"
+                          [disabled]="first"
+                          (click)="move(currentTrip.id, item, item.position - 1)">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="inline-flex size-9 items-center justify-center rounded-md border border-outline-variant text-on-surface-variant"
+                          [attr.aria-label]="t('tripsPage.moveDown')"
+                          [disabled]="last"
+                          (click)="move(currentTrip.id, item, item.position + 1)">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-1 rounded-md border border-outline-variant px-3 py-2 am-label-md text-on-surface-variant"
+                          (click)="remove(currentTrip.id, item)">
+                          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+                          {{ t('tripsPage.remove') }}
+                        </button>
+                      </div>
+                    </article>
+                  }
+                }
+              </div>
+            }
+          }
+        </section>
+      }
+    }
+  }
+</main>

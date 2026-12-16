@@ -20,11 +20,13 @@ public class ContentLanguageFilter extends OncePerRequestFilter {
 		this.languageResolver = languageResolver;
 	}
 
+	/** Skips everything outside the versioned API (health checks, WebSocket handshake). */
 	@Override
 	protected boolean shouldNotFilter(HttpServletRequest request) {
 		return !request.getRequestURI().startsWith("/api/v1/");
 	}
 
+	/** Sets {@code Content-Language} before the request is handled, so error responses carry it too. */
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
 			throws ServletException, IOException {

@@ -1,45 +1,47 @@
 import type { TranslocoService } from '@jsverse/transloco';
+import type { BackendCode } from '@/core/auth/auth.models';
 
 const accountEmail = {
-  required: 'account.errors.emailRequired',
-  email: 'account.errors.emailInvalid',
-  notBlank: 'account.errors.emailBlank',
-  notWhitespace: 'account.errors.emailWhitespace'
+  required: 'auth.shared.errors.emailRequired',
+  email: 'auth.shared.errors.emailInvalid',
+  notBlank: 'auth.shared.errors.emailBlank',
+  notWhitespace: 'auth.shared.errors.emailWhitespace'
 };
 
 const accountPassword = {
-  required: 'account.errors.passwordRequired',
-  notBlank: 'account.errors.passwordBlank'
+  required: 'auth.shared.errors.passwordRequired',
+  notBlank: 'auth.shared.errors.passwordBlank'
 };
 
 export const FORM_ERROR_MESSAGE_KEYS = {
   login: {
     email: {
-      required: 'auth.login.errors.emailRequired',
-      email: 'auth.login.errors.emailInvalid'
+      required: 'auth.shared.errors.emailRequired',
+      email: 'auth.shared.errors.emailInvalid'
     },
     password: {
-      required: 'auth.login.errors.passwordRequired',
-      notBlank: 'auth.login.errors.passwordBlank'
+      required: 'auth.shared.errors.passwordRequired',
+      notBlank: 'auth.shared.errors.passwordBlank'
     }
   },
   register: {
     email: {
-      required: 'auth.register.errors.emailRequired',
-      email: 'auth.register.errors.emailInvalid'
+      required: 'auth.shared.errors.emailRequired',
+      email: 'auth.shared.errors.emailInvalid'
     },
     username: {
-      required: 'auth.register.errors.usernameRequired',
-      notBlank: 'auth.register.errors.usernameBlank',
-      minlength: 'auth.register.errors.usernameLength'
+      required: 'auth.shared.errors.usernameRequired',
+      notBlank: 'auth.shared.errors.usernameBlank',
+      minlength: 'auth.shared.errors.usernameLength',
+      maxlength: 'auth.shared.errors.usernameMaxLength'
     },
     password: {
-      required: 'auth.register.password.required',
-      minlength: 'auth.register.password.minLength',
-      notBlank: 'auth.register.errors.passwordBlank'
+      required: 'auth.shared.password.required',
+      minlength: 'auth.shared.password.minLength',
+      notBlank: 'auth.shared.errors.passwordBlank'
     },
     terms: {
-      required: 'auth.register.errors.termsAccepted'
+      requiredTrue: 'auth.shared.errors.termsAccepted'
     }
   },
   account: {
@@ -73,6 +75,12 @@ export const FORM_ERROR_MESSAGE_KEYS = {
   },
   deleteAccount: {
     password: accountPassword
+  },
+  twoFactor: {
+    code: {
+      required: 'auth.twoFactorVerify.errors.codeRequired',
+      pattern: 'auth.twoFactorVerify.errors.codeInvalid'
+    }
   }
 } as const;
 
@@ -85,4 +93,46 @@ export function translateFormErrorMessages(
     messages[validator] = transloco.translate(key);
   }
   return messages;
+}
+
+/** Text for each code of the backend's `ErrorCode` that the auth and account forms can receive. */
+const SERVER_ERROR_MESSAGE_CODES: Record<string, string> = {
+  'MISSING_FIELDS': 'auth.errors.missingField',
+  'INVALID_EMAIL': 'auth.errors.invalidEmail',
+  'PASSWORD_TOO_SHORT': 'auth.errors.passwordTooShort',
+  'PASSWORD_TOO_LONG': 'auth.errors.passwordTooLong',
+  'TERMS_NOT_ACCEPTED': 'auth.errors.termsNotAccepted',
+  'INVALID_VALUE': 'auth.errors.invalidValue',
+  'MALFORMED_REQUEST': 'auth.errors.malformedRequest',
+  'MISSING_FILE': 'auth.errors.missingFile',
+  'TOO_LARGE': 'auth.errors.tooLarge',
+  'AUTH_REQUIRED': 'auth.errors.authRequired',
+  'INVALID_CREDENTIALS': 'auth.errors.invalidCredentials',
+  'TOO_MANY_LOGIN_ATTEMPTS': 'auth.errors.tooManyLoginAttempts',
+  'WRONG_PASSWORD': 'auth.errors.wrongPassword',
+  'TWO_FACTOR_REQUIRED': 'auth.errors.twoFactorRequired',
+  'TWO_FACTOR_ALREADY_ENABLED': 'auth.errors.twoFactorAlreadyEnabled',
+  'TWO_FACTOR_NOT_ENABLED': 'auth.errors.twoFactorNotEnabled',
+  'TWO_FACTOR_LOCKED': 'auth.errors.twoFactorLocked',
+  'INVALID_TWO_FACTOR_CODE': 'auth.errors.twoFactorInvalidCode',
+  'GOOGLE_NOT_CONFIGURED': 'auth.errors.googleNotConfigured',
+  'INVALID_GOOGLE_TOKEN': 'auth.errors.googleLoginInvalid',
+  'ACCOUNT_DISABLED': 'auth.errors.accountDisabled',
+  'ADMIN_SELF_LOCKOUT': 'auth.errors.adminSelfLockout',
+  'LAST_ADMIN_REQUIRED': 'auth.errors.lastAdminRequired',
+  'VALIDATION_ERROR': 'auth.errors.invalidValue',
+  'UNAUTHORIZED': 'auth.errors.authRequired',
+  'EMAIL_ALREADY_EXISTS': 'auth.errors.emailAlreadyExists',
+  'TOKEN_EXPIRED': 'auth.errors.tokenExpired',
+  'TOKEN_INVALID': 'auth.errors.tokenInvalid',
+  'TOKEN_REVOKED': 'auth.errors.tokenRevoked',
+  'FORBIDDEN': 'auth.errors.forbidden',
+  'NOT_FOUND': 'auth.errors.notFound',
+  'SERVER_ERROR': 'auth.errors.serverError',
+  'UNKNOWN_ERROR': 'auth.errors.unknownError'
+};
+
+export function translateServerErrorMessage(code: string, transloco: TranslocoService): string  {
+  const message = SERVER_ERROR_MESSAGE_CODES[code.toUpperCase()] || 'auth.errors.unknownError';
+  return transloco.translate(message);
 }

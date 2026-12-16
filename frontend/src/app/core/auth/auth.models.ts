@@ -1,4 +1,10 @@
 
+export const CSRF_HEADER_NAME = 'X-XSRF-TOKEN';
+
+export type LogoutReason = 'AUTH_REQUIRED' | 'SESSION_EXPIRED' | '2FA_REQUIRED' | 'SESSION_CHECK';
+
+export type BackendCode = 'VALIDATION_ERROR';
+
 export interface RegisterRequest {
   email: string;
   password: string;
@@ -6,21 +12,14 @@ export interface RegisterRequest {
   termsAccepted: boolean;
 }
 
-export interface RegisterResponse {
-  id: string;
-  email: string;
-  displayName: string;
-}
-
 export interface LoginRequest {
   email: string;
   password: string;
 }
 
-export interface TokenResponse {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: number;
+export interface CrsfTokenResponse {
+
+  token: string;
 }
 
 export interface GoogleLoginRequest {
@@ -29,14 +28,9 @@ export interface GoogleLoginRequest {
 
 export interface TwoFactorChallengeResponse {
   twoFactorRequired: true;
-  twoFactorToken: string;
 }
 
-export type AuthResponse = TokenResponse | TwoFactorChallengeResponse;
-
-export function isTokenResponse(response: AuthResponse): response is TokenResponse {
-  return 'accessToken' in response;
-}
+export type AuthResponse = TwoFactorChallengeResponse | {};
 
 export interface TwoFactorSetupResponse {
   secret: string;
@@ -56,7 +50,22 @@ export interface TwoFactorDisableRequest {
   code: string;
 }
 
+export interface ChangeEmailRequest {
+  email: string;
+  currentPassword: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface DeleteUserRequest {
+  password: string;
+}
+
 export type Role = 'ADMIN' | 'USER';
+
 export interface TermsAcceptedContract {
   version: string; // Semantic version string, e.g. "1.0.0"
   acceptedAt: string; // ISO 8601 date string
@@ -68,11 +77,12 @@ export interface User {
   displayName: string;
   image: string | null;
   anonymous: boolean;
+  hasPassword: boolean;
+  googleLinked: boolean;
   twoFactorEnabled: boolean;
   roles: Role[];
 }
 
-// This interface represents the structure of an error response returned by the backend API.
 export interface ErrorResponse {
   timestamp: string,
   status: number,
