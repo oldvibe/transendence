@@ -17,12 +17,18 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import ma.wcupatlas.modules.PostgresProperties;
 import ma.wcupatlas.modules.SessionTestSupport;
+import ma.wcupatlas.modules.admin.service.AdminService;
 import ma.wcupatlas.modules.chat.dto.ChatMessageRequest;
 import ma.wcupatlas.modules.chat.dto.ChatMessageResponse;
 import ma.wcupatlas.modules.chat.entity.ChatMessage;
 import ma.wcupatlas.modules.chat.repository.ChatMessageRepository;
+import ma.wcupatlas.modules.user.dto.ChangePasswordRequest;
+import ma.wcupatlas.modules.user.dto.DeleteUser;
+import ma.wcupatlas.modules.user.entity.Role;
 import ma.wcupatlas.modules.user.entity.User;
+import ma.wcupatlas.modules.user.repository.RoleRepository;
 import ma.wcupatlas.modules.user.repository.UserRepository;
+import ma.wcupatlas.modules.user.service.UserService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,6 +78,15 @@ class GlobalChatWebSocketIntegrationTest {
 
     @Autowired
     private ChatMessageRepository messages;
+
+    @Autowired
+    private AdminService adminService;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private RoleRepository roles;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -319,6 +334,75 @@ class GlobalChatWebSocketIntegrationTest {
 
         assertThat(receivedByBob.poll(ABSENT_MESSAGE_WAIT_MS, TimeUnit.MILLISECONDS)).isNull();
         assertThat(aliceSession.isConnected()).isFalse();
+    }
+
+    /** Reading the chat needs a valid sign-in too, so the socket closes without waiting for a message. */
+    @Test
+    void openConnectionsCloseWhenTheAccountIsDisabled() throws Exception {
+        User alice = createUser("Alice");
+        User bob = createUser("Bob");
+        aliceSession = connect(sessionCookie(alice));
+        bobSession = connect(sessionCookie(bob));
+
+        roles.findByName("ADMIN").orElseGet(() -> roles.saveAndFlush(new Role("ADMIN")));
+        adminService.setEnabled(UUID.randomUUID(), alice.getId(), false);
+
+        awaitDisconnected(aliceSession);
+        assertThat(bobSession.isConnected()).as("other accounts stay connected").isTrue();
+    }
+
+    @Test
+    void openConnectionsCloseWhenThePasswordChanges() throws Exception {
+        User alice = createUser("Alice");
+        aliceSession = connect(sessionCookie(alice));
+
+        userService.changePassword(alice.getId(), new ChangePasswordRequest(PASSWORD, "AnotherPass123!"));
+
+        awaitDisconnected(aliceSession);
+    }
+
+    @Test
+    void openConnectionsCloseWhenTheAccountIsDeleted() throws Exception {
+        User alice = createUser("Alice");
+        aliceSession = connect(sessionCookie(alice));
+
+        userService.deleteCurrentUser(alice.getId(), new DeleteUser(PASSWORD));
+
+        awaitDisconnected(aliceSession);
+    }
+
+    /** Another tab of the same browser must not stay in the chat; another device must. */
+    @Test
+    void loggingOutClosesOnlyTheConnectionsOfThatSession() throws Exception {
+        User alice = createUser("Alice");
+        String laptop = sessionCookie(alice);
+        aliceSession = connect(laptop);
+        bobSession = connect(sessionCookie(alice));
+
+        logout(laptop);
+
+        awaitDisconnected(aliceSession);
+        assertThat(bobSession.isConnected()).as("the other device stays connected").isTrue();
+    }
+
+    private void logout(String sessionCookie) throws Exception {
+        HttpResponse<String> csrf = getRequest("/api/v1/auth/csrf", sessionCookie);
+        String token = objectMapper.readTree(csrf.body()).get("token").asText();
+        HttpResponse<String> response = HttpClient.newHttpClient().send(
+            HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/auth/logout"))
+                .header(HttpHeaders.COOKIE, sessionCookie + "; XSRF-TOKEN=" + token)
+                .header("X-XSRF-TOKEN", token)
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build(),
+            HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(204);
+    }
+
+    private static void awaitDisconnected(StompSession session) throws Exception {
+        for (int attempt = 0; attempt < 50 && session.isConnected(); attempt++) {
+            Thread.sleep(100);
+        }
+        assertThat(session.isConnected()).as("the connection is closed by the server").isFalse();
     }
 
     private void assertConnectRejected(String cookie) {

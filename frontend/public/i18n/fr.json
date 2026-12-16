@@ -465,6 +465,7 @@
       "cancel": "Annuler",
       "confirmRemove": "Voulez-vous supprimer votre photo de profil ?",
       "invalidFile": "Choisissez une image JPEG ou PNG de 5 Mio maximum.",
+      "tooManyPixels": "L’image a trop de pixels. La limite est de 4096 × 4096 et 16 mégapixels.",
       "uploadSuccess": "Photo de profil mise à jour.",
       "uploadFailed": "Échec du téléversement de l'image.",
       "uploadRefreshFailed": "L'image a été enregistrée, mais le profil n'a pas pu être actualisé.",

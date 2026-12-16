@@ -11,6 +11,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -18,6 +20,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -29,6 +32,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 /**
@@ -208,6 +212,13 @@ public class GlobalExceptionHandler {
 				"Please choose a supported file type.", request, null);
 	}
 
+	@ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+	public ResponseEntity<ApiError> handleNotAcceptable(HttpMediaTypeNotAcceptableException ex,
+			HttpServletRequest request) {
+		return build(HttpStatus.NOT_ACCEPTABLE, ErrorCode.VALIDATION_ERROR,
+				"Please send a valid request and try again.", request, null);
+	}
+
 	/** Two simultaneous requests can both pass an "already exists" check; the unique index stops the second. */
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
@@ -224,6 +235,12 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(MaxUploadSizeExceededException.class)
 	public ResponseEntity<ApiError> handleUploadTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
 		return build(ErrorCode.PAYLOAD_TOO_LARGE, "The image is too large. Please choose one smaller than 5 MB.", request, null);
+	}
+
+	/** An upload body that cannot be read, for example without its multipart boundary. */
+	@ExceptionHandler(MultipartException.class)
+	public ResponseEntity<ApiError> handleUnreadableUpload(MultipartException ex, HttpServletRequest request) {
+		return build(ErrorCode.VALIDATION_ERROR, "Please send a valid request and try again.", request, null);
 	}
 
 	@ExceptionHandler(MissingServletRequestPartException.class)
@@ -291,7 +308,14 @@ public class GlobalExceptionHandler {
 
 	private ResponseEntity<ApiError> build(ErrorCode code, String message, HttpServletRequest request,
 			Map<String, String> fieldErrors) {
-		return ResponseEntity.status(code.status())
+		return build(code.status(), code, message, request, fieldErrors);
+	}
+
+	/** Always JSON: an unusual {@code Accept} header must not make the error itself fail. */
+	private static ResponseEntity<ApiError> build(HttpStatus status, ErrorCode code, String message,
+			HttpServletRequest request, Map<String, String> fieldErrors) {
+		return ResponseEntity.status(status)
+				.contentType(MediaType.APPLICATION_JSON)
 				.body(ApiError.of(code, message, request.getRequestURI(), fieldErrors));
 	}
 

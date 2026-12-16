@@ -53,7 +53,7 @@ class AuthServiceTest {
     void setUp() {
         authService = new AuthService(
             userRepository, roleRepository, passwordEncoder,
-            twoFactorService, googleIdentityService, termsService, new LoginAttemptLimiter());
+            twoFactorService, googleIdentityService, termsService, new LoginAttemptLimiter(), event -> { });
     }
 
     @Test

@@ -25,3 +25,32 @@ Open, not fixed:
 | SEC-05 | P3 | The same 2FA code is accepted twice within its validity (about 90 seconds). Read in `TwoFactorService`, not exploited. |
 
 Not done: Maven and container image scans, penetration test.
+
+## Third pass, 2026-12-16
+
+**SEC-04, fixed.** A chat connection that only listened kept receiving messages after its account was disabled or deleted, or its password changed. The server now closes it. Checked in Chrome: a disabled user stops receiving at once, other users are not affected, and a user who changes their own password is reconnected automatically.
+
+Logging out already closed the connection (Tomcat does it). A test now protects this.
+
+| ID | Priority | Open finding | Why it was not changed |
+|---|---|---|---|
+| SEC-02 | P3 | No email verification. Someone who registers another person's email and turns on 2FA also blocks that person's Google sign-in. | Needs an email service |
+| SEC-03 | P3 | No limit on chat messages or registrations per minute. | Needs a decision on the limits |
+| SEC-05 | P3 | A 2FA code works twice within about 90 seconds. | Needs a migration and changes the demo: the same code would be refused on a second login |
+| SEC-06 | P3 | Photos are stored as sent, so GPS data in a JPEG stays readable by anyone with its address. | Re-encoding changes image quality; team decision |
+| SEC-07 | P3 | No limit on wrong current passwords when changing an email or password. Needs an open session of the victim. | Same decision as SEC-03 |
+
+### Endpoint authorization matrix
+
+| Endpoints | Anonymous | User | Admin | Extra rule | Evidence |
+|---|---|---|---|---|---|
+| `GET` cities, matches, hotels, restaurants, places, transport | Yes | Yes | Yes | | API checks |
+| `GET /media/uploads/{id}` | Yes | Yes | Yes | Random id, `nosniff` | API checks |
+| `POST /auth/register`, `login`, `google`, `2fa/verify`, `logout` | Yes | Yes | Yes | CSRF; login limited to 5 wrong tries | API checks; `google` by tests only |
+| `POST /auth/2fa/setup`, `enable`, `disable` | 401 | Yes | Yes | Own account only | API checks |
+| `/users/me` and below | 401 | Yes | Yes | Own account only; password for email, password, deletion | API checks |
+| `/trips` and items | 401 | Yes | Yes | Other owner's trip: 404 | API checks |
+| `/community` | 401 | Yes | Yes | Discussions need membership: 403 | API checks |
+| `/api/friends` | 401 | Yes | Yes | Only the receiver can accept | API checks |
+| `/chat` and `/ws` | 401 | Yes | Yes | Only the chat and presence destinations | Integration tests, Chrome |
+| `/admin` | 401 | 403 | Yes | No self-lockout, last admin kept | API checks |

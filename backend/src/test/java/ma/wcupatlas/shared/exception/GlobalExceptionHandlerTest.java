@@ -33,6 +33,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.multipart.MultipartException;
 
 /**
  * Shared error contract — every exception family maps to the standard
@@ -68,6 +69,28 @@ class GlobalExceptionHandlerTest {
 				.andExpect(jsonPath("$.path").value("/test/validate"))
 				.andExpect(jsonPath("$.fieldErrors.name").value("Name is required."))
 				.andExpect(jsonPath("$.timestamp").isNotEmpty());
+	}
+
+	/** Without a fixed content type, writing the error fails too and the caller gets a misleading 401. */
+	@Test
+	void unsupportedAcceptHeaderIs406WithAJsonError() throws Exception {
+		mockMvc.perform(get("/test/body").accept("application/x-unknown"))
+				.andExpect(status().isNotAcceptable())
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+	}
+
+	@Test
+	void errorsAreJsonWhateverTheAcceptHeader() throws Exception {
+		mockMvc.perform(get("/test/not-found").accept("application/x-unknown"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.code").value("NOT_FOUND"));
+	}
+
+	@Test
+	void unreadableMultipartBodyIs400() throws Exception {
+		mockMvc.perform(get("/test/multipart"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 	}
 
 	@Test
@@ -205,6 +228,16 @@ class GlobalExceptionHandlerTest {
 
 		@GetMapping("/test/typed")
 		void typed(@RequestParam int page) {
+		}
+
+		@GetMapping("/test/body")
+		SampleRequest body() {
+			return new SampleRequest("name");
+		}
+
+		@GetMapping("/test/multipart")
+		void multipart() {
+			throw new MultipartException("no multipart boundary was found");
 		}
 
 		@GetMapping("/test/not-found")

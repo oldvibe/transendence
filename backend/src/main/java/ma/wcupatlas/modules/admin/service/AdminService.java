@@ -8,6 +8,7 @@ import java.util.UUID;
 import ma.wcupatlas.modules.admin.dto.AdminUserDto;
 import ma.wcupatlas.modules.admin.dto.ModerationItemDto;
 import ma.wcupatlas.modules.admin.dto.ModerationType;
+import ma.wcupatlas.modules.auth.security.SignInsEndedEvent;
 import ma.wcupatlas.modules.chat.entity.ChatMessage;
 import ma.wcupatlas.modules.chat.repository.ChatMessageRepository;
 import ma.wcupatlas.modules.community.entity.Discussion;
@@ -29,6 +30,7 @@ import ma.wcupatlas.shared.exception.ErrorCode;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.ResourceNotFoundException;
 import ma.wcupatlas.shared.persistence.LikePatterns;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -47,6 +49,7 @@ public class AdminService {
     private final DiscussionReplyRepository replies;
     private final CommunityChannelRepository channels;
     private final ImageUploadService images;
+    private final ApplicationEventPublisher events;
 
     public AdminService(
         UserRepository users,
@@ -56,7 +59,8 @@ public class AdminService {
         DiscussionRepository discussions,
         DiscussionReplyRepository replies,
         CommunityChannelRepository channels,
-        ImageUploadService images
+        ImageUploadService images,
+        ApplicationEventPublisher events
     ) {
         this.users = users;
         this.roles = roles;
@@ -66,6 +70,7 @@ public class AdminService {
         this.replies = replies;
         this.channels = channels;
         this.images = images;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -90,6 +95,9 @@ public class AdminService {
             requireAnotherEnabledAdmin();
         }
         target.setEnabled(enabled);
+        if (!enabled) {
+            events.publishEvent(new SignInsEndedEvent(targetId));
+        }
         return AdminUserDto.from(target);
     }
 
@@ -140,6 +148,7 @@ public class AdminService {
         channels.flush();
         images.delete("avatar", targetId);
         users.delete(target);
+        events.publishEvent(new SignInsEndedEvent(targetId));
     }
 
     @Transactional(readOnly = true)

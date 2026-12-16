@@ -197,6 +197,17 @@ class AccountSecurityIntegrationTest {
         assertThat(code(login(user.getEmail(), PASSWORD))).isEqualTo("INVALID_CREDENTIALS");
     }
 
+    /** Google allows longer names than our column, and the owner cannot shorten it before signing in. */
+    @Test
+    void googleSignInWorksWithANameLongerThanTheColumn() throws Exception {
+        String email = UUID.randomUUID() + "@example.com";
+
+        HttpResponse<String> google = googleLogin(email, "google-" + email, "é".repeat(121));
+
+        assertThat(google.statusCode()).isEqualTo(200);
+        assertThat(users.findByEmailIgnoreCase(email).orElseThrow().getDisplayName()).isEqualTo("é".repeat(120));
+    }
+
     @Test
     void googleAccountCanTurnTwoFactorOnAndOff() throws Exception {
         String email = UUID.randomUUID() + "@example.com";
@@ -266,11 +277,15 @@ class AccountSecurityIntegrationTest {
 
     /** Google itself is replaced: only the checks done after its token is verified run here. */
     private HttpResponse<String> googleLogin(String email, String subject) throws Exception {
+        return googleLogin(email, subject, "Google user");
+    }
+
+    private HttpResponse<String> googleLogin(String email, String subject, String name) throws Exception {
         when(googleIdentityService.verify(subject)).thenReturn(Jwt.withTokenValue(subject)
             .header("alg", "RS256")
             .subject(subject)
             .claim("email", email)
-            .claim("name", "Google user")
+            .claim("name", name)
             .build());
         return send("POST", "/api/v1/auth/google", null, Map.of("idToken", subject));
     }

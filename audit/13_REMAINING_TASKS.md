@@ -25,3 +25,17 @@ Done from the list above: 1 (Angular), 4 (backend rerun, browser journeys). Sugg
 | P2 | Review the changed login, catalog, navbar and admin search code | Mohamed, Ossama | Approved |
 | P2 | Serve a built frontend instead of `ng serve`, with the `prod` profile | El Hassane | `make` runs without Vite |
 | P3 | SEC-02 to SEC-05 | Ossama, El Hassane | Fixed or accepted |
+
+## Third pass, 2026-12-16
+
+This list replaces the ones above.
+
+| Priority | Task | Suggested owner | Done when |
+|---|---|---|---|
+| P1 | Real Google sign-in on the demo machine | Auth | A new account and one with 2FA sign in |
+| P1 | `make` from a fresh clone, with free disk space | Infrastructure | The site opens |
+| P1 | Check GitHub CI after the push | Whoever pushes | Green |
+| P2 | Review this pass (chat, auth, admin, account) | Their owners | Approved |
+| P2 | OPS-01: built frontend, health checks, site request in CI | Infrastructure | CI fails when the site does not answer |
+| P3 | SEC-02, SEC-03, SEC-05, SEC-06, SEC-07 | Auth, chat, media | Fixed or accepted |
+| P3 | PERF-01 | Community | Query count measured |

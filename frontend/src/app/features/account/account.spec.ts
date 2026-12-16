@@ -1,9 +1,9 @@
-import { HttpResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { signal } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
-import { NEVER, of } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { vi } from 'vitest';
 import { AuthService } from '@/core/auth/auth.service';
@@ -109,6 +109,24 @@ describe('account settings', () => {
     expect(loadCurrentUser).toHaveBeenCalledOnce();
     expect(page.avatarPreview()).toBeNull();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview');
+  });
+
+  it.each([
+    ['UNSUPPORTED_IMAGE_FORMAT', 'account.avatar.invalidFile'],
+    ['INVALID_IMAGE', 'account.avatar.invalidFile'],
+    ['IMAGE_DIMENSIONS_TOO_LARGE', 'account.avatar.tooManyPixels'],
+    ['IMAGE_TOO_LARGE', 'auth.errors.tooLarge'],
+    ['PAYLOAD_TOO_LARGE', 'auth.errors.tooLarge'],
+  ])('explains why the server refused the image (%s)', (code, expectedKey) => {
+    uploadCurrentUserAvatar.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 400, error: { code, message: 'refused' } })),
+    );
+    page.selectAvatar({ target: { files: [new File(['data'], 'photo.png', { type: 'image/png' })] } } as unknown as Event);
+
+    page.uploadAvatar();
+
+    expect(page.avatarError()).toBe(expectedKey);
+    expect(page.avatarBusy()).toBe(false);
   });
 
   it('rejects unsupported file types before calling AuthService', () => {

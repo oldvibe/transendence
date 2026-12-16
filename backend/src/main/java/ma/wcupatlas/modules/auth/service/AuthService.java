@@ -10,6 +10,7 @@ import ma.wcupatlas.modules.auth.dto.TwoFactorDisableRequest;
 import ma.wcupatlas.modules.auth.dto.TwoFactorEnableResponse;
 import ma.wcupatlas.modules.auth.dto.TwoFactorSetupResponse;
 import ma.wcupatlas.modules.auth.security.PasswordRules;
+import ma.wcupatlas.modules.auth.security.SignInsEndedEvent;
 import ma.wcupatlas.modules.auth.security.UserPrincipal;
 import ma.wcupatlas.modules.user.entity.Role;
 import ma.wcupatlas.modules.user.entity.User;
@@ -20,6 +21,7 @@ import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 import ma.wcupatlas.shared.exception.UnauthorizedException;
 import ma.wcupatlas.shared.exception.ErrorCode;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,6 +32,9 @@ import org.springframework.security.oauth2.jwt.Jwt;
 @Service
 public class AuthService {
 
+    /** Length of the display_name column. */
+    private static final int MAX_DISPLAY_NAME = 120;
+
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
@@ -37,6 +42,7 @@ public class AuthService {
     private final GoogleIdentityService googleIdentityService;
     private final TermsService termsService;
     private final LoginAttemptLimiter loginAttempts;
+    private final ApplicationEventPublisher events;
     /** Compared against when there is no password to check, to take the same time. */
     private final String unusedPasswordHash;
 
@@ -47,7 +53,8 @@ public class AuthService {
         TwoFactorService twoFactorService,
         GoogleIdentityService googleIdentityService,
         TermsService termsService,
-        LoginAttemptLimiter loginAttempts
+        LoginAttemptLimiter loginAttempts,
+        ApplicationEventPublisher events
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -56,6 +63,7 @@ public class AuthService {
         this.googleIdentityService = googleIdentityService;
         this.termsService = termsService;
         this.loginAttempts = loginAttempts;
+        this.events = events;
         this.unusedPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
@@ -123,14 +131,17 @@ public class AuthService {
                 // belong to someone else, so it stops working, and so do the sessions it opened.
                 existing.setPasswordHash(null);
                 existing.setGoogleId(googleId);
+                events.publishEvent(new SignInsEndedEvent(existing.getId()));
                 return userRepository.save(existing);
             }
             Role userRole = roleRepository.findByName("USER")
                 .orElseGet(() -> roleRepository.save(new Role("USER")));
             User created = new User();
             created.setEmail(email);
-            created.setDisplayName(google.getClaimAsString("name") == null
-                ? email.substring(0, email.indexOf('@')) : google.getClaimAsString("name"));
+            String name = google.getClaimAsString("name") == null
+                ? email.substring(0, email.indexOf('@')) : google.getClaimAsString("name");
+            created.setDisplayName(name.codePointCount(0, name.length()) <= MAX_DISPLAY_NAME
+                ? name : name.substring(0, name.offsetByCodePoints(0, MAX_DISPLAY_NAME)));
             created.setImage(google.getClaimAsString("picture"));
             created.setGoogleId(googleId);
             created.getRoles().add(userRole);
