@@ -483,6 +483,8 @@ erDiagram
 | 10 | Two-factor authentication | Minor | 1 | TOTP, recovery codes, lockout | Ossama, Mohamed | ✅ Verified (needs `APP_2FA_ENCRYPTION_KEY`) |
 | 11 | Custom design system | Minor | 1 | 12 reusable components in use from `shared/components`, color tokens, typography, icons | Mohamed | ✅ Present; prepare the demo |
 | 12 | Remote authentication (OAuth 2.0) | Minor | 1 | Google sign-in | Ossama, Mohamed | ✅ Verified (needs `GOOGLE_CLIENT_ID`) |
+| 13 | Custom module: trip planner | Major | 2 | Day-by-day itinerary built from the catalog; see [Custom module](#custom-module-trip-planner) | Yasyn, Yahya | ✅ Verified |
+| 14 | Support for additional browsers | Minor | 1 | Firefox and Safari, next to Chrome; see [Browser support](#browser-support) | All | ⏳ Firefox verified, Safari not tested yet |
 
 **Point calculation**
 
@@ -490,11 +492,65 @@ erDiagram
 |---|---|
 | Verified (1–10 and 12) | 16 |
 | Design system (11) | +1 → 17 |
+| Custom module, trip planner (13) | +2 → 19 |
+| Additional browsers (14) | +1 → 20, only after the Safari test |
 | **Required to pass** | **14** |
 
-"Verified" means tested in Chrome on 2026-12-15; the evaluator decides which modules count.
+"Verified" means tested in Chrome on 2026-12-15 or 2026-12-16; the evaluator decides which modules count.
 File upload is not claimed: the subject asks for several file types and upload progress,
 and the app only accepts profile photos.
+
+### Custom module: trip planner
+
+A signed-in fan creates a trip for one host city, for up to 7 days after its start date. Each day
+holds matches, hotels, restaurants, places and personal notes, with an optional time. Items can be
+reordered, moved to another day, edited or removed.
+
+**Why we chose it.** The cities, matches and catalog pages only show information. The trip planner
+is where a fan uses that information, so it is the center of the project: match → city → trip.
+
+**Technical challenges**
+
+| Challenge | Our solution |
+|---|---|
+| Two requests change the same trip at the same time | Every write locks the trip row (`SELECT … FOR UPDATE`), so two items never get the same position |
+| The items of a day must stay ordered without holes | Positions are renumbered after each move or removal; a new position is computed before the date changes |
+| One itinerary holds five kinds of items | An item stores its type and the id of the row; a check in the database and one in the service refuse a wrong link, and an item from another city is refused |
+| Trips are private | Every query also filters by owner, so another user's trip answers 404 and does not reveal that it exists |
+| Dates have rules | No start in the past (Morocco time), an end at most 7 days after the start, and new dates must still contain every saved item; checked in the form and again on the server |
+| Data that changes later | An item whose catalog row was hidden or deleted does not break the trip page |
+| Three languages | Saved items show the current French or Arabic name, with English when there is no translation |
+
+**Value for the project.** It connects the matches, the cities and the whole catalog for one user,
+and it gives a reason to create an account and come back.
+
+**Why a Major module.** It is a complete feature and not one page: two tables, eight
+endpoints, four pages in three languages with right-to-left support, concurrency control, access
+control and business rules. Its automated tests run on a real PostgreSQL database and include
+simultaneous requests.
+
+**Demo:** create a trip, add a match, a hotel and a note, reorder them, move one to another day,
+switch to Arabic, then open the trip's address with another account (not found).
+
+### Browser support
+
+| Browser | Version | Tested on | Result |
+|---|---|---|---|
+| Google Chrome | Latest stable | 2026-12-16 | ✅ |
+| Mozilla Firefox | 161 | 2026-12-16 | ✅ |
+| Safari | — | — | ⏳ Not tested yet |
+
+The Firefox test covered registration, sign-in and sign-out, all main pages, the restaurant search,
+the live chat, channels, discussions and replies, a complete trip, the profile photo, the three
+languages with the right-to-left layout, the theme, and 375, 768 and 1280 px screens. The console had
+no error or warning from the app. Google sign-in, two-factor authentication, friend requests between two
+accounts and the admin panel were not part of it.
+
+Known differences:
+
+- Date, time and list fields use each browser's own picker, so they look different.
+- Scrollbars are styled with the options that each browser supports.
+- The local HTTPS certificate must be accepted once in each browser.
 
 ---
 
