@@ -3,19 +3,12 @@ package ma.wcupatlas.modules.trips.service;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService;
-import ma.wcupatlas.modules.catalog.localization.CatalogTranslation;
-import ma.wcupatlas.modules.catalog.localization.TranslatableResource;
 import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.modules.cities.repository.CityRepository;
 import ma.wcupatlas.modules.hotels.entity.Hotel;
 import ma.wcupatlas.modules.hotels.repository.HotelRepository;
-import ma.wcupatlas.modules.matches.entity.Match;
-import ma.wcupatlas.modules.matches.entity.Team;
 import ma.wcupatlas.modules.matches.repository.MatchRepository;
 import ma.wcupatlas.modules.places.entity.Place;
 import ma.wcupatlas.modules.places.repository.PlaceRepository;
@@ -26,6 +19,7 @@ import ma.wcupatlas.modules.trips.dto.TripRequests;
 import ma.wcupatlas.modules.trips.entity.Trip;
 import ma.wcupatlas.modules.trips.entity.TripItem;
 import ma.wcupatlas.modules.trips.entity.TripItemType;
+import ma.wcupatlas.modules.trips.mapper.TripMapper;
 import ma.wcupatlas.modules.trips.repository.TripItemRepository;
 import ma.wcupatlas.modules.trips.repository.TripRepository;
 import ma.wcupatlas.modules.user.entity.User;
@@ -42,14 +36,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Owner-scoped trip planner (docs/atlasmatch-trips-contract.md).
+ * Business rules of the trip planner (docs/atlasmatch-trips-contract.md).
  *
- * <p>A trip belongs to one user and one city. Its days are derived from the
- * start/end dates; items (match, hotel, restaurant, place or free-text note)
- * sit on one day with a zero-based {@code position} that is kept contiguous
- * per day. Another user's trip, or a trip hidden by moderation, behaves like a
- * missing trip (404). Every write locks the trip row first so concurrent item
- * changes on the same trip cannot hand out the same position twice.
+ * <p>A trip belongs to one user and one city, and lasts from its start date to
+ * its end date. Each item (match, hotel, restaurant, place or note) is on one
+ * day of the trip, at a {@code position} that starts at 0 and has no gaps.
+ *
+ * <p>Three rules apply everywhere:
+ * <ul>
+ *   <li><b>Ownership:</b> every trip is loaded by its id <i>and</i> its owner's id.
+ *       Someone else's trip answers 404 and not 403, so nobody can find out
+ *       which trips exist. A trip hidden by an admin also answers 404.</li>
+ *   <li><b>Transactions:</b> each public method is one transaction. If a check
+ *       fails halfway, nothing is saved.</li>
+ *   <li><b>Concurrency:</b> every write first locks the trip row. Two requests
+ *       on the same trip run one after the other, so two items can never get
+ *       the same position.</li>
+ * </ul>
+ *
+ * <p>{@link TripMapper} builds the responses.
  */
 @Service
 @Transactional
@@ -58,7 +63,6 @@ public class TripService {
     /** The end date can be at most this many days after the start date. */
     private static final long MAX_DAYS_AFTER_START = 7;
 
-    private final CatalogLocalizationService localization;
     private final TripRepository trips;
     private final TripItemRepository items;
     private final UserRepository users;
@@ -67,6 +71,7 @@ public class TripService {
     private final HotelRepository hotels;
     private final RestaurantRepository restaurants;
     private final PlaceRepository places;
+    private final TripMapper tripMapper;
 
     public TripService(
         TripRepository trips,
@@ -77,9 +82,8 @@ public class TripService {
         HotelRepository hotels,
         RestaurantRepository restaurants,
         PlaceRepository places,
-        CatalogLocalizationService localization
+        TripMapper tripMapper
     ) {
-        this.localization = localization;
         this.trips = trips;
         this.items = items;
         this.users = users;
@@ -88,6 +92,7 @@ public class TripService {
         this.hotels = hotels;
         this.restaurants = restaurants;
         this.places = places;
+        this.tripMapper = tripMapper;
     }
 
     /**
@@ -101,10 +106,12 @@ public class TripService {
     public TripDtos.Detail create(UUID ownerId, TripRequests.Create request, String language) {
         validateDates(request.startDate(), request.endDate());
         validateStartNotPast(request.startDate());
+
         User owner = users.findById(ownerId)
             .orElseThrow(() -> new ResourceNotFoundException("User", ownerId));
         City city = cities.findById(request.cityId())
             .orElseThrow(() -> new ResourceNotFoundException("City", request.cityId()));
+
         Trip trip = new Trip();
         trip.setOwner(owner);
         trip.setCity(city);
@@ -125,7 +132,7 @@ public class TripService {
         Page<Trip> page = cityId == null
             ? trips.findByOwnerIdAndDeletedAtIsNull(ownerId, stablePage)
             : trips.findByOwnerIdAndCityIdAndDeletedAtIsNull(ownerId, cityId, stablePage);
-        return PageResponse.from(page.map(trip -> summary(trip, language)));
+        return PageResponse.from(page.map(trip -> tripMapper.toSummary(trip, itemsInOrder(trip), language)));
     }
 
     /** Returns the full day-by-day view of one of the owner's trips; 404 if it is not theirs. */
@@ -135,36 +142,35 @@ public class TripService {
     }
 
     /**
-     * Partially updates a trip: null fields keep their current value.
-     * New dates are rejected when an existing item would fall outside them.
-     * Dates that do not change are not checked again, so a trip that has already
-     * started, or an old long one, can still be renamed.
+     * Changes the fields that were sent; a null field keeps its value.
+     *
+     * <p>Dates that did not change are not checked again. Otherwise a trip that
+     * has already started could not be renamed, because its start is in the past.
      */
     public TripDtos.Detail update(UUID ownerId, UUID tripId, TripRequests.Update request, String language) {
         Trip trip = ownedForUpdate(ownerId, tripId);
-        LocalDate start = request.startDate() == null ? trip.getStartDate() : request.startDate();
-        LocalDate end = request.endDate() == null ? trip.getEndDate() : request.endDate();
-        boolean startChanged = !start.equals(trip.getStartDate());
-        if (startChanged || !end.equals(trip.getEndDate())) {
-            validateDates(start, end);
+        LocalDate newStart = request.startDate() == null ? trip.getStartDate() : request.startDate();
+        LocalDate newEnd = request.endDate() == null ? trip.getEndDate() : request.endDate();
+
+        boolean startChanged = !newStart.equals(trip.getStartDate());
+        boolean endChanged = !newEnd.equals(trip.getEndDate());
+        if (startChanged || endChanged) {
+            validateDates(newStart, newEnd);
         }
         if (startChanged) {
-            validateStartNotPast(start);
+            validateStartNotPast(newStart);
         }
-        boolean everyItemStaysInside = items.findByTripIdOrderByDateAscPositionAsc(tripId).stream()
-            .allMatch(item -> isWithin(item.getDate(), start, end));
-        if (!everyItemStaysInside) {
-            throw new BusinessException(ErrorCode.TRIP_ITEM_OUTSIDE_DATES,
-                "The new dates must still include every itinerary item.");
-        }
+        validateItemsStayInside(trip, newStart, newEnd);
+
         if (request.title() != null) {
             if (request.title().isBlank()) {
                 throw new BusinessException(ErrorCode.TRIP_TITLE_REQUIRED, "Trip title is required.");
             }
             trip.setTitle(request.title().trim());
         }
-        trip.setStartDate(start);
-        trip.setEndDate(end);
+        trip.setStartDate(newStart);
+        trip.setEndDate(newEnd);
+        // No save() is needed: JPA writes the changes of a loaded entity at the end of the transaction.
         return detail(trip, language);
     }
 
@@ -180,6 +186,7 @@ public class TripService {
     public TripDtos.Item addItem(UUID ownerId, UUID tripId, TripRequests.AddItem request, String language) {
         Trip trip = ownedForUpdate(ownerId, tripId);
         validateItemRequest(trip, request.type(), request.refId(), request.date());
+
         TripItem item = new TripItem();
         item.setTrip(trip);
         item.setType(request.type());
@@ -188,14 +195,19 @@ public class TripService {
         item.setTime(request.time());
         item.setNote(blankToNull(request.note()));
         item.setPosition(nextPosition(tripId, request.date()));
-        return itemDto(items.save(item), language);
+        return tripMapper.toItem(items.save(item), language);
     }
 
     /**
-     * Partially updates an item. A new date moves the item to the end of that
-     * day and closes the gap it left behind; {@code time} and {@code note} are
-     * only changed when present in the request (an explicit null clears them);
-     * {@code position} then reorders the item inside its (possibly new) day.
+     * Changes the fields that were sent.
+     *
+     * <ul>
+     *   <li>{@code date}: moves the item to the end of that day.</li>
+     *   <li>{@code time}, {@code note}: changed only when present in the request,
+     *       because an explicit null means "clear this value".</li>
+     *   <li>{@code position}: reorders the item inside its day. It is applied
+     *       last, so it counts in the new day when the date changed too.</li>
+     * </ul>
      */
     public TripDtos.Item updateItem(
         UUID ownerId,
@@ -205,8 +217,8 @@ public class TripService {
         String language
     ) {
         Trip trip = ownedForUpdate(ownerId, tripId);
-        TripItem item = items.findByIdAndTripId(itemId, tripId)
-            .orElseThrow(() -> new ResourceNotFoundException("Trip item", itemId));
+        TripItem item = itemOf(tripId, itemId);
+
         LocalDate newDate = request.date() == null ? item.getDate() : request.date();
         validateItemDate(trip, newDate);
         if (!newDate.equals(item.getDate())) {
@@ -221,16 +233,16 @@ public class TripService {
         if (request.position() != null) {
             moveWithinDay(item, request.position());
         }
-        return itemDto(item, language);
+        return tripMapper.toItem(item, language);
     }
 
     /** Removes an item and renumbers the remaining items of that day. */
     public void removeItem(UUID ownerId, UUID tripId, UUID itemId) {
         ownedForUpdate(ownerId, tripId);
-        TripItem item = items.findByIdAndTripId(itemId, tripId)
-            .orElseThrow(() -> new ResourceNotFoundException("Trip item", itemId));
+        TripItem item = itemOf(tripId, itemId);
         LocalDate date = item.getDate();
         items.delete(item);
+        // Delete in the database now, so the query in renumber() no longer returns the item.
         items.flush();
         renumber(tripId, date);
     }
@@ -241,10 +253,26 @@ public class TripService {
             .orElseThrow(() -> new ResourceNotFoundException("Trip", tripId));
     }
 
-    /** Loads a visible trip of the owner with a row lock, serializing writes on the same trip; 404 otherwise. */
+    /** Same as {@link #owned}, but locks the trip row until the end of the transaction. */
     private Trip ownedForUpdate(UUID ownerId, UUID tripId) {
         return trips.findOwnedForUpdate(tripId, ownerId)
             .orElseThrow(() -> new ResourceNotFoundException("Trip", tripId));
+    }
+
+    /** Loads an item of this trip; an item of another trip answers 404. */
+    private TripItem itemOf(UUID tripId, UUID itemId) {
+        return items.findByIdAndTripId(itemId, tripId)
+            .orElseThrow(() -> new ResourceNotFoundException("Trip item", itemId));
+    }
+
+    /** The trip's items, ordered by day and then by position. */
+    private List<TripItem> itemsInOrder(Trip trip) {
+        return items.findByTripIdOrderByDateAscPositionAsc(trip.getId());
+    }
+
+    /** Builds the full trip page: the trip, one entry per day and the items of each day. */
+    private TripDtos.Detail detail(Trip trip, String language) {
+        return tripMapper.toDetail(trip, itemsInOrder(trip), language);
     }
 
     /**
@@ -268,6 +296,16 @@ public class TripService {
     private void validateStartNotPast(LocalDate start) {
         if (start.isBefore(CalendarDates.todayInMorocco())) {
             throw new BusinessException(ErrorCode.TRIP_START_IN_PAST, "The start date must be today or later.");
+        }
+    }
+
+    /** Rejects new trip dates that would leave an existing item outside the trip. */
+    private void validateItemsStayInside(Trip trip, LocalDate newStart, LocalDate newEnd) {
+        for (TripItem item : itemsInOrder(trip)) {
+            if (!isWithin(item.getDate(), newStart, newEnd)) {
+                throw new BusinessException(ErrorCode.TRIP_ITEM_OUTSIDE_DATES,
+                    "The new dates must still include every itinerary item.");
+            }
         }
     }
 
@@ -302,190 +340,30 @@ public class TripService {
     /**
      * Returns the city of the catalog row an item points to.
      *
-     * @throws ResourceNotFoundException when the referenced row does not exist
+     * <p>A row that is not listed (its real-world existence could not be
+     * verified) cannot be added, although trips that already saved it keep it.
+     *
+     * @throws ResourceNotFoundException when the row does not exist or is not listed
      */
     private UUID referencedCityId(TripItemType type, UUID refId) {
         return switch (type) {
             case MATCH -> matches.findById(refId)
-                .orElseThrow(() -> new ResourceNotFoundException("Match", refId)).getCity().getId();
-            case HOTEL -> hotels.findById(refId).filter(Hotel::isListed)
-                .orElseThrow(() -> new ResourceNotFoundException("Hotel", refId)).getCity().getId();
-            case RESTAURANT -> restaurants.findById(refId).filter(Restaurant::isListed)
-                .orElseThrow(() -> new ResourceNotFoundException("Restaurant", refId)).getCity().getId();
-            case PLACE -> places.findById(refId).filter(Place::isListed)
-                .orElseThrow(() -> new ResourceNotFoundException("Place", refId)).getCity().getId();
+                .orElseThrow(() -> new ResourceNotFoundException("Match", refId))
+                .getCity().getId();
+            case HOTEL -> hotels.findById(refId)
+                .filter(Hotel::isListed)
+                .orElseThrow(() -> new ResourceNotFoundException("Hotel", refId))
+                .getCity().getId();
+            case RESTAURANT -> restaurants.findById(refId)
+                .filter(Restaurant::isListed)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant", refId))
+                .getCity().getId();
+            case PLACE -> places.findById(refId)
+                .filter(Place::isListed)
+                .orElseThrow(() -> new ResourceNotFoundException("Place", refId))
+                .getCity().getId();
             case NOTE -> throw new IllegalArgumentException("A NOTE item has no catalog reference.");
         };
-    }
-
-    /**
-     * Builds the "My trips" card: the first saved match, the first saved hotel
-     * name and the item count. A catalog row deleted since it was saved is skipped.
-     */
-    private TripDtos.Summary summary(Trip trip, String language) {
-        List<TripItem> tripItems = items.findByTripIdOrderByDateAscPositionAsc(trip.getId());
-        TripDtos.NextMatch nextMatch = null;
-        String hotelName = null;
-        for (TripItem item : tripItems) {
-            if (item.getType() == TripItemType.MATCH && nextMatch == null) {
-                nextMatch = matches.findById(item.getRefId())
-                    .map(match -> nextMatch(match, language))
-                    .orElse(null);
-            }
-            if (item.getType() == TripItemType.HOTEL && hotelName == null) {
-                hotelName = hotels.findById(item.getRefId())
-                    .map(hotel -> translatedName(TranslatableResource.HOTEL, hotel.getId(), hotel.getName(), language))
-                    .orElse(null);
-            }
-        }
-        return new TripDtos.Summary(
-            trip.getId(),
-            trip.getTitle(),
-            trip.getCity().getId(),
-            cityName(trip.getCity(), language),
-            trip.getStartDate(),
-            trip.getEndDate(),
-            nextMatch,
-            hotelName,
-            tripItems.size()
-        );
-    }
-
-    /** Maps a saved match to the compact card shown on a trip summary. */
-    private TripDtos.NextMatch nextMatch(Match match, String language) {
-        return new TripDtos.NextMatch(
-            match.getId(),
-            teamName(match.getHomeTeamReference(), match.getHomeTeam(), language),
-            teamName(match.getAwayTeamReference(), match.getAwayTeam(), language),
-            match.getKickoffAt(),
-            stadiumName(match.getCity(), language)
-        );
-    }
-
-    /** Builds the trip page: one entry per date in the range (empty days included), items in saved order. */
-    private TripDtos.Detail detail(Trip trip, String language) {
-        Map<LocalDate, List<TripDtos.Item>> itemsByDay = emptyDays(trip.getStartDate(), trip.getEndDate());
-        for (TripItem item : items.findByTripIdOrderByDateAscPositionAsc(trip.getId())) {
-            itemsByDay.get(item.getDate()).add(itemDto(item, language));
-        }
-        List<TripDtos.Day> days = itemsByDay.entrySet().stream()
-            .map(day -> new TripDtos.Day(day.getKey(), day.getValue()))
-            .toList();
-        return new TripDtos.Detail(
-            trip.getId(),
-            trip.getTitle(),
-            trip.getCity().getId(),
-            cityName(trip.getCity(), language),
-            trip.getStartDate(),
-            trip.getEndDate(),
-            days,
-            trip.getUpdatedAt()
-        );
-    }
-
-    /**
-     * Returns an ordered map with an empty list for every date from start to end (inclusive).
-     * The loop stops on the end date itself so it never calls {@code plusDays} past it.
-     */
-    private static Map<LocalDate, List<TripDtos.Item>> emptyDays(LocalDate start, LocalDate end) {
-        Map<LocalDate, List<TripDtos.Item>> days = new LinkedHashMap<>();
-        LocalDate date = start;
-        while (true) {
-            days.put(date, new ArrayList<>());
-            if (date.equals(end)) {
-                return days;
-            }
-            date = date.plusDays(1);
-        }
-    }
-
-    /**
-     * Maps an item with the display fields of what it points to (localized
-     * title, subtitle, image, place type). A NOTE, or an item whose catalog
-     * row no longer exists, falls back to the title "Note" with no extras.
-     */
-    private TripDtos.Item itemDto(TripItem item, String language) {
-        String title = "Note";
-        String subtitle = null;
-        String imageUrl = null;
-        String placeType = null;
-        switch (item.getType()) {
-            case MATCH -> {
-                Match match = matches.findById(item.getRefId()).orElse(null);
-                if (match != null) {
-                    title = teamName(match.getHomeTeamReference(), match.getHomeTeam(), language)
-                        + " vs " + teamName(match.getAwayTeamReference(), match.getAwayTeam(), language);
-                    subtitle = stadiumName(match.getCity(), language);
-                }
-            }
-            case HOTEL -> {
-                Hotel hotel = hotels.findById(item.getRefId()).orElse(null);
-                if (hotel != null) {
-                    title = translatedName(TranslatableResource.HOTEL, hotel.getId(), hotel.getName(), language);
-                    subtitle = hotel.getAddress();
-                    imageUrl = hotel.getImageUrl();
-                }
-            }
-            case RESTAURANT -> {
-                Restaurant restaurant = restaurants.findById(item.getRefId()).orElse(null);
-                if (restaurant != null) {
-                    title = translatedName(TranslatableResource.RESTAURANT, restaurant.getId(), restaurant.getName(), language);
-                    subtitle = restaurant.getAddress();
-                    imageUrl = restaurant.getImageUrl();
-                }
-            }
-            case PLACE -> {
-                Place place = places.findById(item.getRefId()).orElse(null);
-                if (place != null) {
-                    title = translatedName(TranslatableResource.PLACE, place.getId(), place.getName(), language);
-                    subtitle = place.getAddress();
-                    imageUrl = place.getImageUrl();
-                    placeType = place.getType().name();
-                }
-            }
-            case NOTE -> {
-                // A note only carries the user's own text, returned in the note field.
-            }
-        }
-        return new TripDtos.Item(
-            item.getId(),
-            item.getType(),
-            item.getRefId(),
-            title,
-            subtitle,
-            imageUrl,
-            placeType,
-            item.getDate(),
-            item.getTime(),
-            item.getPosition(),
-            item.getNote()
-        );
-    }
-
-    /** Returns the catalog row's name in the requested language, or the English fallback. */
-    private String translatedName(TranslatableResource type, UUID id, String fallback, String language) {
-        CatalogTranslation translation = localization.forResources(type, List.of(id), language).get(id);
-        return CatalogTranslation.nameOr(translation, fallback);
-    }
-
-    /** Returns the city's name in the requested language, or its English name. */
-    private String cityName(City city, String language) {
-        return translatedName(TranslatableResource.CITY, city.getId(), city.getName(), language);
-    }
-
-    /** Returns the city's stadium name in the requested language, or its English name. */
-    private String stadiumName(City city, String language) {
-        CatalogTranslation translation = localization
-            .forResources(TranslatableResource.CITY, List.of(city.getId()), language).get(city.getId());
-        return CatalogTranslation.stadiumNameOr(translation, city.getStadiumName());
-    }
-
-    /**
-     * Returns a team's localized name. Older matches may only have the legacy
-     * free-text team name ({@code fallback}) and no team reference.
-     */
-    private String teamName(Team team, String fallback, String language) {
-        return team == null ? fallback : translatedName(TranslatableResource.TEAM, team.getId(), team.getName(), language);
     }
 
     /** Position for an item appended at the end of a day (= number of items already on it). */
@@ -495,9 +373,10 @@ public class TripService {
 
     /**
      * Moves an item to the end of another day, then renumbers the day it left.
-     * The target position is computed before the date changes: otherwise the
-     * query auto-flush would already count the moved item on the new day and
-     * leave a gap in the positions.
+     *
+     * <p>The new position must be computed before the date changes. JPA writes
+     * pending changes before each query, so after the change the query would
+     * already count this item on the new day and leave a gap.
      */
     private void moveToEndOfDay(TripItem item, LocalDate newDate) {
         UUID tripId = item.getTrip().getId();
@@ -516,11 +395,13 @@ public class TripService {
         if (requested < 0) {
             throw new BusinessException(ErrorCode.INVALID_SORT, "Choose a position of zero or higher.");
         }
-        List<TripItem> day = new ArrayList<>(
+        // Take the item out of its day, put it back at the new index, then number the day again.
+        List<TripItem> itemsOfDay = new ArrayList<>(
             items.findByTripIdAndDateOrderByPositionAsc(item.getTrip().getId(), item.getDate()));
-        day.removeIf(other -> other.getId().equals(item.getId()));
-        day.add(Math.min(requested, day.size()), item);
-        assignPositions(day);
+        itemsOfDay.removeIf(other -> other.getId().equals(item.getId()));
+        int newIndex = Math.min(requested, itemsOfDay.size());
+        itemsOfDay.add(newIndex, item);
+        assignPositions(itemsOfDay);
     }
 
     /** Rewrites the positions of one day as 0, 1, 2, … in their current order. */
@@ -542,6 +423,9 @@ public class TripService {
 
     /** Trims user text and stores blank text as null. */
     private static String blankToNull(String text) {
-        return text == null || text.isBlank() ? null : text.trim();
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        return text.trim();
     }
 }

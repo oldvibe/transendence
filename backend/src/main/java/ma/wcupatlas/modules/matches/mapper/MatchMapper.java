@@ -12,8 +12,8 @@ import ma.wcupatlas.modules.matches.entity.Match;
 import ma.wcupatlas.modules.matches.entity.Team;
 
 /**
- * Match entity → DTO. Must run inside the service transaction — city is a
- * LAZY ManyToOne (rule 3) and is flattened to id + name here.
+ * Match entity → DTO. The service calls it inside its transaction, because the
+ * city and the teams are loaded lazily.
  */
 public final class MatchMapper {
 
@@ -32,8 +32,8 @@ public final class MatchMapper {
 		return new MatchDto(match.getId(), match.getMatchCode(), match.getKickoffAt(), match.getStage().name(),
 				match.getGroupCode(), match.getStatus().name(), score(match),
 				team(match.getHomeTeamReference(), match.getHomeTeam(), teamTranslations),
-				team(match.getAwayTeamReference(), match.getAwayTeam(), teamTranslations), location(city, cityTranslation),
-				match.isDemo());
+				team(match.getAwayTeamReference(), match.getAwayTeam(), teamTranslations),
+				location(city, cityTranslation), match.isDemo());
 	}
 
 	/** City id plus translated city and stadium names. */
@@ -51,12 +51,17 @@ public final class MatchMapper {
 		if (team != null) {
 			return TeamMapper.toSummary(team, teamTranslations.get(team.getId()));
 		}
-		return legacyName == null ? null : new TeamSummaryDto(null, legacyName, null);
+		if (legacyName == null) {
+			return null;
+		}
+		return new TeamSummaryDto(null, legacyName, null);
 	}
 
 	/** Score, or null when neither side has a score yet. */
 	private static MatchScoreDto score(Match match) {
-		return match.getHomeScore() == null && match.getAwayScore() == null
-				? null : new MatchScoreDto(match.getHomeScore(), match.getAwayScore());
+		if (match.getHomeScore() == null && match.getAwayScore() == null) {
+			return null;
+		}
+		return new MatchScoreDto(match.getHomeScore(), match.getAwayScore());
 	}
 }

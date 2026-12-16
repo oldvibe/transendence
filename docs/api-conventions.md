@@ -298,4 +298,5 @@ the same `ChatMessage` returned by REST.
 - Endpoint: `/ws` (STOMP over SockJS fallback allowed in dev).
 - Server prefix: `/app`; topic prefix: `/topic` (broadcast) and `/queue` (per-user).
 - Auth: authenticated HTTP session cookie on the WebSocket handshake; anonymous connections are rejected.
+  Open connections close when the account is disabled or deleted, or its password changes.
 - Payloads reuse the same error shape inside message-error frames.

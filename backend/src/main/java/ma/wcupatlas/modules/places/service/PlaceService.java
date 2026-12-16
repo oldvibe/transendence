@@ -21,10 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Place service — T6.3. Paginated list and detail (404 via the shared
- * handler), with names/descriptions in the requested language.
- */
+/** Read-only list and detail of places, with names and descriptions in the requested language. */
 @Service
 @Transactional(readOnly = true)
 public class PlaceService {
@@ -41,9 +38,10 @@ public class PlaceService {
 	}
 
 	/**
-	 * GET /api/v1/places?cityId=&type= → 200 PageResponse&lt;PlaceDto&gt;. Both filters
-	 * optional; unknown cityId → 404 (not an empty list); unknown type → 400
-	 * via {@link PlaceQuery.TypeParam#toEnum}.
+	 * GET /api/v1/places with the optional filters of {@link PlaceQuery}.
+	 *
+	 * <p>An unknown city answers 404, because an empty page would look like a city
+	 * without places. An unknown type answers 400.
 	 */
 	public PageResponse<PlaceDto> list(PlaceQuery query, Pageable pageable, String language) {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
@@ -51,18 +49,20 @@ public class PlaceService {
 		}
 		Page<Place> places = placeRepository.findAll(PlaceSpecifications.of(query),
 				WebPageables.withStableOrder(pageable));
+		// One query for the translations of the whole page, instead of one query per row.
 		List<UUID> placeIds = places.getContent().stream().map(Place::getId).toList();
 		Map<UUID, CatalogTranslation> placeTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.PLACE, placeIds, language);
-		return PageResponse.from(places.map(place -> PlaceMapper.toDto(place, placeTranslations.get(place.getId()))));
+		return PageResponse.from(places.map(place -> PlaceMapper.toDto(place,
+				placeTranslations.get(place.getId()))));
 	}
 
 	/** GET /api/v1/places/{placeId} — unknown id → 404 via the shared handler. */
 	public PlaceDetailDto get(UUID placeId, String language) {
 		Place place = placeRepository.findById(placeId)
 				.orElseThrow(() -> new ResourceNotFoundException("Place", placeId));
-		CatalogTranslation translation = catalogLocalizationService
-				.forResources(TranslatableResource.PLACE, List.of(placeId), language).get(placeId);
+		CatalogTranslation translation = catalogLocalizationService.forResource(
+				TranslatableResource.PLACE, placeId, language);
 		return PlaceMapper.toDetailDto(place, translation);
 	}
 }

@@ -15,3 +15,13 @@ Full before/after security or file-review counts were not measured; do not infer
 - Security: CONDITIONALLY READY. No open P0 or P1 found in the parts reviewed; SEC-02 to SEC-05 remain, and there was no penetration test.
 - Evaluation: CONDITIONALLY READY. 15 points of features worked, but the official criteria were not available and the README has `TODO`s.
 - Production: NOT READY. Development server and profile, default database password, no backup or monitoring evidence.
+
+## Third pass, 2026-12-16
+
+| Area | Conclusion | Reason |
+|---|---|---|
+| Functional | READY | Tested journeys pass; Google sign-in is not among them |
+| Engineering quality | READY | 540 automated tests pass, the build passes; size warnings remain |
+| Security | CONDITIONALLY READY | No open P0 or P1 found; SEC-02, 03, 05, 06 and 07 remain; no penetration test |
+| Academic evaluation | CONDITIONALLY READY | Show Google sign-in and a clean `make` first |
+| Production | NOT READY | Development server, no health checks, no backup or monitoring evidence |

@@ -107,6 +107,12 @@ export const SERVER_ERROR_MESSAGE_CODES: Record<string, string> = {
   'MALFORMED_REQUEST': 'auth.errors.malformedRequest',
   'MISSING_FILE': 'auth.errors.missingFile',
   'TOO_LARGE': 'auth.errors.tooLarge',
+  'IMAGE_REQUIRED': 'auth.errors.missingFile',
+  'IMAGE_TOO_LARGE': 'auth.errors.tooLarge',
+  'PAYLOAD_TOO_LARGE': 'auth.errors.tooLarge',
+  'INVALID_IMAGE': 'account.avatar.invalidFile',
+  'UNSUPPORTED_IMAGE_FORMAT': 'account.avatar.invalidFile',
+  'IMAGE_DIMENSIONS_TOO_LARGE': 'account.avatar.tooManyPixels',
   'AUTH_REQUIRED': 'auth.errors.authRequired',
   'INVALID_CREDENTIALS': 'auth.errors.invalidCredentials',
   'TOO_MANY_LOGIN_ATTEMPTS': 'auth.errors.tooManyLoginAttempts',
@@ -133,7 +139,10 @@ export const SERVER_ERROR_MESSAGE_CODES: Record<string, string> = {
   'UNKNOWN_ERROR': 'auth.errors.unknownError'
 };
 
+export function serverErrorMessageKey(code: string): string {
+  return SERVER_ERROR_MESSAGE_CODES[code.toUpperCase()] || 'auth.errors.unknownError';
+}
+
 export function translateServerErrorMessage(code: string, transloco: TranslocoService): string  {
-  const message = SERVER_ERROR_MESSAGE_CODES[code.toUpperCase()] || 'auth.errors.unknownError';
-  return transloco.translate(message);
+  return transloco.translate(serverErrorMessageKey(code));
 }

@@ -3,6 +3,7 @@ package ma.wcupatlas.modules.user.service;
 import java.util.UUID;
 import java.util.Locale;
 import ma.wcupatlas.modules.auth.security.PasswordRules;
+import ma.wcupatlas.modules.auth.security.SignInsEndedEvent;
 import ma.wcupatlas.modules.auth.security.UserPrincipal;
 import ma.wcupatlas.modules.user.dto.ChangeEmailRequest;
 import ma.wcupatlas.modules.user.dto.ChangePasswordRequest;
@@ -19,6 +20,7 @@ import ma.wcupatlas.shared.exception.ErrorCode;
 import ma.wcupatlas.shared.exception.ConflictException;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,10 +29,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher events;
     private PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, ApplicationEventPublisher events) {
         this.userRepository = userRepository;
+        this.events = events;
     }
 
     @Autowired
@@ -73,6 +77,7 @@ public class UserService {
         verifyCurrentPassword(user, request.currentPassword());
         PasswordRules.requireHashable(request.newPassword());
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        events.publishEvent(new SignInsEndedEvent(userId));
         return UserPrincipal.from(userRepository.save(user));
     }
 
@@ -85,6 +90,7 @@ public class UserService {
                 LocalizedMessage.of("error.admin.selfLockout"));
         }
         userRepository.delete(user);
+        events.publishEvent(new SignInsEndedEvent(userId));
     }
 
     private void verifyCurrentPassword(User user, String currentPassword) {

@@ -13,17 +13,14 @@ import ma.wcupatlas.modules.cities.entity.City;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
 /**
- * Base for all catalog items (hotels, restaurants, transport options, places).
- * Maps the shared columns V2 duplicates into every catalog table (no
- * inheritance strategy in SQL — each concrete table owns its columns; rule:
- * no {@code @OneToMany} anywhere).
+ * Columns shared by hotels, restaurants, places and transport options.
  *
- * The city association is the V2 `city_id` FK → `cities(id)`, indexed in V2
- * (T2.2). LAZY per rule 3.
+ * <p>{@code @MappedSuperclass} means that there is no {@code catalog_item} table:
+ * each subclass has its own table with these columns. One shared table would
+ * need many columns that stay empty, such as stars for a restaurant.
  *
- * Per-entity fields (distance, ratings, prices, type enums) live on the
- * concrete entities (T1.4) — only hotels/restaurants carry distance, so it
- * is NOT forced onto every subclass here.
+ * <p>Fields that only some items have, such as the price or the rating, are in
+ * the subclasses.
  */
 @Getter
 @Setter
@@ -40,11 +37,10 @@ public abstract class CatalogItem extends AuditableEntity {
 	@Column(name = "image_url")
 	private String imageUrl;
 
-	/** NUMERIC(9,6) — rule 2. */
+	/** Six decimals are precise to about 11 cm. */
 	@Column(nullable = false, precision = 9, scale = 6)
 	private BigDecimal latitude;
 
-	/** NUMERIC(9,6) — rule 2. */
 	@Column(nullable = false, precision = 9, scale = 6)
 	private BigDecimal longitude;
 
@@ -55,6 +51,10 @@ public abstract class CatalogItem extends AuditableEntity {
 	@Column(nullable = false)
 	private boolean listed = true;
 
+	/**
+	 * Every item belongs to one city. LAZY: the city is read only when it is used.
+	 * Queries that always need it load it with {@code @EntityGraph}.
+	 */
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "city_id", nullable = false)
 	private City city;

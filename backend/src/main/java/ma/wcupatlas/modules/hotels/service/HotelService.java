@@ -39,8 +39,9 @@ public class HotelService {
 
 	/**
 	 * GET /api/v1/hotels with the optional filters of {@link HotelQuery}.
-	 * Unknown cityId → 404 (not an empty page). Validation
-	 * of ranges happened in {@link HotelQuery#of} → 400 on violation.
+	 *
+	 * <p>An unknown city answers 404. An empty page would look like a city without
+	 * hotels. The filter values were already checked by {@link HotelQuery#of}.
 	 */
 	public PageResponse<HotelDto> list(HotelQuery query, Pageable pageable, String language) {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
@@ -48,6 +49,7 @@ public class HotelService {
 		}
 		Page<Hotel> hotels = hotelRepository.findAll(HotelSpecifications.of(query),
 				WebPageables.withStableOrder(pageable));
+		// One query for the translations of the whole page, instead of one query per row.
 		List<UUID> hotelIds = hotels.getContent().stream().map(Hotel::getId).toList();
 		Map<UUID, CatalogTranslation> hotelTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.HOTEL, hotelIds, language);
@@ -60,8 +62,8 @@ public class HotelService {
 	public HotelDetailDto get(UUID hotelId, String language) {
 		Hotel hotel = hotelRepository.findById(hotelId)
 				.orElseThrow(() -> new ResourceNotFoundException("Hotel", hotelId));
-		CatalogTranslation translation = catalogLocalizationService
-				.forResources(TranslatableResource.HOTEL, List.of(hotelId), language).get(hotelId);
+		CatalogTranslation translation = catalogLocalizationService.forResource(
+				TranslatableResource.HOTEL, hotelId, language);
 		return HotelMapper.toDetailDto(hotel, translation);
 	}
 }

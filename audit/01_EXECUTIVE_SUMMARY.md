@@ -15,3 +15,12 @@ Where this section and the text above disagree, this section is the current stat
 - Full suites after all fixes: 339 backend and 175 frontend tests passed.
 - The authenticated journeys left open above were run on a separate stack with an empty database: 157 API checks and 88 browser checks.
 - Still open: the official PDFs, a real Google sign-in, GitHub CI for this change, and the production setup.
+
+## Third pass, 2026-12-16
+
+- No P0 or P1 found in the reviewed code.
+- Five defects fixed: SEC-04, GOOG-01, CHAT-01, API-01, FE-03. Each has a test that failed before the fix.
+- Backend 347 tests, frontend 193, all passing. 157 API checks and 14 browser checks passed on a separate stack.
+- No migration, no new dependency, no removed feature.
+- One suspected bug was rejected after checking (TIME-01 in `03`).
+- Open: SEC-02, SEC-03, SEC-05 to SEC-07, PERF-01, OPS-01. All P2 or P3; see `13`.

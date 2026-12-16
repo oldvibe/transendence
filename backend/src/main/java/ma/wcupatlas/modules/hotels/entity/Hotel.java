@@ -12,10 +12,10 @@ import lombok.Setter;
 import ma.wcupatlas.modules.catalog.entity.CatalogItem;
 
 /**
- * V2 table `hotels`. Extends {@link CatalogItem} for
- * name/description/image_url/lat/lon/city_id (columns duplicated per table).
- * Scales per frozen rule 2: price (12,2), rating (3,2), distance km (7,2).
- * CHECKs (stars 1–5, rating 0–5, type whitelist) live in V2.
+ * One row of {@code hotels}; the shared columns are in {@link CatalogItem}.
+ *
+ * <p>Prices and distances are {@code BigDecimal} and not {@code double}, which
+ * cannot store a value such as 0.10 exactly.
  */
 @Getter
 @Setter
@@ -28,7 +28,7 @@ public class Hotel extends CatalogItem {
 	@Column(name = "type", nullable = false)
 	private HotelType type;
 
-	/** 1–5, enforced by V2 CHECK; nullable (hostels may be unrated). */
+	/** From 1 to 5, also checked by the database; null for a hotel without stars, such as a hostel. */
 	@Column
 	private Integer stars;
 

@@ -28,3 +28,18 @@ Initial sandbox Maven/font downloads failed due network access; outside-sandbox 
 | `docker compose config -q`, `git diff --check` | Passed | `make` from a fresh clone: not run, the disk has 2 GB left |
 
 The separate stack used the built jar, `ng serve` and the repository's Caddy rules on other ports, with synthetic accounts. It was removed afterwards. The team's own database was not used.
+
+## Third pass, 2026-12-16
+
+| Check | Before | After |
+|---|---|---|
+| `./mvnw verify` | 338 passed | 347 passed |
+| `npm test` (Node 20 and 22) | 188 passed | 193 passed |
+| `npm run build` | Passed, warnings | Passed, same warnings |
+| API journeys | 157 passed | 157 passed |
+| Chrome: chat and photo checks | Not run | 14 passed |
+| `npm audit --omit=dev` | Not run | 0 |
+
+Twice the Node 20 test run stopped before any test ("Worker exited unexpectedly"). It passed after a leftover folder was removed from the temporary copy; the exact cause was not established.
+
+Not run: GitHub CI for these changes, real Google sign-in, `make` on an empty volume, Firefox and Safari, load tests.

@@ -7,9 +7,8 @@ import ma.wcupatlas.modules.transport.entity.TransportOption;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
- * Transport filter specifications — T6.2. Both filters optional: null = no
- * predicate. Same pattern as
- * {@link ma.wcupatlas.modules.restaurants.service.RestaurantSpecifications}.
+ * Builds the WHERE clause of the transport list: one method per condition, joined
+ * with AND. A filter that was not sent returns null, which adds no condition.
  */
 public final class TransportSpecifications {
 

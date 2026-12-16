@@ -17,3 +17,16 @@ Snapshot: 2026-12-15, local `dev` HEAD `786f6cc`, plus uncommitted fixes in this
 REG-01 was confirmed in the browser: the form blocks `" a "`, and the API stores `"  Bob Audit  "` as `"Bob Audit"`.
 
 Not changed: channel names that differ only in case (`Audit`, `audit`) are both accepted; a Google account name over 120 characters would not fit the column (read in code, not reproduced).
+
+## Third pass, 2026-12-16
+
+| ID | Priority | Problem | Cause | Fix |
+|---|---|---|---|---|
+| GOOG-01 | P3 | A first Google sign-in failed when the Google name was over 120 characters. | The `display_name` column holds 120. | `AuthService`: the name is cut to 120. |
+| CHAT-01 | P3 | A user renamed between two tabs was listed twice as online. | Users were compared by id and name. | `OnlineUserService`: by id. |
+| API-01 | P3 | An unsupported `Accept` header was answered 401 "sign in", and an upload without a boundary 500. | The error itself could not be written; no handler for multipart errors. | `GlobalExceptionHandler`: 406 and 400, always JSON. |
+| FE-03 | P2 | A refused photo showed "An unexpected error occurred, try again later". | The form did not know the image codes of the API. | `form-error-messages.ts`, `account.ts`: the reason is shown in en, fr and ar. |
+
+**TIME-01, rejected.** The trips list takes the match day from the UTC date. This looked wrong for late matches, because Morocco was at UTC+1. Current time zone data (2026e) puts Morocco at UTC+0 since 2026-09-20, so the day is right. A browser with older data shows kickoff times one hour later.
+
+Other candidates that were checked and are not bugs: the missing text `auth.twoFactorVerify.footer` is inside an HTML comment; NUL characters and broken JSON are already answered 400.

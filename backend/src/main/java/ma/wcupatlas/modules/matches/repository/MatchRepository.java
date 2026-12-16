@@ -17,37 +17,76 @@ import org.springframework.data.repository.query.Param;
 /** Match queries: filtered fixture pages, city fixtures, match counts and team history aggregates. */
 public interface MatchRepository extends JpaRepository<Match, UUID>, JpaSpecificationExecutor<Match> {
 
-	/** Aggregate persisted results for both sides, excluding the current fixture and future results. */
+	/**
+	 * Past results of several teams, counted by the database in one query.
+	 *
+	 * <p>A team can play at home or away, so the inner query has two parts: the
+	 * first reads a match from the home side, the second from the away side. Each
+	 * row then means "this team scored X and conceded Y", and the outer query
+	 * adds up the rows of each team. {@code UNION ALL} and not {@code UNION},
+	 * which would remove two matches that ended with the same score.
+	 *
+	 * <p>Written in SQL, because totals over a {@code UNION} are easier to read that way.
+	 *
+	 * @param cutoff only matches before this one are counted (the kickoff of the match shown)
+	 * @param now    a match that has not been played yet is never counted
+	 */
 	@Query(value = """
-		select side.team_id as "teamId", count(*) as "matchesPlayed",
-		 sum(case when side.scored > side.conceded then 1 else 0 end) as wins,
-		 sum(case when side.scored = side.conceded then 1 else 0 end) as draws,
-		 sum(case when side.scored < side.conceded then 1 else 0 end) as losses,
-		 sum(side.scored) as "goalsScored", sum(side.conceded) as "goalsConceded",
-		 sum(case when side.conceded = 0 then 1 else 0 end) as "cleanSheets"
-		from (
-		 select home_team_id as team_id, home_score as scored, away_score as conceded
-		 from matches where status = 'COMPLETED' and home_score is not null and away_score is not null
-		 and kickoff_at < :cutoff and kickoff_at < :now and home_team_id in (:teamIds)
-		 union all
-		 select away_team_id as team_id, away_score as scored, home_score as conceded
-		 from matches where status = 'COMPLETED' and home_score is not null and away_score is not null
-		 and kickoff_at < :cutoff and kickoff_at < :now and away_team_id in (:teamIds)
-		) side group by side.team_id
-		""", nativeQuery = true)
+			SELECT side.team_id AS "teamId",
+			       count(*) AS "matchesPlayed",
+			       sum(CASE WHEN side.scored > side.conceded THEN 1 ELSE 0 END) AS wins,
+			       sum(CASE WHEN side.scored = side.conceded THEN 1 ELSE 0 END) AS draws,
+			       sum(CASE WHEN side.scored < side.conceded THEN 1 ELSE 0 END) AS losses,
+			       sum(side.scored) AS "goalsScored",
+			       sum(side.conceded) AS "goalsConceded",
+			       sum(CASE WHEN side.conceded = 0 THEN 1 ELSE 0 END) AS "cleanSheets"
+			FROM (
+			    SELECT home_team_id AS team_id, home_score AS scored, away_score AS conceded
+			    FROM matches
+			    WHERE status = 'COMPLETED' AND home_score IS NOT NULL AND away_score IS NOT NULL
+			      AND kickoff_at < :cutoff AND kickoff_at < :now
+			      AND home_team_id IN (:teamIds)
+			    UNION ALL
+			    SELECT away_team_id AS team_id, away_score AS scored, home_score AS conceded
+			    FROM matches
+			    WHERE status = 'COMPLETED' AND home_score IS NOT NULL AND away_score IS NOT NULL
+			      AND kickoff_at < :cutoff AND kickoff_at < :now
+			      AND away_team_id IN (:teamIds)
+			) side
+			GROUP BY side.team_id
+			""", nativeQuery = true)
 	List<TeamHistoryProjection> aggregateTeamHistory(@Param("teamIds") Collection<UUID> teamIds,
 			@Param("cutoff") Instant cutoff, @Param("now") Instant now);
 
-	/** One row of {@link #aggregateTeamHistory}: totals for one team. */
+	/**
+	 * One row of {@link #aggregateTeamHistory}: totals for one team. Spring Data
+	 * fills it by matching each getter with the column of the same name.
+	 */
 	interface TeamHistoryProjection {
-		UUID getTeamId(); long getMatchesPlayed(); long getWins(); long getDraws(); long getLosses();
-		long getGoalsScored(); long getGoalsConceded(); long getCleanSheets();
+		UUID getTeamId();
+
+		long getMatchesPlayed();
+
+		long getWins();
+
+		long getDraws();
+
+		long getLosses();
+
+		long getGoalsScored();
+
+		long getGoalsConceded();
+
+		long getCleanSheets();
 	}
 
 	/**
-	 * Filtered fixture page. City and both team references are fetched with
-	 * the page (all to-one joins, so paging stays in SQL) instead of one
-	 * query per match while mapping.
+	 * One page of matches that fit the filters.
+	 *
+	 * <p>{@code @EntityGraph} loads the city and both teams in the same query.
+	 * Without it, JPA would send extra queries for every match. Each match has
+	 * only one city and two teams, so the joins add no rows and the LIMIT of the
+	 * page is still correct.
 	 */
 	@EntityGraph(attributePaths = {"city", "homeTeamReference", "awayTeamReference"})
 	Page<Match> findAll(Specification<Match> specification, Pageable pageable);

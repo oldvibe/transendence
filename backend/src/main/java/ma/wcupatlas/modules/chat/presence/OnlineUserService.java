@@ -1,5 +1,6 @@
 package ma.wcupatlas.modules.chat.presence;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -78,10 +79,11 @@ public class OnlineUserService
      */
     public List<PresenceEvent> onlineUsers()
     {
-        return sessions.values().stream()
-            .distinct()
-            .map(user -> new PresenceEvent(user.id(), user.displayName(), PresenceStatus.ONLINE))
-            .toList();
+        // By id only: a user renamed between two tabs has two names here but is one person.
+        Map<UUID, PresenceEvent> online = new LinkedHashMap<>();
+        sessions.values().forEach(user -> online.putIfAbsent(
+            user.id(), new PresenceEvent(user.id(), user.displayName(), PresenceStatus.ONLINE)));
+        return List.copyOf(online.values());
     }
 
     private boolean hasOtherSession(UUID userId, String sessionId) 

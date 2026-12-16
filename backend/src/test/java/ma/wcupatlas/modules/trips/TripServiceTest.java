@@ -15,6 +15,7 @@ import ma.wcupatlas.modules.restaurants.repository.RestaurantRepository;
 import ma.wcupatlas.modules.trips.dto.TripRequests;
 import ma.wcupatlas.modules.trips.entity.Trip;
 import ma.wcupatlas.modules.trips.entity.TripItemType;
+import ma.wcupatlas.modules.trips.mapper.TripMapper;
 import ma.wcupatlas.modules.trips.repository.TripItemRepository;
 import ma.wcupatlas.modules.trips.repository.TripRepository;
 import ma.wcupatlas.modules.trips.service.TripService;
@@ -31,7 +32,7 @@ class TripServiceTest {
     private final TripItemRepository items = mock(TripItemRepository.class);
     private final TripService service = new TripService(trips, items, mock(UserRepository.class),
         mock(CityRepository.class), mock(MatchRepository.class), mock(HotelRepository.class),
-        mock(RestaurantRepository.class), mock(PlaceRepository.class), mock(ma.wcupatlas.modules.catalog.localization.CatalogLocalizationService.class));
+        mock(RestaurantRepository.class), mock(PlaceRepository.class), mock(TripMapper.class));
     private final UUID user = UUID.randomUUID();
     private final UUID tripId = UUID.randomUUID();
 

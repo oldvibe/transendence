@@ -23,7 +23,7 @@ import { TwoFactorSettingsComponent } from './components/two-factor-settings/two
 import { Avatar } from '@/shared/components/avatar/avatar';
 import { LanguageSwitcher } from '@/shared/components/language-switcher/language-switcher';
 import { ThemeToggle } from '@/shared/components/theme-toggle/theme-toggle';
-import { handleServerError } from '@/shared/errors/server-error-handler';
+import { handleServerError, serverErrorKey } from '@/shared/errors/server-error-handler';
 import { ProgressBar } from '@/shared/components/progress-bar/progress-bar';
 
 type AccountState = 'idle' | 'submitting' | 'success' | 'error';
@@ -185,7 +185,7 @@ export class Account implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.avatarBusy.set(false);
-        this.avatarError.set(handleServerError(error, this.transloco));
+        this.avatarError.set(serverErrorKey(error));
       }
     })
   }

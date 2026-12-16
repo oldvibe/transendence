@@ -103,15 +103,38 @@ interface FlightArc {
   speed: number;
   /** Staggered starting phase (`0..1`) so arcs don't all launch simultaneously. */
   offset: number;
-  /** Peak arc height above the sphere surface (fraction of globe radius). */
-  altitude: number;
+  /** Precomputed elevated 3D unit-sphere samples `[x, y, z, ...]` for `steps + 1` points. */
+  points: Float32Array;
+  steps: number;
+}
+
+/** Precomputed camera rotation trig values shared across all 2D projections in one frame. */
+interface CameraTrig {
+  cy: number;
+  sy: number;
+  cp: number;
+  sp: number;
+}
+
+/** Cached WebGL uniform locations so `renderWebGL` performs zero location lookups per frame. */
+interface WebGLUniforms {
+  uAtlasTex: WebGLUniformLocation | null;
+  uMaskTex: WebGLUniformLocation | null;
+  uResolution: WebGLUniformLocation | null;
+  uCenter: WebGLUniformLocation | null;
+  uRadiusPx: WebGLUniformLocation | null;
+  uYaw: WebGLUniformLocation | null;
+  uPitch: WebGLUniformLocation | null;
+  uTime: WebGLUniformLocation | null;
+  uDpr: WebGLUniformLocation | null;
 }
 
 // --- Texture sizes and angle conversion constants ---
-const DEFAULT_ATLAS_WIDTH = 4096;
-const DEFAULT_ATLAS_HEIGHT = 2048;
+const DEFAULT_ATLAS_WIDTH = 2048;
+const DEFAULT_ATLAS_HEIGHT = 1024;
 const MASK_WIDTH = 1024;
 const MASK_HEIGHT = 512;
+const FLIGHT_ARC_STEPS = 48;
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
 
@@ -527,26 +550,44 @@ function positiveMod1(value: number): number {
  */
 export class WorldCupGlobeEngine {
   private readonly atlas: ReadonlyArray<IndexedAtlasCountry>;
+  private readonly atlasById = new Map<string, IndexedAtlasCountry>();
   private readonly atlasCanvas: HTMLCanvasElement;
   private readonly maskCanvas: HTMLCanvasElement;
   private readonly flagImages = new Map<string, HTMLImageElement>();
+  private readonly paintedFlagIds = new Set<string>();
+  private readonly badgeWidthCache = new Map<string, number>();
 
   private readonly atlasWidth = DEFAULT_ATLAS_WIDTH;
   private readonly atlasHeight = DEFAULT_ATLAS_HEIGHT;
 
   private gl: WebGLRenderingContext | null = null;
   private glProgram: WebGLProgram | null = null;
+  private glUniforms: WebGLUniforms | null = null;
   private glAtlasTex: WebGLTexture | null = null;
   private glMaskTex: WebGLTexture | null = null;
   private texturesDirty = true;
+  private flagFlushTimer: ReturnType<typeof setTimeout> | null = null;
+  private destroyed = false;
 
   private readonly stars: ReadonlyArray<StarParticle>;
   private readonly arcs: ReadonlyArray<FlightArc>;
   private readonly hostCountries: ReadonlyArray<WorldCup2030Country>;
+  private readonly hostUnitVecs = new Map<string, Vec3>();
+  private readonly ringUnitVecCache = new WeakMap<ReadonlyArray<readonly [number, number]>, Float32Array>();
+  private readonly arcScreenX = new Float64Array(FLIGHT_ARC_STEPS + 1);
+  private readonly arcScreenY = new Float64Array(FLIGHT_ARC_STEPS + 1);
+  private highlightScratchX = new Float64Array(256);
+  private highlightScratchY = new Float64Array(256);
+  private highlightScratchVis = new Uint8Array(256);
 
   /** Builds the indexed atlas, offscreen canvases, starfield, flight arcs, and starts flag preloading. */
   constructor(private readonly onReadyForRepaint: () => void) {
     this.atlas = buildIndexedAtlas();
+    for (const item of this.atlas) {
+      if (item.country.id) {
+        this.atlasById.set(item.country.id, item);
+      }
+    }
     this.atlasCanvas = document.createElement('canvas');
     this.atlasCanvas.width = this.atlasWidth;
     this.atlasCanvas.height = this.atlasHeight;
@@ -556,11 +597,23 @@ export class WorldCupGlobeEngine {
     this.maskCanvas.height = MASK_HEIGHT;
 
     this.hostCountries = WORLD_CUP_2030_COUNTRIES.filter((c) => c.role !== 'qualifier');
+    for (const country of WORLD_CUP_2030_COUNTRIES) {
+      this.hostUnitVecs.set(country.id, lonLatToUnitVec3(country.coords[0], country.coords[1]));
+    }
     this.stars = this.createStarfield(130);
     this.arcs = this.createFlightArcs();
 
     this.paintAtlasTextures();
     this.preloadFlagImages();
+  }
+
+  /** Cancels pending async flag preload timers on component teardown. */
+  destroy(): void {
+    this.destroyed = true;
+    if (this.flagFlushTimer !== null) {
+      clearTimeout(this.flagFlushTimer);
+      this.flagFlushTimer = null;
+    }
   }
 
   /** Returns the decoded & indexed country atlas used by pointer hit-testing. */
@@ -610,13 +663,25 @@ export class WorldCupGlobeEngine {
 
     const maxTexSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number | null;
     if (typeof maxTexSize === 'number' && maxTexSize > 0 && maxTexSize < this.atlasWidth) {
-      this.atlasCanvas.width = 2048;
-      this.atlasCanvas.height = 1024;
+      this.atlasCanvas.width = 1024;
+      this.atlasCanvas.height = 512;
+      this.paintedFlagIds.clear();
       this.paintAtlasTextures();
     }
 
     this.gl = gl;
     this.glProgram = program;
+    this.glUniforms = {
+      uAtlasTex: gl.getUniformLocation(program, 'uAtlasTex'),
+      uMaskTex: gl.getUniformLocation(program, 'uMaskTex'),
+      uResolution: gl.getUniformLocation(program, 'uResolution'),
+      uCenter: gl.getUniformLocation(program, 'uCenter'),
+      uRadiusPx: gl.getUniformLocation(program, 'uRadiusPx'),
+      uYaw: gl.getUniformLocation(program, 'uYaw'),
+      uPitch: gl.getUniformLocation(program, 'uPitch'),
+      uTime: gl.getUniformLocation(program, 'uTime'),
+      uDpr: gl.getUniformLocation(program, 'uDpr'),
+    };
     this.glAtlasTex = this.createTexture(gl, gl.REPEAT);
     this.glMaskTex = this.createTexture(gl, gl.REPEAT);
     this.texturesDirty = true;
@@ -643,10 +708,17 @@ export class WorldCupGlobeEngine {
       return;
     }
 
+    const trig: CameraTrig = {
+      cy: Math.cos(camera.yaw),
+      sy: Math.sin(camera.yaw),
+      cp: Math.cos(camera.pitch),
+      sp: Math.sin(camera.pitch),
+    };
+
     if (this.gl && this.glProgram) {
       this.renderWebGL(webglCanvas, widthPx, heightPx, dpr, centerX, centerY, radiusPx, camera, timeSec);
     } else {
-      this.renderFallback2DGlobe(webglCanvas, widthPx, heightPx, dpr, centerX, centerY, radiusPx, camera);
+      this.renderFallback2DGlobe(webglCanvas, widthPx, heightPx, dpr, centerX, centerY, radiusPx, trig);
     }
 
     this.renderOverlay(
@@ -657,7 +729,7 @@ export class WorldCupGlobeEngine {
       centerX,
       centerY,
       radiusPx,
-      camera,
+      trig,
       timeSec,
       hoveredCountry,
       focusedCountryId,
@@ -693,7 +765,8 @@ export class WorldCupGlobeEngine {
   ): void {
     const gl = this.gl;
     const program = this.glProgram;
-    if (!gl || !program) {
+    const uniforms = this.glUniforms;
+    if (!gl || !program || !uniforms) {
       return;
     }
 
@@ -715,15 +788,15 @@ export class WorldCupGlobeEngine {
       this.texturesDirty = false;
     }
 
-    gl.uniform1i(gl.getUniformLocation(program, 'uAtlasTex'), 0);
-    gl.uniform1i(gl.getUniformLocation(program, 'uMaskTex'), 1);
-    gl.uniform2f(gl.getUniformLocation(program, 'uResolution'), widthPx, heightPx);
-    gl.uniform2f(gl.getUniformLocation(program, 'uCenter'), centerX, centerY);
-    gl.uniform1f(gl.getUniformLocation(program, 'uRadiusPx'), radiusPx);
-    gl.uniform1f(gl.getUniformLocation(program, 'uYaw'), camera.yaw);
-    gl.uniform1f(gl.getUniformLocation(program, 'uPitch'), camera.pitch);
-    gl.uniform1f(gl.getUniformLocation(program, 'uTime'), timeSec);
-    gl.uniform1f(gl.getUniformLocation(program, 'uDpr'), dpr);
+    gl.uniform1i(uniforms.uAtlasTex, 0);
+    gl.uniform1i(uniforms.uMaskTex, 1);
+    gl.uniform2f(uniforms.uResolution, widthPx, heightPx);
+    gl.uniform2f(uniforms.uCenter, centerX, centerY);
+    gl.uniform1f(uniforms.uRadiusPx, radiusPx);
+    gl.uniform1f(uniforms.uYaw, camera.yaw);
+    gl.uniform1f(uniforms.uPitch, camera.pitch);
+    gl.uniform1f(uniforms.uTime, timeSec);
+    gl.uniform1f(uniforms.uDpr, dpr);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -737,7 +810,7 @@ export class WorldCupGlobeEngine {
     centerX: number,
     centerY: number,
     radiusPx: number,
-    camera: GlobeCameraState,
+    trig: CameraTrig,
   ): void {
     const ctx = canvas.getContext('2d');
     if (!ctx) {
@@ -775,7 +848,7 @@ export class WorldCupGlobeEngine {
     for (const item of this.atlas) {
       if (item.country.id === '010') continue;
       for (const poly of item.bounds) {
-        this.drawProjectedPolygon2D(ctx, poly.rings, centerX, centerY, radiusPx, camera, item.worldCup);
+        this.drawProjectedPolygon2D(ctx, poly.rings, centerX, centerY, radiusPx, trig, item.worldCup);
       }
     }
 
@@ -789,46 +862,40 @@ export class WorldCupGlobeEngine {
     centerX: number,
     centerY: number,
     radiusPx: number,
-    camera: GlobeCameraState,
+    trig: CameraTrig,
     worldCup: WorldCup2030Country | null,
   ): void {
     const outer = rings[0];
     if (!outer || outer.length < 3) return;
 
-    let anyVisible = false;
-    const pts: ProjectedPoint[] = [];
-    for (const [lon, lat] of outer) {
-      const p = projectUnitVec3(lonLatToUnitVec3(lon, lat), centerX, centerY, radiusPx, camera);
-      if (p.visible) anyVisible = true;
-      pts.push(p);
-    }
-    if (!anyVisible) return;
+    const visibleCount = this.projectRingToScratch(outer, centerX, centerY, radiusPx, trig);
+    if (visibleCount === 0) return;
 
+    const len = outer.length;
     ctx.beginPath();
     let started = false;
-    for (const pt of pts) {
-      if (!pt.visible) continue;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < len; i++) {
+      if (this.highlightScratchVis[i] === 0) continue;
+      const x = this.highlightScratchX[i];
+      const y = this.highlightScratchY[i];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
       if (!started) {
-        ctx.moveTo(pt.x, pt.y);
+        ctx.moveTo(x, y);
         started = true;
       } else {
-        ctx.lineTo(pt.x, pt.y);
+        ctx.lineTo(x, y);
       }
     }
     ctx.closePath();
 
     if (worldCup) {
-      let minX = Infinity;
-      let maxX = -Infinity;
-      let minY = Infinity;
-      let maxY = -Infinity;
-      for (const pt of pts) {
-        if (!pt.visible) continue;
-        if (pt.x < minX) minX = pt.x;
-        if (pt.x > maxX) maxX = pt.x;
-        if (pt.y < minY) minY = pt.y;
-        if (pt.y > maxY) maxY = pt.y;
-      }
       const boxW = Math.max(4, maxX - minX);
       const boxH = Math.max(4, maxY - minY);
       const flagImg = this.flagImages.get(worldCup.id);
@@ -854,6 +921,60 @@ export class WorldCupGlobeEngine {
     }
   }
 
+  /** Caches unit-sphere 3D coordinates for a polygon ring and projects them into scratch buffers. */
+  private projectRingToScratch(
+    ring: ReadonlyArray<readonly [number, number]>,
+    centerX: number,
+    centerY: number,
+    radiusPx: number,
+    trig: CameraTrig,
+  ): number {
+    const len = ring.length;
+    let unitVecs = this.ringUnitVecCache.get(ring);
+    if (!unitVecs) {
+      unitVecs = new Float32Array(len * 3);
+      for (let i = 0; i < len; i++) {
+        const lon = ring[i][0] * DEG_TO_RAD;
+        const lat = ring[i][1] * DEG_TO_RAD;
+        const cosLat = Math.cos(lat);
+        const base = i * 3;
+        unitVecs[base] = cosLat * Math.sin(lon);
+        unitVecs[base + 1] = Math.sin(lat);
+        unitVecs[base + 2] = cosLat * Math.cos(lon);
+      }
+      this.ringUnitVecCache.set(ring, unitVecs);
+    }
+
+    if (this.highlightScratchX.length < len) {
+      this.highlightScratchX = new Float64Array(len);
+      this.highlightScratchY = new Float64Array(len);
+      this.highlightScratchVis = new Uint8Array(len);
+    }
+
+    let visibleCount = 0;
+    for (let i = 0; i < len; i++) {
+      const base = i * 3;
+      const vx = unitVecs[base];
+      const vy = unitVecs[base + 1];
+      const vz = unitVecs[base + 2];
+
+      const x1 = vx * trig.cy - vz * trig.sy;
+      const z1 = vx * trig.sy + vz * trig.cy;
+      const y2 = vy * trig.cp - z1 * trig.sp;
+      const z2 = vy * trig.sp + z1 * trig.cp;
+
+      this.highlightScratchX[i] = centerX + x1 * radiusPx;
+      this.highlightScratchY[i] = centerY - y2 * radiusPx;
+      if (z2 > 0) {
+        this.highlightScratchVis[i] = 1;
+        visibleCount++;
+      } else {
+        this.highlightScratchVis[i] = 0;
+      }
+    }
+    return visibleCount;
+  }
+
   /** Draws all animated 2D HUD layers stacked on top of the 3D globe canvas. */
   private renderOverlay(
     canvas: HTMLCanvasElement,
@@ -863,7 +984,7 @@ export class WorldCupGlobeEngine {
     centerX: number,
     centerY: number,
     radiusPx: number,
-    camera: GlobeCameraState,
+    trig: CameraTrig,
     timeSec: number,
     hoveredCountry: PickedCountry | null,
     focusedCountryId: string | null,
@@ -887,20 +1008,23 @@ export class WorldCupGlobeEngine {
     ctx.clearRect(0, 0, widthPx, heightPx);
 
     // 1. Twinkling starfield outside the sphere
+    const exclusionR2 = radiusPx * radiusPx * 1.03;
+    ctx.fillStyle = '#f7f5ef';
     for (const star of this.stars) {
       const sx = star.x * widthPx;
       const sy = star.y * heightPx;
       const dx = sx - centerX;
       const dy = sy - centerY;
-      if (dx * dx + dy * dy < radiusPx * radiusPx * 1.03) {
+      if (dx * dx + dy * dy < exclusionR2) {
         continue;
       }
       const twinkle = 0.45 + 0.55 * Math.sin(timeSec * star.speed + star.phase);
-      ctx.fillStyle = `rgba(247, 245, 239, ${(star.alpha * twinkle).toFixed(3)})`;
+      ctx.globalAlpha = star.alpha * twinkle;
       ctx.beginPath();
       ctx.arc(sx, sy, star.radius, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
 
     // 2. Front-arc orbital championship rings
     this.drawOrbitalRing(ctx, centerX, centerY, radiusPx * 1.24, radiusPx * 0.34, -0.32, timeSec, '#d8c7a8', 0.24);
@@ -909,16 +1033,16 @@ export class WorldCupGlobeEngine {
     // 3. Highlight hovered or focused country polygon on the globe
     const activeHighlightId = hoveredCountry?.id ?? focusedCountryId ?? null;
     if (activeHighlightId) {
-      this.drawCountryHighlight(ctx, activeHighlightId, centerX, centerY, radiusPx, camera, timeSec);
+      this.drawCountryHighlight(ctx, activeHighlightId, centerX, centerY, radiusPx, trig, timeSec);
     }
 
     // 4. Geodesic flight arcs connecting 2030 hosts & contenders
     if (showArcs) {
-      this.drawFlightArcs(ctx, centerX, centerY, radiusPx, camera, timeSec);
+      this.drawFlightArcs(ctx, centerX, centerY, radiusPx, trig, timeSec);
     }
 
     // 5. Pulsing beacons + crisp floating badges for 2030 hosts & focused country
-    this.drawHostBeacons(ctx, centerX, centerY, radiusPx, camera, timeSec, focusedWorldCup);
+    this.drawHostBeacons(ctx, centerX, centerY, radiusPx, trig, timeSec, focusedWorldCup);
 
     ctx.restore();
   }
@@ -947,16 +1071,19 @@ export class WorldCupGlobeEngine {
     ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
     ctx.stroke();
 
-    // Orbiting golden light bead
+    // Orbiting golden light bead (soft outer halo + crisp core, avoiding expensive shadowBlur)
     const t = (angleOffset * 0.45) % (Math.PI * 2);
     const sinT = Math.sin(t);
     if (sinT >= 0) {
       const bx = Math.cos(t) * rx;
       const by = sinT * ry;
-      ctx.globalAlpha = 0.9;
       ctx.fillStyle = '#facc15';
-      ctx.shadowColor = '#facc15';
-      ctx.shadowBlur = 10;
+      ctx.globalAlpha = 0.28;
+      ctx.beginPath();
+      ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 0.92;
       ctx.beginPath();
       ctx.arc(bx, by, 2.6, 0, Math.PI * 2);
       ctx.fill();
@@ -972,13 +1099,14 @@ export class WorldCupGlobeEngine {
     centerX: number,
     centerY: number,
     radiusPx: number,
-    camera: GlobeCameraState,
+    trig: CameraTrig,
     timeSec: number,
   ): void {
-    const item = this.atlas.find((c) => c.country.id === countryId);
+    const item = this.atlasById.get(countryId);
     if (!item) return;
 
     const pulse = 0.65 + 0.35 * Math.sin(timeSec * 5.0);
+    const strokeColor = item.worldCup ? '#facc15' : '#38bdf8';
     ctx.save();
     ctx.beginPath();
     ctx.arc(centerX, centerY, radiusPx, 0, Math.PI * 2);
@@ -986,36 +1114,38 @@ export class WorldCupGlobeEngine {
 
     for (const poly of item.bounds) {
       const outer = poly.rings[0];
-      if (!outer || outer.length < 3) continue;
+      const len = outer ? outer.length : 0;
+      if (len < 3) continue;
 
-      let visibleCount = 0;
-      const projected = outer.map(([lon, lat]) => {
-        const pt = projectUnitVec3(lonLatToUnitVec3(lon, lat), centerX, centerY, radiusPx, camera);
-        if (pt.visible) visibleCount++;
-        return pt;
-      });
+      const visibleCount = this.projectRingToScratch(outer, centerX, centerY, radiusPx, trig);
       if (visibleCount < 2) continue;
 
       ctx.beginPath();
       let started = false;
-      for (const pt of projected) {
-        if (!pt.visible) {
+      for (let i = 0; i < len; i++) {
+        if (this.highlightScratchVis[i] === 0) {
           started = false;
           continue;
         }
         if (!started) {
-          ctx.moveTo(pt.x, pt.y);
+          ctx.moveTo(this.highlightScratchX[i], this.highlightScratchY[i]);
           started = true;
         } else {
-          ctx.lineTo(pt.x, pt.y);
+          ctx.lineTo(this.highlightScratchX[i], this.highlightScratchY[i]);
         }
       }
-      ctx.fillStyle = `rgba(255, 255, 255, ${(0.16 * pulse).toFixed(3)})`;
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = 0.16 * pulse;
       ctx.fill();
-      ctx.strokeStyle = item.worldCup ? '#facc15' : '#38bdf8';
+
+      // Outer glow + crisp core stroke without shadowBlur
+      ctx.strokeStyle = strokeColor;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.95;
       ctx.lineWidth = 2.2;
-      ctx.shadowColor = item.worldCup ? '#facc15' : '#38bdf8';
-      ctx.shadowBlur = 10;
       ctx.stroke();
     }
 
@@ -1031,53 +1161,63 @@ export class WorldCupGlobeEngine {
     centerX: number,
     centerY: number,
     radiusPx: number,
-    camera: GlobeCameraState,
+    trig: CameraTrig,
     timeSec: number,
   ): void {
-    const steps = 64;
     for (const arc of this.arcs) {
-      const a = lonLatToUnitVec3(arc.from.coords[0], arc.from.coords[1]);
-      const b = lonLatToUnitVec3(arc.to.coords[0], arc.to.coords[1]);
-      const dot = Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
-      const omega = Math.acos(dot);
-      const sinOmega = Math.sin(omega);
+      const pts = arc.points;
+      const steps = arc.steps;
 
-      const pts: ProjectedPoint[] = [];
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        let x: number;
-        let y: number;
-        let z: number;
-        if (sinOmega < 1e-4) {
-          x = a.x;
-          y = a.y;
-          z = a.z;
-        } else {
-          const s0 = Math.sin((1 - t) * omega) / sinOmega;
-          const s1 = Math.sin(t * omega) / sinOmega;
-          x = s0 * a.x + s1 * b.x;
-          y = s0 * a.y + s1 * b.y;
-          z = s0 * a.z + s1 * b.z;
-        }
-        const elev = 1 + Math.sin(Math.PI * t) * arc.altitude;
-        pts.push(projectUnitVec3({ x, y, z }, centerX, centerY, radiusPx, camera, elev));
-      }
+      // Project endpoints first so back-of-globe arcs skip projecting all intermediate samples
+      const endOffset = steps * 3;
+      const sx0 = pts[0];
+      const sy0 = pts[1];
+      const sz0 = pts[2];
+      const x1a = sx0 * trig.cy - sz0 * trig.sy;
+      const z1a = sx0 * trig.sy + sz0 * trig.cy;
+      const y2a = sy0 * trig.cp - z1a * trig.sp;
+      const z2a = sy0 * trig.sp + z1a * trig.cp;
 
-      const startPt = pts[0];
-      const endPt = pts[steps];
-      const minEndpointZ = Math.min(startPt.z, endPt.z);
+      const ex0 = pts[endOffset];
+      const ey0 = pts[endOffset + 1];
+      const ez0 = pts[endOffset + 2];
+      const x1b = ex0 * trig.cy - ez0 * trig.sy;
+      const z1b = ex0 * trig.sy + ez0 * trig.cy;
+      const y2b = ey0 * trig.cp - z1b * trig.sp;
+      const z2b = ey0 * trig.sp + z1b * trig.cp;
+
+      const minEndpointZ = z2a < z2b ? z2a : z2b;
       const endpointVisibility = Math.max(0, Math.min(1, (minEndpointZ + 0.04) / 0.22));
       if (endpointVisibility <= 0.01) {
         continue;
       }
 
-      ctx.save();
+      const startX = centerX + x1a * radiusPx;
+      const startY = centerY - y2a * radiusPx;
+      const endX = centerX + x1b * radiusPx;
+      const endY = centerY - y2b * radiusPx;
+      this.arcScreenX[0] = startX;
+      this.arcScreenY[0] = startY;
+      this.arcScreenX[steps] = endX;
+      this.arcScreenY[steps] = endY;
+
+      for (let i = 1; i < steps; i++) {
+        const base = i * 3;
+        const px = pts[base];
+        const py = pts[base + 1];
+        const pz = pts[base + 2];
+        const rx1 = px * trig.cy - pz * trig.sy;
+        const rz1 = px * trig.sy + pz * trig.cy;
+        const ry2 = py * trig.cp - rz1 * trig.sp;
+        this.arcScreenX[i] = centerX + rx1 * radiusPx;
+        this.arcScreenY[i] = centerY - ry2 * radiusPx;
+      }
 
       // Full continuous arc touching origin surface (t=0) and destination surface (t=1)
       ctx.beginPath();
-      ctx.moveTo(startPt.x, startPt.y);
+      ctx.moveTo(startX, startY);
       for (let i = 1; i <= steps; i++) {
-        ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.lineTo(this.arcScreenX[i], this.arcScreenY[i]);
       }
       ctx.strokeStyle = arc.color;
       ctx.globalAlpha = 0.45 * endpointVisibility;
@@ -1085,15 +1225,18 @@ export class WorldCupGlobeEngine {
       ctx.stroke();
 
       // Glowing touchdown pins directly on both origin and destination countries
-      for (const anchorPt of [startPt, endPt]) {
-        ctx.globalAlpha = 0.9 * endpointVisibility;
-        ctx.fillStyle = arc.color;
-        ctx.shadowColor = arc.color;
-        ctx.shadowBlur = 7;
-        ctx.beginPath();
-        ctx.arc(anchorPt.x, anchorPt.y, 2.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.fillStyle = arc.color;
+      ctx.globalAlpha = 0.28 * endpointVisibility;
+      ctx.beginPath();
+      ctx.arc(startX, startY, 4.5, 0, Math.PI * 2);
+      ctx.arc(endX, endY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 0.9 * endpointVisibility;
+      ctx.beginPath();
+      ctx.arc(startX, startY, 2.3, 0, Math.PI * 2);
+      ctx.arc(endX, endY, 2.3, 0, Math.PI * 2);
+      ctx.fill();
 
       // Smooth sub-step interpolated flight pulse reaching all the way to t=1
       const head = positiveMod1(timeSec * arc.speed + arc.offset);
@@ -1101,21 +1244,24 @@ export class WorldCupGlobeEngine {
       const headFloor = Math.floor(headFloat);
       const headFrac = headFloat - headFloor;
       const nextIdx = Math.min(steps, headFloor + 1);
-      const headX = pts[headFloor].x + (pts[nextIdx].x - pts[headFloor].x) * headFrac;
-      const headY = pts[headFloor].y + (pts[nextIdx].y - pts[headFloor].y) * headFrac;
+      const headX = this.arcScreenX[headFloor] + (this.arcScreenX[nextIdx] - this.arcScreenX[headFloor]) * headFrac;
+      const headY = this.arcScreenY[headFloor] + (this.arcScreenY[nextIdx] - this.arcScreenY[headFloor]) * headFrac;
 
-      const tailSpan = 10;
+      const tailSpan = 8;
       const tailStart = Math.max(0, headFloor - tailSpan);
       ctx.beginPath();
-      ctx.moveTo(pts[tailStart].x, pts[tailStart].y);
+      ctx.moveTo(this.arcScreenX[tailStart], this.arcScreenY[tailStart]);
       for (let k = tailStart + 1; k <= headFloor; k++) {
-        ctx.lineTo(pts[k].x, pts[k].y);
+        ctx.lineTo(this.arcScreenX[k], this.arcScreenY[k]);
       }
       ctx.lineTo(headX, headY);
 
+      ctx.strokeStyle = arc.color;
+      ctx.globalAlpha = 0.35 * endpointVisibility;
+      ctx.lineWidth = 4.6;
+      ctx.stroke();
+
       ctx.strokeStyle = '#ffffff';
-      ctx.shadowColor = arc.color;
-      ctx.shadowBlur = 9;
       ctx.globalAlpha = 0.95 * endpointVisibility;
       ctx.lineWidth = 2.2;
       ctx.stroke();
@@ -1128,17 +1274,15 @@ export class WorldCupGlobeEngine {
       // Arrival landing ripple when the flight reaches the destination country
       if (head > 0.84) {
         const landPhase = (head - 0.84) / 0.16;
-        ctx.shadowBlur = 0;
         ctx.strokeStyle = arc.color;
         ctx.globalAlpha = (1 - landPhase) * 0.9 * endpointVisibility;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(endPt.x, endPt.y, 2.5 + landPhase * 11, 0, Math.PI * 2);
+        ctx.arc(endX, endY, 2.5 + landPhase * 11, 0, Math.PI * 2);
         ctx.stroke();
       }
-
-      ctx.restore();
     }
+    ctx.globalAlpha = 1;
   }
 
   /** Draws pulsing surface beacons and floating 3-letter country badges for 2030 hosts and the focused country. */
@@ -1147,62 +1291,69 @@ export class WorldCupGlobeEngine {
     centerX: number,
     centerY: number,
     radiusPx: number,
-    camera: GlobeCameraState,
+    trig: CameraTrig,
     timeSec: number,
     focusedCountry: WorldCup2030Country | null,
   ): void {
-    const targets = new Map<string, WorldCup2030Country>();
-    for (const host of this.hostCountries) {
-      targets.set(host.id, host);
-    }
-    if (focusedCountry) {
-      targets.set(focusedCountry.id, focusedCountry);
+    const targets: WorldCup2030Country[] = [...this.hostCountries];
+    if (focusedCountry && focusedCountry.role === 'qualifier') {
+      targets.push(focusedCountry);
     }
 
-    for (const nation of targets.values()) {
-      const pt = projectUnitVec3(
-        lonLatToUnitVec3(nation.coords[0], nation.coords[1]),
-        centerX,
-        centerY,
-        radiusPx,
-        camera,
-      );
-      if (pt.z <= 0.14) {
+    ctx.font = '600 11px "Space Grotesk", sans-serif';
+    ctx.textBaseline = 'middle';
+
+    for (const nation of targets) {
+      const unit = this.hostUnitVecs.get(nation.id) ?? lonLatToUnitVec3(nation.coords[0], nation.coords[1]);
+      const x1 = unit.x * trig.cy - unit.z * trig.sy;
+      const z1 = unit.x * trig.sy + unit.z * trig.cy;
+      const y2 = unit.y * trig.cp - z1 * trig.sp;
+      const z2 = unit.y * trig.sp + z1 * trig.cp;
+
+      if (z2 <= 0.14) {
         continue;
       }
 
-      const limbFade = Math.min(1, (pt.z - 0.14) / 0.25);
+      const ptX = centerX + x1 * radiusPx;
+      const ptY = centerY - y2 * radiusPx;
+      const limbFade = Math.min(1, (z2 - 0.14) / 0.25);
       const isMorocco = nation.id === '504';
       const isFocused = focusedCountry?.id === nation.id;
       const ringPhase = positiveMod1(timeSec * (isMorocco ? 1.15 : 0.85) + nation.coords[0]);
       const maxRing = isMorocco || isFocused ? 20 : 13;
+      const accent = isMorocco ? '#11d915' : '#facc15';
+      const coreR = isMorocco || isFocused ? 4.2 : 3.1;
 
-      ctx.save();
       ctx.globalAlpha = limbFade * (1 - ringPhase) * 0.85;
-      ctx.strokeStyle = isMorocco ? '#11d915' : '#facc15';
+      ctx.strokeStyle = accent;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 3 + ringPhase * maxRing, 0, Math.PI * 2);
+      ctx.arc(ptX, ptY, 3 + ringPhase * maxRing, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.globalAlpha = limbFade;
-      ctx.fillStyle = isMorocco ? '#11d915' : '#facc15';
-      ctx.shadowColor = isMorocco ? '#11d915' : '#facc15';
-      ctx.shadowBlur = 10;
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = limbFade * 0.28;
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, isMorocco || isFocused ? 4.2 : 3.1, 0, Math.PI * 2);
+      ctx.arc(ptX, ptY, coreR * 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = limbFade;
+      ctx.beginPath();
+      ctx.arc(ptX, ptY, coreR, 0, Math.PI * 2);
       ctx.fill();
 
       // Label pill
-      if (pt.z > 0.34 || isFocused) {
-        ctx.shadowBlur = 0;
+      if (z2 > 0.34 || isFocused) {
         const label = nation.code;
-        ctx.font = '600 11px "Space Grotesk", sans-serif';
-        const textW = ctx.measureText(label).width;
+        let textW = this.badgeWidthCache.get(label);
+        if (textW === undefined) {
+          textW = ctx.measureText(label).width;
+          this.badgeWidthCache.set(label, textW);
+        }
         const pillW = textW + 14;
         const pillH = 19;
-        const px = pt.x + 8;
-        const py = pt.y - 22;
+        const px = ptX + 8;
+        const py = ptY - 22;
 
         ctx.fillStyle = isMorocco ? 'rgba(16, 45, 36, 0.92)' : 'rgba(4, 5, 17, 0.84)';
         ctx.strokeStyle = isMorocco ? 'rgba(17, 217, 21, 0.75)' : 'rgba(250, 204, 21, 0.65)';
@@ -1212,12 +1363,10 @@ export class WorldCupGlobeEngine {
         ctx.stroke();
 
         ctx.fillStyle = '#f7f5ef';
-        ctx.textBaseline = 'middle';
         ctx.fillText(label, px + 7, py + pillH * 0.5 + 0.5);
       }
-
-      ctx.restore();
     }
+    ctx.globalAlpha = 1;
   }
 
   /** Traces a rounded-rectangle path on a 2D canvas context for floating country code badges. */
@@ -1379,27 +1528,29 @@ export class WorldCupGlobeEngine {
     }
 
     let pendingBatch = 0;
-    let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
     const scheduleFlush = () => {
-      if (flushTimer !== null) return;
-      flushTimer = setTimeout(() => {
-        flushTimer = null;
+      if (this.flagFlushTimer !== null || this.destroyed) return;
+      this.flagFlushTimer = setTimeout(() => {
+        this.flagFlushTimer = null;
         pendingBatch = 0;
-        this.repaintLoadedFlags();
-      }, 45);
+        if (!this.destroyed) {
+          this.repaintLoadedFlags();
+        }
+      }, 60);
     };
 
     for (const country of WORLD_CUP_2030_COUNTRIES) {
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
+        if (this.destroyed) return;
         this.flagImages.set(country.id, img);
         pendingBatch++;
-        if (pendingBatch >= 8) {
-          if (flushTimer !== null) {
-            clearTimeout(flushTimer);
-            flushTimer = null;
+        if (pendingBatch >= 12) {
+          if (this.flagFlushTimer !== null) {
+            clearTimeout(this.flagFlushTimer);
+            this.flagFlushTimer = null;
           }
           pendingBatch = 0;
           this.repaintLoadedFlags();
@@ -1411,21 +1562,28 @@ export class WorldCupGlobeEngine {
     }
   }
 
-  /** Repaints loaded SVG flags onto the offscreen atlas and notifies the component to redraw. */
+  /** Repaints only newly loaded SVG flags onto the offscreen atlas and notifies the component to redraw. */
   private repaintLoadedFlags(): void {
     const ctx = this.atlasCanvas.getContext('2d');
     const maskCtx = this.maskCanvas.getContext('2d');
     if (!ctx || !maskCtx) return;
 
+    let paintedAny = false;
     for (const item of this.atlas) {
       if (!item.worldCup) continue;
-      const img = this.flagImages.get(item.worldCup.id);
+      const id = item.worldCup.id;
+      if (this.paintedFlagIds.has(id)) continue;
+      const img = this.flagImages.get(id);
       if (img) {
         this.paintWorldCupCountryOnAtlas(ctx, maskCtx, item, img);
+        this.paintedFlagIds.add(id);
+        paintedAny = true;
       }
     }
-    this.texturesDirty = true;
-    this.onReadyForRepaint();
+    if (paintedAny) {
+      this.texturesDirty = true;
+      this.onReadyForRepaint();
+    }
   }
 
   /** Compiles a GLSL vertex or fragment shader and returns `null` if compilation fails. */
@@ -1516,17 +1674,49 @@ export class WorldCupGlobeEngine {
     ];
 
     const arcs: FlightArc[] = [];
+    const steps = FLIGHT_ARC_STEPS;
     pairs.forEach(([fromId, toId, color, altitude], idx) => {
       const from = byId.get(fromId);
       const to = byId.get(toId);
       if (from && to) {
+        const a = lonLatToUnitVec3(from.coords[0], from.coords[1]);
+        const b = lonLatToUnitVec3(to.coords[0], to.coords[1]);
+        const dot = Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
+        const omega = Math.acos(dot);
+        const sinOmega = Math.sin(omega);
+
+        const points = new Float32Array((steps + 1) * 3);
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          let x: number;
+          let y: number;
+          let z: number;
+          if (sinOmega < 1e-4) {
+            x = a.x;
+            y = a.y;
+            z = a.z;
+          } else {
+            const s0 = Math.sin((1 - t) * omega) / sinOmega;
+            const s1 = Math.sin(t * omega) / sinOmega;
+            x = s0 * a.x + s1 * b.x;
+            y = s0 * a.y + s1 * b.y;
+            z = s0 * a.z + s1 * b.z;
+          }
+          const elev = 1 + Math.sin(Math.PI * t) * altitude;
+          const base = i * 3;
+          points[base] = x * elev;
+          points[base + 1] = y * elev;
+          points[base + 2] = z * elev;
+        }
+
         arcs.push({
           from,
           to,
           color,
-          altitude,
           speed: 0.24 + (idx % 3) * 0.06,
           offset: (idx * 0.19) % 1,
+          points,
+          steps,
         });
       }
     });

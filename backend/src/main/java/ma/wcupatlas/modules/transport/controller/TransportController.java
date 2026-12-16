@@ -14,15 +14,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Transport endpoints — contract: docs/api-conventions.md "Catalog — M3".
- * List-only: GET /api/v1/transport?cityId=&mode=&page=&size=&sort= — no detail
- * route. Public GET — SecurityConfig whitelists GET /api/v1/transport.
+ * Transport endpoints (docs/api-conventions.md). They are public: {@code SecurityConfig}
+ * allows GET on this path without signing in.
  */
 @RestController
 @RequestMapping("/api/v1/transport")
 public class TransportController {
 
-	/** Allowed sort keys (lower-cased public key → entity property). */
+	/**
+	 * Sort keys a client may use (in lower case) → entity property. Any other key
+	 * answers 400, so nobody can sort by a field that we did not choose to expose.
+	 */
 	private static final Map<String, String> SORT_ALIASES = Map.of("name", "name", "price", "price");
 
 	private final TransportOptionService transportOptionService;

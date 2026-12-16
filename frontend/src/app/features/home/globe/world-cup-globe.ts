@@ -11,6 +11,7 @@ import {
   AfterViewInit,
   Component,
   ElementRef,
+  NgZone,
   OnDestroy,
   ViewChild,
   computed,
@@ -87,6 +88,7 @@ function clampZoom(value: number): number {
   styleUrl: './world-cup-globe.scss',
 })
 export class WorldCupGlobe implements AfterViewInit, OnDestroy {
+  private readonly ngZone = inject(NgZone);
   private readonly transloco = inject(TranslocoService);
   private readonly lang = toSignal(this.transloco.langChanges$, {
     initialValue: this.transloco.getActiveLang(),
@@ -199,37 +201,46 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
       this.stageHeight = rect.height;
     }
 
-    this.engine = new WorldCupGlobeEngine(() => this.drawNow());
-    this.engine.initWebGL(this.webglRef.nativeElement);
-
-    if (typeof ResizeObserver !== 'undefined') {
-      this.resizeObserver = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
-            this.stageWidth = entry.contentRect.width;
-            this.stageHeight = entry.contentRect.height;
-          }
+    // Run WebGL/Canvas setup, flag preloading, ResizeObserver, and the 60fps rAF loop
+    // outside Angular's zone so animation frames never trigger 60Hz change-detection ticks.
+    this.ngZone.runOutsideAngular(() => {
+      this.engine = new WorldCupGlobeEngine(() => {
+        if (this.rafId === null) {
+          this.drawNow();
         }
       });
-      this.resizeObserver.observe(stage);
-    }
+      this.engine.initWebGL(this.webglRef.nativeElement);
 
-    if (typeof requestAnimationFrame !== 'undefined') {
-      this.lastFrameMs = performance.now();
-      const tick = (now: number) => {
-        this.stepAnimation(now);
+      if (typeof ResizeObserver !== 'undefined') {
+        this.resizeObserver = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+              this.stageWidth = entry.contentRect.width;
+              this.stageHeight = entry.contentRect.height;
+            }
+          }
+        });
+        this.resizeObserver.observe(stage);
+      }
+
+      if (typeof requestAnimationFrame !== 'undefined') {
+        this.lastFrameMs = performance.now();
+        const tick = (now: number) => {
+          this.stepAnimation(now);
+          this.rafId = requestAnimationFrame(tick);
+        };
         this.rafId = requestAnimationFrame(tick);
-      };
-      this.rafId = requestAnimationFrame(tick);
-    }
+      }
+    });
   }
 
-  /** Stops the animation loop and disconnects the resize observer on component teardown. */
+  /** Stops the animation loop, flag preload timers, and resize observer on teardown. */
   ngOnDestroy(): void {
     if (this.rafId !== null && typeof cancelAnimationFrame !== 'undefined') {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    this.engine?.destroy();
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
   }
@@ -478,7 +489,7 @@ export class WorldCupGlobe implements AfterViewInit, OnDestroy {
   /** Renders the current camera/zoom/hover/focus state onto both stacked canvases. */
   private drawNow(timeSec = performance.now() / 1000): void {
     if (!this.engine) return;
-    const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 3);
+    const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2);
     const focused = this.focusedSelection();
     this.engine.renderFrame(
       this.webglRef.nativeElement,

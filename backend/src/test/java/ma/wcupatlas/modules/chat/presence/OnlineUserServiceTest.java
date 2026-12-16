@@ -72,6 +72,14 @@ class OnlineUserServiceTest {
     }
 
     @Test
+    void renamingBetweenTwoTabsStillListsTheUserOnce() {
+        service.userConnected("alice-tab-1", aliceId, "Alice");
+        service.userConnected("alice-tab-2", aliceId, "Alice B");
+
+        assertThat(service.onlineUsers()).extracting(PresenceEvent::userId).containsExactly(aliceId);
+    }
+
+    @Test
     void closingOneOfTwoSessionsKeepsTheUserOnline() {
         service.userConnected("alice-tab-1", aliceId, "Alice");
         service.userConnected("alice-tab-2", aliceId, "Alice");

@@ -12,11 +12,11 @@ import java.util.UUID;
 import lombok.Getter;
 
 /**
- * STUB — owned by the shared-kernel member (M1/M2).
- * Replace with the canonical version when it lands on main; do not extend
- * this stub with anything catalog-specific.
+ * Base of every entity that has a UUID id and creation/update times.
  *
- * Contract assumed by catalog module: UUID id + createdAt/updatedAt.
+ * <p>A UUID and not 1, 2, 3…, so ids in URLs cannot be guessed and do not show
+ * how many rows exist. The two times are set by JPA just before a row is
+ * written, so no service can forget them.
  */
 @Getter
 @MappedSuperclass

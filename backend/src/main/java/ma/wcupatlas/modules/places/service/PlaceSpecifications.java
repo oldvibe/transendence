@@ -7,9 +7,8 @@ import ma.wcupatlas.modules.places.entity.PlaceType;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
- * Place filter specifications — T6.3. Both filters optional: null = no
- * predicate. Same pattern as
- * {@link ma.wcupatlas.modules.restaurants.service.RestaurantSpecifications}.
+ * Builds the WHERE clause of the place list: one method per condition, joined
+ * with AND. A filter that was not sent returns null, which adds no condition.
  */
 public final class PlaceSpecifications {
 

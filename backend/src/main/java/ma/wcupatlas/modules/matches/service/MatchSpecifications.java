@@ -6,9 +6,8 @@ import ma.wcupatlas.modules.matches.entity.Match;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
- * Optional-filter specifications for GET /api/v1/matches
- * (?cityId=&dateFrom=&dateTo=). Every filter is null-safe: null = no predicate.
- * Pattern reused by the Phase 5/6 catalog modules (JpaSpecificationExecutor, rule 4).
+ * Builds the WHERE clause of the match list: one method per condition, joined
+ * with AND. A filter that was not sent returns null, which adds no condition.
  */
 public final class MatchSpecifications {
 

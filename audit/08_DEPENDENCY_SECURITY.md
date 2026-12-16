@@ -17,3 +17,7 @@ The statement that the update did not resolve was true for the attempt it descri
 | `npm audit` | 30 (3 critical, 8 high) | 15 (1 high) |
 
 `package.json` is unchanged; only `package-lock.json` differs. Verified with `npm ci`, `npm ls`, all tests, the production build and the browser checks. Clearing the last 15 needs `npm audit fix --force`, which was not used.
+
+## Third pass, 2026-12-16
+
+`npm audit --omit=dev`: 0. `npm audit`: 16 in development tools (15 moderate, 1 high: `tar`); clearing them needs `--force`, not used. No dependency changed. Maven and container image scans were not done.

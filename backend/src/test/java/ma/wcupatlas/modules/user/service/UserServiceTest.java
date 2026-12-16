@@ -40,7 +40,7 @@ class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository);
+        userService = new UserService(userRepository, event -> { });
         userService.setPasswordEncoder(passwordEncoder);
         user = new User();
         ReflectionTestUtils.setField(user, "id", USER_ID);
