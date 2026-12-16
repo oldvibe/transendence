@@ -72,7 +72,62 @@ describe('trip form', () => {
     fixture.componentInstance.submit();
 
     http.expectNone((r) => r.urlWithParams.startsWith('/api/v1/trips'));
-    expect(fixture.componentInstance.rangeInvalid()).toBe(true);
+    expect(fixture.componentInstance.rangeError()).toBe('tripsPage.form.endBeforeStart');
+  });
+
+  describe('date rules', () => {
+    // Noon: the date is the same whichever offset the installed time zone data gives Morocco.
+    beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date('2030-06-10T12:00:00Z') }));
+    afterEach(() => vi.useRealTimers());
+
+    const fill = (startDate: string, endDate: string) => ({ title: 'Rabat', cityId: 'city-1', startDate, endDate });
+
+    it.each([
+      ['a start date in the past', '2030-06-09', '2030-06-12', '#trip-start-past-error'],
+      ['an end date more than 7 days after the start', '2030-06-10', '2030-06-18', '#trip-range-error'],
+    ])('rejects %s', (_, startDate, endDate, message) => {
+      const fixture = render();
+      fixture.componentInstance.form.setValue(fill(startDate, endDate));
+
+      fixture.componentInstance.submit();
+      fixture.detectChanges();
+
+      http.expectNone('/api/v1/trips');
+      expect(fixture.nativeElement.querySelector(message)).not.toBeNull();
+    });
+
+    it('proposes a trip from the day it is created to 7 days later', () => {
+      const fixture = render();
+      const { title, cityId } = fixture.componentInstance.form.controls;
+      expect(fixture.nativeElement.querySelector('#trip-start').min).toBe('2030-06-10');
+      expect(fixture.nativeElement.querySelector('#trip-end').max).toBe('2030-06-17');
+      title.setValue('Rabat');
+      cityId.setValue('city-1');
+
+      fixture.componentInstance.submit();
+
+      expect(http.expectOne('/api/v1/trips').request.body).toEqual(fill('2030-06-10', '2030-06-17'));
+    });
+
+    it('moves the end date with the start date only when it no longer fits', () => {
+      const { startDate, endDate } = render().componentInstance.form.controls;
+
+      startDate.setValue('2030-06-12');
+      expect(endDate.value).toBe('2030-06-17');
+
+      startDate.setValue('2030-07-01');
+      expect(endDate.value).toBe('2030-07-08');
+    });
+
+    it('still lets the visitor rename a trip that started before today and is longer than 7 days', () => {
+      const fixture = render({ tripId: 'trip-1' });
+      http.expectOne('/api/v1/trips/trip-1').flush({ id: 'trip-1', ...fill('2030-06-01', '2030-06-20') });
+      fixture.componentInstance.form.controls.title.setValue('Renamed');
+
+      fixture.componentInstance.submit();
+
+      expect(http.expectOne('/api/v1/trips/trip-1').request.method).toBe('PATCH');
+    });
   });
 
   it('posts the trip payload and opens the new itinerary', () => {

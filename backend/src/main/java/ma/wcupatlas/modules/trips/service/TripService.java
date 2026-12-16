@@ -55,8 +55,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class TripService {
 
-    /** Longest allowed trip: start and end may be at most 365 days apart (366 calendar days). */
-    private static final long MAX_TRIP_DAY_SPAN = 366;
+    /** The end date can be at most this many days after the start date. */
+    private static final long MAX_DAYS_AFTER_START = 7;
 
     private final CatalogLocalizationService localization;
     private final TripRepository trips;
@@ -95,10 +95,12 @@ public class TripService {
      *
      * @return the new trip with one (empty) day per date in the range
      * @throws ResourceNotFoundException when the owner or city does not exist
-     * @throws BusinessException when the dates are reversed or span more than 366 days
+     * @throws BusinessException when the trip starts in the past, the dates are reversed
+     *     or it ends more than 7 days after its start
      */
     public TripDtos.Detail create(UUID ownerId, TripRequests.Create request, String language) {
         validateDates(request.startDate(), request.endDate());
+        validateStartNotPast(request.startDate());
         User owner = users.findById(ownerId)
             .orElseThrow(() -> new ResourceNotFoundException("User", ownerId));
         City city = cities.findById(request.cityId())
@@ -135,12 +137,20 @@ public class TripService {
     /**
      * Partially updates a trip: null fields keep their current value.
      * New dates are rejected when an existing item would fall outside them.
+     * Dates that do not change are not checked again, so a trip that has already
+     * started, or an old long one, can still be renamed.
      */
     public TripDtos.Detail update(UUID ownerId, UUID tripId, TripRequests.Update request, String language) {
         Trip trip = ownedForUpdate(ownerId, tripId);
         LocalDate start = request.startDate() == null ? trip.getStartDate() : request.startDate();
         LocalDate end = request.endDate() == null ? trip.getEndDate() : request.endDate();
-        validateDates(start, end);
+        boolean startChanged = !start.equals(trip.getStartDate());
+        if (startChanged || !end.equals(trip.getEndDate())) {
+            validateDates(start, end);
+        }
+        if (startChanged) {
+            validateStartNotPast(start);
+        }
         boolean everyItemStaysInside = items.findByTripIdOrderByDateAscPositionAsc(tripId).stream()
             .allMatch(item -> isWithin(item.getDate(), start, end));
         if (!everyItemStaysInside) {
@@ -239,7 +249,7 @@ public class TripService {
 
     /**
      * Rejects years the database cannot store, reversed date ranges and trips
-     * longer than 366 calendar days (bounds the generated day list).
+     * that end more than 7 days after their start.
      */
     private void validateDates(LocalDate start, LocalDate end) {
         if (!CalendarDates.hasFourDigitYear(start) || !CalendarDates.hasFourDigitYear(end)) {
@@ -249,8 +259,15 @@ public class TripService {
             throw new BusinessException(ErrorCode.INVALID_TRIP_DATES,
                 "The end date must be on or after the start date.");
         }
-        if (ChronoUnit.DAYS.between(start, end) >= MAX_TRIP_DAY_SPAN) {
-            throw new BusinessException(ErrorCode.TRIP_TOO_LONG, "Choose a trip that is 366 days or shorter.");
+        if (ChronoUnit.DAYS.between(start, end) > MAX_DAYS_AFTER_START) {
+            throw new BusinessException(ErrorCode.TRIP_TOO_LONG, "The end date can be at most 7 days after the start date.");
+        }
+    }
+
+    /** Rejects a start date before today, in Morocco's time zone. */
+    private void validateStartNotPast(LocalDate start) {
+        if (start.isBefore(CalendarDates.todayInMorocco())) {
+            throw new BusinessException(ErrorCode.TRIP_START_IN_PAST, "The start date must be today or later.");
         }
     }
 
