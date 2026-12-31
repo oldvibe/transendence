@@ -1,16 +1,9 @@
-<!--
-  Trip Create / Edit Form template.
-  Shows loading skeletons when opening in edit mode, an error message if loading failed,
-  or the trip form (title, host city, start date, end date, and submit/cancel buttons).
--->
 <main *transloco="let t" class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-12 sm:px-6">
-  <!-- Back link to Trips list -->
   <a class="inline-flex items-center gap-2 am-label-md self-start text-primary no-underline hover:underline" [routerLink]="tripsUrl">
     <span class="material-symbols-outlined text-[18px] rtl:rotate-180" aria-hidden="true">arrow_back</span>
     {{ t('tripsPage.backToTrips') }}
   </a>
 
-  <!-- Form Header (Create vs Edit title) -->
   <header class="flex flex-col gap-2">
     <span class="am-label-sm uppercase text-primary">
       {{ isEdit() ? t('tripsPage.editEyebrow') : t('tripsPage.createEyebrow') }}

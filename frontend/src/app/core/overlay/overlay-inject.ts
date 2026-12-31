@@ -1,4 +1,3 @@
-// core/overlay/overlay-inject.ts
 import { inject } from '@angular/core';
 import { OverlayHandle } from './overlay-handle';
 import { OVERLAY_DATA, OVERLAY_HANDLE, OverlayContract } from './overlay.types';

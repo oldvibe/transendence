@@ -15,7 +15,6 @@
 >Atlas<span class="text-brand-red">Match</span></span>
     </a>
 
-    <!-- Primary navigation (lg+) -->
     <nav class="hidden items-center gap-7 lg:flex" [attr.aria-label]="t('nav.primary')">
       @for (link of links; track link.key) {
         @if (link.type === 'link') {
@@ -50,7 +49,6 @@
       }
     </nav>
 
-    <!-- Language, theme, account -->
     <div class="flex shrink-0 items-center gap-3">
       <div class="hidden lg:block">
         <app-language-switcher />
@@ -110,7 +108,6 @@
         }
       }
 
-      <!-- Menu toggle (below lg) -->
       <button
         type="button"
         class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
@@ -123,7 +120,6 @@
     </div>
   </div>
 
-  <!-- Mobile drawer (below lg) -->
   @if (!isDesktop() && !isCollapsed) {
     <nav
       class="border-t border-outline-variant bg-surface-container-lowest px-6 py-3 lg:hidden"

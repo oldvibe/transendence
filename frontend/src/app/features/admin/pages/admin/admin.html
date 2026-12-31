@@ -1,15 +1,4 @@
-<!--
-  Admin Dashboard template.
-  Sections from top to bottom:
-  1. Page header with item count badge and Refresh button.
-  2. Tab switcher between "Users" and "Moderation".
-  3. Error alert banner (shown only if an API request fails).
-  4. Tab toolbar (search bar for Users, type/visibility filters for Moderation).
-  5. Main content table (loading skeletons, Users table, or Moderation table) + Pagination.
-  6. Bottom detail panel for a selected user (Profile or Details view).
--->
 <main *transloco="let t" class="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-12 sm:px-6 lg:px-8">
-  <!-- Page Header -->
   <header class="flex flex-wrap items-end justify-between gap-4 border-b border-outline-variant pb-6">
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2.5">
@@ -31,7 +20,6 @@
     </button>
   </header>
 
-  <!-- Tab Navigation (Users vs Moderation) -->
   <nav class="flex gap-2 border-b border-outline-variant pb-3" role="tablist">
     <button
       type="button"
@@ -55,7 +43,6 @@
     </button>
   </nav>
 
-  <!-- Error Banner (shown when loading or updating fails) -->
   @if (error(); as errorMessage) {
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-error bg-error-container p-4" role="alert">
       <div class="flex items-center gap-2.5 text-on-error-container">
@@ -66,7 +53,6 @@
     </div>
   }
 
-  <!-- Tab Toolbar: search form for Users, dropdown & filter buttons for Moderation -->
   @if (activeTab() === 'users') {
     <form
       class="flex flex-wrap items-center gap-3"
@@ -123,7 +109,6 @@
     </div>
   }
 
-  <!-- Main Table Section (loading skeletons, Users list, or Moderation list) -->
   <section aria-live="polite" [attr.aria-busy]="loading()">
     @if (loading()) {
       <div class="flex flex-col gap-3" role="status">
@@ -298,7 +283,6 @@
     }
   </section>
 
-  <!-- Selected User Panel (Profile view or full Account Details view) -->
   @if (selectedUser(); as user) {
     <section class="flex flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6" aria-live="polite">
       <div class="flex items-center justify-between gap-4 border-b border-outline-variant pb-4">
