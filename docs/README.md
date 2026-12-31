@@ -1,8 +1,8 @@
-# Docs index
+# AtlasMatch engineering documentation
 
-Everything you need to read, in the order you should read it.
+A navigation guide to the project's architecture, API contracts, database, operations, and team conventions. Start with the [project README](../README.md), then use the reference most relevant to your task.
 
-> **Ownership rule:** the team table in the [root README](../README.md#team--ownership-canonical)
+> **Ownership rule:** the team table in the [root README](../README.md#team-information)
 > is the single source of truth for who owns what. The old 5-member split that assigned
 > trips/community/chat to individual members is **obsolete** — those are team
 > phases assigned before they start. If any doc, diagram, or file contradicts the
@@ -41,14 +41,17 @@ Everything you need to read, in the order you should read it.
 | Angular bootstrap, interceptors, guards, routing, environments | M4 — [team/04-frontend-foundation.md](team/04-frontend-foundation.md) |
 | Shared UI components, cities & matches pages | M5 — [team/05-frontend-features.md](team/05-frontend-features.md) |
 
-## Quick start (same as root README)
+## Run the project
 
-```bash
-docker compose up -d db
-cd backend && ./mvnw spring-boot:run      # backend  :8080
-cd frontend && npm install && npm start    # frontend :4200
-```
+The supported local workflow is to run `make` from the repository root and open `https://localhost:4200`. The default Compose configuration starts PostgreSQL, Spring Boot, Angular and Caddy. See [setup and environment variables](../README.md#instructions).
 
-Env vars: `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
-`SPRING_DATASOURCE_PASSWORD`, `SESSION_COOKIE_SECURE`, `APP_CORS_ORIGIN` — details in
-[project.md §8](project.md#8-environment-variables).
+## Additional reference
+
+| Document | Purpose |
+| --- | --- |
+| [CI](CI.md) | Automated build and testing workflow |
+| [Trips contract](atlasmatch-trips-contract.md) | Trip and itinerary item API details |
+| [Community guide](community-chat-guide.md) | Discussion and chat behavior |
+| [Friends and chat API](FRIENDS_AND_CHAT_API.md) | Friends, presence and chat integration |
+| [Accessibility](accessibility.md) | Accessibility notes and current state |
+| [Data-quality reports](data-quality/) | Catalog data verification, demo-data caveats and limitations |

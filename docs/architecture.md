@@ -5,21 +5,18 @@
 
 ## Style: modular monolith
 
-One Spring Boot app (`backend`) split into feature modules. **No microservices** — the
-team is 5 people and the deployment target is a single container. Modules give us the
-boundaries of services with none of the operational cost.
+One Spring Boot application (`backend`) is split into feature modules. The five-person team uses a **modular monolith**, not a microservice architecture. The modules provide clear responsibility boundaries while the backend deploys as one service.
 
+```mermaid
+flowchart TD
+    Browser[Browser] -->|HTTPS :4200| Caddy[Caddy]
+    Caddy -->|Pages| Web[Angular :4200]
+    Caddy -->|REST /api + WebSocket /ws| API[Spring Boot :8080]
+    API -->|JPA + Hibernate| DB[(PostgreSQL :5432)]
+    API -->|Flyway migrations| DB
 ```
-Angular SPA (port 4200)
-      │  REST /api  +  WebSocket /ws (STOMP)
-      ▼                      ▲
-   [dev: Angular proxy] ─────┘   (prod: nginx / reverse proxy)
-      ▼
-Spring Boot modular monolith (port 8080)
-      │  JPA (validate only) / Flyway
-      ▼
-PostgreSQL 17 (port 5432)
-```
+
+Caddy routes browser requests to the web or API container. The API talks to PostgreSQL on the internal Compose network. The database also exposes an optional host-local port for tooling.
 
 ## Module map
 
@@ -85,28 +82,25 @@ src/app/
 ```
 
 - Standalone components + signals, no NgModules.
-- All HTTP goes through the dev proxy (`proxy.conf.json`: `/api` and `/ws` → `:8080`);
-  environments provide `apiUrl` / `wsUrl`.
+- In the default Compose setup, Caddy routes `/api/*` and `/ws*` to the backend and other requests to Angular. For standalone frontend development, `proxy.conf.json` provides the local API proxy.
 - Feature pages may use `core/` and `shared/`; they never import each other.
 
-## Deployment plan
+## Deployment and configuration
 
-### Now (local dev)
-- `docker compose up -d db` → Postgres 17 with healthcheck.
-- Backend via `./mvnw spring-boot:run` (profile `dev`), frontend via
-  `ng serve --proxy-config proxy.conf.json`.
+### Current local/demo setup
 
-### Phase: single-server (first demo)
-- `docker compose` gains `api` (multi-stage Dockerfile on Java 17) and `web`
-  (Angular build served by nginx; nginx proxies `/api` and `/ws` to `api`).
-- One Postgres instance + named volume; Flyway migrates on api startup.
-- Profile `prod`: all config from env vars (`SPRING_DATASOURCE_*`,
-  `SESSION_COOKIE_SECURE`, `APP_CORS_ORIGIN` — names match `application.yml` keys).
+| Service | Role | Interface |
+| --- | --- | --- |
+| `caddy` | HTTPS reverse proxy with local CA | Host `HTTPS_PORT` (default 4200), HTTP redirect on 8081 |
+| `web` | Angular development server | Internal :4200 |
+| `api` | Spring Boot backend and Flyway startup | Internal :8080 |
+| `db` | PostgreSQL 17, named data volume | Internal :5432; host-local :5431 by default |
 
-### Phase: hosted (Render / similar)
-- Managed Postgres; api as a web service (Docker); web as static site + reverse proxy
-  for `/api` and `/ws` (WebSocket upgrade must be supported).
-- Secrets only as platform env vars; `.env` never committed.
+Run `make` from the repository root, then open `https://localhost:4200`. Configuration comes from `.env` (ignored by Git); see the [root setup instructions](../README.md#instructions) and [infrastructure guide](DATABASE-INFRASTRUCTURE.md).
+
+### Future production deployment
+
+The default Compose setup uses the development frontend server and locally issued TLS. A production release needs an appropriate static frontend deployment, trusted public TLS, a managed or backed-up database, secret management, monitoring, and verification that REST and WebSocket routing work under production settings. Those are deployment considerations, not claims about the current demo.
 
 ## Related docs
 - API contract details: [`api-conventions.md`](api-conventions.md)
