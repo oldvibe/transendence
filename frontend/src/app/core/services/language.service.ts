@@ -1,4 +1,3 @@
-// Language Service 
 
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';

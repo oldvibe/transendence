@@ -788,6 +788,6 @@ Study resources read and followed solely by Yahya Jaafar during this project (re
   identify and fix bugs across the application, improve code quality,
   and write documentation for the features I implemented.
 
-- **Yahya Jaafar (yjaafar):** AI was used to vibe-code the rotating 3D World Cup globe on the
+- **Yahya Jaafar (yjaafar):** AI assistance was used to implement the rotating 3D World Cup globe on the
   home page (added purely for style and creativity; not claimed for module points). An AI
   assistant was also used to help write code comments and unit tests, and to debug.

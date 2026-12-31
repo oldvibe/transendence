@@ -26,7 +26,6 @@ const CSRF_ENDPOINT = `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.CSRF}`;
 
 @Injectable({ providedIn: 'root' })
 export class AdminApi {
-  // `inject(ApiClient)` grabs Angular's shared HTTP wrapper for our app.
   private readonly api = inject(ApiClient);
 
   /**

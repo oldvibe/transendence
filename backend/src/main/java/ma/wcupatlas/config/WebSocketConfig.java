@@ -1,13 +1,3 @@
-/*
-class responsible for configuring how the WebSocket communication 
-works between Angular and Spring Boot
-*/
-
-// what must we config ?? 
-// 1- websocket endpoint where angular can connect
-// 2- app distination where angular send messages for spring boot to process
-// 3- mssg broker: where clients subscribe to receive mssgs
-
 package ma.wcupatlas.config;
 
 import java.util.Arrays;

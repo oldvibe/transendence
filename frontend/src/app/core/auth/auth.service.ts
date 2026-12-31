@@ -1,4 +1,3 @@
-/* something about authentication is happening here */
 
 import { Injectable, inject, computed } from '@angular/core';
 import { Observable, tap, BehaviorSubject } from 'rxjs';

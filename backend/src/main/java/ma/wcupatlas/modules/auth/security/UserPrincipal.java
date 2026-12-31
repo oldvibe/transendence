@@ -36,7 +36,6 @@ public record UserPrincipal(
         return Objects.equals(password, user.getPasswordHash());
     }
 
-    // private static String toAuthority(String roleName) {
     public static String authorityName(String roleName) {
         return roleName.startsWith("ROLE_") ? roleName : "ROLE_" + roleName;
     }

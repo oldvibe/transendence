@@ -7,7 +7,6 @@
   display: block;
 }
 
-/* Outer card container */
 .community-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -49,7 +48,6 @@ h2 {
   color: var(--am-on-surface-variant);
 }
 
-/* Pill badges for WebSocket connection status and online user indicator */
 .connection,
 .presence-badge {
   font-size: 0.75rem;
@@ -75,7 +73,6 @@ h2 {
   background: var(--am-error-container);
 }
 
-/* Scrollable message history box */
 .chat-messages {
   min-height: 18rem;
   max-height: 32rem;
@@ -109,7 +106,6 @@ h2 {
   background: var(--am-primary);
 }
 
-/* Individual message bubble */
 .chat-message {
   display: grid;
   gap: 0.3rem;
@@ -173,7 +169,6 @@ h2 {
   color: var(--am-brand-red);
 }
 
-/* Compact "+ Friend" button inside message header */
 .link-button {
   min-height: 0;
   padding: 0.15rem 0.45rem;

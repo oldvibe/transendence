@@ -116,7 +116,6 @@ h4 {
   gap: 0.75rem;
 }
 
-/* Scrollable lists of channels and discussions */
 .channel-list,
 .discussion-list {
   display: grid;
@@ -188,7 +187,6 @@ small {
   padding: 0.8rem;
 }
 
-/* Forms inside <details> accordions and reply boxes */
 .stacked-form {
   display: grid;
   gap: 0.8rem;
@@ -248,7 +246,6 @@ summary {
   color: var(--am-primary);
 }
 
-/* Discussion thread and indented replies */
 .thread {
   display: grid;
   gap: 0.85rem;
@@ -287,7 +284,6 @@ summary {
   font-weight: 500;
 }
 
-/* Collapse into a single vertical stack on tablets and mobile screens */
 @media (max-width: 900px) {
   .community-page {
     padding: 1.5rem 1rem 2.5rem;
