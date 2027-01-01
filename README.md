@@ -4,7 +4,7 @@
 
 > A Morocco-focused travel, match discovery and fan community application for the 2030 FIFA World Cup. Built as a five-person 42 curriculum project.
 
-**[Quick start](#instructions) · [Features](#features-list) · [Architecture](#architecture-at-a-glance) · [Database](#database-schema) · [API documentation](docs/api-conventions.md) · [Contributors](#individual-contributions)**
+**[Quick start](#instructions) · [Features](#features-list) · [Architecture](#architecture-at-a-glance) · [Database](#database-schema) · [API architecture](#architecture-at-a-glance) · [Contributors](#individual-contributions)**
 
 ![Java 17](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white) ![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-6DB33F?logo=springboot&logoColor=white) ![Angular 21](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white) ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white) ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
@@ -29,7 +29,7 @@ Open **[https://localhost:4200](https://localhost:4200)**. The local HTTPS certi
 - [Database schema](#database-schema), [features](#features-list) and [modules](#modules)
 - [Individual contributions](#individual-contributions)
 - [Setup and configuration](#instructions), [testing](#development-and-testing) and [source layout](#project-structure)
-- [Engineering documentation](docs/README.md), [resources and AI-use disclosure](#resources)
+- [Resources and AI-use disclosure](#resources)
 
 ## Description
 
@@ -70,7 +70,7 @@ Key features:
 - **Communication:** **Discord**.
 - **Meetings:** the team met once a week.
 - **Split of the work:** each member owns one area (catalog, authentication, infrastructure,
-  frontend foundation, frontend features), described in [`docs/team/`](docs/team/00-conventions.md).
+  frontend foundation, frontend features), described in [Team information](#team-information).
 - **Branches:** work happens on separate branches (`backend_auth`, `websocket`,
   `frontend-main`, …) that are brought together in `dev`, many of them through pull requests.
 - **Commits:** most follow Conventional Commits (`feat(auth): …`, `fix: …`).
@@ -116,7 +116,7 @@ flowchart LR
 | Catalog | Public read endpoints, filtering, sorting, pagination and localized content where supported |
 | Real-time interaction | Authenticated WebSocket/STOMP connections for community chat and presence |
 
-See the [architecture guide](docs/architecture.md), [API conventions](docs/api-conventions.md) and [database guide](docs/database.md) for deeper details.
+See the [database schema](#database-schema) and [modules](#modules) below for deeper details.
 
 ---
 ## Database schema
@@ -735,7 +735,7 @@ may require a separately configured authorized origin.
 | `make clean` | **Deletes the database volume**, the containers and the images |
 | `make help` | List all commands |
 
-Troubleshooting and infrastructure details: [docs/DATABASE-INFRASTRUCTURE.md](docs/DATABASE-INFRASTRUCTURE.md).
+Use `make ps` and `make logs SERVICE=api` to inspect the running stack.
 
 ---
 
@@ -755,7 +755,7 @@ npm run build
 npm test -- --watch=false --headless
 ```
 
-To inspect the local application, start it with `make up`, run `make ps` and open the HTTPS URL. For troubleshooting, see [CI](docs/CI.md) and the [database and infrastructure guide](docs/DATABASE-INFRASTRUCTURE.md).
+To inspect the local application, start it with `make up`, run `make ps` and open the HTTPS URL. For troubleshooting, use the [Make commands](#make-commands) and inspect the GitHub Actions workflow.
 
 > CI verifies the build/test suite and container startup. It does not by itself establish production readiness or end-to-end security.
 
@@ -765,7 +765,6 @@ To inspect the local application, start it with `make up`, run `make ps` and ope
 ```text
 backend/    Spring Boot modular monolith: modules/<feature>/{controller,service,repository,entity,dto,mapper}
 frontend/   Angular app: core/ (auth, guards, interceptors, layout), shared/ (components), features/ (pages)
-docs/       Architecture, API conventions, database, UML, per-member docs
 docker-compose.yml + Makefile   The whole stack in one command
 ```
 
