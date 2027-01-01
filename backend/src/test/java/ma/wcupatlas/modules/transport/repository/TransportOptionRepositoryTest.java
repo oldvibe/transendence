@@ -17,10 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 
-/**
- * T7.1 — transport filter specifications against real Postgres 17 (T6.2
- * contract: list-only, filters cityId + mode, stable city+name order).
- */
 class TransportOptionRepositoryTest extends CatalogDataJpaTest {
 
 	@Autowired
@@ -54,7 +50,6 @@ class TransportOptionRepositoryTest extends CatalogDataJpaTest {
 
 	@Test
 	void modeAlone() {
-		// city.name then name: Casablanca's tram first, Rabat's second.
 		assertThat(names(null, ModeParam.of("TRAM"))).containsExactly("Tram T1", "Tram R2");
 	}
 
@@ -65,7 +60,6 @@ class TransportOptionRepositoryTest extends CatalogDataJpaTest {
 
 	@Test
 	void allNullsReturnsEveryRowInStableOrder() {
-		// city.name first: all Casablanca rows, then Rabat; name within city.
 		assertThat(names(null, null)).containsExactly("Bus 800", "Tram T1", "Walk Corniche", "Tram R2");
 	}
 

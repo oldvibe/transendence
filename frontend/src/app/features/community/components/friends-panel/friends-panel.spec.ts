@@ -1,9 +1,3 @@
-/**
- * Unit tests for `FriendsPanel`.
- *
- * Verifies loading friends/requests, sending/accepting/rejecting/removing friendships,
- * building profile summaries, computing relationship states, error translation, and polling.
- */
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -293,7 +287,6 @@ describe('FriendsPanel', () => {
       'user-carol': 'SENT',
     });
 
-    // Once Carol accepts and appears in friends, relationMap updates her to FRIEND.
     friendsMock.getFriends.mockReturnValueOnce(
       of([
         alice,

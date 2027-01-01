@@ -1,14 +1,3 @@
-/**
- * Unit tests for `<app-world-cup-globe>` and its spherical picking / atlas helpers.
- *
- * Verifies:
- * - All 48 World Cup 2030 countries match polygons in the decoded world atlas
- * - Screen-to-globe inverse spherical projection picks the expected country
- * - Confederation filter tabs and search input filter the nations strip
- * - Zoom controls and mouse-wheel events clamp cleanly between MIN and MAX zoom
- * - Texts, country names, and search follow the active language
- * - Clicking a country focuses it without navigating away; Explore opens Google Search
- */
 
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -25,7 +14,6 @@ import {
 } from './globe-renderer';
 import { MAX_GLOBE_ZOOM, MIN_GLOBE_ZOOM, WorldCupGlobe } from './world-cup-globe';
 
-/** Creates the globe with the real translation files and the given active language. */
 function createGlobe(lang = 'en') {
   TestBed.configureTestingModule({
     imports: [

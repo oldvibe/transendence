@@ -1,4 +1,3 @@
-// google-identity.service.ts
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { environment } from '@/../environments/environment.development';

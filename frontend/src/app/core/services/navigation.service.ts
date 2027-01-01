@@ -36,7 +36,6 @@ export class NavigationService {
     return this.router.parseUrl(safeReturnUrl(returnUrl));
   }
 
-  // Moving the user from pages and components
   goToLogin(params: LoginRedirectParams): Promise<boolean> {
     return this.router.navigateByUrl(this.toLogin(params));
   }
@@ -57,7 +56,6 @@ export class NavigationService {
     return this.router.navigateByUrl(this.toReturnUrl(returnUrl));
   }
 
-  // Reading the destination
   readReturnUrl(): string {
     const raw = this.router.parseUrl(this.router.url).queryParams[RETURN_URL_PARAM];
     return safeReturnUrl(typeof raw === 'string' ? raw : null);

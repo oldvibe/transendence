@@ -14,7 +14,6 @@ public final class PasswordRules {
     private PasswordRules() {
     }
 
-    /** Counts UTF-8 bytes, not characters: an Arabic letter takes two bytes. */
     public static void requireHashable(String password) {
         if (password.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
             throw new BusinessException(ErrorCode.PASSWORD_TOO_LONG,

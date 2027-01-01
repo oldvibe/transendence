@@ -3,7 +3,7 @@ package ma.wcupatlas.shared.exception;
 import org.springframework.http.HttpStatus;
 
 /**
- * Stable, machine-readable error codes from docs/api-conventions.md ("Error
+ * Stable, machine-readable error codes from the API contract ("Error
  * shape"). The frontend switches on {@link #name()} — never rename or remove a
  * value unless the corresponding API behavior is intentionally retired.
  *
@@ -79,7 +79,6 @@ public enum ErrorCode {
 		this.status = status;
 	}
 
-	/** HTTP status that always accompanies this code. */
 	public HttpStatus status() {
 		return status;
 	}

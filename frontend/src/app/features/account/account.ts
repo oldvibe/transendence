@@ -37,7 +37,7 @@ interface AccountLink {
 }
 
 const SUPPORTED_AVATAR_TYPES = ['image/jpeg', 'image/png'];
-const MAX_AVATAR_SIZE = 5 * 1024 * 1024; // 5 MB
+const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
 
 const SECTION_DESCRIPTIONS: Record<AccountSection, string> = {
   profile: 'account.header.description',

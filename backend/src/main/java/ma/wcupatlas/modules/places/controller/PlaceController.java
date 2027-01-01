@@ -15,18 +15,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Place endpoints (docs/api-conventions.md). They are public: {@code SecurityConfig}
- * allows GET on this path without signing in.
- */
 @RestController
 @RequestMapping("/api/v1/places")
 public class PlaceController {
 
-	/**
-	 * Sort keys a client may use (in lower case) → entity property. Any other key
-	 * answers 400, so nobody can sort by a field that we did not choose to expose.
-	 */
 	private static final Map<String, String> SORT_ALIASES = Map.of("name", "name");
 
 	private final PlaceService placeService;
@@ -37,10 +29,6 @@ public class PlaceController {
 		this.apiLanguageResolver = apiLanguageResolver;
 	}
 
-	/**
-	 * GET /api/v1/places?cityId=&type= → 200 PageResponse&lt;PlaceDto&gt;. Unparseable UUID
-	 * → 400 via shared handler; unknown type value → 400 VALIDATION_ERROR.
-	 */
 	@GetMapping
 	public PageResponse<PlaceDto> list(
 			@RequestParam(required = false) UUID cityId,
@@ -53,7 +41,6 @@ public class PlaceController {
 				WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));
 	}
 
-	/** GET /api/v1/places/{placeId} → 200 PlaceDetailDto · 404 unknown id */
 	@GetMapping("/{placeId}")
 	public PlaceDetailDto get(@PathVariable UUID placeId, @RequestParam(required = false) String lang) {
 		return placeService.get(placeId, apiLanguageResolver.resolve(lang));

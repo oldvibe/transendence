@@ -14,7 +14,6 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-/** Match queries: filtered fixture pages, city fixtures, match counts and team history aggregates. */
 public interface MatchRepository extends JpaRepository<Match, UUID>, JpaSpecificationExecutor<Match> {
 
 	/**
@@ -58,10 +57,6 @@ public interface MatchRepository extends JpaRepository<Match, UUID>, JpaSpecific
 	List<TeamHistoryProjection> aggregateTeamHistory(@Param("teamIds") Collection<UUID> teamIds,
 			@Param("cutoff") Instant cutoff, @Param("now") Instant now);
 
-	/**
-	 * One row of {@link #aggregateTeamHistory}: totals for one team. Spring Data
-	 * fills it by matching each getter with the column of the same name.
-	 */
 	interface TeamHistoryProjection {
 		UUID getTeamId();
 
@@ -80,18 +75,9 @@ public interface MatchRepository extends JpaRepository<Match, UUID>, JpaSpecific
 		long getCleanSheets();
 	}
 
-	/**
-	 * One page of matches that fit the filters.
-	 *
-	 * <p>{@code @EntityGraph} loads the city and both teams in the same query.
-	 * Without it, JPA would send extra queries for every match. Each match has
-	 * only one city and two teams, so the joins add no rows and the LIMIT of the
-	 * page is still correct.
-	 */
 	@EntityGraph(attributePaths = {"city", "homeTeamReference", "awayTeamReference"})
 	Page<Match> findAll(Specification<Match> specification, Pageable pageable);
 
-	/** City fixtures view — GET /api/v1/cities/{cityId}/matches; same fetch plan as the filtered findAll above. */
 	@EntityGraph(attributePaths = {"city", "homeTeamReference", "awayTeamReference"})
 	Page<Match> findByCityId(UUID cityId, Pageable pageable);
 
@@ -107,7 +93,6 @@ public interface MatchRepository extends JpaRepository<Match, UUID>, JpaSpecific
 			""")
 	List<CityMatchCount> countByCityIdIn(@Param("cityIds") Collection<UUID> cityIds);
 
-	/** One row of {@link #countByCityIdIn}: number of matches in one city. */
 	interface CityMatchCount {
 		UUID getCityId();
 

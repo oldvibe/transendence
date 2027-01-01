@@ -7,11 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
-/**
- * Shared pagination envelope — unit coverage for the frozen JSON shape
- * (docs/api-conventions.md): Spring Data metadata is copied verbatim, empty
- * pages keep the five keys, and the {@code empty} factory matches {@code from}.
- */
 class PageResponseTest {
 
 	@Test
@@ -54,7 +49,6 @@ class PageResponseTest {
 
 	@Test
 	void fromPagePastTheEndIsEmptyButKeepsTotals() {
-		// e.g. page=2&size=20 over 25 matching rows: no items, totals still truthful.
 		var page = new PageImpl<String>(List.of(), PageRequest.of(2, 20), 25);
 
 		PageResponse<String> response = PageResponse.from(page);

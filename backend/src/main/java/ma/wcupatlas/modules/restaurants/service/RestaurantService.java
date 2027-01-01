@@ -21,7 +21,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Read-only restaurant search and detail, with names/descriptions in the requested language. */
 @Service
 @Transactional(readOnly = true)
 public class RestaurantService {
@@ -37,19 +36,12 @@ public class RestaurantService {
 		this.catalogLocalizationService = catalogLocalizationService;
 	}
 
-	/**
-	 * GET /api/v1/restaurants with the optional filters of {@link RestaurantQuery}.
-	 *
-	 * <p>An unknown city answers 404. An empty page would look like a city without
-	 * restaurants. The name search also finds names in the requested language.
-	 */
 	public PageResponse<RestaurantDto> list(RestaurantQuery query, Pageable pageable, String language) {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
 		Page<Restaurant> restaurants = restaurantRepository.findAll(
 				RestaurantSpecifications.of(query, language), WebPageables.withStableOrder(pageable));
-		// One query for the translations of the whole page, instead of one query per row.
 		List<UUID> restaurantIds = restaurants.getContent().stream().map(Restaurant::getId).toList();
 		Map<UUID, CatalogTranslation> restaurantTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.RESTAURANT, restaurantIds, language);
@@ -58,7 +50,6 @@ public class RestaurantService {
 		return PageResponse.from(page);
 	}
 
-	/** GET /api/v1/restaurants/{restaurantId} — unknown id → 404 via the shared handler. */
 	public RestaurantDetailDto get(UUID restaurantId, String language) {
 		Restaurant restaurant = restaurantRepository.findById(restaurantId)
 				.orElseThrow(() -> new ResourceNotFoundException("Restaurant", restaurantId));

@@ -147,7 +147,6 @@ describe('Catalog', () => {
 
     const page = (await render('restaurants')).componentInstance;
 
-    // RestaurantController.SORT_ALIASES: any other property is answered with a 400.
     const accepted = ['name', 'ratingAvg', 'distanceToStadiumKm'];
     expect(page.sortValues()).toContain(page.filters().sort);
     expect(page.sortValues().filter((sort) => !accepted.includes(sort.split(',')[0]))).toEqual([]);

@@ -81,7 +81,6 @@ class CatalogJourneyTest {
 
 	@AfterEach
 	void cleanTables() {
-		// FK-safe order: catalog rows + matches reference cities (no cascade).
 		jdbc.update("DELETE FROM hotels");
 		jdbc.update("DELETE FROM restaurants");
 		jdbc.update("DELETE FROM transport");
@@ -92,7 +91,6 @@ class CatalogJourneyTest {
 
 	@Test
 	void journey_cities_then_cityMatches_then_filteredHotels() throws Exception {
-		// 1. GET /api/v1/cities — the entry point of the journey.
 		mockMvc.perform(get("/api/v1/cities"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.totalElements").value(1))
@@ -100,7 +98,6 @@ class CatalogJourneyTest {
 				.andExpect(jsonPath("$.content[0].matchCount").value(2))
 				.andExpect(jsonPath("$.content[0].slug").value("casablanca"));
 
-		// 2. GET /api/v1/cities/{id}/matches — the city's fixtures, frozen shape.
 		mockMvc.perform(get("/api/v1/cities/{id}/matches", casablanca.getId()))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.totalElements").value(2))
@@ -108,8 +105,6 @@ class CatalogJourneyTest {
 				.andExpect(jsonPath("$.content[0].stage").value("GROUP_STAGE"))
 				.andExpect(jsonPath("$.content[0].location.cityName").value("Casablanca"));
 
-		// 3. GET /api/v1/hotels?cityId=&minRating=4 — the roadmap's filter flow:
-		// only Grand Atlas (4.50) survives; Backpack Inn is 3.90.
 		mockMvc.perform(get("/api/v1/hotels")
 						.param("cityId", casablanca.getId().toString())
 						.param("minRating", "4"))
@@ -140,7 +135,6 @@ class CatalogJourneyTest {
 
 	@Test
 	void journey_publicReadsAreOpen() throws Exception {
-		// Catalog GETs are whitelisted (SecurityConfig) — unauthenticated, like M5's browser.
 		mockMvc.perform(get("/api/v1/cities")).andExpect(status().isOk());
 		mockMvc.perform(get("/api/v1/hotels")).andExpect(status().isOk());
 	}
@@ -148,7 +142,6 @@ class CatalogJourneyTest {
 	@Test
 	void journey_writesStay401UntilM2AuthLands() throws Exception {
 		// The whitelist is GET-only: a write with a CSRF token but no credentials
-		// still hits the chain and gets 401 — authenticated sessions own writes.
 		mockMvc.perform(post("/api/v1/cities").with(csrf()))
 				.andExpect(status().isUnauthorized());
 	}

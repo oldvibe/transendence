@@ -39,7 +39,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.annotation.Transactional;
 
-/** What the traveller sees for each kind of itinerary item, on the trip page and on the "My trips" card. */
 @SpringBootTest
 @Import(PostgresProperties.class)
 @Transactional
@@ -192,7 +191,6 @@ class TripDisplayTest {
             owner, trip, new TripRequests.AddItem(TripItemType.NOTE, null, DAY_ONE, null, text), "en");
     }
 
-    /** A match with the older free-text team names, which have no team reference. */
     private Match saveMatch() {
         Match match = TestData.match(city, "T-" + UUID.randomUUID(), KICKOFF, MatchStage.GROUP_STAGE);
         match.setHomeTeam("Morocco");

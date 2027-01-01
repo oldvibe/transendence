@@ -18,50 +18,33 @@ import {
 } from './globe-countries.data';
 import { AtlasCountry, getWorldCountries } from './globe-world-atlas';
 
-/** 3D Cartesian vector (unit sphere coordinates when normalized). */
 export interface Vec3 {
   x: number;
   y: number;
   z: number;
 }
 
-/** 2D canvas pixel coordinates projected from a 3D unit-sphere vector. */
 export interface ProjectedPoint {
-  /** Horizontal pixel coordinate on the canvas. */
   x: number;
-  /** Vertical pixel coordinate on the canvas. */
   y: number;
-  /** Depth toward the camera (`> 0` means on the front hemisphere facing the viewer). */
   z: number;
-  /** True when `z > 0` (visible on the front side of the globe). */
   visible: boolean;
 }
 
-/** Camera orientation around the globe center in radians. */
 export interface GlobeCameraState {
-  /** Center longitude in radians. */
   yaw: number;
-  /** Center latitude in radians. */
   pitch: number;
 }
 
-/** Result returned when hovering or clicking a country on the globe surface. */
 export interface PickedCountry {
-  /** ISO 3166-1 numeric country ID. */
   id: string;
-  /** Country display name (uses World Cup 2030 display name when available). */
   name: string;
-  /** Matching World Cup 2030 metadata, or `null` for non-participating countries. */
   worldCupCountry: WorldCup2030Country | null;
-  /** Exact longitude under the pointer in degrees. */
   lon: number;
-  /** Exact latitude under the pointer in degrees. */
   lat: number;
-  /** Country center `[lon, lat]` in degrees used when flying the camera to this country. */
   centerCoords: readonly [number, number];
 }
 
-/** Precomputed bounding box around one country polygon to speed up hit-testing. */
 interface PolygonBounds {
   minLon: number;
   maxLon: number;
@@ -70,7 +53,6 @@ interface PolygonBounds {
   rings: ReadonlyArray<ReadonlyArray<readonly [number, number]>>;
 }
 
-/** Country entry enriched with World Cup metadata, bounding boxes, and fly-to center coordinates. */
 export interface IndexedAtlasCountry {
   country: AtlasCountry;
   worldCup: WorldCup2030Country | null;
@@ -78,37 +60,25 @@ export interface IndexedAtlasCountry {
   centerCoords: readonly [number, number];
 }
 
-/** Background star rendered outside the globe silhouette on the overlay canvas. */
 interface StarParticle {
-  /** Normalized horizontal screen position (`0..1`). */
   x: number;
-  /** Normalized vertical screen position (`0..1`). */
   y: number;
-  /** Dot radius in CSS pixels. */
   radius: number;
-  /** Initial twinkle phase offset in radians. */
   phase: number;
-  /** Twinkle oscillation speed. */
   speed: number;
-  /** Base opacity (`0..1`). */
   alpha: number;
 }
 
-/** Animated great-circle flight corridor linking two participating nations. */
 interface FlightArc {
   from: WorldCup2030Country;
   to: WorldCup2030Country;
   color: string;
-  /** Cycles per second for the moving flight pulse. */
   speed: number;
-  /** Staggered starting phase (`0..1`) so arcs don't all launch simultaneously. */
   offset: number;
-  /** Precomputed elevated 3D unit-sphere samples `[x, y, z, ...]` for `steps + 1` points. */
   points: Float32Array;
   steps: number;
 }
 
-/** Precomputed camera rotation trig values shared across all 2D projections in one frame. */
 interface CameraTrig {
   cy: number;
   sy: number;
@@ -116,7 +86,6 @@ interface CameraTrig {
   sp: number;
 }
 
-/** Cached WebGL uniform locations so `renderWebGL` performs zero location lookups per frame. */
 interface WebGLUniforms {
   uAtlasTex: WebGLUniformLocation | null;
   uMaskTex: WebGLUniformLocation | null;
@@ -129,7 +98,6 @@ interface WebGLUniforms {
   uDpr: WebGLUniformLocation | null;
 }
 
-// --- Texture sizes and angle conversion constants ---
 const DEFAULT_ATLAS_WIDTH = 2048;
 const DEFAULT_ATLAS_HEIGHT = 1024;
 const MASK_WIDTH = 1024;
@@ -138,11 +106,6 @@ const FLIGHT_ARC_STEPS = 48;
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
 
-/**
- * Full-screen quad WebGL vertex shader.
- * Draws a single rectangle covering the canvas and passes normalized UV coordinates (`0..1`)
- * to the fragment shader, which ray-casts each pixel onto the 3D sphere.
- */
 const VERTEX_SHADER_SRC = `
   attribute vec2 aPos;
   varying vec2 vUv;
@@ -152,12 +115,6 @@ const VERTEX_SHADER_SRC = `
   }
 `;
 
-/**
- * WebGL fragment shader that renders the 3D Earth sphere per pixel:
- * - Intersects screen ray with unit sphere and inverse-rotates by `uYaw` / `uPitch`
- * - Samples the equirectangular world atlas texture with 4-tap supersampling for sharp borders
- * - Applies sunlight diffuse shading, ocean specular highlight, Fresnel rim, and host glow
- */
 const FRAGMENT_SHADER_SRC = `
   precision highp float;
 
@@ -325,10 +282,6 @@ function pointInRing(lon: number, lat: number, ring: ReadonlyArray<readonly [num
   return inside;
 }
 
-/**
- * Checks whether `(lon, lat)` lies inside a polygon's bounding box, inside its outer ring (`rings[0]`),
- * and outside any interior hole rings (`rings[1..]`, e.g. enclaves like Lesotho inside South Africa).
- */
 function pointInPolygonBounds(lon: number, lat: number, poly: PolygonBounds): boolean {
   if (lon < poly.minLon || lon > poly.maxLon || lat < poly.minLat || lat > poly.maxLat) {
     return false;
@@ -344,10 +297,6 @@ function pointInPolygonBounds(lon: number, lat: number, poly: PolygonBounds): bo
   return true;
 }
 
-/**
- * Finds which country contains `(lonDeg, latDeg)` by scanning indexed polygon bounds.
- * Skips Antarctica (`'010'`) so hovering the southern ocean cap doesn't hijack clicks.
- */
 export function pickCountryAtLonLat(
   lonDeg: number,
   latDeg: number,
@@ -373,7 +322,6 @@ export function pickCountryAtLonLat(
   return null;
 }
 
-/** Converts geographic `(lonDeg, latDeg)` in degrees to a 3D point on the unit sphere. */
 export function lonLatToUnitVec3(lonDeg: number, latDeg: number): Vec3 {
   const lon = lonDeg * DEG_TO_RAD;
   const lat = latDeg * DEG_TO_RAD;
@@ -385,7 +333,6 @@ export function lonLatToUnitVec3(lonDeg: number, latDeg: number): Vec3 {
   };
 }
 
-/** Rotates a world-space unit vector into camera space using yaw (longitude) then pitch (latitude). */
 export function rotateVec3ToCamera(v: Vec3, yaw: number, pitch: number): Vec3 {
   const cy = Math.cos(yaw);
   const sy = Math.sin(yaw);
@@ -400,7 +347,6 @@ export function rotateVec3ToCamera(v: Vec3, yaw: number, pitch: number): Vec3 {
   return { x: x1, y: y2, z: z2 };
 }
 
-/** Inverse of `rotateVec3ToCamera`: maps a camera-space surface point back to world coordinates. */
 export function inverseRotateCameraToWorld(v: Vec3, yaw: number, pitch: number): Vec3 {
   const cp = Math.cos(pitch);
   const sp = Math.sin(pitch);
@@ -416,10 +362,6 @@ export function inverseRotateCameraToWorld(v: Vec3, yaw: number, pitch: number):
   };
 }
 
-/**
- * Converts a 2D pointer coordinate `(px, py)` on the stage into `[lon, lat]` degrees on the sphere.
- * Returns `null` if the pointer is outside the globe circle (`r2 > 1`).
- */
 export function screenPointToLonLat(
   px: number,
   py: number,
@@ -444,7 +386,6 @@ export function screenPointToLonLat(
   return { lon, lat };
 }
 
-/** Projects a 3D world-space unit vector onto 2D canvas pixel coordinates (`altitudeScale > 1` lifts arcs above the surface). */
 export function projectUnitVec3(
   v: Vec3,
   centerX: number,
@@ -481,7 +422,6 @@ function unwrapRing(ring: ReadonlyArray<readonly [number, number]>, isAntarctica
   return result;
 }
 
-/** Traces a country's polygon rings onto a 2D equirectangular canvas and returns its pixel bounding box. */
 function traceEquirectangularPolygon(
   ctx: CanvasRenderingContext2D,
   rings: ReadonlyArray<ReadonlyArray<readonly [number, number]>>,
@@ -534,7 +474,6 @@ function drawPaletteFallbackFlag(
   ctx.fillRect(minX, minY + stripeH * 2, boxW, stripeH + 1);
 }
 
-/** Wraps a number into the half-open unit interval `[0, 1)` even when `value` is negative. */
 function positiveMod1(value: number): number {
   return ((value % 1) + 1) % 1;
 }
@@ -580,7 +519,6 @@ export class WorldCupGlobeEngine {
   private highlightScratchY = new Float64Array(256);
   private highlightScratchVis = new Uint8Array(256);
 
-  /** Builds the indexed atlas, offscreen canvases, starfield, flight arcs, and starts flag preloading. */
   constructor(private readonly onReadyForRepaint: () => void) {
     this.atlas = buildIndexedAtlas();
     for (const item of this.atlas) {
@@ -607,7 +545,6 @@ export class WorldCupGlobeEngine {
     this.preloadFlagImages();
   }
 
-  /** Cancels pending async flag preload timers on component teardown. */
   destroy(): void {
     this.destroyed = true;
     if (this.flagFlushTimer !== null) {
@@ -616,15 +553,10 @@ export class WorldCupGlobeEngine {
     }
   }
 
-  /** Returns the decoded & indexed country atlas used by pointer hit-testing. */
   getAtlas(): ReadonlyArray<IndexedAtlasCountry> {
     return this.atlas;
   }
 
-  /**
-   * Initializes the WebGL context, compiles shaders, creates the full-screen quad buffer,
-   * and allocates GPU textures. Returns `false` so callers automatically fall back to 2D Canvas.
-   */
   initWebGL(canvas: HTMLCanvasElement): boolean {
     let gl: WebGLRenderingContext | null = null;
     try {
@@ -738,7 +670,6 @@ export class WorldCupGlobeEngine {
     );
   }
 
-  /** Computes the globe center `(centerX, centerY)` and radius in CSS pixels for the current stage size and zoom. */
   getGlobeMetrics(
     widthPx: number,
     heightPx: number,
@@ -751,7 +682,6 @@ export class WorldCupGlobeEngine {
     };
   }
 
-  /** Draws the WebGL ray-cast globe frame and uploads offscreen textures if flags just finished loading. */
   private renderWebGL(
     canvas: HTMLCanvasElement,
     widthPx: number,
@@ -921,7 +851,6 @@ export class WorldCupGlobeEngine {
     }
   }
 
-  /** Caches unit-sphere 3D coordinates for a polygon ring and projects them into scratch buffers. */
   private projectRingToScratch(
     ring: ReadonlyArray<readonly [number, number]>,
     centerX: number,
@@ -975,7 +904,6 @@ export class WorldCupGlobeEngine {
     return visibleCount;
   }
 
-  /** Draws all animated 2D HUD layers stacked on top of the 3D globe canvas. */
   private renderOverlay(
     canvas: HTMLCanvasElement,
     widthPx: number,
@@ -1007,7 +935,6 @@ export class WorldCupGlobeEngine {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, widthPx, heightPx);
 
-    // 1. Twinkling starfield outside the sphere
     const exclusionR2 = radiusPx * radiusPx * 1.03;
     ctx.fillStyle = '#f7f5ef';
     for (const star of this.stars) {
@@ -1026,28 +953,23 @@ export class WorldCupGlobeEngine {
     }
     ctx.globalAlpha = 1;
 
-    // 2. Front-arc orbital championship rings
     this.drawOrbitalRing(ctx, centerX, centerY, radiusPx * 1.24, radiusPx * 0.34, -0.32, timeSec, '#d8c7a8', 0.24);
     this.drawOrbitalRing(ctx, centerX, centerY, radiusPx * 1.34, radiusPx * 0.26, 0.28, -timeSec * 0.7, '#11d915', 0.16);
 
-    // 3. Highlight hovered or focused country polygon on the globe
     const activeHighlightId = hoveredCountry?.id ?? focusedCountryId ?? null;
     if (activeHighlightId) {
       this.drawCountryHighlight(ctx, activeHighlightId, centerX, centerY, radiusPx, trig, timeSec);
     }
 
-    // 4. Geodesic flight arcs connecting 2030 hosts & contenders
     if (showArcs) {
       this.drawFlightArcs(ctx, centerX, centerY, radiusPx, trig, timeSec);
     }
 
-    // 5. Pulsing beacons + crisp floating badges for 2030 hosts & focused country
     this.drawHostBeacons(ctx, centerX, centerY, radiusPx, trig, timeSec, focusedWorldCup);
 
     ctx.restore();
   }
 
-  /** Draws a tilted elliptical championship ring around the globe with an orbiting golden light bead. */
   private drawOrbitalRing(
     ctx: CanvasRenderingContext2D,
     cx: number,
@@ -1063,7 +985,6 @@ export class WorldCupGlobeEngine {
     ctx.translate(cx, cy);
     ctx.rotate(tiltRad);
 
-    // Draw only the front half (0..PI) in front of the sphere; back half subtly dashed behind
     ctx.strokeStyle = color;
     ctx.globalAlpha = alpha;
     ctx.lineWidth = 1.25;
@@ -1071,7 +992,6 @@ export class WorldCupGlobeEngine {
     ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
     ctx.stroke();
 
-    // Orbiting golden light bead (soft outer halo + crisp core, avoiding expensive shadowBlur)
     const t = (angleOffset * 0.45) % (Math.PI * 2);
     const sinT = Math.sin(t);
     if (sinT >= 0) {
@@ -1092,7 +1012,6 @@ export class WorldCupGlobeEngine {
     ctx.restore();
   }
 
-  /** Outlines and softly pulses the currently hovered or focused country's borders on the sphere. */
   private drawCountryHighlight(
     ctx: CanvasRenderingContext2D,
     countryId: string,
@@ -1138,7 +1057,6 @@ export class WorldCupGlobeEngine {
       ctx.globalAlpha = 0.16 * pulse;
       ctx.fill();
 
-      // Outer glow + crisp core stroke without shadowBlur
       ctx.strokeStyle = strokeColor;
       ctx.globalAlpha = 0.35;
       ctx.lineWidth = 5;
@@ -1152,10 +1070,6 @@ export class WorldCupGlobeEngine {
     ctx.restore();
   }
 
-  /**
-   * Draws great-circle (SLERP) flight arcs between participating nations, complete with
-   * glowing origin/destination pins, moving flight streaks, and arrival ripples.
-   */
   private drawFlightArcs(
     ctx: CanvasRenderingContext2D,
     centerX: number,
@@ -1168,7 +1082,6 @@ export class WorldCupGlobeEngine {
       const pts = arc.points;
       const steps = arc.steps;
 
-      // Project endpoints first so back-of-globe arcs skip projecting all intermediate samples
       const endOffset = steps * 3;
       const sx0 = pts[0];
       const sy0 = pts[1];
@@ -1213,7 +1126,6 @@ export class WorldCupGlobeEngine {
         this.arcScreenY[i] = centerY - ry2 * radiusPx;
       }
 
-      // Full continuous arc touching origin surface (t=0) and destination surface (t=1)
       ctx.beginPath();
       ctx.moveTo(startX, startY);
       for (let i = 1; i <= steps; i++) {
@@ -1224,7 +1136,6 @@ export class WorldCupGlobeEngine {
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      // Glowing touchdown pins directly on both origin and destination countries
       ctx.fillStyle = arc.color;
       ctx.globalAlpha = 0.28 * endpointVisibility;
       ctx.beginPath();
@@ -1238,7 +1149,6 @@ export class WorldCupGlobeEngine {
       ctx.arc(endX, endY, 2.3, 0, Math.PI * 2);
       ctx.fill();
 
-      // Smooth sub-step interpolated flight pulse reaching all the way to t=1
       const head = positiveMod1(timeSec * arc.speed + arc.offset);
       const headFloat = head * steps;
       const headFloor = Math.floor(headFloat);
@@ -1271,7 +1181,6 @@ export class WorldCupGlobeEngine {
       ctx.arc(headX, headY, 2.7, 0, Math.PI * 2);
       ctx.fill();
 
-      // Arrival landing ripple when the flight reaches the destination country
       if (head > 0.84) {
         const landPhase = (head - 0.84) / 0.16;
         ctx.strokeStyle = arc.color;
@@ -1285,7 +1194,6 @@ export class WorldCupGlobeEngine {
     ctx.globalAlpha = 1;
   }
 
-  /** Draws pulsing surface beacons and floating 3-letter country badges for 2030 hosts and the focused country. */
   private drawHostBeacons(
     ctx: CanvasRenderingContext2D,
     centerX: number,
@@ -1342,7 +1250,6 @@ export class WorldCupGlobeEngine {
       ctx.arc(ptX, ptY, coreR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Label pill
       if (z2 > 0.34 || isFocused) {
         const label = nation.code;
         let textW = this.badgeWidthCache.get(label);
@@ -1369,7 +1276,6 @@ export class WorldCupGlobeEngine {
     ctx.globalAlpha = 1;
   }
 
-  /** Traces a rounded-rectangle path on a 2D canvas context for floating country code badges. */
   private roundRectPath(
     ctx: CanvasRenderingContext2D,
     x: number,
@@ -1391,10 +1297,6 @@ export class WorldCupGlobeEngine {
     ctx.closePath();
   }
 
-  /**
-   * Paints the base equirectangular world map (`atlasCanvas`) and WebGL surface mask (`maskCanvas`):
-   * ocean gradient + lat/lon grid + non-participating slate countries + all 48 World Cup countries.
-   */
   private paintAtlasTextures(): void {
     const ctx = this.atlasCanvas.getContext('2d');
     const maskCtx = this.maskCanvas.getContext('2d');
@@ -1407,7 +1309,6 @@ export class WorldCupGlobeEngine {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    // Deep midnight-sapphire ocean
     const oceanGrad = ctx.createLinearGradient(0, 0, 0, h);
     oceanGrad.addColorStop(0, '#04101d');
     oceanGrad.addColorStop(0.5, '#072136');
@@ -1415,7 +1316,6 @@ export class WorldCupGlobeEngine {
     ctx.fillStyle = oceanGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle ocean graticule
     ctx.strokeStyle = 'rgba(120, 195, 225, 0.08)';
     ctx.lineWidth = Math.max(1, w / 2048);
     for (let lon = -165; lon <= 165; lon += 15) {
@@ -1434,11 +1334,9 @@ export class WorldCupGlobeEngine {
       ctx.stroke();
     }
 
-    // Mask background (black = ocean)
     maskCtx.fillStyle = '#000000';
     maskCtx.fillRect(0, 0, MASK_WIDTH, MASK_HEIGHT);
 
-    // Paint non-participating nations first in sleek dark atlas slate
     const scaleFactor = w / 2048;
     for (const item of this.atlas) {
       if (item.worldCup) continue;
@@ -1461,7 +1359,6 @@ export class WorldCupGlobeEngine {
       }
     }
 
-    // Paint all 48 World Cup 2030 countries with their flags!
     for (const item of this.atlas) {
       if (!item.worldCup) continue;
       this.paintWorldCupCountryOnAtlas(ctx, maskCtx, item, this.flagImages.get(item.worldCup.id) ?? null);
@@ -1504,13 +1401,11 @@ export class WorldCupGlobeEngine {
         }
         ctx.restore();
 
-        // Crisp country border
         traceEquirectangularPolygon(ctx, poly.rings, w, h, false, offset);
         ctx.strokeStyle = isHost ? '#facc15' : 'rgba(247, 245, 239, 0.92)';
         ctx.lineWidth = (isHost ? 2.2 : 1.45) * scaleFactor;
         ctx.stroke();
 
-        // Shader mask (R = land, G = 2030 flag glow, B = host pulse)
         traceEquirectangularPolygon(maskCtx, poly.rings, MASK_WIDTH, MASK_HEIGHT, false, offset);
         maskCtx.fillStyle = isHost ? 'rgb(255, 255, 255)' : 'rgb(255, 255, 0)';
         maskCtx.fill();
@@ -1518,10 +1413,6 @@ export class WorldCupGlobeEngine {
     }
   }
 
-  /**
-   * Asynchronously preloads all 48 SVG flag images and repaints the atlas in batches of 8
-   * (or after a short 45ms debounce) so the UI stays responsive during initial load.
-   */
   private preloadFlagImages(): void {
     if (typeof Image === 'undefined') {
       return;
@@ -1562,7 +1453,6 @@ export class WorldCupGlobeEngine {
     }
   }
 
-  /** Repaints only newly loaded SVG flags onto the offscreen atlas and notifies the component to redraw. */
   private repaintLoadedFlags(): void {
     const ctx = this.atlasCanvas.getContext('2d');
     const maskCtx = this.maskCanvas.getContext('2d');
@@ -1586,7 +1476,6 @@ export class WorldCupGlobeEngine {
     }
   }
 
-  /** Compiles a GLSL vertex or fragment shader and returns `null` if compilation fails. */
   private compileShader(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
     const shader = gl.createShader(type);
     if (!shader) return null;
@@ -1599,7 +1488,6 @@ export class WorldCupGlobeEngine {
     return shader;
   }
 
-  /** Creates a WebGL texture with linear filtering and horizontal wrapping (for seamless longitude wrap). */
   private createTexture(gl: WebGLRenderingContext, wrapS: number): WebGLTexture | null {
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -1610,7 +1498,6 @@ export class WorldCupGlobeEngine {
     return tex;
   }
 
-  /** Uploads a 2D HTMLCanvasElement into the specified WebGL texture unit (`TEXTURE0` or `TEXTURE1`). */
   private uploadTexture(
     gl: WebGLRenderingContext,
     tex: WebGLTexture | null,
@@ -1623,10 +1510,8 @@ export class WorldCupGlobeEngine {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   }
 
-  /** Generates a deterministic starfield so twinkling stars stay consistent across reloads. */
   private createStarfield(count: number): ReadonlyArray<StarParticle> {
     const result: StarParticle[] = [];
-    // Deterministic pseudo-random stars so visual layout stays crisp and reproducible
     let seed = 4219;
     const nextRand = () => {
       seed = (seed * 16807) % 2147483647;
@@ -1645,32 +1530,27 @@ export class WorldCupGlobeEngine {
     return result;
   }
 
-  /** Builds the curated list of 18 intercontinental World Cup 2030 flight corridors between nations. */
   private createFlightArcs(): ReadonlyArray<FlightArc> {
     const byId = WORLD_CUP_2030_BY_ID;
     const pairs: Array<[string, string, string, number]> = [
-      // Mediterranean & European co-host corridors
-      ['504', '724', '#11d915', 0.14], // Morocco -> Spain
-      ['504', '620', '#facc15', 0.14], // Morocco -> Portugal
-      ['724', '250', '#38bdf8', 0.15], // Spain -> France
-      ['620', '826', '#facc15', 0.16], // Portugal -> United Kingdom
-      ['250', '276', '#11d915', 0.14], // France -> Germany
-      // African & Middle East corridors
-      ['504', '686', '#11d915', 0.18], // Morocco -> Senegal
-      ['504', '818', '#facc15', 0.2],  // Morocco -> Egypt
-      ['818', '682', '#38bdf8', 0.16], // Egypt -> Saudi Arabia
-      ['682', '634', '#d8c7a8', 0.14], // Saudi Arabia -> Qatar
-      // Transatlantic & South American centenary corridors
-      ['504', '076', '#11d915', 0.25], // Morocco -> Brazil
-      ['504', '858', '#38bdf8', 0.28], // Morocco -> Uruguay
-      ['858', '032', '#facc15', 0.14], // Uruguay -> Argentina
-      ['032', '600', '#11d915', 0.14], // Argentina -> Paraguay
-      ['076', '170', '#facc15', 0.18], // Brazil -> Colombia
-      // North America & Asia-Pacific corridors
-      ['840', '484', '#38bdf8', 0.16], // USA -> Mexico
-      ['840', '124', '#11d915', 0.14], // USA -> Canada
-      ['392', '410', '#facc15', 0.14], // Japan -> South Korea
-      ['392', '036', '#38bdf8', 0.26], // Japan -> Australia
+      ['504', '724', '#11d915', 0.14],
+      ['504', '620', '#facc15', 0.14],
+      ['724', '250', '#38bdf8', 0.15],
+      ['620', '826', '#facc15', 0.16],
+      ['250', '276', '#11d915', 0.14],
+      ['504', '686', '#11d915', 0.18],
+      ['504', '818', '#facc15', 0.2],
+      ['818', '682', '#38bdf8', 0.16],
+      ['682', '634', '#d8c7a8', 0.14],
+      ['504', '076', '#11d915', 0.25],
+      ['504', '858', '#38bdf8', 0.28],
+      ['858', '032', '#facc15', 0.14],
+      ['032', '600', '#11d915', 0.14],
+      ['076', '170', '#facc15', 0.18],
+      ['840', '484', '#38bdf8', 0.16],
+      ['840', '124', '#11d915', 0.14],
+      ['392', '410', '#facc15', 0.14],
+      ['392', '036', '#38bdf8', 0.26],
     ];
 
     const arcs: FlightArc[] = [];

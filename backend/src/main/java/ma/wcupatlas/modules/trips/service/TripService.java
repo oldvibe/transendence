@@ -36,7 +36,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Business rules of the trip planner (docs/atlasmatch-trips-contract.md).
+ * Business rules of the trip planner.
  *
  * <p>A trip belongs to one user and one city, and lasts from its start date to
  * its end date. Each item (match, hotel, restaurant, place or note) is on one
@@ -60,7 +60,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class TripService {
 
-    /** The end date can be at most this many days after the start date. */
     private static final long MAX_DAYS_AFTER_START = 7;
 
     private final TripRepository trips;
@@ -95,14 +94,6 @@ public class TripService {
         this.tripMapper = tripMapper;
     }
 
-    /**
-     * Creates an empty trip for the owner in the requested city.
-     *
-     * @return the new trip with one (empty) day per date in the range
-     * @throws ResourceNotFoundException when the owner or city does not exist
-     * @throws BusinessException when the trip starts in the past, the dates are reversed
-     *     or it ends more than 7 days after its start
-     */
     public TripDtos.Detail create(UUID ownerId, TripRequests.Create request, String language) {
         validateDates(request.startDate(), request.endDate());
         validateStartNotPast(request.startDate());
@@ -135,7 +126,6 @@ public class TripService {
         return PageResponse.from(page.map(trip -> tripMapper.toSummary(trip, itemsInOrder(trip), language)));
     }
 
-    /** Returns the full day-by-day view of one of the owner's trips; 404 if it is not theirs. */
     @Transactional(readOnly = true)
     public TripDtos.Detail get(UUID ownerId, UUID tripId, String language) {
         return detail(owned(ownerId, tripId), language);
@@ -174,7 +164,6 @@ public class TripService {
         return detail(trip, language);
     }
 
-    /** Permanently deletes one of the owner's trips; its items are removed by the database cascade. */
     public void delete(UUID ownerId, UUID tripId) {
         trips.delete(ownedForUpdate(ownerId, tripId));
     }
@@ -236,13 +225,11 @@ public class TripService {
         return tripMapper.toItem(item, language);
     }
 
-    /** Removes an item and renumbers the remaining items of that day. */
     public void removeItem(UUID ownerId, UUID tripId, UUID itemId) {
         ownedForUpdate(ownerId, tripId);
         TripItem item = itemOf(tripId, itemId);
         LocalDate date = item.getDate();
         items.delete(item);
-        // Delete in the database now, so the query in renumber() no longer returns the item.
         items.flush();
         renumber(tripId, date);
     }
@@ -259,18 +246,15 @@ public class TripService {
             .orElseThrow(() -> new ResourceNotFoundException("Trip", tripId));
     }
 
-    /** Loads an item of this trip; an item of another trip answers 404. */
     private TripItem itemOf(UUID tripId, UUID itemId) {
         return items.findByIdAndTripId(itemId, tripId)
             .orElseThrow(() -> new ResourceNotFoundException("Trip item", itemId));
     }
 
-    /** The trip's items, ordered by day and then by position. */
     private List<TripItem> itemsInOrder(Trip trip) {
         return items.findByTripIdOrderByDateAscPositionAsc(trip.getId());
     }
 
-    /** Builds the full trip page: the trip, one entry per day and the items of each day. */
     private TripDtos.Detail detail(Trip trip, String language) {
         return tripMapper.toDetail(trip, itemsInOrder(trip), language);
     }
@@ -299,7 +283,6 @@ public class TripService {
         }
     }
 
-    /** Rejects new trip dates that would leave an existing item outside the trip. */
     private void validateItemsStayInside(Trip trip, LocalDate newStart, LocalDate newEnd) {
         for (TripItem item : itemsInOrder(trip)) {
             if (!isWithin(item.getDate(), newStart, newEnd)) {
@@ -309,17 +292,12 @@ public class TripService {
         }
     }
 
-    /** Rejects an item date outside the trip's inclusive date range. */
     private void validateItemDate(Trip trip, LocalDate date) {
         if (!isWithin(date, trip.getStartDate(), trip.getEndDate())) {
             throw new BusinessException(ErrorCode.TRIP_ITEM_OUTSIDE_DATES, "Choose a date within the trip.");
         }
     }
 
-    /**
-     * Validates a new item: date inside the trip, NOTE without a reference,
-     * other types with a reference to an existing catalog row of the same city.
-     */
     private void validateItemRequest(Trip trip, TripItemType type, UUID refId, LocalDate date) {
         validateItemDate(trip, date);
         if (type == TripItemType.NOTE) {
@@ -366,7 +344,6 @@ public class TripService {
         };
     }
 
-    /** Position for an item appended at the end of a day (= number of items already on it). */
     private int nextPosition(UUID tripId, LocalDate date) {
         return items.findByTripIdAndDateOrderByPositionAsc(tripId, date).size();
     }
@@ -387,15 +364,10 @@ public class TripService {
         renumber(tripId, previousDate);
     }
 
-    /**
-     * Moves an item to {@code requested} inside its day and renumbers the day.
-     * A position past the end places the item last.
-     */
     private void moveWithinDay(TripItem item, int requested) {
         if (requested < 0) {
             throw new BusinessException(ErrorCode.INVALID_SORT, "Choose a position of zero or higher.");
         }
-        // Take the item out of its day, put it back at the new index, then number the day again.
         List<TripItem> itemsOfDay = new ArrayList<>(
             items.findByTripIdAndDateOrderByPositionAsc(item.getTrip().getId(), item.getDate()));
         itemsOfDay.removeIf(other -> other.getId().equals(item.getId()));
@@ -404,24 +376,20 @@ public class TripService {
         assignPositions(itemsOfDay);
     }
 
-    /** Rewrites the positions of one day as 0, 1, 2, … in their current order. */
     private void renumber(UUID tripId, LocalDate date) {
         assignPositions(items.findByTripIdAndDateOrderByPositionAsc(tripId, date));
     }
 
-    /** Sets each item's position to its index in the list. */
     private static void assignPositions(List<TripItem> orderedItems) {
         for (int index = 0; index < orderedItems.size(); index++) {
             orderedItems.get(index).setPosition(index);
         }
     }
 
-    /** True when {@code date} lies in the inclusive range [start, end]. */
     private static boolean isWithin(LocalDate date, LocalDate start, LocalDate end) {
         return !date.isBefore(start) && !date.isAfter(end);
     }
 
-    /** Trims user text and stores blank text as null. */
     private static String blankToNull(String text) {
         if (text == null || text.isBlank()) {
             return null;

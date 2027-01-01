@@ -65,7 +65,6 @@ class TripServiceTest {
             .isInstanceOf(BusinessException.class)
             .extracting("code").isEqualTo(ErrorCode.TRIP_START_IN_PAST);
         verifyNoInteractions(trips);
-        // Today passes the date rules: the next check, the owner, is the one that fails.
         assertThatThrownBy(() -> service.create(user, new TripRequests.Create("Trip", UUID.randomUUID(), today, today.plusDays(7)), "en"))
             .isInstanceOf(ResourceNotFoundException.class);
     }
@@ -80,7 +79,6 @@ class TripServiceTest {
         trip.setEndDate(today.plusDays(20));
         when(trips.findOwnedForUpdate(tripId, user)).thenReturn(Optional.of(trip));
 
-        // The edit form always sends the dates, even when only the title changed.
         service.update(user, tripId, new TripRequests.Update("New", trip.getStartDate(), trip.getEndDate()), "en");
         assertThat(trip.getTitle()).isEqualTo("New");
 

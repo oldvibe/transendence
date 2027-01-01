@@ -4,7 +4,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Serves public catalog media under the versioned API prefix. */
 @Configuration
 public class MediaConfig implements WebMvcConfigurer {
 

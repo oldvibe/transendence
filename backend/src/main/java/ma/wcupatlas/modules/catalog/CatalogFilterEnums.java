@@ -4,7 +4,6 @@ import java.util.Locale;
 import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ErrorCode;
 
-/** Shared parsing of the catalog filters that accept a fixed list of values (hotel type, cuisine, …). */
 public final class CatalogFilterEnums {
 
 	private CatalogFilterEnums() {
@@ -27,7 +26,6 @@ public final class CatalogFilterEnums {
 		if (value == null || value.isBlank()) {
 			return null;
 		}
-		// Locale.ROOT: with a Turkish server locale, "station" would become "STATİON" and match nothing.
 		String constantName = value.trim().toUpperCase(Locale.ROOT);
 		try {
 			return Enum.valueOf(enumType, constantName);

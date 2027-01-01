@@ -9,10 +9,8 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-/** Hotel persistence with Specification-based filtering. */
 public interface HotelRepository extends JpaRepository<Hotel, UUID>, JpaSpecificationExecutor<Hotel> {
 
-	/** Fetch the DTO's city fields with the page instead of issuing one query per hotel. */
 	@EntityGraph(attributePaths = "city")
 	Page<Hotel> findAll(Specification<Hotel> specification, Pageable pageable);
 }

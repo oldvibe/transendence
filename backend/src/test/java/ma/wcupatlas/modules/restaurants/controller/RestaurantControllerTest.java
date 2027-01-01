@@ -35,10 +35,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-/**
- * T7.2 — restaurant web slice: list (pagination shape + filter
- * pass-through), detail, 404, unknown priceRange value 400, unknown sort 400.
- */
 @WebMvcTest(controllers = RestaurantController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @Import({RestaurantService.class, ApiLanguageResolver.class})

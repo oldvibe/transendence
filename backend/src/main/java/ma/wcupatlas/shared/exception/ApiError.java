@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * Canonical error body returned by every endpoint — frozen shape from
- * docs/api-conventions.md ("Error shape"):
+ * the API contract ("Error shape"):
  *
  * <pre>{@code
  * {
@@ -44,12 +44,10 @@ public record ApiError(
 		String path,
 		@JsonInclude(JsonInclude.Include.NON_NULL) Map<String, String> fieldErrors) {
 
-	/** Error without per-field details. */
 	public static ApiError of(ErrorCode code, String message, String path) {
 		return of(code, message, path, null);
 	}
 
-	/** Error with per-field details (use for {@link ErrorCode#VALIDATION_ERROR}). */
 	public static ApiError of(ErrorCode code, String message, String path, Map<String, String> fieldErrors) {
 		return new ApiError(
 				false,
@@ -61,7 +59,6 @@ public record ApiError(
 				fieldErrors == null || fieldErrors.isEmpty() ? null : Map.copyOf(fieldErrors));
 	}
 
-	/** Validation error carrying the request's field → message map. */
 	public static ApiError validation(String message, String path, Map<String, String> fieldErrors) {
 		return of(ErrorCode.VALIDATION_ERROR, message, path, fieldErrors);
 	}

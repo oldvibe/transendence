@@ -45,7 +45,6 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-	/** Frozen contract: read-only catalog under /api/v1. */
 	private static final String[] PUBLIC_GET_CATALOG = {
 			"/api/v1/media/**",
 			"/api/v1/cities", "/api/v1/cities/**",
@@ -58,7 +57,6 @@ public class SecurityConfig {
 
 	
 
-	/** STOMP handshake endpoint registered by WebSocketConfig. */
 	private static final String[] PUBLIC_WEBSOCKET = {
 			"/ws", "/ws/**"
 	};
@@ -123,7 +121,6 @@ public class SecurityConfig {
 				}))
 			.sessionManagement(session -> session
 				.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-				// No invalidSessionStrategy: it would answer 401 on public pages too. An expired
 				// session is simply anonymous, and protected routes still reply AUTH_REQUIRED.
 				.sessionFixation(fixation -> fixation.changeSessionId()))
 			.exceptionHandling(ex -> ex

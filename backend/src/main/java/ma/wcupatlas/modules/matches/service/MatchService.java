@@ -52,7 +52,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class MatchService {
 
-	/** Lineup classification is not modelled yet; the detail DTO always reports it as unavailable. */
 	private static final String LINEUP_STATUS_UNAVAILABLE = "UNAVAILABLE";
 
 	private final MatchRepository matchRepository;
@@ -73,14 +72,6 @@ public class MatchService {
 		this.playerRepository = playerRepository;
 	}
 
-	/**
-	 * GET /api/v1/matches?cityId=&dateFrom=&dateTo=&page=&size=
-	 * All filters optional; an unknown cityId → 404 (not an empty page),
-	 * matching the contract's "unknown id → 404".
-	 *
-	 * @param dateFrom        inclusive lower kickoff bound, or null
-	 * @param dateToExclusive exclusive upper kickoff bound, or null
-	 */
 	public PageResponse<MatchDto> list(UUID cityId, Instant dateFrom, Instant dateToExclusive,
 			Pageable pageable, String language) {
 		if (cityId != null) {
@@ -92,14 +83,12 @@ public class MatchService {
 		return PageResponse.from(localize(matches, language));
 	}
 
-	/** GET /api/v1/cities/{cityId}/matches — 404 when the city doesn't exist. */
 	public PageResponse<MatchDto> listByCity(UUID cityId, Pageable pageable, String language) {
 		requireCity(cityId);
 		Page<Match> matches = matchRepository.findByCityId(cityId, WebPageables.withStableOrder(pageable));
 		return PageResponse.from(localize(matches, language));
 	}
 
-	/** GET /api/v1/matches/{matchId} — unknown id → 404 via the shared handler. */
 	public MatchDetailsDto get(UUID matchId, String language) {
 		Match match = matchRepository.findById(matchId)
 				.orElseThrow(() -> new ResourceNotFoundException("Match", matchId));
@@ -113,7 +102,6 @@ public class MatchService {
 		}
 	}
 
-	/** Assembles the match detail page: summary, goals, lineups and one detail block per known team. */
 	private MatchDetailsDto details(Match match, String language) {
 		CatalogTranslation cityTranslation = catalogLocalizationService.forResource(
 				TranslatableResource.CITY, match.getCity().getId(), language);
@@ -130,35 +118,29 @@ public class MatchService {
 				teamDetail(match.getAwayTeamReference(), teamTranslations, squads, histories));
 	}
 
-	/** Goals of the match in time order (minute, then added time). */
 	private List<GoalDto> goals(Match match) {
 		return matchGoalRepository.findByMatchIdInTimeOrder(match.getId()).stream()
 				.map(MatchService::toGoalDto)
 				.toList();
 	}
 
-	/** Maps a goal to ids only; the client resolves names from the squads. */
 	private static GoalDto toGoalDto(MatchGoal goal) {
-		// Not every goal has an assist.
 		UUID assistId = goal.getAssist() == null ? null : goal.getAssist().getId();
 		return new GoalDto(goal.getScorer().getId(), goal.getScoringTeam().getId(), assistId,
 				goal.getMinute(), goal.getAddedTime(), goal.getType().name());
 	}
 
-	/** Stored lineups ordered by team name; player ids are sorted for a stable response. */
 	private List<MatchLineupDto> lineups(Match match) {
 		return matchLineupRepository.findByMatchIdOrderByTeamNameAsc(match.getId()).stream()
 				.map(MatchService::toLineupDto)
 				.toList();
 	}
 
-	/** Maps a lineup to its team, sorted player ids and captain id. */
 	private static MatchLineupDto toLineupDto(MatchLineup lineup) {
 		List<UUID> playerIds = lineup.getPlayers().stream().map(Player::getId).sorted().toList();
 		return new MatchLineupDto(lineup.getTeam().getId(), playerIds, lineup.getCaptain().getId());
 	}
 
-	/** Players of the given teams grouped by team, each list in jersey-number order. */
 	private Map<UUID, List<Player>> squadsByTeam(Set<UUID> teamIds) {
 		if (teamIds.isEmpty()) {
 			return Map.of();
@@ -167,10 +149,6 @@ public class MatchService {
 				.collect(Collectors.groupingBy(player -> player.getTeam().getId()));
 	}
 
-	/**
-	 * Aggregated past results per team: completed matches kicked off before
-	 * this fixture and before now. Teams with no such match are absent.
-	 */
 	private Map<UUID, MatchRepository.TeamHistoryProjection> historiesByTeam(Set<UUID> teamIds, Instant kickoffAt) {
 		if (teamIds.isEmpty()) {
 			return Map.of();
@@ -202,7 +180,6 @@ public class MatchService {
 				squad, teamHistory(histories.get(team.getId())), LINEUP_STATUS_UNAVAILABLE);
 	}
 
-	/** Team manager, or null when it is missing, blank or the "TBA" placeholder. */
 	private static String coachName(Team team) {
 		String coach = team.getManager();
 		if (coach == null || coach.isBlank() || coach.equalsIgnoreCase("TBA")) {
@@ -211,10 +188,6 @@ public class MatchService {
 		return coach;
 	}
 
-	/**
-	 * Converts the SQL aggregate to the DTO; no history → all zeros and a null
-	 * win rate. The win rate is a percentage (0–100) of matches played.
-	 */
 	private static TeamHistoryDto teamHistory(MatchRepository.TeamHistoryProjection history) {
 		if (history == null) {
 			return new TeamHistoryDto(0, 0, 0, 0, 0, 0, 0, null);
@@ -226,7 +199,6 @@ public class MatchService {
 				history.getCleanSheets(), winRate);
 	}
 
-	/** Maps a page of matches to DTOs, loading city and team translations with one query each. */
 	private Page<MatchDto> localize(Page<Match> matches, String language) {
 		List<UUID> cityIds = matches.getContent().stream().map(match -> match.getCity().getId()).toList();
 		Map<UUID, CatalogTranslation> cityTranslations = catalogLocalizationService.forResources(
@@ -237,7 +209,6 @@ public class MatchService {
 				teamTranslations));
 	}
 
-	/** Ids of the home and away teams, each id once. Older matches may have no team reference. */
 	private static Set<UUID> teamIds(List<Match> matches) {
 		Set<UUID> teamIds = new LinkedHashSet<>();
 		for (Match match : matches) {

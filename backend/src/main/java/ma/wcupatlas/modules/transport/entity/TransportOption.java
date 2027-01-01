@@ -11,10 +11,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.modules.catalog.entity.CatalogItem;
 
-/**
- * One row of {@code transport}; the shared columns are in {@link CatalogItem}.
- * The name is the text that visitors see, for example "Tram T1 → Stadium".
- */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,7 +22,6 @@ public class TransportOption extends CatalogItem {
 	@Column(name = "mode", nullable = false)
 	private TransportMode mode;
 
-	/** Nullable — taxis/walk have no line name. */
 	@Column(name = "line_name")
 	private String lineName;
 
@@ -36,11 +31,9 @@ public class TransportOption extends CatalogItem {
 	@Column(name = "to_area", nullable = false)
 	private String toArea;
 
-	/** Single fare in MAD; null when no reliable source gives one. */
 	@Column(precision = 12, scale = 2)
 	private BigDecimal price;
 
-	/** Null when unknown. */
 	@Column(name = "duration_min")
 	private Integer durationMin;
 }

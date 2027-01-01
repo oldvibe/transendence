@@ -61,9 +61,9 @@ export const API_CONFIG = {
     joinPaths(...paths: string[]): string {
         return paths.map((path, index) => {
             if (index === 0) {
-                return path.replace(/\/+$/, ''); // Remove trailing slashes from the first path
+                return path.replace(/\/+$/, '');
             } else {
-                return path.replace(/^\/+|\/+$/g, ''); // Remove leading and trailing slashes from subsequent paths
+                return path.replace(/^\/+|\/+$/g, '');
             }
         }).join('');
     }

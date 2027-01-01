@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Place detail; the long translated description is intentionally detail-only. */
 public record PlaceDetailDto(
 		UUID id,
 		UUID cityId,

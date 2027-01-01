@@ -1,15 +1,7 @@
-/**
- * Translations dictionary for the Admin page (`en`, `fr`, and `ar`).
- *
- * Instead of using Transloco JSON files for admin-specific copy, this file
- * stores typed strings and helper functions (like pluralization) in TypeScript
- * so missing keys are caught at compile time.
- */
 
 import { LanguageCode } from '@/core/services/language.service';
 import { ModerationFilter, ModerationType } from '../models/admin.model';
 
-/** Identifiers for every error message the Admin page can display. */
 export type AdminErrorKey =
   | 'loadFailed'
   | 'updateStatusFailed'
@@ -23,7 +15,6 @@ export type AdminErrorKey =
   | 'unauthorized'
   | 'forbidden';
 
-/** Shape of all translated labels, messages, and formatting functions for one language. */
 export interface AdminTranslations {
   eyebrow: string;
   usersCount: (count: number) => string;
@@ -126,7 +117,6 @@ export interface AdminTranslations {
   errors: Record<AdminErrorKey, string>;
 }
 
-/** Mapping from supported language code (`en`, `fr`, `ar`) to its Admin translations. */
 export const ADMIN_TRANSLATIONS: Record<LanguageCode, AdminTranslations> = {
   en: {
     eyebrow: 'Administration',

@@ -18,7 +18,6 @@ import {
   Role,
 } from './models/admin.model';
 
-// Base URLs built from the shared API configuration so endpoints stay consistent.
 const ADMIN_BASE = `${API_CONFIG.BASE_URL}${API_CONFIG.ADMIN}`;
 const USERS_ENDPOINT = `${ADMIN_BASE}/users`;
 const MODERATION_ENDPOINT = `${ADMIN_BASE}/moderation`;
@@ -28,11 +27,6 @@ const CSRF_ENDPOINT = `${API_CONFIG.BASE_URL}${API_CONFIG.AUTH.CSRF}`;
 export class AdminApi {
   private readonly api = inject(ApiClient);
 
-  /**
-   * Fetches one page of users, optionally filtered by a search string.
-   * If the backend returns a plain array instead of a page object, `toPage` wraps it
-   * so the component always receives the same `PageResponse` shape.
-   */
   listUsers(page = 0, size = 20, search = ''): Observable<PageResponse<AdminUser>> {
     const params: QueryParams = { page, size };
     const trimmed = search.trim();
@@ -45,13 +39,11 @@ export class AdminApi {
       .pipe(map((response) => this.normalizeUsersPage(response, page, size)));
   }
 
-  /** Fetches full details for a single user by ID. */
   getUser(userId: string): Observable<AdminUser> {
     const safeId = encodeURIComponent(userId);
     return this.api.get<AdminUser>(`${USERS_ENDPOINT}/${safeId}`);
   }
 
-  /** Enables or disables a user account (`enabled = false` blocks them from signing in). */
   updateStatus(userId: string, enabled: boolean): Observable<AdminUser | void> {
     const safeId = encodeURIComponent(userId);
     return this.withCsrf(() =>
@@ -59,7 +51,6 @@ export class AdminApi {
     );
   }
 
-  /** Replaces a user's list of roles (for example `['USER']` or `['USER', 'ADMIN']`). */
   updateRoles(userId: string, roles: Role[]): Observable<AdminUser> {
     const safeId = encodeURIComponent(userId);
     return this.withCsrf(() =>
@@ -67,16 +58,11 @@ export class AdminApi {
     );
   }
 
-  /** Permanently deletes a user account from the database. */
   deleteUser(userId: string): Observable<void> {
     const safeId = encodeURIComponent(userId);
     return this.withCsrf(() => this.api.delete<void>(`${USERS_ENDPOINT}/${safeId}`));
   }
 
-  /**
-   * Fetches one page of moderated content (trips, chat messages, discussions, or replies).
-   * Pass `hidden` to filter by hidden-only (`true`) or visible-only (`false`).
-   */
   listModeration(
     type: ModerationType,
     page = 0,
@@ -90,7 +76,6 @@ export class AdminApi {
     return this.api.get<PageResponse<ModerationItem>>(MODERATION_ENDPOINT, params);
   }
 
-  /** Hides (`hidden = true`) or restores (`hidden = false`) a moderated content item. */
   setModerationHidden(
     type: ModerationType,
     contentId: string,
@@ -111,7 +96,6 @@ export class AdminApi {
     return this.api.get<{ token: string }>(CSRF_ENDPOINT).pipe(switchMap(() => sendRequest()));
   }
 
-  /** Converts either an array or a `PageResponse` into a consistent `PageResponse`. */
   private normalizeUsersPage(
     response: AdminUsersResponse,
     page: number,

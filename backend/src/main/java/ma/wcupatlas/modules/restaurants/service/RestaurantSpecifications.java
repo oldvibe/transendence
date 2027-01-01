@@ -34,12 +34,10 @@ public final class RestaurantSpecifications {
 	private RestaurantSpecifications() {
 	}
 
-	/** Shorter version used by the tests: searches the English names only. */
 	public static Specification<Restaurant> of(RestaurantQuery q) {
 		return of(q, CatalogLocalizationService.DEFAULT_LANGUAGE);
 	}
 
-	/** AND of every filter in the (already validated) query; null fields add no predicate. */
 	public static Specification<Restaurant> of(RestaurantQuery q, String language) {
 		return isListed()
 				.and(hasCity(q.cityId()))
@@ -94,22 +92,18 @@ public final class RestaurantSpecifications {
 		return cb.exists(subquery);
 	}
 
-	/** Only rows that were verified; see {@link ma.wcupatlas.modules.catalog.entity.CatalogItem}. */
 	private static Specification<Restaurant> isListed() {
 		return (root, query, cb) -> cb.isTrue(root.get("listed"));
 	}
 
-	/** Restaurants in the given city. */
 	private static Specification<Restaurant> hasCity(UUID cityId) {
 		return (root, query, cb) -> cityId == null ? null : cb.equal(root.get("city").get("id"), cityId);
 	}
 
-	/** Restaurants of one cuisine code. */
 	private static Specification<Restaurant> hasCuisine(Cuisine cuisine) {
 		return (root, query, cb) -> cuisine == null ? null : cb.equal(root.get("cuisine"), cuisine);
 	}
 
-	/** Restaurants of one price range. */
 	private static Specification<Restaurant> hasPriceRange(PriceRange priceRange) {
 		return (root, query, cb) -> priceRange == null ? null : cb.equal(root.get("priceRange"), priceRange);
 	}
@@ -120,7 +114,6 @@ public final class RestaurantSpecifications {
 				: cb.greaterThanOrEqualTo(root.get("ratingAvg"), minRating);
 	}
 
-	/** Straight-line distance to the city's primary stadium ≤ the limit (km). */
 	private static Specification<Restaurant> distanceToStadiumAtMost(BigDecimal distanceKm) {
 		return (root, query, cb) -> distanceKm == null ? null
 				: cb.lessThanOrEqualTo(root.get("distanceKm"), distanceKm);

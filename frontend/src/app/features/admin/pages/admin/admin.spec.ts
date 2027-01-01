@@ -1,9 +1,3 @@
-/**
- * Unit and route-guard tests for the Admin page (`/admin`).
- *
- * Uses `HttpTestingController` to intercept HTTP calls and return fake backend
- * responses without needing a live server.
- */
 
 import { Dialog } from '@angular/cdk/dialog';
 import { provideHttpClient } from '@angular/common/http';

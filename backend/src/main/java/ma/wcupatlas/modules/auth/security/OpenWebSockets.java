@@ -15,11 +15,6 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.WebSocketHandlerDecorator;
 import org.springframework.web.socket.handler.WebSocketHandlerDecoratorFactory;
 
-/**
- * Remembers the open WebSockets so they can be closed as soon as the account behind them loses
- * access. {@link SessionStompAuthenticationInterceptor} only checks what a client sends, so without
- * this a connection that just listens would keep receiving the chat.
- */
 @Component
 public class OpenWebSockets implements WebSocketHandlerDecoratorFactory {
 
@@ -44,7 +39,6 @@ public class OpenWebSockets implements WebSocketHandlerDecoratorFactory {
         };
     }
 
-    /** Runs after the commit, so a client that reconnects at once is checked against the new state. */
     @TransactionalEventListener
     public void closeConnections(SignInsEndedEvent event) {
         sessions.values().stream()

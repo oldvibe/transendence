@@ -5,7 +5,7 @@ import org.springframework.data.domain.Page;
 
 /**
  * Shared pagination envelope returned by every paginated list endpoint —
- * frozen shape from docs/api-conventions.md ("Pagination shape"):
+ * frozen shape from the API contract ("Pagination shape"):
  * {@code { content, page, size, totalElements, totalPages }}.
  *
  * <p>Spring Data remains the single source of truth for paging/counting:
@@ -26,11 +26,6 @@ public record PageResponse<T>(
 		long totalElements,
 		int totalPages) {
 
-	/**
-	 * Wraps a Spring Data {@link Page}, copying its metadata verbatim. This is
-	 * the integration point for repositories/services — including empty pages,
-	 * which produce {@code totalElements=0}, {@code totalPages=0}.
-	 */
 	public static <T> PageResponse<T> from(Page<T> page) {
 		return new PageResponse<>(
 				page.getContent(),
@@ -40,13 +35,6 @@ public record PageResponse<T>(
 				page.getTotalPages());
 	}
 
-	/**
-	 * Empty envelope for endpoints that short-circuit without hitting Spring
-	 * Data, keeping the JSON shape identical to {@link #from(Page)}.
-	 *
-	 * @param page zero-based page index being reported
-	 * @param size page size being reported
-	 */
 	public static <T> PageResponse<T> empty(int page, int size) {
 		return new PageResponse<>(List.of(), page, size, 0L, 0);
 	}

@@ -136,7 +136,6 @@ class OnlineUserServiceTest {
             .anyMatch(event -> event.userId().equals(userId));
     }
 
-    /** Captures every payload broadcast so far on the presence topic. */
     private List<PresenceEvent> broadcasts() {
         ArgumentCaptor<Object> payload = ArgumentCaptor.forClass(Object.class);
         verify(messagingTemplate, atLeastOnce())

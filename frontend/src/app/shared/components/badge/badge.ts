@@ -12,14 +12,10 @@ export type BadgeSize = 'sm' | 'md';
 })
 export class Badge {
 
-  /** Visual tone. */
   readonly variant = input<BadgeVariant>('neutral');
   readonly size = input<BadgeSize>('sm');
-  /** Material Symbols name rendered before the label. */
   readonly icon = input<string | null>(null);
-  /** Leading status dot instead of an icon. */
   readonly dot = input(false);
-  /** Renders a toggleable filter chip (`<button aria-pressed>`) instead of a static pill. */
   readonly interactive = input(false);
   readonly pressed = input(false);
 

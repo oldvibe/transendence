@@ -13,11 +13,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
-/**
- * T7.1 — city repository basics against real Postgres 17: pagination
- * metadata, the controller's sort whitelist fields ({@code name, slug,
- * stadiumName}) and unknown-id behaviour (empty Optional → 404 upstream).
- */
 class CityRepositoryTest extends CatalogDataJpaTest {
 
 	@Autowired

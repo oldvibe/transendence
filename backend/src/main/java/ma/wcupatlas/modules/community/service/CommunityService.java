@@ -60,7 +60,6 @@ public class CommunityService {
         return channel(c, user);
     }
 
-    /** Lists every channel, oldest first. */
     @Transactional(readOnly = true)
     public PageResponse<CommunityDtos.Channel> list(UUID user, Pageable p) {
         return PageResponse.from(
@@ -96,7 +95,6 @@ public class CommunityService {
         return discussion(discussions.save(d));
     }
 
-    /** Lists the visible discussions of a channel in the requested order. */
     @Transactional(readOnly = true)
     public PageResponse<CommunityDtos.Discussion> listDiscussions(
         UUID user,

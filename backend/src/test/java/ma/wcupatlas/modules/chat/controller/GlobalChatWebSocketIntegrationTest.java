@@ -336,7 +336,6 @@ class GlobalChatWebSocketIntegrationTest {
         assertThat(aliceSession.isConnected()).isFalse();
     }
 
-    /** Reading the chat needs a valid sign-in too, so the socket closes without waiting for a message. */
     @Test
     void openConnectionsCloseWhenTheAccountIsDisabled() throws Exception {
         User alice = createUser("Alice");
@@ -465,11 +464,6 @@ class GlobalChatWebSocketIntegrationTest {
         );
     }
 
-    /**
-     * The simple broker does not answer STOMP RECEIPT frames, so a broadcast is
-     * the only observable proof that a subscription is registered. Send
-     * warm-up messages until both clients see one, then start clean.
-     */
     private void awaitBothSubscribed(
         StompSession sender,
         BlockingQueue<ChatMessageResponse> receivedByAlice,

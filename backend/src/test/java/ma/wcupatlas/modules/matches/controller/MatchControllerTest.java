@@ -38,10 +38,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-/**
- * T7.2 — match web slice: list (pagination shape, date filters), detail,
- * 404, and the two contract 400s — unparseable ISO instant and unknown sort.
- */
 @WebMvcTest(controllers = MatchController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @Import({MatchService.class, ApiLanguageResolver.class})

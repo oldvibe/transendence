@@ -187,12 +187,6 @@ class GlobalChatPresenceIntegrationTest {
         return received;
     }
 
-    /**
-     * The simple broker does not answer STOMP RECEIPT frames, so a presence
-     * broadcast is the only observable proof that a subscription is
-     * registered. Connect and disconnect short-lived users until the
-     * subscription receives one, then start clean.
-     */
     private void awaitPresenceSubscription(BlockingQueue<PresenceEvent> received) throws Exception {
         for (int attempt = 0; attempt < 20; attempt++) {
             User warmUp = createUser("Warm-up");
@@ -209,7 +203,6 @@ class GlobalChatPresenceIntegrationTest {
         );
     }
 
-    /** Waits for the next update about that user, ignoring the others. */
     private PresenceEvent await(BlockingQueue<PresenceEvent> received, UUID userId)
             throws InterruptedException {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS);

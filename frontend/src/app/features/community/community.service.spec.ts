@@ -1,9 +1,3 @@
-/**
- * Unit tests for `CommunityService`.
- *
- * Uses `HttpTestingController` to verify URLs, HTTP methods, query parameters,
- * request bodies, and live online/offline presence state.
- */
 
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';

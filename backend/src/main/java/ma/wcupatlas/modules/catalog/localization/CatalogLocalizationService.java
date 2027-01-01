@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CatalogLocalizationService {
 
-    /** The language stored on the catalog rows. */
     public static final String DEFAULT_LANGUAGE = ApiLanguageResolver.DEFAULT_LANGUAGE;
 
     private final CatalogTranslationRepository catalogTranslationRepository;
@@ -29,13 +28,6 @@ public class CatalogLocalizationService {
         this.catalogTranslationRepository = catalogTranslationRepository;
     }
 
-    /**
-     * Loads the translations of several rows with a single query. A list page
-     * calls this once, instead of once per row.
-     *
-     * @return translations by row id; a row without a translation is absent, and
-     *         the map is empty for English or an empty id list (no query is run)
-     */
     public Map<UUID, CatalogTranslation> forResources(TranslatableResource resourceType,
             Collection<UUID> resourceIds, String language) {
         if (resourceIds.isEmpty() || DEFAULT_LANGUAGE.equals(language)) {
@@ -51,7 +43,6 @@ public class CatalogLocalizationService {
         return translationsById;
     }
 
-    /** Loads the translation of one row, or null when there is none or the language is English. */
     public CatalogTranslation forResource(TranslatableResource resourceType, UUID resourceId, String language) {
         return forResources(resourceType, List.of(resourceId), language).get(resourceId);
     }

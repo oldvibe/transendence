@@ -28,18 +28,15 @@ public class Hotel extends CatalogItem {
 	@Column(name = "type", nullable = false)
 	private HotelType type;
 
-	/** From 1 to 5, also checked by the database; null for a hotel without stars, such as a hostel. */
 	@Column
 	private Integer stars;
 
-	/** MAD per night; null when no reliable source gives a price. */
 	@Column(name = "price_per_night", precision = 12, scale = 2)
 	private BigDecimal pricePerNight;
 
 	@Column(name = "rating_avg", precision = 3, scale = 2)
 	private BigDecimal ratingAvg;
 
-	/** Distance to the city's PRIMARY stadium, in km. */
 	@Column(name = "distance_km", nullable = false, precision = 7, scale = 2)
 	private BigDecimal distanceKm;
 
@@ -49,7 +46,6 @@ public class Hotel extends CatalogItem {
 	@Column(name = "rating_count", nullable = false)
 	private Integer ratingCount = 0;
 
-	/** Street address, or null when unknown. */
 	@Column(length = 500)
 	private String address;
 }

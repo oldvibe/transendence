@@ -15,7 +15,6 @@ public final class HotelMapper {
 	private HotelMapper() {
 	}
 
-	/** List item with the translated name; {@code translation} may be null. */
 	public static HotelDto toDto(Hotel hotel, CatalogTranslation translation) {
 		return new HotelDto(hotel.getId(), hotel.getCity().getId(),
 				CatalogTranslation.nameOr(translation, hotel.getName()), hotel.getType().name(),
@@ -23,7 +22,6 @@ public final class HotelMapper {
 				hotel.getLatitude(), hotel.getLongitude(), hotel.getDistanceKm(), hotel.getDistanceToTransportKm(), hotel.getImageUrl());
 	}
 
-	/** Detail view: the list fields plus the translated description. */
 	public static HotelDetailDto toDetailDto(Hotel hotel, CatalogTranslation translation) {
 		return new HotelDetailDto(hotel.getId(), hotel.getCity().getId(),
 				CatalogTranslation.nameOr(translation, hotel.getName()), hotel.getType().name(),

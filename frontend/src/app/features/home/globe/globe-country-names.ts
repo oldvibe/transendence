@@ -1,11 +1,4 @@
-/**
- * Country names in the active language.
- *
- * English uses the names stored with the globe data. Other languages use the list built into
- * the browser (`Intl.DisplayNames`), which needs the two-letter code of each country.
- */
 
-/** Two-letter and numeric ISO 3166-1 codes of the countries drawn on the globe. */
 const ISO_CODES =
   'FJ242 TZ834 CA124 US840 KZ398 UZ860 PG598 ID360 AR032 CL152 CD180 SO706 KE404 SD729 TD148 ' +
   'HT332 DO214 RU643 BS044 FK238 NO578 GL304 TF260 TL626 ZA710 LS426 MX484 UY858 BR076 BO068 PE604 ' +
@@ -23,13 +16,11 @@ const ALPHA2_BY_ID: ReadonlyMap<string, string> = new Map(
   ISO_CODES.split(' ').map((entry) => [entry.slice(2), entry.slice(0, 2)]),
 );
 
-/** Returns a function that names a country in `lang`, or keeps its English name if unknown. */
 export function countryNamer(lang: string): (country: { id: string; name: string }) => string {
   if (lang === 'en') {
     return (country) => country.name;
   }
   const names = new Intl.DisplayNames([lang], { type: 'region', fallback: 'none' });
-  // The long form of PS is "Palestinian Territories"; the short form is "Palestine", as in the atlas.
   const shortNames = new Intl.DisplayNames([lang], { type: 'region', style: 'short', fallback: 'none' });
 
   return (country) => {

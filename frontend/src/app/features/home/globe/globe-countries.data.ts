@@ -1,39 +1,21 @@
-/**
- * Static dataset of the 48 participating 2030 World Cup nations and their metadata.
- *
- * Used by both `WorldCupGlobe` (for filters, search, and UI chips/cards) and
- * `WorldCupGlobeEngine` (to paint flags onto the globe texture and draw flight arcs).
- */
 
-/** FIFA regional confederation code for filtering nations in the dock. */
 export type Confederation = 'CAF' | 'UEFA' | 'CONMEBOL' | 'CONCACAF' | 'AFC' | 'OFC';
 
-/** Tournament role of a nation (co-host, centenary celebration host, or qualifier). */
 export type NationRole = 'co-host' | 'centenary-host' | 'qualifier';
 
-/** Metadata for one participating 2030 World Cup nation. */
 export interface WorldCup2030Country {
-  /** ISO 3166-1 numeric code matching Natural Earth 110m geometry id. */
   readonly id: string;
-  /** English name. Other languages come from `globe-country-names.ts`. */
   readonly name: string;
-  /** Short 3-letter FIFA/broadcast code. */
   readonly code: string;
-  /** Exact SVG filename under /assets/flags/svg/. */
   readonly flagFile: string;
-  /** Regional FIFA confederation this country belongs to. */
   readonly confederation: Confederation;
-  /** Whether the nation is a 2030 host or a participating qualifier. */
   readonly role: NationRole;
-  /** Anchor [longitude, latitude] in degrees for beacons, arcs, and fly-to camera. */
   readonly coords: readonly [number, number];
   /** Primary flag stripe colors used as an instant fallback before SVG texture upload completes. */
   readonly palette: readonly [string, string, string];
 }
 
-/** Master list of all 48 World Cup 2030 participating nations grouped by host role and confederation. */
 export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
-  // === 2030 Co-Hosts (Morocco, Spain, Portugal) & Centenary Hosts (Uruguay, Argentina, Paraguay) ===
   {
     id: '504',
     name: 'Morocco',
@@ -95,7 +77,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     palette: ['#d52b1e', '#ffffff', '#0038a8'],
   },
 
-  // === UEFA (14 additional nations = 16 total) ===
   {
     id: '250',
     name: 'France',
@@ -237,7 +218,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     palette: ['#e30a17', '#ffffff', '#e30a17'],
   },
 
-  // === CAF (9 additional nations = 10 total with Morocco) ===
   {
     id: '686',
     name: 'Senegal',
@@ -329,7 +309,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     palette: ['#cf0921', '#fcd20f', '#006b3f'],
   },
 
-  // === CONMEBOL (4 additional nations = 7 total with centenary hosts) ===
   {
     id: '076',
     name: 'Brazil',
@@ -371,7 +350,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     palette: ['#0039a6', '#ffffff', '#d52b1e'],
   },
 
-  // === CONCACAF (6 nations) ===
   {
     id: '840',
     name: 'United States',
@@ -433,7 +411,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     palette: ['#009b3a', '#fed100', '#000000'],
   },
 
-  // === AFC (8 nations) ===
   {
     id: '392',
     name: 'Japan',
@@ -515,7 +492,6 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
     palette: ['#000000', '#ffffff', '#007a3d'],
   },
 
-  // === OFC (1 nation) ===
   {
     id: '554',
     name: 'New Zealand',
@@ -528,12 +504,10 @@ export const WORLD_CUP_2030_COUNTRIES: ReadonlyArray<WorldCup2030Country> = [
   },
 ];
 
-/** Fast O(1) lookup map from ISO numeric country ID (e.g. '504') to its World Cup metadata. */
 export const WORLD_CUP_2030_BY_ID: ReadonlyMap<string, WorldCup2030Country> = new Map(
   WORLD_CUP_2030_COUNTRIES.map((country) => [country.id, country]),
 );
 
-/** Builds the browser Google search URL when a user opens a country in a new tab. */
 export function buildCountrySearchUrl(countryName: string): string {
   return `https://www.google.com/search?q=${encodeURIComponent(countryName)}`;
 }

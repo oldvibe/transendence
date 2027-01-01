@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Compact public place representation used by the paginated catalog list. */
 public record PlaceDto(
 		UUID id,
 		UUID cityId,

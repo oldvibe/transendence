@@ -51,8 +51,6 @@ public class WebSocketConfig
     public void registerStompEndpoints(
             StompEndpointRegistry registry) {
 
-        // Same allow-list as the REST API (APP_CORS_ORIGIN), so a deployment
-        // configures browser origins in exactly one place.
         registry.addEndpoint("/ws")
                 .setAllowedOrigins(allowedOrigins);
     }

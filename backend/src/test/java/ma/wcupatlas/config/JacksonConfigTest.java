@@ -14,7 +14,7 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Jackson JSON configuration — docs/api-conventions.md: camelCase fields,
+ * Jackson JSON configuration — the API contract: camelCase fields,
  * ISO-8601 UTC timestamps, lowercase UUIDs, nulls serialized, unknown request
  * fields tolerated, BigDecimal scales preserved. Boot already guarantees most
  * of this; {@link JacksonConfig} pins the UTC rendering of offset date/time

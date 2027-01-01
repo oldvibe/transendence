@@ -11,7 +11,6 @@ const unauthorized = { status: 401, statusText: 'Unauthorized' };
 const serverError = { status: 500, statusText: 'Server Error' };
 const user = { id: '1', displayName: 'Alice', email: 'alice@example.com', roles: ['USER'] } as unknown as User;
 
-/** Matches requests whose path ends with the given API route. */
 const at = (route: string) => (request: HttpRequest<unknown>) => request.url.endsWith(route);
 
 describe('AuthService', () => {

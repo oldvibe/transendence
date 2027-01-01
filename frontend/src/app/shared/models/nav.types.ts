@@ -7,5 +7,5 @@ export interface NavLink  {
     key: string;
     url: UrlTree | string | null;
     icon?: string;
-    items?: NavLink[]; // For dropdowns, an array of sub-links
+    items?: NavLink[];
 }

@@ -96,7 +96,6 @@ export function translateFormErrorMessages(
   return messages;
 }
 
-/** Text for each code of the backend's `ErrorCode` that the auth and account forms can receive. */
 export const SERVER_ERROR_MESSAGE_CODES: Record<string, string> = {
   'MISSING_FIELDS': 'auth.errors.missingField',
   'INVALID_EMAIL': 'auth.errors.invalidEmail',

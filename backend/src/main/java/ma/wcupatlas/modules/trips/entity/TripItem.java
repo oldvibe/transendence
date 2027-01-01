@@ -11,7 +11,6 @@ import ma.wcupatlas.shared.entity.AuditableEntity;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-/** One entry on a trip day; {@code refId} points to the catalog row and is null for a NOTE. */
 @Getter
 @Setter
 @NoArgsConstructor

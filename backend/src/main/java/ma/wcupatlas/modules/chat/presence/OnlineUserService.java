@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 public class OnlineUserService 
 {
 
-    /** Broker destination every global-chat client subscribes to. */
     public static final String PRESENCE_TOPIC = "/topic/global-presence";
 
     /** Session id -> the authenticated user that owns the STOMP session. */
@@ -62,7 +61,6 @@ public class OnlineUserService
         synchronized (sessions) 
         {
             user = sessions.remove(sessionId);
-            // Spring can publish the disconnect event more than once for the
             // same session, and the user may still have another tab open.
             if (user == null || hasOtherSession(user.id(), sessionId)) 
             {
@@ -79,7 +77,6 @@ public class OnlineUserService
      */
     public List<PresenceEvent> onlineUsers()
     {
-        // By id only: a user renamed between two tabs has two names here but is one person.
         Map<UUID, PresenceEvent> online = new LinkedHashMap<>();
         sessions.values().forEach(user -> online.putIfAbsent(
             user.id(), new PresenceEvent(user.id(), user.displayName(), PresenceStatus.ONLINE)));

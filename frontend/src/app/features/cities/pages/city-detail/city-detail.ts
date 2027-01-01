@@ -123,7 +123,6 @@ export class CityDetail {
     const state = this.state();
     return state.status === 'success' ? state.city : null;
   });
-  /** Local photos of the city; empty when none are stored for its slug. */
   readonly gallery = computed(() => {
     const city = this.city();
     return city ? CITY_PHOTO_GALLERY[city.slug] ?? [] : [];
@@ -171,7 +170,6 @@ export class CityDetail {
     const city = this.city();
     if (!city) return [];
     const locations: CityLocation[] = [];
-    // No image: the city photo is not a photo of the stadium.
     if (city.stadiumLat != null && city.stadiumLon != null) {
       locations.push({
         id: `stadium-${city.id}`,

@@ -13,7 +13,6 @@ import { getFormErrorMessage } from '@/shared/validators/form.validators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { handleServerError } from '@/shared/errors/server-error-handler';
 
-/** Six digits from the authenticator app, or a recovery code. */
 const CODE_PATTERN = /^\s*(\d{6}|[A-Za-z0-9-]{8,32})\s*$/;
 
 type state = 'idle' | 'submitting' | 'success' | 'error';
@@ -49,7 +48,6 @@ export class TwoFactorVerify {
     })
   });
 
-  /** Completes the pending login, loads the user, and opens the page they asked for. */
   verify(): void {
     if (this.form.invalid) {
       this.state.set('error');

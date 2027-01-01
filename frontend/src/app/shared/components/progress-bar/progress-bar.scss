@@ -113,7 +113,6 @@
   }
 
   .am-progress-bar__fill--indeterminate {
-    /* Keep a static segment so the unknown state stays visible. */
     transform: none;
     animation: none;
   }

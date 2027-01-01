@@ -136,7 +136,6 @@ class FreshMigrationTest {
         }
     }
 
-    /** V32 renames the later of two channels with the same name and no city, then forbids new ones. */
     @Test
     void channelsWithoutACityCannotShareAName() throws Exception {
         var postgres = TestPostgres.get();
@@ -163,7 +162,6 @@ class FreshMigrationTest {
         }
     }
 
-    /** V30 keeps every seeded id, so trip items saved before it still resolve. */
     @Test
     void catalogCorrectionKeepsIdsAndLeavesNoInventedValue() throws Exception {
         var postgres = TestPostgres.get();
@@ -186,14 +184,12 @@ class FreshMigrationTest {
                 assertThat(count(statement, "(SELECT 1 FROM " + table + " WHERE listed GROUP BY city_id, lower(name) HAVING count(*) > 1) d")).isZero();
             }
             assertThat(count(statement, "hotels WHERE price_per_night IS NOT NULL")).isZero();
-            // Every listed position is within 25 km of the centre of its own city.
             for (String table : new String[] {"hotels", "restaurants", "places"}) {
                 assertThat(count(statement, "(SELECT city_id FROM " + table + " WHERE listed GROUP BY city_id) d")).isEqualTo(6);
                 assertThat(count(statement, table + " i JOIN cities c ON c.id = i.city_id WHERE listed"
                     + " AND 111.2 * sqrt(power(i.latitude - c.lat, 2) + power((i.longitude - c.lon) * cos(radians(c.lat)), 2)) > 25")).isZero();
             }
             assertThat(count(statement, "matches WHERE NOT demo")).isZero();
-            // The Casablanca stadium is being built in Benslimane province, not in the city.
             assertThat(count(statement, "hotels h JOIN cities c ON c.id = h.city_id WHERE c.slug = 'casablanca' AND h.listed AND h.distance_km < 25")).isZero();
         }
     }

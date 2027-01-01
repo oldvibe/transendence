@@ -8,7 +8,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
-/** A compact team reference for the catalog match contract. */
 @Getter
 @Setter
 @NoArgsConstructor

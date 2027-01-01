@@ -10,27 +10,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-/**
- * Canonical pagination helper for every paginated AtlasMatch list endpoint
- * (docs/api-conventions.md "Pagination shape"): page defaults 0, size defaults
- * 20 and is capped at 100 (silently clamped), sorting is limited to a per-endpoint
- * whitelist so an unknown field becomes a 400 VALIDATION_ERROR via
- * {@link UnknownSortFieldException} instead of a silent empty result.
- *
- * <p>Reusable across modules (cities, matches, hotels, restaurants, …): it only
- * builds a Spring Data {@link Pageable}, so repository paging stays Spring Data's
- * job — no custom slicing/counting. Invalid pages and sort directions use the
- * standard {@link BusinessException} validation response.
- */
 public final class WebPageables {
 
-	/** Contract: default size when the client omits {@code size}. */
 	public static final int DEFAULT_SIZE = 20;
 
-	/** Contract: max size = 100, silently clamped (api-conventions.md). */
 	public static final int MAX_SIZE = 100;
 
-	/** Smallest page size a request can resolve to. */
 	private static final int MIN_SIZE = 1;
 
 	private WebPageables() {
@@ -71,23 +56,12 @@ public final class WebPageables {
 		throw new UnknownSortFieldException(sort);
 	}
 
-	/**
-	 * Variant for endpoints whose public sort keys differ from entity property
-	 * names (e.g. {@code distanceToStadiumKm} → {@code distanceKm}).
-	 *
-	 * @param allowedSorts lower-cased public key → entity property; a key that
-	 *                     is not listed → 400
-	 */
 	public static Pageable ofAliased(int page, int size, String sort, Map<String, String> allowedSorts) {
 		int clampedSize = clampSize(size);
 		validatePage(page, clampedSize);
 		return PageRequest.of(page, clampedSize, toAliasedSort(sort, allowedSorts));
 	}
 
-	/**
-	 * Parses {@code key[,asc|desc]} where the key is looked up lower-cased in
-	 * {@code allowed} (public key → entity property). Blank → unsorted; unknown key → 400.
-	 */
 	private static Sort toAliasedSort(String sort, Map<String, String> allowed) {
 		if (sort == null || sort.isBlank()) {
 			return Sort.unsorted();
@@ -100,17 +74,6 @@ public final class WebPageables {
 		return Sort.by(parseDirection(parts), property);
 	}
 
-	/**
-	 * Makes paging deterministic: without a unique last sort key, PostgreSQL may
-	 * return rows with equal values in a different order for each page, so a
-	 * row can be repeated or skipped.
-	 *
-	 * <p>Adds {@code id} as the last key. An unsorted request falls back to
-	 * creation order. Missing values (e.g. a hotel without stars) always come
-	 * last, also for {@code desc}, where PostgreSQL would put them first.
-	 *
-	 * @param pageable page request for an entity that extends {@code AuditableEntity}
-	 */
 	public static Pageable withStableOrder(Pageable pageable) {
 		Sort requested = pageable.getSortOr(Sort.by("createdAt"));
 		List<Sort.Order> orders = new ArrayList<>();
@@ -121,10 +84,6 @@ public final class WebPageables {
 		return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by(orders));
 	}
 
-	/**
-	 * Rejects negative pages, and pages so high that the row offset no longer
-	 * fits the {@code int} Spring Data needs, with a 400 INVALID_PAGE.
-	 */
 	private static void validatePage(int page, int size) {
 		if (page < 0) {
 			throw new BusinessException(ErrorCode.INVALID_PAGE, "Page number must be zero or higher.");
@@ -134,16 +93,10 @@ public final class WebPageables {
 		}
 	}
 
-	/** Clamps the requested size into {@code [MIN_SIZE, MAX_SIZE]} instead of rejecting it. */
 	private static int clampSize(int size) {
 		return Math.min(Math.max(size, MIN_SIZE), MAX_SIZE);
 	}
 
-	/**
-	 * Reads the optional direction part of a split sort value: missing → ASC,
-	 * {@code asc}/{@code desc} (any case) → that direction, anything else or
-	 * extra commas → 400 INVALID_SORT.
-	 */
 	private static Sort.Direction parseDirection(String[] parts) {
 		if (parts.length == 1) {
 			return Sort.Direction.ASC;

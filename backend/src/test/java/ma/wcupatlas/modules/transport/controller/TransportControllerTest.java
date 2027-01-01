@@ -34,10 +34,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-/**
- * T7.2 — transport web slice (T6.2 contract: list-only, unpaginated —
- * response is a plain JSON array, no PageResponse wrapper).
- */
 @WebMvcTest(controllers = TransportController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @Import({TransportOptionService.class, ApiLanguageResolver.class})

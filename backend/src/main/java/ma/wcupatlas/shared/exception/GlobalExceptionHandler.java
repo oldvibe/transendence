@@ -36,7 +36,7 @@ import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 /**
- * Single producer of the standard error shape (docs/api-conventions.md):
+ * Single producer of the standard error shape:
  * every module throws domain exceptions and lets this advice map them to
  * {@link ApiError}. Controllers must never hand-roll error responses.
  *
@@ -56,7 +56,6 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 public class GlobalExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-	/** PostgreSQL SQLSTATE for a duplicate value in a unique index. */
 	private static final String UNIQUE_VIOLATION = "23505";
 
 	/** PostgreSQL SQLSTATE for text it cannot store, such as a NUL character. */
@@ -99,7 +98,6 @@ public class GlobalExceptionHandler {
 		return build(ex.getCode(), ex.getMessage(), request, null);
 	}
 
-	/** {@code @Valid} request bodies inside controllers. */
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
 		String message = ex.getBindingResult().getFieldErrors().stream()
@@ -110,14 +108,12 @@ public class GlobalExceptionHandler {
 		return validationError(validationCode(ex.getBindingResult()), message, ex.getBindingResult(), request);
 	}
 
-	/** Form/query-object binding failures that are not {@code MethodArgumentNotValidException}. */
 	@ExceptionHandler(BindException.class)
 	public ResponseEntity<ApiError> handleBinding(BindException ex, HttpServletRequest request) {
 		return validationError(validationCode(ex.getBindingResult()), "Please check the highlighted fields.",
 				ex.getBindingResult(), request);
 	}
 
-	/** Validation of controller method parameters ({@code @Min}, {@code @Pattern}, …). */
 	@ExceptionHandler(HandlerMethodValidationException.class)
 	public ResponseEntity<ApiError> handleMethodValidation(HandlerMethodValidationException ex,
 			HttpServletRequest request) {
@@ -132,7 +128,6 @@ public class GlobalExceptionHandler {
 		return build(ErrorCode.VALIDATION_ERROR, "Please check the highlighted fields.", request, fieldErrors);
 	}
 
-	/** Bean validation outside MVC binding (e.g. service-level {@code @Validated}). */
 	@ExceptionHandler(ConstraintViolationException.class)
 	public ResponseEntity<ApiError> handleConstraintViolation(ConstraintViolationException ex,
 			HttpServletRequest request) {
@@ -155,7 +150,6 @@ public class GlobalExceptionHandler {
 				localized("error.invalid-value", request, ex.getName()), request, fieldErrors);
 	}
 
-	/** A blank path id (e.g. {@code /cities/%20}) is an invalid value, not a server error. */
 	@ExceptionHandler(MissingPathVariableException.class)
 	public ResponseEntity<ApiError> handleMissingPathVariable(MissingPathVariableException ex,
 			HttpServletRequest request) {
@@ -219,7 +213,6 @@ public class GlobalExceptionHandler {
 				"Please send a valid request and try again.", request, null);
 	}
 
-	/** Two simultaneous requests can both pass an "already exists" check; the unique index stops the second. */
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
 		if (ex.getMostSpecificCause() instanceof SQLException sql && UNIQUE_VIOLATION.equals(sql.getSQLState())) {
@@ -259,7 +252,6 @@ public class GlobalExceptionHandler {
 				java.util.Locale.forLanguageTag(apiLanguageResolver.resolveForMessage(request)));
 	}
 
-	/** Keeps the canonical English error contract available in narrow MVC slices. */
 	private static String fallbackMessage(String code, Object... arguments) {
 		return switch (code) {
 			case "error.not-found" -> arguments[0] + " not found: " + arguments[1];

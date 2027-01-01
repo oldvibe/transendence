@@ -37,11 +37,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-/**
- * T7.2 — hotel web slice: list (pagination shape + filter pass-through),
- * detail, 404s, and the three contract 400s — bad UUID/number, invalid
- * filter range, unknown sort key.
- */
 @WebMvcTest(controllers = HotelController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @Import({HotelService.class, ApiLanguageResolver.class})
@@ -73,7 +68,6 @@ class HotelControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content[0].name").value("Grand Atlas"))
 				.andExpect(jsonPath("$.content[0].type").value("HOTEL"))
-				// Frozen rule-2 scales over the wire.
 				.andExpect(jsonPath("$.content[0].pricePerNight").value(500.0))
 				.andExpect(jsonPath("$.content[0].ratingAvg").value(4.5))
 				.andExpect(jsonPath("$.content[0].distanceToStadiumKm").value(1.0))
@@ -84,9 +78,6 @@ class HotelControllerTest {
 
 	@Test
 	void allFiltersTogetherAreAccepted() throws Exception {
-		// The query record is built inside the service, so here we assert the
-		// happy path: every filter param parses, validates and returns 200.
-		// Filter semantics themselves are covered by HotelRepositoryTest (T7.1).
 		when(hotelRepository.findAll(anyHotelSpecification(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
 		UUID cityId = UUID.randomUUID();

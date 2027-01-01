@@ -5,13 +5,10 @@ import ma.wcupatlas.shared.exception.BusinessException;
 import ma.wcupatlas.shared.exception.ErrorCode;
 import ma.wcupatlas.shared.exception.LocalizedMessage;
 
-/** Shared checks for the decimal filters (price, rating, distance) of the catalog searches. */
 public final class CatalogFilterNumbers {
 
-	/** Far above any real price, rating or distance, and far below PostgreSQL's numeric limits. */
 	private static final int MAX_DIGITS = 100;
 
-	/** Ratings go from 0 to 5. */
 	private static final BigDecimal MAX_RATING = new BigDecimal("5");
 
 	private CatalogFilterNumbers() {
@@ -30,7 +27,6 @@ public final class CatalogFilterNumbers {
 		if (value == null) {
 			return;
 		}
-		// The cast to long matters: Math.abs(Integer.MIN_VALUE) is still negative for an int.
 		long exponentSize = Math.abs((long) value.scale());
 		if (exponentSize > MAX_DIGITS || value.precision() > MAX_DIGITS) {
 			throw new BusinessException(ErrorCode.VALIDATION_ERROR,

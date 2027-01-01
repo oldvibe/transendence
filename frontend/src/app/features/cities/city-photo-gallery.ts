@@ -19,7 +19,6 @@ function commons(file: string, author: string, license: string, page: string): C
   };
 }
 
-/** The stadium in Rabat, shown on the home page and next to the sign-in forms. */
 export const STADIUM_PHOTO = commons(
   'hero/stadium-moulay-abdellah.webp', 'Reda Benkhadra', 'CC BY-SA 4.0', 'Moulay_Abdellah_Stadium.jpg',
 );
@@ -33,7 +32,6 @@ export const TANGIER_PORT = commons(
   'cities/tangier-port.webp', 'Fatima ezzahra el bouabi', 'CC BY 4.0', 'Tangier_port.jpg',
 );
 
-/** Local photographs per city slug; the primary city image remains API-driven. */
 export const CITY_PHOTO_GALLERY: Readonly<Record<string, readonly CityPhoto[]>> = {
   agadir: [
     commons('cities/agadir-port.webp', 'Abdeaitali', 'CC BY-SA 4.0', 'Port_of_Agadir_from_Kasbah_of_Agadir_Oufella.jpg'),

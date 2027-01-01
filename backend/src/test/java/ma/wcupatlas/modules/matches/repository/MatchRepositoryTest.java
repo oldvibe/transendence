@@ -21,12 +21,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
-/**
- * T7.1 — match filter specifications against real Postgres 17: cityId, the
- * dateFrom kickoff lower bound and exclusive upper bound (the controller turns
- * an inclusive Morocco calendar date into the next day), combined, all-nulls,
- * {@link MatchRepository#findByCityId}, pagination, sort.
- */
 class MatchRepositoryTest extends CatalogDataJpaTest {
 
 	@Autowired

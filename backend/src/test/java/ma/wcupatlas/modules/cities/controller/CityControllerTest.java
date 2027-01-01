@@ -82,7 +82,6 @@ class CityControllerTest {
 
 		mockMvc.perform(get("/api/v1/cities"))
 				.andExpect(status().isOk())
-				// Frozen PageResponse contract: exactly these five keys.
 				.andExpect(jsonPath("$.content[0].name").value("Casablanca"))
 				.andExpect(jsonPath("$.content[0].slug").value("casablanca"))
 				.andExpect(jsonPath("$.content[0].matchCount").value(2))

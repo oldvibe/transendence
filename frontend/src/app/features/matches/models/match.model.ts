@@ -44,7 +44,6 @@ export interface Match {
   homeTeam: TeamSummary | null;
   awayTeam: TeamSummary | null;
   location: MatchLocation;
-  /** True for an invented sample fixture; always labelled as such. */
   demo?: boolean;
 }
 

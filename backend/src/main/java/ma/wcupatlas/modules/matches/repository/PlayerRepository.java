@@ -7,10 +7,8 @@ import ma.wcupatlas.modules.matches.entity.Player;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-/** Team squads. */
 public interface PlayerRepository extends JpaRepository<Player, UUID> {
 
-    /** Squads of several teams in one query, with the team fetched for grouping. */
     @EntityGraph(attributePaths = "team")
     List<Player> findByTeamIdInOrderByJerseyNumberAsc(Collection<UUID> teamIds);
 }
