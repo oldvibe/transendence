@@ -47,7 +47,6 @@ public abstract class CatalogDataJpaTest {
 		return repository.saveAndFlush(entity);
 	}
 
-	// FK-safe order: catalog rows + matches reference cities (no cascade).
 	@BeforeEach
 	@AfterEach
 	void cleanTables() {

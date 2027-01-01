@@ -1,9 +1,3 @@
-/**
- * Unit tests for `UserProfile`.
- *
- * Verifies relationship views (FRIEND, RECEIVED, SENT, SELF, NONE), recent message filtering,
- * restricting `Add friend` to users found in global chat, and button action outputs.
- */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';

@@ -16,18 +16,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Restaurant endpoints (docs/api-conventions.md). They are public: {@code SecurityConfig}
- * allows GET on this path without signing in.
- */
 @RestController
 @RequestMapping("/api/v1/restaurants")
 public class RestaurantController {
 
-	/**
-	 * Sort keys a client may use (in lower case) → entity property. Any other key
-	 * answers 400, so nobody can sort by a field that we did not choose to expose.
-	 */
 	private static final Map<String, String> SORT_ALIASES = Map.of(
 			"name", "name",
 			"ratingavg", "ratingAvg",
@@ -41,11 +33,6 @@ public class RestaurantController {
 		this.apiLanguageResolver = apiLanguageResolver;
 	}
 
-	/**
-	 * GET /api/v1/restaurants?cityId=&cuisine=&priceRange=&minRating=&maxDistanceToStadiumKm=&page=&size=&sort=
-	 * → 200 Page&lt;RestaurantDto&gt;. Unparseable numbers/UUID → 400 via shared
-	 * handler; unknown priceRange value → 400 VALIDATION_ERROR.
-	 */
 	@GetMapping
 	public PageResponse<RestaurantDto> list(
 			@RequestParam(required = false) UUID cityId,
@@ -63,7 +50,6 @@ public class RestaurantController {
 		return restaurantService.list(query, WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));
 	}
 
-	/** GET /api/v1/restaurants/{restaurantId} → 200 RestaurantDetailDto · 404 unknown id */
 	@GetMapping("/{restaurantId}")
 	public RestaurantDetailDto get(@PathVariable UUID restaurantId, @RequestParam(required = false) String lang) {
 		return restaurantService.get(restaurantId, apiLanguageResolver.resolve(lang));

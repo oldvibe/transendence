@@ -8,11 +8,6 @@ import ma.wcupatlas.shared.exception.ErrorCode;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
-/**
- * Shared API language policy: explicit {@code lang}, then Accept-Language,
- * then English. Catalog endpoints use this for localized display values and
- * the shared error handler uses it for localized user-facing messages.
- */
 @Component
 public class ApiLanguageResolver {
 
@@ -27,13 +22,6 @@ public class ApiLanguageResolver {
         return resolve(requestedLanguage, LocaleContextHolder.getLocale());
     }
 
-    /**
-     * Resolves to {@code en}, {@code fr} or {@code ar}; regional tags use their base
-     * language ({@code fr-MA} → {@code fr}). An unsupported header falls back to English.
-     *
-     * @param requestedLanguage the {@code lang} parameter, or null when it was not sent
-     * @throws BusinessException 400 INVALID_LANGUAGE for a blank or unsupported {@code lang}
-     */
     public String resolve(String requestedLanguage, Locale headerLocale) {
         if (requestedLanguage != null) {
             if (requestedLanguage.isBlank()) {
@@ -57,8 +45,6 @@ public class ApiLanguageResolver {
             requestedLanguage = request.getParameter("lang");
         }
         catch (IllegalStateException ex) {
-            // Reading a parameter also reads an uploaded file, which fails when it is too large.
-            // The controller meets the same failure and answers with the standard error.
             requestedLanguage = null;
         }
         try {

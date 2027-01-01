@@ -20,10 +20,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Read-only list of transport options, with names in the requested language.
- * There is no detail page: the list already contains everything we show.
- */
 @Service
 @Transactional(readOnly = true)
 public class TransportOptionService {
@@ -51,7 +47,6 @@ public class TransportOptionService {
 		}
 		Page<TransportOption> options = transportOptionRepository.findAll(TransportSpecifications.of(query),
 				WebPageables.withStableOrder(pageable));
-		// One query for the translations of the whole page, instead of one query per row.
 		List<UUID> optionIds = options.getContent().stream().map(TransportOption::getId).toList();
 		Map<UUID, CatalogTranslation> optionTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.TRANSPORT, optionIds, language);

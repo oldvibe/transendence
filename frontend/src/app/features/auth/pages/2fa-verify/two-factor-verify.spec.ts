@@ -11,7 +11,6 @@ describe('TwoFactorVerify', () => {
   const auth = { verifyTwoFactorCode: vi.fn(), loadCurrentUser: vi.fn() };
   const navigation = { continueAfterAuth: vi.fn() };
 
-  /** Renders the page, types a code and submits the form. */
   function submit(code: string) {
     TestBed.configureTestingModule({
       imports: [TwoFactorVerify, translocoTesting()],

@@ -15,10 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * City endpoints (docs/api-conventions.md). They are public: {@code SecurityConfig}
- * allows GET on this path without signing in.
- */
 @RestController
 @RequestMapping("/api/v1/cities")
 public class CityController {
@@ -34,7 +30,6 @@ public class CityController {
 		this.apiLanguageResolver = apiLanguageResolver;
 	}
 
-	/** GET /api/v1/cities?page=&size=&sort= → 200 Page&lt;CityDto&gt; */
 	@GetMapping
 	public PageResponse<CityDto> list(
 			@RequestParam(defaultValue = "0") int page,
@@ -44,13 +39,11 @@ public class CityController {
 		return cityService.list(WebPageables.of(page, size, sort, "name", "slug", "stadiumName"), apiLanguageResolver.resolve(lang));
 	}
 
-	/** GET /api/v1/cities/{cityId} → 200 CityDetailDto · 404 unknown id */
 	@GetMapping("/{cityId}")
 	public CityDetailDto get(@PathVariable UUID cityId, @RequestParam(required = false) String lang) {
 		return cityService.get(cityId, apiLanguageResolver.resolve(lang));
 	}
 
-	/** GET /api/v1/cities/{cityId}/matches?page=&size= → 200 Page&lt;MatchDto&gt; */
 	@GetMapping("/{cityId}/matches")
 	public PageResponse<MatchDto> listMatches(
 			@PathVariable UUID cityId,

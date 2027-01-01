@@ -20,12 +20,6 @@ public final class MatchMapper {
 	private MatchMapper() {
 	}
 
-	/**
-	 * Maps a match with its city/stadium and team names in the requested language.
-	 *
-	 * @param cityTranslation  the city's translation row, or null for English
-	 * @param teamTranslations translation rows keyed by team id (may be empty)
-	 */
 	public static MatchDto toDto(Match match, CatalogTranslation cityTranslation,
 			Map<UUID, CatalogTranslation> teamTranslations) {
 		City city = match.getCity();
@@ -36,7 +30,6 @@ public final class MatchMapper {
 				location(city, cityTranslation), match.isDemo());
 	}
 
-	/** City id plus translated city and stadium names. */
 	private static MatchLocationDto location(City city, CatalogTranslation translation) {
 		return new MatchLocationDto(city.getId(), CatalogTranslation.nameOr(translation, city.getName()),
 				CatalogTranslation.stadiumNameOr(translation, city.getStadiumName()));
@@ -57,7 +50,6 @@ public final class MatchMapper {
 		return new TeamSummaryDto(null, legacyName, null);
 	}
 
-	/** Score, or null when neither side has a score yet. */
 	private static MatchScoreDto score(Match match) {
 		if (match.getHomeScore() == null && match.getAwayScore() == null) {
 			return null;

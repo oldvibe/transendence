@@ -34,11 +34,9 @@ public class Match extends AuditableEntity {
 	@Column(name = "match_code", nullable = false, unique = true)
 	private String matchCode;
 
-	/** Home team name as text, from before the teams table; used when there is no team reference. */
 	@Column(name = "home_team")
 	private String homeTeam;
 
-	/** Away team name as text, from before the teams table; used when there is no team reference. */
 	@Column(name = "away_team")
 	private String awayTeam;
 
@@ -70,10 +68,6 @@ public class Match extends AuditableEntity {
 	@Column(nullable = false)
 	private boolean demo;
 
-	/**
-	 * Stored as text. ORDINAL would store the position in the enum, so adding a
-	 * stage in the middle would silently change the meaning of existing rows.
-	 */
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
 	private MatchStage stage;

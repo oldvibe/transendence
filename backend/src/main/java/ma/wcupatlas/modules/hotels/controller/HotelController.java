@@ -16,18 +16,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Hotel endpoints (docs/api-conventions.md). They are public: {@code SecurityConfig}
- * allows GET on this path without signing in.
- */
 @RestController
 @RequestMapping("/api/v1/hotels")
 public class HotelController {
 
-	/**
-	 * Sort keys a client may use (in lower case) → entity property. Any other key
-	 * answers 400, so nobody can sort by a field that we did not choose to expose.
-	 */
 	private static final Map<String, String> SORT_ALIASES = Map.of(
 			"pricepernight", "pricePerNight",
 			"ratingavg", "ratingAvg",
@@ -43,10 +35,6 @@ public class HotelController {
 		this.apiLanguageResolver = apiLanguageResolver;
 	}
 
-	/**
-	 * GET /api/v1/hotels?cityId=&minPrice=&maxPrice=&minStars=&minRating=&maxDistanceToStadiumKm=&maxDistanceToTransportKm=&type=&page=&size=&sort=
-	 * → 200 Page&lt;HotelDto&gt;. Unparseable numbers/UUID → 400 via shared handler.
-	 */
 	@GetMapping
 	public PageResponse<HotelDto> list(
 			@RequestParam(required = false) UUID cityId,
@@ -66,7 +54,6 @@ public class HotelController {
 		return hotelService.list(query, WebPageables.ofAliased(page, size, sort, SORT_ALIASES), apiLanguageResolver.resolve(lang));
 	}
 
-	/** GET /api/v1/hotels/{hotelId} → 200 HotelDetailDto · 404 unknown id */
 	@GetMapping("/{hotelId}")
 	public HotelDetailDto get(@PathVariable UUID hotelId, @RequestParam(required = false) String lang) {
 		return hotelService.get(hotelId, apiLanguageResolver.resolve(lang));

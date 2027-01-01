@@ -1,7 +1,3 @@
-/*
- * Forms rendered inside `app-modal` (change email, change password, delete account).
- * The modal shell supplies the card chrome, so the form only lays out its fields.
- */
 form.account-form {
   display: flex;
   flex-direction: column;

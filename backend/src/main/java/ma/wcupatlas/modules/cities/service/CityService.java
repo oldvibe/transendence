@@ -21,10 +21,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Read-only host city catalog: pages of cities and city detail, each with its
- * number of scheduled matches and names in the requested language.
- */
 @Service
 @Transactional(readOnly = true)
 public class CityService {
@@ -40,10 +36,6 @@ public class CityService {
 		this.catalogLocalizationService = catalogLocalizationService;
 	}
 
-	/**
-	 * GET /api/v1/cities — one page of cities.
-	 * Translations and match counts are loaded with one batch query each.
-	 */
 	public PageResponse<CityDto> list(Pageable pageable, String language) {
 		Page<City> cities = cityRepository.findAll(WebPageables.withStableOrder(pageable));
 		List<UUID> cityIds = cities.getContent().stream().map(City::getId).toList();
@@ -55,7 +47,6 @@ public class CityService {
 		return PageResponse.from(page);
 	}
 
-	/** GET /api/v1/cities/{cityId} — unknown id → 404 via the shared handler. */
 	public CityDetailDto get(UUID cityId, String language) {
 		City city = cityRepository.findById(cityId)
 				.orElseThrow(() -> new ResourceNotFoundException("City", cityId));
@@ -65,7 +56,6 @@ public class CityService {
 		return CityMapper.toDetailDto(city, translation, matchCount);
 	}
 
-	/** Number of matches per city id; cities without matches are absent from the map. */
 	private Map<UUID, Long> matchCounts(List<UUID> cityIds) {
 		if (cityIds.isEmpty()) {
 			return Map.of();

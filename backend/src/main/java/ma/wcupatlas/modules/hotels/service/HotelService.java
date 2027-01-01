@@ -21,7 +21,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Read-only hotel search and detail, with names/descriptions in the requested language. */
 @Service
 @Transactional(readOnly = true)
 public class HotelService {
@@ -37,19 +36,12 @@ public class HotelService {
 		this.catalogLocalizationService = catalogLocalizationService;
 	}
 
-	/**
-	 * GET /api/v1/hotels with the optional filters of {@link HotelQuery}.
-	 *
-	 * <p>An unknown city answers 404. An empty page would look like a city without
-	 * hotels. The filter values were already checked by {@link HotelQuery#of}.
-	 */
 	public PageResponse<HotelDto> list(HotelQuery query, Pageable pageable, String language) {
 		if (query.cityId() != null && !cityRepository.existsById(query.cityId())) {
 			throw new ResourceNotFoundException("City", query.cityId());
 		}
 		Page<Hotel> hotels = hotelRepository.findAll(HotelSpecifications.of(query),
 				WebPageables.withStableOrder(pageable));
-		// One query for the translations of the whole page, instead of one query per row.
 		List<UUID> hotelIds = hotels.getContent().stream().map(Hotel::getId).toList();
 		Map<UUID, CatalogTranslation> hotelTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.HOTEL, hotelIds, language);
@@ -58,7 +50,6 @@ public class HotelService {
 		return PageResponse.from(page);
 	}
 
-	/** GET /api/v1/hotels/{hotelId} — unknown id → 404 via the shared handler. */
 	public HotelDetailDto get(UUID hotelId, String language) {
 		Hotel hotel = hotelRepository.findById(hotelId)
 				.orElseThrow(() -> new ResourceNotFoundException("Hotel", hotelId));

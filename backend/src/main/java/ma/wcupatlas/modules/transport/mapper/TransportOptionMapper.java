@@ -14,7 +14,6 @@ public final class TransportOptionMapper {
 	private TransportOptionMapper() {
 	}
 
-	/** List item with translated name and description; {@code translation} may be null. */
 	public static TransportOptionDto toDto(TransportOption option, CatalogTranslation translation) {
 		return new TransportOptionDto(option.getId(), option.getCity().getId(), option.getMode().name(),
 				CatalogTranslation.nameOr(translation, option.getName()),

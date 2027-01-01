@@ -34,7 +34,6 @@ import {
   Role,
 } from '../../models/admin.model';
 
-/** Number of rows requested per page from the backend. */
 const PAGE_SIZE = 20;
 
 @Component({
@@ -43,67 +42,43 @@ const PAGE_SIZE = 20;
   templateUrl: './admin.html',
 })
 export class Admin implements OnInit, OnDestroy {
-  // Dependency injection using Angular's `inject()` helper.
   private readonly api = inject(AdminApi);
   private readonly auth = inject(AuthService);
   private readonly dialog = inject(Dialog);
   private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
 
-  /** Tracks the active list HTTP subscription so we can cancel it when starting a new load or leaving the page. */
   private currentRequest?: Subscription;
 
-  // --- Navigation and pagination state ---
-  /** Which tab is currently visible ('users' or 'moderation'). */
   readonly activeTab = signal<AdminTab>('users');
-  /** Zero-based page index currently loaded. */
   readonly page = signal(0);
-  /** Total number of matching rows across all pages. */
   readonly totalElements = signal(0);
-  /** Total number of pages available. */
   readonly totalPages = signal(0);
-  /** Current search query string used in the Users tab. */
   readonly search = signal('');
 
-  // --- Data and filter state ---
-  /** Users displayed in the Users table. */
   readonly users = signal<AdminUser[]>([]);
-  /** Content items displayed in the Moderation table. */
   readonly moderationItems = signal<ModerationItem[]>([]);
-  /** Currently selected content type in the Moderation tab. */
   readonly moderationType = signal<ModerationType>('TRIP');
-  /** Currently selected visibility filter in the Moderation tab. */
   readonly moderationFilter = signal<ModerationFilter>('all');
-  /** Constant list of moderation content types for the template dropdown. */
   readonly moderationTypes = MODERATION_TYPES;
-  /** Constant list of visibility filters for the template buttons. */
   readonly moderationFilters: readonly ModerationFilter[] = ['all', 'visible', 'hidden'];
 
-  // --- UI loading and detail-panel state ---
-  /** True while the main table data is being fetched. */
   readonly loading = signal(true);
-  /** ID of the row currently running an action (disable, role update, delete, hide/restore). */
   readonly busyId = signal<string | null>(null);
-  /** User currently shown in the bottom details/profile card, or `null` when closed. */
   readonly selectedUser = signal<AdminUser | null>(null);
-  /** Controls whether the open panel shows quick profile info or full technical details. */
   readonly panelMode = signal<AdminPanelMode>(null);
 
-  /** Placeholder array used to render 4 loading skeleton rows. */
   readonly skeletons = Array.from({ length: 4 });
 
   /** ID of the currently signed-in admin (used to prevent self-disable/self-demote/self-delete). */
   readonly currentUserId = computed(() => this.auth.currentUser()?.id ?? null);
 
-  /** Translated text object that automatically switches when the app language changes. */
   readonly copy = computed(
     () => ADMIN_TRANSLATIONS[this.language.locale()] ?? ADMIN_TRANSLATIONS.en,
   );
 
-  /** Stores the active error key (instead of raw text) so error messages stay translated if language changes. */
   private readonly errorKey = signal<AdminErrorKey | null>(null);
 
-  /** Translated error message shown in the alert banner, or `null` if there is no error. */
   readonly error = computed(() => {
     const key = this.errorKey();
     if (!key) {
@@ -112,17 +87,14 @@ export class Admin implements OnInit, OnDestroy {
     return this.copy().errors[key];
   });
 
-  /** Angular lifecycle hook: runs once when the page opens and loads page 0 of users. */
   ngOnInit(): void {
     this.loadUsers();
   }
 
-  /** Angular lifecycle hook: cancels any in-flight HTTP call when the user leaves the Admin page. */
   ngOnDestroy(): void {
     this.currentRequest?.unsubscribe();
   }
 
-  /** Switches between 'users' and 'moderation' tabs and loads page 0 of the chosen tab. */
   switchTab(tab: AdminTab): void {
     if (this.activeTab() === tab) {
       return;
@@ -133,19 +105,16 @@ export class Admin implements OnInit, OnDestroy {
     this.loadCurrentTab(0);
   }
 
-  /** Reloads the currently visible tab at its current page. */
   refresh(): void {
     this.loadCurrentTab(this.page());
   }
 
-  /** Fetches one page of users using the current `search` filter. */
   loadUsers(page = this.page()): void {
     this.startLoad(page, this.api.listUsers(page, PAGE_SIZE, this.search()), 'loadFailed', (res) => {
       this.users.set(res.content);
     });
   }
 
-  /** Fetches one page of moderated content using `moderationType` and `moderationFilter`. */
   loadModeration(page = this.page()): void {
     const filter = this.moderationFilter();
     let hidden: boolean | undefined;
@@ -165,31 +134,26 @@ export class Admin implements OnInit, OnDestroy {
     );
   }
 
-  /** Saves a search query and resets pagination back to page 0. */
   applySearch(query: string): void {
     this.search.set(query);
     this.loadUsers(0);
   }
 
-  /** Clears the search query and reloads page 0 of all users. */
   clearSearch(): void {
     this.search.set('');
     this.loadUsers(0);
   }
 
-  /** Changes the moderated content type (e.g. TRIP -> CHAT_MESSAGE) and loads page 0. */
   setModerationType(type: ModerationType): void {
     this.moderationType.set(type);
     this.loadModeration(0);
   }
 
-  /** Changes the moderation visibility filter (all / visible / hidden) and loads page 0. */
   setModerationFilter(filter: ModerationFilter): void {
     this.moderationFilter.set(filter);
     this.loadModeration(0);
   }
 
-  /** Moves to another page if `nextPage` is within valid bounds. */
   goToPage(nextPage: number): void {
     if (nextPage < 0 || nextPage >= this.totalPages()) {
       return;
@@ -197,34 +161,28 @@ export class Admin implements OnInit, OnDestroy {
     this.loadCurrentTab(nextPage);
   }
 
-  /** Returns `true` if `user` is the currently logged-in admin. */
   isSelf(user: AdminUser): boolean {
     return this.currentUserId() === user.id;
   }
 
-  /** Returns `true` when the user account is active (defaults to `true` if `enabled` is omitted). */
   isEnabled(user: AdminUser): boolean {
     return user.enabled !== false;
   }
 
-  /** Returns `true` when the user has the `'ADMIN'` role. */
   isAdmin(user: AdminUser): boolean {
     return user.roles.includes('ADMIN');
   }
 
-  /** Opens the technical user-details panel for `user`. */
   viewUser(user: AdminUser): void {
     this.selectedUser.set(user);
     this.panelMode.set('details');
   }
 
-  /** Opens the simplified user-profile preview panel for `user`. */
   viewProfile(user: AdminUser): void {
     this.selectedUser.set(user);
     this.panelMode.set('profile');
   }
 
-  /** Closes whichever user panel is currently open. */
   closePanel(): void {
     this.selectedUser.set(null);
     this.panelMode.set(null);
@@ -236,7 +194,6 @@ export class Admin implements OnInit, OnDestroy {
     return label.charAt(0).toUpperCase();
   }
 
-  /** Returns the formatted total count badge text for the active tab header. */
   headerCountLabel(): string {
     const count = this.totalElements();
     if (this.activeTab() === 'users') {
@@ -245,7 +202,6 @@ export class Admin implements OnInit, OnDestroy {
     return this.copy().moderationCount(count);
   }
 
-  /** Returns the button text for enabling/disabling a user row (or "Updating..." while busy). */
   statusButtonLabel(user: AdminUser): string {
     const actions = this.copy().actions;
     if (this.busyId() === user.id) {
@@ -254,7 +210,6 @@ export class Admin implements OnInit, OnDestroy {
     return this.isEnabled(user) ? actions.disable : actions.enable;
   }
 
-  /** Returns the button text for hiding/restoring a moderated item (or "Updating..." while busy). */
   moderationButtonLabel(item: ModerationItem): string {
     if (this.busyId() === item.id) {
       return this.copy().actions.updating;
@@ -263,7 +218,6 @@ export class Admin implements OnInit, OnDestroy {
     return item.hiddenAt ? actions.restore : actions.hide;
   }
 
-  /** Enables or disables another user's account and updates the local table row on success. */
   toggleStatus(user: AdminUser): void {
     if (this.isSelf(user)) {
       return;
@@ -277,7 +231,6 @@ export class Admin implements OnInit, OnDestroy {
       this.api.updateStatus(user.id, nextEnabled),
       'updateStatusFailed',
       (updated) => {
-        // Some responses return no body (void), so fall back to copying the user with the new status.
         const nextUser = updated ?? { ...user, enabled: nextEnabled };
         this.syncUser(nextUser);
 
@@ -290,7 +243,6 @@ export class Admin implements OnInit, OnDestroy {
     );
   }
 
-  /** Grants or revokes the `'ADMIN'` role for another user. */
   toggleAdminRole(user: AdminUser): void {
     if (this.isSelf(user)) {
       return;
@@ -310,7 +262,6 @@ export class Admin implements OnInit, OnDestroy {
     );
   }
 
-  /** Asks for confirmation in a modal dialog, then deletes another user and reloads the table. */
   deleteUser(user: AdminUser): void {
     if (this.isSelf(user)) {
       return;
@@ -332,7 +283,6 @@ export class Admin implements OnInit, OnDestroy {
       }
 
       this.runMutation(user.id, this.api.deleteUser(user.id), 'deleteFailed', () => {
-        // If we just deleted the only user on a later page, step back one page so we don't show an empty page.
         const isLastOnPage = this.users().length === 1 && this.page() > 0;
         const nextPage = isLastOnPage ? this.page() - 1 : this.page();
 
@@ -345,7 +295,6 @@ export class Admin implements OnInit, OnDestroy {
     });
   }
 
-  /** Hides visible content or restores hidden content, then reloads the moderation list. */
   toggleModerationHidden(item: ModerationItem): void {
     const nextHidden = !item.hiddenAt;
 
@@ -361,7 +310,6 @@ export class Admin implements OnInit, OnDestroy {
     );
   }
 
-  /** Helper that reloads whichever tab is active at the given page number. */
   private loadCurrentTab(page: number): void {
     if (this.activeTab() === 'users') {
       this.loadUsers(page);
@@ -370,10 +318,6 @@ export class Admin implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Shared loader for paginated GET requests (users or moderation).
-   * Cancels any previous request, sets loading state, and updates pagination signals.
-   */
   private startLoad<T extends { page: number; totalElements: number; totalPages: number }>(
     page: number,
     request$: Observable<T>,
@@ -427,7 +371,6 @@ export class Admin implements OnInit, OnDestroy {
     });
   }
 
-  /** Updates a modified user inside `users()` and inside the open detail panel if it's the same user. */
   private syncUser(updated: AdminUser): void {
     this.users.update((list) => list.map((u) => (u.id === updated.id ? updated : u)));
     if (this.selectedUser()?.id === updated.id) {
@@ -435,7 +378,6 @@ export class Admin implements OnInit, OnDestroy {
     }
   }
 
-  /** Maps HTTP status codes (401, 403, 409) to user-friendly translated error keys. */
   private readErrorKey(err: unknown, fallback: AdminErrorKey): AdminErrorKey {
     if (!(err instanceof HttpErrorResponse)) {
       return fallback;

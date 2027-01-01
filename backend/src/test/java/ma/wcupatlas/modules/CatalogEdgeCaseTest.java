@@ -35,10 +35,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Public catalog requests that used to fail with a 500 or return rows in the
- * wrong order, checked over HTTP against real Postgres 17.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -130,7 +126,6 @@ class CatalogEdgeCaseTest {
 			seen.addAll(com.jayway.jsonpath.JsonPath.read(body, "$.content[*].id"));
 		}
 
-		// Equal ratings are ordered by id, whose lower-case text sorts like the UUID bytes.
 		assertThat(seen).containsExactlyElementsOf(expected);
 	}
 

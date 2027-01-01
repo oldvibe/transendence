@@ -7,17 +7,14 @@ import ma.wcupatlas.modules.matches.dto.TeamSummaryDto;
 import ma.wcupatlas.modules.matches.entity.Player;
 import ma.wcupatlas.modules.matches.entity.Team;
 
-/** Team and player entity → DTO; team names use the translation row when it has one. */
 public final class TeamMapper {
     private TeamMapper() {
     }
 
-    /** Compact team reference (id, translated name, country code) used inside match DTOs. */
     public static TeamSummaryDto toSummary(Team team, CatalogTranslation translation) {
         return new TeamSummaryDto(team.getId(), CatalogTranslation.nameOr(translation, team.getName()), team.getCountryCode());
     }
 
-    /** Player with position code, team id and tournament statistics. */
     public static PlayerDto toPlayerDto(Player player) {
         return new PlayerDto(player.getId(), player.getName(), player.getJerseyNumber(), player.getPosition().name(),
                 player.getTeam().getId(), new PlayerStatsDto(player.getGoals(), player.getAssists(),

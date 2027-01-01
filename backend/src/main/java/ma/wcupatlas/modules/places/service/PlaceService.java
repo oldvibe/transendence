@@ -21,7 +21,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Read-only list and detail of places, with names and descriptions in the requested language. */
 @Service
 @Transactional(readOnly = true)
 public class PlaceService {
@@ -49,7 +48,6 @@ public class PlaceService {
 		}
 		Page<Place> places = placeRepository.findAll(PlaceSpecifications.of(query),
 				WebPageables.withStableOrder(pageable));
-		// One query for the translations of the whole page, instead of one query per row.
 		List<UUID> placeIds = places.getContent().stream().map(Place::getId).toList();
 		Map<UUID, CatalogTranslation> placeTranslations = catalogLocalizationService.forResources(
 				TranslatableResource.PLACE, placeIds, language);
@@ -57,7 +55,6 @@ public class PlaceService {
 				placeTranslations.get(place.getId()))));
 	}
 
-	/** GET /api/v1/places/{placeId} — unknown id → 404 via the shared handler. */
 	public PlaceDetailDto get(UUID placeId, String language) {
 		Place place = placeRepository.findById(placeId)
 				.orElseThrow(() -> new ResourceNotFoundException("Place", placeId));

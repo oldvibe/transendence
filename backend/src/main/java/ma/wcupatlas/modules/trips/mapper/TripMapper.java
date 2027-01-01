@@ -39,7 +39,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class TripMapper {
 
-    /** Title of a note, and of an item whose catalog row no longer exists. */
     private static final String NOTE_TITLE = "Note";
 
     private final MatchRepository matches;
@@ -62,13 +61,7 @@ public class TripMapper {
         this.localization = localization;
     }
 
-    /**
-     * Builds the trip page.
-     *
-     * @param items the trip's items, ordered by day and then by position
-     */
     public TripDtos.Detail toDetail(Trip trip, List<TripItem> items, String language) {
-        // Start from every date of the trip, so a day without items is still shown.
         Map<LocalDate, List<TripDtos.Item>> itemsByDay = emptyDays(trip.getStartDate(), trip.getEndDate());
         for (TripItem item : items) {
             itemsByDay.get(item.getDate()).add(toItem(item, language));
@@ -91,12 +84,6 @@ public class TripMapper {
         );
     }
 
-    /**
-     * Builds the "My trips" card: the first saved match, the name of the first
-     * saved hotel and the number of items.
-     *
-     * @param items the trip's items, ordered by day and then by position
-     */
     public TripDtos.Summary toSummary(Trip trip, List<TripItem> items, String language) {
         return new TripDtos.Summary(
             trip.getId(),
@@ -111,7 +98,6 @@ public class TripMapper {
         );
     }
 
-    /** Maps one item, together with what the page shows about the row it points to. */
     public TripDtos.Item toItem(TripItem item, String language) {
         ItemDisplay display = display(item, language);
         return new TripDtos.Item(
@@ -129,10 +115,6 @@ public class TripMapper {
         );
     }
 
-    /**
-     * Returns an empty list for every date from start to end (both included).
-     * A {@link LinkedHashMap} keeps the dates in the order they were added.
-     */
     private static Map<LocalDate, List<TripDtos.Item>> emptyDays(LocalDate start, LocalDate end) {
         Map<LocalDate, List<TripDtos.Item>> days = new LinkedHashMap<>();
         for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
@@ -141,7 +123,6 @@ public class TripMapper {
         return days;
     }
 
-    /** The first match whose row still exists, or null when the trip has none. */
     private TripDtos.NextMatch firstMatch(List<TripItem> items, String language) {
         for (TripItem item : items) {
             if (item.getType() == TripItemType.MATCH) {
@@ -160,7 +141,6 @@ public class TripMapper {
         return null;
     }
 
-    /** The name of the first hotel whose row still exists, or null when the trip has none. */
     private String firstHotelName(List<TripItem> items, String language) {
         for (TripItem item : items) {
             if (item.getType() == TripItemType.HOTEL) {
@@ -173,17 +153,11 @@ public class TripMapper {
         return null;
     }
 
-    /** What the trip page shows about an item, besides its own date, time and note. */
     private record ItemDisplay(String title, String subtitle, String imageUrl, String placeType) {
 
-        /** For a note, which has only the user's own text. */
         private static final ItemDisplay NOTE = new ItemDisplay(NOTE_TITLE, null, null, null);
     }
 
-    /**
-     * Reads the catalog row of an item. A row that was deleted since it was
-     * saved is shown like a note, so the rest of the trip stays readable.
-     */
     private ItemDisplay display(TripItem item, String language) {
         UUID refId = item.getRefId();
         return switch (item.getType()) {
@@ -231,10 +205,6 @@ public class TripMapper {
         return teamName(match.getAwayTeamReference(), match.getAwayTeam(), language);
     }
 
-    /**
-     * Returns a team's name in the requested language. Older matches have no
-     * team reference, only a name stored as text ({@code storedName}).
-     */
     private String teamName(Team team, String storedName, String language) {
         if (team == null) {
             return storedName;
@@ -250,13 +220,11 @@ public class TripMapper {
         return translatedName(TranslatableResource.CITY, city.getId(), city.getName(), language);
     }
 
-    /** The stadium has no row of its own: its translated name is stored with the city's translation. */
     private String stadiumName(City city, String language) {
         CatalogTranslation translation = localization.forResource(TranslatableResource.CITY, city.getId(), language);
         return CatalogTranslation.stadiumNameOr(translation, city.getStadiumName());
     }
 
-    /** Returns the translated name, or the English name when there is no translation. */
     private String translatedName(TranslatableResource type, UUID id, String englishName, String language) {
         CatalogTranslation translation = localization.forResource(type, id, language);
         return CatalogTranslation.nameOr(translation, englishName);

@@ -19,12 +19,6 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/**
- * Repository behaviour for the friend model against real Postgres 17:
- * direction-independent lookups and status-scoped listings. Flyway stays off in
- * slices, so the schema comes from the JPA mappings; {@code FreshMigrationTest}
- * covers the real migration.
- */
 @DataJpaTest(showSql = false, properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(PostgresProperties.class)

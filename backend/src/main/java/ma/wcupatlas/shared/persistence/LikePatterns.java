@@ -1,6 +1,5 @@
 package ma.wcupatlas.shared.persistence;
 
-/** Text typed by a user, made safe for a SQL {@code LIKE} pattern. */
 public final class LikePatterns {
 
     /** Escape character that every {@code LIKE} using {@link #escape} must declare. */

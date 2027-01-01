@@ -1,7 +1,3 @@
-/*
- * Stylesheet for the Global Chat panel (`<app-global-chat>`).
- * Formatted with one rule per line so layout, scrolling, and status badge styles are easy to read.
- */
 
 :host {
   display: block;
@@ -236,7 +232,6 @@ button:disabled {
   font-weight: 500;
 }
 
-/* Visually hidden helper for screen-reader-only labels */
 .sr-only {
   position: absolute;
   width: 1px;

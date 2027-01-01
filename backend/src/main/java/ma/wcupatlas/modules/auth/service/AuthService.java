@@ -32,7 +32,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 @Service
 public class AuthService {
 
-    /** Length of the display_name column. */
     private static final int MAX_DISPLAY_NAME = 120;
 
     private final UserRepository userRepository;
@@ -128,7 +127,6 @@ public class AuthService {
                         LocalizedMessage.of("error.auth.googleInvalid"));
                 }
                 // Google proves who owns this email; registering with it did not. The password may
-                // belong to someone else, so it stops working, and so do the sessions it opened.
                 existing.setPasswordHash(null);
                 existing.setGoogleId(googleId);
                 events.publishEvent(new SignInsEndedEvent(existing.getId()));
@@ -167,7 +165,6 @@ public class AuthService {
     @Transactional(noRollbackFor = BusinessException.class)
     public Authentication verifyTwoFactor(UserPrincipal pending, String code) {
         // Lock on the first read: an unlocked read would stay cached in this transaction, and
-        // parallel requests would then all check their code against the same old attempt count.
         User user = userRepository.findByIdForUpdate(pending.userId())
             .orElseThrow(() -> new UnauthorizedException(ErrorCode.AUTH_REQUIRED, "Please sign in again."));
         if (!user.isEnabled()) {

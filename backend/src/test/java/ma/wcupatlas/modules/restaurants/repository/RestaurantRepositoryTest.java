@@ -23,10 +23,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
-/**
- * T7.1 — restaurant filter specifications against real Postgres 17: each
- * filter alone, combined, all-nulls, pagination, sort and empty results.
- */
 class RestaurantRepositoryTest extends CatalogDataJpaTest {
 
 	@Autowired

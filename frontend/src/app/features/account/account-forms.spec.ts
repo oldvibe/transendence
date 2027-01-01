@@ -21,7 +21,6 @@ const user = {
 } as unknown as User;
 const wrongPassword = { status: 401, code: 'WRONG_PASSWORD', message: 'Incorrect password.' };
 
-/** These run against the real AuthService and interceptors, so they check what is sent to the API. */
 describe('account forms', () => {
   let http: HttpTestingController;
   let auth: AuthService;

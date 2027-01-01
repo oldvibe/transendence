@@ -39,10 +39,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-/** Account rules that only show up over real HTTP sessions, parallel requests and PostgreSQL. */
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    // 32 zero bytes: a throwaway key for encrypting test secrets.
     properties = "app.2fa.encryption-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
 @Import(PostgresProperties.class)
 class AccountSecurityIntegrationTest {
@@ -179,7 +177,6 @@ class AccountSecurityIntegrationTest {
         assertThat(code(register)).isEqualTo("INVALID_EMAIL");
     }
 
-    /** Registration does not prove who owns an email; a Google sign-in does. */
     @Test
     void googleSignInTakesTheAccountBackFromWhoeverRegisteredTheEmailFirst() throws Exception {
         User user = createUser();
@@ -275,7 +272,6 @@ class AccountSecurityIntegrationTest {
         return send("POST", "/api/v1/auth/login", null, Map.of("email", email, "password", password));
     }
 
-    /** Google itself is replaced: only the checks done after its token is verified run here. */
     private HttpResponse<String> googleLogin(String email, String subject) throws Exception {
         return googleLogin(email, subject, "Google user");
     }

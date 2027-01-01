@@ -19,11 +19,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
-/**
- * T7.1 — hotel filter specifications against real Postgres 17: each filter
- * alone, combined, all-nulls, pagination, sort, empty. Fixtures use the
- * rating/distance/price boundaries the V2 CHECKs allow.
- */
 class HotelRepositoryTest extends CatalogDataJpaTest {
 
 	@Autowired
@@ -66,7 +61,6 @@ class HotelRepositoryTest extends CatalogDataJpaTest {
 
 	@Test
 	void minPriceAlone() {
-		// 500.00, 800.00 and 999.99 are all >= 500.
 		var result = names(HotelQuery.of(null, new BigDecimal("500"), null, null, null, null));
 		assertThat(result).containsExactly("Grand Atlas", "Kasbah Suites", "Riad Zitoun");
 	}
@@ -85,7 +79,6 @@ class HotelRepositoryTest extends CatalogDataJpaTest {
 
 	@Test
 	void maxDistanceKmAlone() {
-		// 1.00, 2.00 and 3.50 km are all <= 4.
 		var result = names(HotelQuery.of(null, null, null, null, null, new BigDecimal("4")));
 		assertThat(result).containsExactly("Grand Atlas", "Kasbah Suites", "Sea Flat");
 	}
@@ -115,7 +108,6 @@ class HotelRepositoryTest extends CatalogDataJpaTest {
 		assertThat(atMinPrice).contains("Grand Atlas");
 
 		var atMinRating = names(HotelQuery.of(null, null, null, null, new BigDecimal("4.20"), null));
-		// 4.20, 4.50 and 4.90 are all >= 4.20 — only Riad Zitoun (3.80) drops out.
 		assertThat(atMinRating).containsExactly("Backpack Inn", "Grand Atlas", "Kasbah Suites", "Sea Flat");
 	}
 

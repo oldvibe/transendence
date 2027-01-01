@@ -3,7 +3,6 @@ package ma.wcupatlas.modules.hotels.dto;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/** Hotel detail; the long translated description is intentionally detail-only. */
 public record HotelDetailDto(
 		UUID id,
 		UUID cityId,

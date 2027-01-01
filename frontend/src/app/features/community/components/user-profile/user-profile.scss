@@ -1,7 +1,3 @@
-/*
- * Stylesheet for the Community User Profile view (`<app-user-profile>`).
- * Collapses the 3-column hero header into a single column on screens narrower than 700px.
- */
 
 :host {
   display: block;
@@ -28,7 +24,6 @@
   background: var(--am-surface-container-low);
 }
 
-/* Shared card surfaces */
 .profile-hero,
 .profile-card {
   display: grid;

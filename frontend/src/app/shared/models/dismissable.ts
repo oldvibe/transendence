@@ -12,7 +12,7 @@ export class Dismissible {
 
   constructor() {
     effect((onCleanup) => {
-      if (!this.open()) return;               // no listeners while closed
+      if (!this.open()) return;
 
       const onPointerDown = (e: PointerEvent) => {
         if (!e.composedPath().includes(this.host.nativeElement)) this.dismissed.emit('outside');

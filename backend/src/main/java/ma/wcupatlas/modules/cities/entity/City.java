@@ -9,10 +9,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.shared.entity.AuditableEntity;
 
-/**
- * World Cup host city — V1 table `cities` ({@code image_url} added in V28).
- * {@code ddl-auto: validate} checks this mapping against the migrations at boot.
- */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -32,22 +28,18 @@ public class City extends AuditableEntity {
 	@Column(name = "stadium_capacity")
 	private Integer stadiumCapacity;
 
-	/** NUMERIC(9,6) — max ±999.999999 with 6 decimals. */
 	@Column(nullable = false, precision = 9, scale = 6)
 	private BigDecimal lat;
 
-	/** NUMERIC(9,6) — max ±999.999999 with 6 decimals. */
 	@Column(nullable = false, precision = 9, scale = 6)
 	private BigDecimal lon;
 
-	/** Position of the stadium, which can be far from the city centre; null when unknown. */
 	@Column(name = "stadium_lat", precision = 9, scale = 6)
 	private BigDecimal stadiumLat;
 
 	@Column(name = "stadium_lon", precision = 9, scale = 6)
 	private BigDecimal stadiumLon;
 
-	/** {@code OPERATIONAL} or {@code UNDER_CONSTRUCTION} (V30 CHECK); null when unknown. */
 	@Column(name = "stadium_status", columnDefinition = "text")
 	private String stadiumStatus;
 

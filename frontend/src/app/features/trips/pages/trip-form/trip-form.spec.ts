@@ -1,9 +1,3 @@
-/**
- * Unit tests for the Trip Form page (`/trips/new` and `/trips/:tripId/edit`).
- *
- * Tests validation blocking, date range checks, creating a trip (`POST`),
- * editing a trip (`GET` + `PATCH`), retry on load failure, and server errors.
- */
 
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';

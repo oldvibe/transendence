@@ -17,10 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 
-/**
- * T7.1 — place filter specifications against real Postgres 17 (T6.3
- * contract: list unpaginated, filters cityId + type, stable city+name order).
- */
 class PlaceRepositoryTest extends CatalogDataJpaTest {
 
 	@Autowired
@@ -54,7 +50,6 @@ class PlaceRepositoryTest extends CatalogDataJpaTest {
 
 	@Test
 	void typeAlone() {
-		// city.name then name: Casablanca's fan zone first, Rabat's second.
 		assertThat(names(null, TypeParam.of("FAN_ZONE"))).containsExactly("Stade Fan Zone", "Agdal Fan Zone");
 	}
 
@@ -65,7 +60,6 @@ class PlaceRepositoryTest extends CatalogDataJpaTest {
 
 	@Test
 	void allNullsReturnsEveryRowInStableOrder() {
-		// city.name first: all Casablanca rows, then Rabat; name within city.
 		assertThat(names(null, null)).containsExactly("Casa Voyageurs", "Old Medina", "Stade Fan Zone", "Agdal Fan Zone");
 	}
 

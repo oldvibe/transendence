@@ -1,9 +1,3 @@
-/**
- * Unit tests for the Trips list page (`/trips`).
- *
- * Tests initial loading, URL query-param pagination, card metadata rendering,
- * error handling, page navigation, and deleting a trip via confirmation dialog.
- */
 
 import { Dialog } from '@angular/cdk/dialog';
 import { provideHttpClient } from '@angular/common/http';

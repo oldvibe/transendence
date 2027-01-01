@@ -16,17 +16,11 @@ import ma.wcupatlas.modules.restaurants.entity.Restaurant;
 import ma.wcupatlas.modules.transport.entity.TransportMode;
 import ma.wcupatlas.modules.transport.entity.TransportOption;
 
-/**
- * Entity fixtures for T7 — every NOT NULL column of the Hibernate-created
- * schema gets a value. BigDecimal via the String constructor so the frozen
- * scales (coords 9,6 · rating 3,2 · price 12,2 · distance 7,2) hold exactly.
- */
 public final class TestData {
 
 	private TestData() {
 	}
 
-	// ------------------------------------------------------------------ city
 
 	public static City city(String name, String slug) {
 		City city = new City();
@@ -40,7 +34,6 @@ public final class TestData {
 		return city;
 	}
 
-	// ----------------------------------------------------------------- match
 
 	public static Match match(City city, String code, Instant kickoff, MatchStage stage) {
 		Match match = new Match();
@@ -53,9 +46,7 @@ public final class TestData {
 		return match;
 	}
 
-	// ----------------------------------------------------------------- hotel
 
-	/** Rating/dist/price strings kept explicit so boundary tests stay readable. */
 	public static Hotel hotel(City city, String name, HotelType type, Integer stars,
 			String pricePerNight, String ratingAvg, String distanceKm) {
 		Hotel hotel = new Hotel();
@@ -73,7 +64,6 @@ public final class TestData {
 		return hotel;
 	}
 
-	// ------------------------------------------------------------ restaurant
 
 	public static Restaurant restaurant(City city, String name, String cuisine,
 			PriceRange priceRange, String ratingAvg, String distanceKm) {
@@ -91,7 +81,6 @@ public final class TestData {
 		return restaurant;
 	}
 
-	// ------------------------------------------------------------- transport
 
 	public static TransportOption transport(City city, String name, TransportMode mode,
 			String fromArea, String toArea, String price, int durationMin) {
@@ -111,7 +100,6 @@ public final class TestData {
 		return option;
 	}
 
-	// ----------------------------------------------------------------- place
 
 	public static Place place(City city, String name, PlaceType type) {
 		Place place = new Place();

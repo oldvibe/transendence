@@ -19,10 +19,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Match endpoints (docs/api-conventions.md). They are public: {@code SecurityConfig}
- * allows GET on this path without signing in.
- */
 @RestController
 @RequestMapping("/api/v1/matches")
 public class MatchController {
@@ -51,25 +47,17 @@ public class MatchController {
 		LocalDate fromDay = parseDate(dateFrom);
 		LocalDate toDay = parseDate(dateTo);
 		// Visitors choose whole days in Morocco, but the database stores exact UTC times.
-		// "Before the start of the next day" keeps every match of the last day, also one at 23:59:59.
 		Instant from = fromDay == null ? null : CalendarDates.startOfDayInMorocco(fromDay);
 		Instant toExclusive = toDay == null ? null : CalendarDates.startOfDayInMorocco(toDay.plusDays(1));
 		return matchService.list(cityId, from, toExclusive,
 				WebPageables.of(page, size, sort, "kickoffAt", "matchCode"), apiLanguageResolver.resolve(lang));
 	}
 
-	/** GET /api/v1/matches/{matchId} → 200 MatchDetailsDto · 404 unknown id */
 	@GetMapping("/{matchId}")
 	public MatchDetailsDto get(@PathVariable UUID matchId, @RequestParam(required = false) String lang) {
 		return matchService.get(matchId, apiLanguageResolver.resolve(lang));
 	}
 
-	/**
-	 * Parses an optional ISO date ({@code YYYY-MM-DD}).
-	 *
-	 * @return null for a missing or blank value
-	 * @throws BusinessException 400 INVALID_DATE when the value is not a valid date
-	 */
 	private static LocalDate parseDate(String value) {
 		if (value == null || value.isBlank()) {
 			return null;
@@ -80,7 +68,6 @@ public class MatchController {
 				return date;
 			}
 		} catch (DateTimeParseException e) {
-			// Not an ISO date: rejected below with the same message as an unsupported year.
 		}
 		throw new BusinessException(ErrorCode.INVALID_DATE, "Please enter a valid date in YYYY-MM-DD format.");
 	}

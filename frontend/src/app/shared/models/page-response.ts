@@ -3,7 +3,7 @@
 
 export interface PageResponse<T> {
   content: T[];
-  page: number;           // zero-based
+  page: number;
   size: number;
   totalElements: number;
   totalPages: number;

@@ -25,55 +25,32 @@ public record RestaurantQuery(
 		BigDecimal maxDistanceToStadiumKm,
 		String search) {
 
-	/** Raw {@code priceRange} request value; see {@link CatalogFilterEnums#parse} for why it stays text. */
 	public record PriceRangeParam(String value) {
 
-		/** Wraps the raw request value (may be null). */
 		public static PriceRangeParam of(String value) {
 			return new PriceRangeParam(value);
 		}
 
-		/**
-		 * The price range, or null when the filter was not sent.
-		 *
-		 * @throws BusinessException 400 INVALID_RESTAURANT_PRICE_RANGE for an unknown value
-		 */
 		public PriceRange toEnum() {
 			return CatalogFilterEnums.parse(PriceRange.class, value, ErrorCode.INVALID_RESTAURANT_PRICE_RANGE,
 					"Choose Budget, Moderate, or Premium.");
 		}
 	}
 
-	/** Raw {@code cuisine} request value; see {@link CatalogFilterEnums#parse} for why it stays text. */
 	public record CuisineParam(String value) {
 
-		/** Wraps the raw request value (may be null). */
 		public static CuisineParam of(String value) {
 			return new CuisineParam(value);
 		}
 
-		/**
-		 * The cuisine, or null when the filter was not sent.
-		 *
-		 * @throws BusinessException 400 INVALID_CUISINE for an unknown cuisine code
-		 */
 		public Cuisine toEnum() {
 			return CatalogFilterEnums.parse(Cuisine.class, value, ErrorCode.INVALID_CUISINE,
 					"Choose a cuisine from the available options.");
 		}
 	}
 
-	/** Longest accepted name search, matching the frontend input's maxlength. */
 	private static final int MAX_SEARCH_LENGTH = 120;
 
-	/**
-	 * Validates and builds the query; every argument may be null (= no filter).
-	 * The search text is stripped, and blank search becomes null.
-	 *
-	 * @throws BusinessException 400 for a rating outside 0–5, a negative distance,
-	 *                           an unusable number, a search longer than 120
-	 *                           characters or a search containing a NUL character
-	 */
 	public static RestaurantQuery of(UUID cityId, CuisineParam cuisine, PriceRangeParam priceRange, BigDecimal minRating,
 			BigDecimal maxDistanceToStadiumKm, String search) {
 		CatalogFilterNumbers.requireUsable("minRating", minRating);
@@ -88,7 +65,6 @@ public record RestaurantQuery(
 				validSearch(search));
 	}
 
-	/** Removes the spaces around the search text and checks it; blank text becomes null (no filter). */
 	private static String validSearch(String search) {
 		if (search == null || search.isBlank()) {
 			return null;
@@ -105,13 +81,11 @@ public record RestaurantQuery(
 		return text;
 	}
 
-	/** Shorter version used by the tests: no name search. */
 	public static RestaurantQuery of(UUID cityId, CuisineParam cuisine, PriceRangeParam priceRange, BigDecimal minRating,
 			BigDecimal maxDistanceToStadiumKm) {
 		return of(cityId, cuisine, priceRange, minRating, maxDistanceToStadiumKm, null);
 	}
 
-	/** Shorter version used by the tests: no distance and no name search. */
 	public static RestaurantQuery of(UUID cityId, CuisineParam cuisine, PriceRangeParam priceRange, BigDecimal minRating) {
 		return of(cityId, cuisine, priceRange, minRating, null);
 	}

@@ -31,10 +31,6 @@ public class FriendService
         this.users = users;
     }
 
-    /**
-     * Returns a user's friends, newest first. Only accepted friendships count
-     * as friends; pending and rejected requests are listed separately.
-     */
     @Transactional(readOnly = true)
     public List<Friend> getFriends(UUID userId) 
     {

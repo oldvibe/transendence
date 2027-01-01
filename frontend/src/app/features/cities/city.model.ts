@@ -13,7 +13,6 @@ export interface City {
 
 export interface CityDetail extends City {
   description: string | null;
-  /** Position of the stadium itself; `lat`/`lon` are the city centre. */
   stadiumLat: number | null;
   stadiumLon: number | null;
   stadiumStatus: 'OPERATIONAL' | 'UNDER_CONSTRUCTION' | null;

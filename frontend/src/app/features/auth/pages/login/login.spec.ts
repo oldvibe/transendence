@@ -51,7 +51,6 @@ describe('Login button after the server answers', () => {
       setCurrentUser: vi.fn(),
       readLogoutReason: () => null,
     };
-    // `goto` does nothing: the form stays on screen, as it does while the next page downloads.
     const navigation = {
       goto: vi.fn(),
       to: () => '/register',

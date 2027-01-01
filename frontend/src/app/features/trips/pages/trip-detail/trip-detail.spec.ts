@@ -1,9 +1,3 @@
-/**
- * Unit tests for the Trip Detail page (`/trips/:tripId`).
- *
- * Tests timeline rendering, empty state, 404/500 error handling, reordering items,
- * inline editing, removing items, and deleting the whole trip.
- */
 
 import { Dialog } from '@angular/cdk/dialog';
 import { provideHttpClient } from '@angular/common/http';
@@ -135,7 +129,6 @@ describe('trip detail', () => {
     const item = trip.days[0].items[0];
     const page = fixture.componentInstance;
 
-    // Moving to a negative index is ignored without making an HTTP call.
     page.move('trip-1', item, -1);
     http.expectNone('/api/v1/trips/trip-1/items/item-1');
 
@@ -147,7 +140,6 @@ describe('trip detail', () => {
     fixture.detectChanges();
     http.expectOne('/api/v1/trips/trip-1').flush(trip);
 
-    // Inline save converts empty time/note strings to null.
     page.saveItem('trip-1', item, '2030-06-15', '', '');
     const saveReq = http.expectOne('/api/v1/trips/trip-1/items/item-1');
     expect(saveReq.request.body).toEqual({ date: '2030-06-15', time: null, note: null });

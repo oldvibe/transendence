@@ -24,7 +24,6 @@ public record UserPrincipal(
 
     public static UserPrincipal from(User user) {
         Collection<? extends GrantedAuthority> authorities = user.getRoles().stream()
-            // deliberately checks for the Spring authority ROLE_ADMIN.
             .map(role -> new SimpleGrantedAuthority(authorityName(role.getName())))
             .toList();
         return new UserPrincipal(user.getId(), user.getEmail(), user.getPasswordHash(), authorities, user.isEnabled());

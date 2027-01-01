@@ -6,33 +6,25 @@ import ma.wcupatlas.modules.transport.entity.TransportMode;
 import ma.wcupatlas.modules.transport.entity.TransportOption;
 import org.springframework.data.jpa.domain.Specification;
 
-/**
- * Builds the WHERE clause of the transport list: one method per condition, joined
- * with AND. A filter that was not sent returns null, which adds no condition.
- */
 public final class TransportSpecifications {
 
 	private TransportSpecifications() {
 	}
 
-	/** AND of the optional city and mode filters; null adds no predicate. */
 	public static Specification<TransportOption> of(TransportQuery q) {
 		return isListed()
 				.and(hasCity(q.cityId()))
 				.and(hasMode(q.mode() == null ? null : q.mode().toEnum()));
 	}
 
-	/** Only rows that were verified; see {@link ma.wcupatlas.modules.catalog.entity.CatalogItem}. */
 	private static Specification<TransportOption> isListed() {
 		return (root, query, cb) -> cb.isTrue(root.get("listed"));
 	}
 
-	/** Options in the given city. */
 	private static Specification<TransportOption> hasCity(UUID cityId) {
 		return (root, query, cb) -> cityId == null ? null : cb.equal(root.get("city").get("id"), cityId);
 	}
 
-	/** Options of one transport mode. */
 	private static Specification<TransportOption> hasMode(TransportMode mode) {
 		return (root, query, cb) -> mode == null ? null : cb.equal(root.get("mode"), mode);
 	}

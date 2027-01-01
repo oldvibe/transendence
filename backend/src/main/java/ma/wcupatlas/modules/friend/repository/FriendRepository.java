@@ -31,11 +31,9 @@ public interface FriendRepository extends JpaRepository<Friend, UUID>
     @EntityGraph(attributePaths = { "requester", "addressee" })
     Optional<Friend> findByIdAndAddresseeId(UUID id, UUID addresseeId);
 
-    /** Requests received by a user in the given state, newest first. */
     @EntityGraph(attributePaths = { "requester", "addressee" })
     List<Friend> findByAddresseeIdAndStatusOrderByCreatedAtDesc(UUID addresseeId, FriendStatus status);
 
-    /** Requests sent by a user in the given state, newest first. */
     @EntityGraph(attributePaths = { "requester", "addressee" })
     List<Friend> findByRequesterIdAndStatusOrderByCreatedAtDesc(UUID requesterId, FriendStatus status);
 }

@@ -1,5 +1,3 @@
-/* Field chrome lives in the global component layer (`.am-field__*`) so
-   `app-text-field` and `app-select` share identical metrics. */
 :host {
   display: block;
 }

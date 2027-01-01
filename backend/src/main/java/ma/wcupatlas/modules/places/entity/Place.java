@@ -11,7 +11,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ma.wcupatlas.modules.catalog.entity.CatalogItem;
 
-/** One row of {@code places}; the shared columns are in {@link CatalogItem}. */
 @Getter
 @Setter
 @NoArgsConstructor

@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-/** Goals of a match. */
 public interface MatchGoalRepository extends JpaRepository<MatchGoal, UUID> {
 
     /**

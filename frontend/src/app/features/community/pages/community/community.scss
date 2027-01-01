@@ -1,8 +1,3 @@
-/*
- * Stylesheet for the main Community page (`/community`).
- * Defines the responsive 2-column grid (main content + sticky Global Chat sidebar),
- * channel/discussion card styles, thread reply lines, and form controls.
- */
 
 :host {
   display: block;
@@ -76,7 +71,6 @@ h4 {
   margin-top: 0.5rem;
 }
 
-/* Two-column layout on desktop: channels/friends on the left, global chat on the right */
 .community-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
@@ -92,7 +86,6 @@ h4 {
   min-width: 0;
 }
 
-/* Keep the Global Chat visible as the user scrolls down channels */
 .community-side {
   position: sticky;
   top: 1.5rem;

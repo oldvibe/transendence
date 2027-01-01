@@ -1,9 +1,3 @@
-/**
- * Integration-style unit tests for the main `Community` page (`/community`).
- *
- * Tests channels loading/creation/joining, discussion threads and replies,
- * race-condition guarding, opening chat profiles (self vs other user), and error retries.
- */
 
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';

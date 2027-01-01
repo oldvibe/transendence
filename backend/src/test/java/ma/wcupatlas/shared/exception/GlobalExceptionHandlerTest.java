@@ -35,11 +35,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.multipart.MultipartException;
 
-/**
- * Shared error contract — every exception family maps to the standard
- * {@code { timestamp, status, code, message, path, fieldErrors }} shape from
- * docs/api-conventions.md. Standalone MVC keeps this a fast unit slice.
- */
 class GlobalExceptionHandlerTest {
 
 	private MockMvc mockMvc;
@@ -71,7 +66,6 @@ class GlobalExceptionHandlerTest {
 				.andExpect(jsonPath("$.timestamp").isNotEmpty());
 	}
 
-	/** Without a fixed content type, writing the error fails too and the caller gets a misleading 401. */
 	@Test
 	void unsupportedAcceptHeaderIs406WithAJsonError() throws Exception {
 		mockMvc.perform(get("/test/body").accept("application/x-unknown"))
@@ -103,7 +97,6 @@ class GlobalExceptionHandlerTest {
 		assertThat(response.getBody().code()).isEqualTo(ErrorCode.CONFLICT);
 	}
 
-	/** A missing parent row or value is a bug on our side, not a conflict the user can resolve. */
 	@Test
 	void otherIntegrityViolationsStay500() {
 		ResponseEntity<ApiError> response = handler.handleDataIntegrity(

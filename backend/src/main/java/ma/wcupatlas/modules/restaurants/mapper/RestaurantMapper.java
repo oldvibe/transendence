@@ -15,7 +15,6 @@ public final class RestaurantMapper {
 	private RestaurantMapper() {
 	}
 
-	/** List item with the translated name; {@code translation} may be null. */
 	public static RestaurantDto toDto(Restaurant restaurant, CatalogTranslation translation) {
 		return new RestaurantDto(restaurant.getId(), restaurant.getCity().getId(),
 				CatalogTranslation.nameOr(translation, restaurant.getName()),
@@ -24,7 +23,6 @@ public final class RestaurantMapper {
 				restaurant.getDistanceKm(), restaurant.getImageUrl());
 	}
 
-	/** Detail view: the list fields plus the translated description. */
 	public static RestaurantDetailDto toDetailDto(Restaurant restaurant, CatalogTranslation translation) {
 		return new RestaurantDetailDto(restaurant.getId(), restaurant.getCity().getId(),
 				CatalogTranslation.nameOr(translation, restaurant.getName()),
@@ -34,7 +32,6 @@ public final class RestaurantMapper {
 				CatalogTranslation.descriptionOr(translation, restaurant.getDescription()));
 	}
 
-	/** Price range code, or null when it is unknown. */
 	private static String priceRange(Restaurant restaurant) {
 		if (restaurant.getPriceRange() == null) {
 			return null;

@@ -8,7 +8,6 @@ export function handleServerError(error: HttpErrorResponse, transloco: Transloco
   return transloco.translate(serverErrorKey(error));
 }
 
-/** For templates that translate the key themselves, so the message follows the language. */
 export function serverErrorKey(error: HttpErrorResponse): string {
 
   if (error.status >= 500) {

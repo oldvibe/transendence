@@ -1,9 +1,3 @@
-/**
- * Unit tests for `GlobalChat`.
- *
- * Uses a fake STOMP WebSocket client (`FakeStompClient`) so tests can simulate
- * connecting, receiving chat/presence frames, sending messages, and errors offline.
- */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Client } from '@stomp/stompjs';
@@ -351,7 +345,6 @@ describe('GlobalChat', () => {
     expect(fixture.componentInstance.initialFor(' bob')).toBe('B');
     expect(fixture.componentInstance.formatTime('invalid-date')).toBe('');
 
-    // Malformed JSON frame on /topic/global-chat sets sendError.
     const chatHandler = fakeClient.subscriptions.get('/topic/global-chat');
     chatHandler?.({ body: '{not-json' });
     expect(fixture.componentInstance.sendError()).toBe(true);

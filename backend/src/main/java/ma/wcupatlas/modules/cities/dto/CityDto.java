@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * City list item — GET /api/v1/cities (docs/api-conventions.md).
+ * City list item — GET /api/v1/cities.
  * Entities never cross the wire; camelCase JSON per contract.
  */
 public record CityDto(

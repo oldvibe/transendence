@@ -71,7 +71,6 @@ const CATEGORY_ENDPOINTS: Record<Category, string> = {
 const DEFAULT_SORT = 'name,asc';
 
 const SORT_OPTIONS: Record<Category, readonly string[]> = {
-  // Only orders the API accepts (RestaurantController.SORT_ALIASES); others are answered with a 400.
   restaurants: ['name,asc', 'distanceToStadiumKm,asc'],
   hotels: ['name,asc', 'stars,desc', 'distanceToStadiumKm,asc'],
   places: [DEFAULT_SORT],
@@ -85,7 +84,6 @@ const TYPE_VALUES: Record<Category, readonly string[]> = {
   restaurants: ['MOROCCAN', 'MEDITERRANEAN', 'SEAFOOD', 'INTERNATIONAL', 'FAST_FOOD', 'CAFE'],
 };
 
-/** Categories whose API endpoint can search by name. */
 const SEARCHABLE: readonly Category[] = ['restaurants'];
 
 const PLACE_ICONS: Record<string, string> = {
@@ -107,10 +105,6 @@ function isCategory(value: unknown): value is Category {
   return typeof value === 'string' && (CATEGORIES as readonly string[]).includes(value);
 }
 
-/**
- * Catalog browser for hotels, places and transport. The route selects the category;
- * city, type, sort and page come from the URL, and invalid values fall back to defaults.
- */
 @Component({
   selector: 'app-catalog',
   imports: [DecimalPipe, EmptyMessage, ErrorMessage, RouterLink, TranslocoDirective],
@@ -214,14 +208,11 @@ export class Catalog {
   readonly error = computed(() => this.state().status === 'error');
   readonly skeletons = Array.from({ length: PAGE_SIZE });
 
-  /** Repeats the current request after an error. */
   readonly retry = () => this.retryCount.update((count) => count + 1);
 
-  /** Keeps the search box in sync with the URL, and searches 300 ms after the last keystroke. */
   constructor() {
     effect(() => {
       const search = this.filters().search;
-      // The URL holds trimmed text: leave a space that is still being typed alone.
       if (untracked(this.searchText).trim() !== search) {
         this.searchText.set(search);
       }
@@ -232,7 +223,6 @@ export class Catalog {
       .subscribe((value) => this.updateFilters({ search: value.trim() || null }));
   }
 
-  /** Shows typed text immediately and queues it for the debounced search. */
   onSearchInput(event: Event): void {
     const target = event.target;
     if (target instanceof HTMLInputElement) {
@@ -241,18 +231,15 @@ export class Catalog {
     }
   }
 
-  /** Keeps the selected city when switching category; type and sort are category-specific and dropped. */
   tabLinkParams(): Params {
     const cityId = this.filters().cityId;
     return cityId ? { cityId } : {};
   }
 
-  /** Button classes for a category tab, highlighting the current one. */
   tabClass(category: Category): string {
     return `am-btn am-btn-sm no-underline ${category === this.category() ? 'am-btn-primary' : 'am-btn-ghost'}`;
   }
 
-  /** Applies a filter dropdown change; the empty option removes that filter. */
   onSelect(event: Event, key: 'cityId' | 'type' | 'sort'): void {
     const target = event.target;
     if (target instanceof HTMLSelectElement) {

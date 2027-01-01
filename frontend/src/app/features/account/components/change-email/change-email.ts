@@ -100,7 +100,6 @@ export class ChangeEmailForm {
         this.state.set('success');
         this.form.enable({ emitEvent: false });
         this.notification.success(this.transloco.translate('changeEmail.successMessage'));
-        // The email was saved: if this reload fails, the page only keeps showing the old one.
         this.auth.loadCurrentUser().subscribe({ error: () => {} });
         this.cancel.emit();
       },

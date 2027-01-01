@@ -1,9 +1,3 @@
-/**
- * Unit tests for the Add Trip Item page (`/trips/:tripId/items/new`).
- *
- * Tests adding a personal note, loading and paginating catalog choices,
- * blocking empty notes/missing choices/out-of-range dates, and retrying load failures.
- */
 
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';

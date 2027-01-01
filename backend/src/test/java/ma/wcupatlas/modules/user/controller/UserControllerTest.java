@@ -63,7 +63,6 @@ class UserControllerTest {
             .andExpect(status().isBadRequest());
     }
 
-    /** Same minimum as registration, counted without the surrounding spaces that are not saved. */
     @Test
     @WithUserDetails("alice@example.com")
     void patchMeRejectsDisplayNameThatIsTooShort() throws Exception {

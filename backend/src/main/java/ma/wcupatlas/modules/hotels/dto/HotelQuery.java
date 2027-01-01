@@ -26,12 +26,6 @@ public record HotelQuery(
 		BigDecimal maxDistanceToTransportKm,
 		HotelTypeParam type) {
 
-	/**
-	 * Validates and builds the query; every argument may be null (= no filter).
-	 *
-	 * @throws BusinessException 400 for a negative price or distance, stars outside 1–5,
-	 *                           rating outside 0–5, maxPrice below minPrice or an unusable number
-	 */
 	public static HotelQuery of(UUID cityId, BigDecimal minPrice, BigDecimal maxPrice,
 			Integer minStars, BigDecimal minRating, BigDecimal maxDistanceToStadiumKm,
 			BigDecimal maxDistanceToTransportKm, HotelTypeParam type) {
@@ -63,7 +57,6 @@ public record HotelQuery(
 				maxDistanceToStadiumKm, maxDistanceToTransportKm, type);
 	}
 
-	/** Refuses a price below zero; {@code parameter} is its name in the request, for the message. */
 	private static void requirePriceNotNegative(String parameter, BigDecimal price) {
 		if (CatalogFilterNumbers.isNegative(price)) {
 			throw new BusinessException(ErrorCode.NEGATIVE_PRICE,
@@ -71,25 +64,17 @@ public record HotelQuery(
 		}
 	}
 
-	/** Shorter version used by the tests: no transport distance and no type. */
 	public static HotelQuery of(UUID cityId, BigDecimal minPrice, BigDecimal maxPrice,
 			Integer minStars, BigDecimal minRating, BigDecimal maxDistanceKm) {
 		return of(cityId, minPrice, maxPrice, minStars, minRating, maxDistanceKm, null, null);
 	}
 
-	/** Raw {@code type} request value; see {@link CatalogFilterEnums#parse} for why it stays text. */
 	public record HotelTypeParam(String value) {
 
-		/** Wraps the raw request value (may be null). */
 		public static HotelTypeParam of(String value) {
 			return new HotelTypeParam(value);
 		}
 
-		/**
-		 * The hotel type, or null when the filter was not sent.
-		 *
-		 * @throws BusinessException 400 INVALID_HOTEL_TYPE for an unknown type
-		 */
 		public HotelType toEnum() {
 			return CatalogFilterEnums.parse(HotelType.class, value, ErrorCode.INVALID_HOTEL_TYPE,
 					"Choose a supported hotel type.");

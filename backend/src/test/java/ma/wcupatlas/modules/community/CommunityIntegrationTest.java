@@ -81,7 +81,6 @@ class CommunityIntegrationTest {
         UUID second = createChannel(alice, "Second");
         UUID third = createChannel(alice, "Third");
 
-        // PostgreSQL stores an updated row after the others, so an unsorted list would move it.
         CommunityChannel updated = channels.findById(first).orElseThrow();
         updated.setDescription("Updated");
         channels.saveAndFlush(updated);
