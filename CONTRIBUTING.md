@@ -19,7 +19,7 @@ Conventional Commits:
 
 - Target `dev`, 1 approving review + green CI required.
 - Small and focused — ideally one module or one page.
-- API/filter/DTO changes are announced in the team channel **before** merging (frozen contract — see [docs/api-conventions.md](docs/api-conventions.md)).
+- API/filter/DTO changes are announced in the team channel **before** merging (frozen contract — see [the API boundary in the README](README.md#architecture-at-a-glance)).
 - Every Flyway migration PR is co-reviewed by M1 (Flyway coordinator), whatever module it belongs to.
 
 ## Never commit
